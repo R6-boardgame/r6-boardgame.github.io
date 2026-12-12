@@ -9264,9 +9264,9 @@ function shadeWalls(){ // ambient occlusion on floors next to walls
 function wallJoins305(){const out=[],plain=c=>!!c&&['hard','soft','reinf'].includes(c.t)&&!c.curve&&!c.hole&&!c.mirror&&!c.panel,open=c=>!!c&&['floor','out'].includes(c.t)&&!c.kind&&!c.gap;
   for(let y=0;y<G.H-1;y++)for(let x=0;x<G.W-1;x++){const A=cell(x,y),B=cell(x+1,y),C=cell(x,y+1),D=cell(x+1,y+1);
     if([A,B,C,D].every(c=>plain(c)&&c.t==='hard'))out.push({kind:'block',x:x+1,z:y+1,w:.602,d:.602,r:0,cc:[x,y],type:'hard'});
-    let ends=null;if(plain(A)&&plain(D)&&A.t===D.t&&open(B)&&open(C))ends=[[x,y],[x+1,y+1]];
-    if(plain(B)&&plain(C)&&B.t===C.t&&open(A)&&open(D))ends=[[x+1,y],[x,y+1]];
-    if(ends){const [[ax,ay],[bx,by]]=ends,type=cell(ax,ay).t,th={hard:.4,soft:.18,reinf:.42}[type];for(const q of [.25,.75])out.push({kind:'corner',x:ax+.5+(bx-ax)*q,z:ay+.5+(by-ay)*q,w:Math.SQRT2/2+.002,d:th,r:-Math.atan2(by-ay,bx-ax),cc:q<.5?[ax,ay]:[bx,by],type});}
+    let ends=null;if(plain(A)&&plain(D)&&open(B)&&open(C))ends=[[x,y],[x+1,y+1]];
+    if(plain(B)&&plain(C)&&open(A)&&open(D))ends=[[x+1,y],[x,y+1]];
+    if(ends){const [[ax,ay],[bx,by]]=ends;for(const q of [.25,.75]){const cc=q<.5?[ax,ay]:[bx,by],type=cell(...cc).t,th={hard:.4,soft:.18,reinf:.42}[type];out.push({kind:'corner',x:ax+.5+(bx-ax)*q,z:ay+.5+(by-ay)*q,w:Math.SQRT2/2+.002,d:th,r:-Math.atan2(by-ay,bx-ax),cc,type});}}
   }return out;}
 function drawWallJoins305(){for(const j of wallJoins305()){ctx.save();ctx.translate(j.x*S,j.z*S);ctx.rotate(-j.r);ctx.fillStyle=j.type==='hard'?TEX.brick:j.type==='soft'?TEX.plaster:TEX.steel;ctx.fillRect(-j.w*S/2,-j.d*S/2,j.w*S,j.d*S);ctx.restore();}}
 

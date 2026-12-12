@@ -12,6 +12,7 @@ let count={};for(const [k,m] of Object.entries(maps)){
  if(k==='consulate')assert(vm.runInContext('!cell(15,6).tall&&!cell(15,6).obst',ctx),'door O7 now exits to clear P7');
  if(k==='clubhouse'){
   assert.deepEqual(count[k],{blocks:4,cornerHalves:2});assert(joins.filter(j=>j.kind==='corner').every(j=>j.type==='soft'));
+  vm.runInContext("G.grid[13][15].t='reinf'",ctx);assert.equal(vm.runInContext("wallJoins305().filter(j=>j.kind==='corner').length",ctx),2,'reinforced/soft corner still joined');
   vm.runInContext("G.grid[13][15].t='floor'",ctx);assert.equal(vm.runInContext("wallJoins305().filter(j=>j.kind==='corner').length",ctx),0,'destroyed soft wall leaves no floating bridge');
   vm.runInContext("G.grid[13][15].t='soft';G.grid[13][15].hole=true",ctx);assert.equal(vm.runInContext("wallJoins305().filter(j=>j.kind==='corner').length",ctx),0,'shot-through wall not sealed');
   vm.runInContext("delete G.grid[13][15].hole;G.grid[13][15].mirror={}",ctx);assert.equal(vm.runInContext("wallJoins305().filter(j=>j.kind==='corner').length",ctx),0,'mirror host not sealed');
