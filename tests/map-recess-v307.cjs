@@ -9,7 +9,7 @@ const changes=[];for(const [k,m] of Object.entries(maps)){
  for(let y=0;y<m.rows.length;y++)for(let x=0;x<m.rows[y].length;x++)if(m.rows[y][x]!==baseline[k].rows[y][x])changes.push([k,x,y,m.rows[y][x]]);
 }
 assert.equal(changes.length,7);assert(changes.every(([k,x,y])=>k==='clubhouse'&&x>=3&&x<=5&&y>=20&&y<=22));
-assert.deepEqual(maps.clubhouse.rows.slice(20,23).map(r=>r.slice(3,6)),['===','~~=','===']);assert.equal(maps.clubhouse.rows[13][15],'.','previous P14 passage stays open');
+assert.deepEqual(Array.from(maps.clubhouse.rows.slice(20,23),r=>r.slice(3,6)),['===','~~=','===']);assert.equal(maps.clubhouse.rows[13][15],'.','previous P14 passage stays open');
 ctx.m=maps.clubhouse;vm.runInContext("G={grid:parseMap(m,false),W:m.rows[0].length,H:m.rows.length,units:[],gadgets:[],over:true,phase:'play'}",ctx);
 assert(vm.runInContext("[[3,20],[4,20],[5,20],[5,21],[3,22],[4,22],[5,22]].every(([x,y])=>cell(x,y).t==='soft')",ctx),'all three drawn sides are soft walls');
 assert(vm.runInContext("[3,4].every(x=>cell(x,21).t==='out'&&!cell(x,21).indoor&&!cell(x,21).obst)",ctx),'crossed-out front and centre are outdoors');
