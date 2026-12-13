@@ -6933,16 +6933,16 @@ const MAPS={
     '~~~~~~~~~D..d...d.........##~~~~~~~~~~~~~~',
     '~~~~~~~~~=..#==##o====#==oo#D==W===#~~~~~~',
     '~~~~~~~~~=.....=......=....=.......=~~~~~~',
-    '~~~~~~~~~=..=oo=......=....=.......=~~~~~~',
+    '~~~~~~~~~=..=oo.......=....=.......=~~~~~~',
     '~~~~~~~~~=..=...=.....=....=.......#==W#~~',
     '~~#==#=WW#oo=...D.....o....=.......=...=~~',
     '~~=..=......=...=.....o....#==D====#...W~~',
     '~~D..=......=...#==W====#oo=.......=...=~~',
     '~~=..D......=...=~~~~~~~=..D.......D...=~~',
     '~~=..=......##WW#~~~~~~~D..=.......#=D=#~~',
-    '~~####.......=~~~~~~~~~~D..#=====D##~~~~~~',
-    '~~~###.......=~~~~~~~~~~#==#......=~~~~~~~',
-    '~~~###D=====D#~~~~~~~~~~~~~W......=~~~~~~~',
+    '~~#=.........=~~~~~~~~~~D..#=====D##~~~~~~',
+    '~~~=.........=~~~~~~~~~~#==#......=~~~~~~~',
+    '~~~=..D=====D#~~~~~~~~~~~~~W......=~~~~~~~',
     '~~~W.........=~~~~~~~~~~~~~W......=~~~~~~~',
     '~~~W.........=~~~~~~~~~~~~~=......=~~~~~~~',
     '~~~#=D==W====#~~~~~~~~~~~~~W......=~~~~~~~',
@@ -9260,16 +9260,6 @@ function shadeWalls(){ // ambient occlusion on floors next to walls
       const gr=ctx.createLinearGradient(gx0,gy0,gx1,gy1);gr.addColorStop(0,'rgba(10,14,18,.28)');gr.addColorStop(1,'rgba(10,14,18,0)');ctx.fillStyle=gr;
       ctx.fillRect(dx>0?px+S-e:px,dy>0?py+S-e:py,dx?e:S,dy?e:S);}}
 }
-// v305: join only visually open seams that the grid already blocks. No floor/door cells are filled.
-function wallJoins305(){const out=[],plain=c=>!!c&&['hard','soft','reinf'].includes(c.t)&&!c.curve&&!c.hole&&!c.mirror&&!c.panel,open=c=>!!c&&['floor','out'].includes(c.t)&&!c.kind&&!c.gap;
-  for(let y=0;y<G.H-1;y++)for(let x=0;x<G.W-1;x++){const A=cell(x,y),B=cell(x+1,y),C=cell(x,y+1),D=cell(x+1,y+1);
-    if([A,B,C,D].every(c=>plain(c)&&c.t==='hard'))out.push({kind:'block',x:x+1,z:y+1,w:.602,d:.602,r:0,cc:[x,y],type:'hard'});
-    let ends=null;if(plain(A)&&plain(D)&&open(B)&&open(C))ends=[[x,y],[x+1,y+1]];
-    if(plain(B)&&plain(C)&&open(A)&&open(D))ends=[[x+1,y],[x,y+1]];
-    if(ends){const [[ax,ay],[bx,by]]=ends;for(const q of [.25,.75]){const cc=q<.5?[ax,ay]:[bx,by],type=cell(...cc).t,th={hard:.4,soft:.18,reinf:.42}[type];out.push({kind:'corner',x:ax+.5+(bx-ax)*q,z:ay+.5+(by-ay)*q,w:Math.SQRT2/2+.002,d:th,r:-Math.atan2(by-ay,bx-ax),cc,type});}}
-  }return out;}
-function drawWallJoins305(){for(const j of wallJoins305()){ctx.save();ctx.translate(j.x*S,j.z*S);ctx.rotate(-j.r);ctx.fillStyle=j.type==='hard'?TEX.brick:j.type==='soft'?TEX.plaster:TEX.steel;ctx.fillRect(-j.w*S/2,-j.d*S/2,j.w*S,j.d*S);ctx.restore();}}
-
 function armRects(x,y,w,fn){
   const cx=x*S+S/2,cy=y*S+S/2,h=S/2;fn(cx-w/2,cy-w/2,w,w);
   if(isWallC(cell(x+1,y)))fn(cx,cy-w/2,h,w);if(isWallC(cell(x-1,y)))fn(cx-h,cy-w/2,h,w);
@@ -9365,7 +9355,6 @@ function drawMap(m,floorOnly){
   ctx.stroke();ctx.setLineDash([]);
   if(!floorOnly)for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const c=G.grid[y][x];if(isWallC(c))drawWallShadow(x,y,c);}
   if(!floorOnly)for(let y=0;y<G.H;y++)for(let x=0;x<G.W;x++){const c=G.grid[y][x];if(isWallC(c))drawWall(x,y,c);}
-  if(!floorOnly)drawWallJoins305();
   ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font=`700 ${Math.max(9,S*.3)}px ${BODYF}`;
   for(const [t0,x,y] of m.labels){const t=tt(t0),tw=ctx.measureText(t).width+S*.3,th=Math.max(12,S*.44);ctx.fillStyle=FP.labelBg;rrect(x*S-tw/2,y*S-th/2,tw,th,th/2);ctx.fill();ctx.fillStyle=FP.label;ctx.fillText(t,x*S,y*S+.5);}
@@ -10634,7 +10623,6 @@ function buildStatic0(m){
       if(!wallDecal(g,x,y,c,th,WH))for(const k of [.3,.7]){const yy=WH*k;hz?addBox(g,M3.dark,cx,yy,cz,1,.03,th+.02,cc,false):addBox(g,M3.dark,cx,yy,cz,th+.02,.03,1,cc,false);}
       if(c.elec&&elecVisible(x,y))for(const k of [.2,.5,.8]){const yy=WH*k;hz?addBox(g,M3.elec,cx,yy,cz,1,.035,th+.05,cc,false):addBox(g,M3.elec,cx,yy,cz,th+.05,.035,1,cc,false);}}
   }
-  for(const j of wallJoins305()){const o=addBox(g,M3[j.type],j.x,WH/2,j.z,j.w,WH,j.d,j.cc);o.rotation.y=j.r;o.userData.wallJoin305=j.kind;}
   if(m.spiral)spiralWall3D(g,m,WH,M3);
   {const pg=new THREE.Group();pg.userData.props=true;g.add(pg);(m.props||[]).forEach((p,i)=>{if(propOn(i))buildProp(pg,p,i);});standMap(pg);}envTune(g);
   {// wall lamps: up to 6, spread across the building, on the room side of a hard wall
@@ -15201,11 +15189,13 @@ setInterval(()=>{const el=document.getElementById('clock');if(!G||!G.tEnd||!G.ac
   const left=Math.max(0,(G.tEnd-performance.now())/1000);if(el){el.textContent=`⏱ ${Math.ceil(left)}s`;el.classList.toggle('low',left<10);}
   if(left<=0&&!G.busy&&G.active.side===G.player&&(!G.coop||coopMyTurn())){log(`${OPS[G.active.op].name} 的啟動時間用完了`,'ks');G.tEnd=0;playerAfterAct();}},250);
 Object.assign(I18X,{'移除領事館堵門的柱子；補齊俱樂部會所田字牆孔與不可通行的牆角縫隙，可經過的家具保留。':['Removed the pillar blocking a Consulate doorway; filled false holes in dense Clubhouse walls and the impassable diagonal wall seam. Passable furniture stays in place.','']});
+Object.assign(I18X,{'俱樂部會所田字區改為外側一道可破壞軟牆、內側可通行；牆角卡口開出通道，撤除上一版封實補塊。':['The Clubhouse wall cluster is now one destructible outer wall with a walkable interior passage. Opened the blocked corner route and removed the previous solid fillers.','']});
 // v304: training copy follows the current rules in both languages.
 Object.assign(I18X,{"側翼警戒": ["Flank Watch", ""], "正面有盾，側面仍然危險。利用轉向保持正面迎敵，關閉盾牌模式後才能射擊或安裝。": ["Face incoming fire with your shield; your flanks remain vulnerable. Turn to keep enemies in front, then lower the shield before shooting or planting.", ""], "移動堡壘": ["Moving Fortress", ""], "四名守衛主動反擊。重盾只能擋正面武器攻擊，陷阱與爆炸仍會造成傷害；先偵察再帶隊進點。": ["Four defenders will fight back. The heavy shield blocks frontal weapon fire, but traps and explosions still hurt. Scout before pushing onto the site.", ""], "夾擊突破": ["Pin and Breach", ""], "鎮壓暴徒會推動敵人，撞到牆或另一名幹員才會造成夾擊傷害。留意衝刺終點，再清除房內守衛。": ["Riot Suppression pushes enemies. Pinning one against a wall or another operator deals damage. Plan where the charge ends before clearing the room.", ""], "盾鋒救援": ["Shield Rescue", ""], "用盾牌突破狹窄通道，和隊友交替提供視野。常駐減傷只有一點，不能靠盾牌硬吃所有火力。": ["Breach narrow passages with your shield and share vision with your team. Your passive damage reduction is only one point; avoid taking every shot.", ""], "爆破死角": ["Blast the Blind Spot", ""], "榴彈能清除軟牆與掩護。先確認九宮格內沒有隊友或人質，再炸開射線。": ["Grenades clear soft walls and cover. Check that the blast area contains neither teammates nor the hostage before opening a firing lane.", ""], "近距清場": ["Close-Range Clearance", ""], "四名守衛守住炸彈房。利用近距火力與範圍爆破開路，鐵牆仍要交給 Thermite。": ["Four defenders hold the bomb rooms. Use close-range fire and area blasts; leave reinforced walls to Thermite.", ""], "交叉火力": ["Crossfire", ""], "用 180° 視野建立交叉火力。精準射擊忽略掩護，射擊後還能選一顆骰重擲。": ["Establish crossfire with your 180-degree field of view. Precision Fire ignores cover, and you may reroll one die after shooting.", ""], "定點突破": ["Hold and Breach", ""], "讓隊友偵察與破牆，步槍兵負責壓制射線。共享視野仍要遵守牆與煙霧的射擊限制。": ["Let teammates scout and breach while the rifle soldier covers the firing lane. Shared vision still respects walls and smoke when shooting.", ""], "牆後熱影": ["Heat Behind Walls", ""], "利用熱感瞄準找出牆後位置，再由隊友破牆。熱影是情報，不會讓子彈穿透鐵牆。": ["Use Thermal Aim to find positions behind walls, then let your teammate breach. Thermal intel does not let bullets penetrate reinforced walls.", ""], "遠距封鎖": ["Long-Range Lockdown", ""], "在長射線掩護隊友進點，必要時一起向前推進。熱感瞄準只保留位置情報，不會永久揭露敵人。": ["Cover your team along long firing lanes and advance when needed. Thermal Aim supplies temporary position intel, not a permanent reveal.", ""], "連射節奏": ["Burst Rhythm", ""], "選擇視線內敵人連續擲特殊骰；每個圖示造成一傷，空白就停止。善用每輪一次的機槍連射。": ["Choose a visible enemy and roll the special die repeatedly: each icon deals one damage; a blank stops the burst. The skill is available once per round.", ""], "火力走廊": ["Fire Corridor", ""], "機槍連射有隨機性，別把勝負全押在一次連射。先用隊友偵查，再推進到能持續掩護炸彈點的位置。": ["Machine-gun bursts are random; do not stake the mission on one burst. Scout with teammates and advance to a position that can cover the bomb site.", ""], "破門而入": ["Breach Entry", ""], "利用 Sledge 破壞相鄰軟牆，進入炸彈房。安裝拆彈器就完成本關。": ["Use Sledge to break an adjacent soft wall and enter the bomb room. Planting the defuser completes this drill.", ""], "無人偵察": ["Drone Recon", ""], "先以無人機偵察房間和電子道具，再選安全路線進點。安裝拆彈器就完成本關。": ["Scout rooms and electronic gadgets with a drone, then choose a safe route to the site. Planting the defuser completes this drill.", ""], "熱熔破牆": ["Thermite Breach", ""], "用 Thatcher 清除電子干擾，再讓 Thermite 炸開鐵牆；電牆旁不要直接貼炸藥。安裝拆彈器就完成本關。": ["Use Thatcher to remove electronic interference, then let Thermite breach reinforced walls. Do not place charges next to electrified walls. Plant to complete the drill.", ""], "掩護安裝": ["Cover the Plant", ""], "交替移動、提供共享視野與掩護，讓安裝者有安全空間。安裝後還要守住拆彈器，或消滅守衛。": ["Alternate movement, shared vision and covering fire to protect the planter. After planting, defend the defuser or eliminate the defenders.", ""], "分秒必爭": ["Against the Clock", ""], "先偵察入口陷阱，規劃短路線攻堅。安裝後守住拆彈器，時間到仍未安裝就失敗。": ["Scout entrance traps and plan a short breach route. Defend the defuser after planting; failing to plant before time runs out loses the mission.", ""], "實戰": ["Live Exercise", ""], "完整五人小隊實戰：偵察、破牆、交叉掩護、安裝並守住拆彈器；也可消滅全部守衛。": ["Full five-operator assault: scout, breach, cover, plant and defend the defuser; eliminating every defender also wins.", ""], "築牆固守": ["Fortify", ""], "部署時用 Castle 封住門窗，保留回防路線。守住兩個炸彈點直到時間結束，或消滅進攻方。": ["During deployment, use Castle to seal doors and windows while keeping a route back. Hold both bomb sites until time expires or eliminate the attackers.", ""], "請君入甕": ["Welcome Trap", ""], "把陷阱安排在入口，讓幹員監視敵人必經的路線。陷阱不能代替你守住另一個炸彈點。": ["Place entrance traps and cover likely enemy routes. Traps do not replace defending the other bomb site.", ""], "天眼監控": ["Eyes Everywhere", ""], "部署攝影機觀察不同入口，用共享視野安排回防；沒有親眼看過的道具仍受戰爭迷霧限制。": ["Deploy cameras to watch different entrances and use shared vision to retake. Gadgets you have never seen remain hidden by fog of war.", ""], "寸土不讓": ["Hold Every Inch", ""], "用加固牆與電子干擾拖慢攻堅，但別把自己封死。進攻方會使用硬破壞，注意缺口。": ["Use reinforced walls and electronic interference to slow the breach without trapping yourself. Attackers have hard-breach tools; watch for openings.", ""], "絕地回防": ["Emergency Retake", ""], "敵方已在炸彈點安裝拆彈器！立即利用攝影機回防，靠近並解除，或阻止剩下的進攻方拖延時間。": ["The enemy has planted a defuser! Use cameras to retake, approach and disable it, while preventing surviving attackers from delaying you.", ""], "完整五人防守實戰：部署道具、監控入口並互相回防。敵人裝好拆彈器後，即使殲滅敵人仍要解除。": ["Full five-operator defense: deploy gadgets, watch entrances and rotate together. If the defuser is planted, eliminating attackers alone is not enough; disable it.", ""], "領取訓練點數": ["Claim training points", ""], "待領取訓練點數": ["Unclaimed training points", ""], "滿點或未分配的點數會保留，之後仍可領取。": ["Points stay available if operators are capped or you choose to claim later.", ""], "稍後領取": ["Claim later", ""], "技能已擁有，補發聲望": ["Skill already owned; renown compensation", ""], "技能已解鎖": ["Skill unlocked", ""], "難度": ["Difficulty", ""], "時限": ["Time limit", ""], "主角不能倒下": ["The lead operator must survive", ""], "救出人質，或消滅全部守衛": ["Rescue the hostage or eliminate all defenders", ""], "完成炸彈任務，或消滅全部守衛": ["Complete the bomb objective or eliminate all defenders", ""], "守住炸彈點至時間結束，或消滅進攻方": ["Hold the bomb sites until time expires or eliminate the attackers", ""], "解除已安裝的拆彈器": ["Disable the planted defuser", ""], "拆彈者必須撐過兩個防守階段": ["The disabling operator must survive two defense phases", ""], "兩名守衛會主動出擊。選擇視線內敵人擲機槍特殊骰，每個圖示造成一傷，空白就停止；三段射程各有一顆免費黃骰。": ["Two guards will push you. Select a visible enemy and roll the machine-gun die: each icon deals one damage; a blank ends the burst. Each range band also gets a free yellow die.", ""], "完成新手教學後解鎖訓練": ["Complete the tutorial to unlock training", ""], "訓練獎勵僅限首次通關": ["Training rewards are first-clear only", ""], "補齊 33 關訓練：七職業各三關、進攻與防守各六關；首次通關獎勵，重玩不重複領取。": ["All 33 training missions are available: three per class and six each for attack and defense. Rewards are first-clear only.", ""], "培養點數可保留待領，滿點不再浪費；兩篇全通分別解鎖 Castle、Sledge 技能。": ["Training points can be claimed later without being lost at the cap. Completing the two chapters unlocks the Castle and Sledge skills.", ""]});
 I18T.push(["{0} 輪防守","Defend for {0} rounds",""],["領取訓練點數 {0}","Claim {0} training points",""]);
 NEWS.unshift({d:'2026-12-13',v:'v304',i:['補齊 33 關訓練：七職業各三關、進攻與防守各六關；首次通關獎勵，重玩不重複領取。','培養點數可保留待領，滿點不再浪費；兩篇全通分別解鎖 Castle、Sledge 技能。']});
 NEWS.unshift({d:'2026-12-13',v:'v305',i:['移除領事館堵門的柱子；補齊俱樂部會所田字牆孔與不可通行的牆角縫隙，可經過的家具保留。']});
+NEWS.unshift({d:'2026-12-13',v:'v306',i:['俱樂部會所田字區改為外側一道可破壞軟牆、內側可通行；牆角卡口開出通道，撤除上一版封實補塊。']});
 try{init3D();}catch(e){console.error(e);R3=null;}
 render();loadPBR();loadModels();loadWallImg();loadC3D();
 // v162 level hooks (outermost wrappers)
@@ -15283,7 +15273,7 @@ const plainW303=n=>!!n&&['hard','soft','reinf'].includes(n.t)&&!n.hole&&!n.curve
 function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)return;
   if(!R3.smat303)R3.smat303={hard:smoothMat303(0xbdb8b0),soft:smoothMat303(0xc8c4bc),reinf:smoothMat303(0x7f8386,1)};
   const set=new Map();for(const k of ['hard','soft','reinf'])for(const a of [M[k],k==='reinf'?null:M[k+'B'],k==='reinf'?null:M[k+'K']])if(a)set.set(a,k);
-  R3.staticG.traverse(o=>{if(o.isMesh&&o.userData.wallJoin305){const k=cell(...o.userData.cell).t;R3.joinM305=R3.joinM305||{};o.material=R3.joinM305[k]||(R3.joinM305[k]=new THREE.MeshStandardMaterial({color:{hard:0xbdb8b0,soft:0xc8c4bc,reinf:0x7f8386}[k],roughness:.95,metalness:k==='reinf'?.3:0}));return;}if(!o.isMesh||!o.userData.cell||!set.has(o.material)||!o.geometry.parameters||o.rotation.x||o.rotation.y||o.rotation.z)return;
+  R3.staticG.traverse(o=>{if(!o.isMesh||!o.userData.cell||!set.has(o.material)||!o.geometry.parameters||o.rotation.x||o.rotation.y||o.rotation.z)return;
     const k=set.get(o.material),[cx,cy]=o.userData.cell,p=o.geometry.parameters,th={hard:.4,soft:.18,reinf:.42}[cell(cx,cy).t]||Math.min(p.width,p.depth),sy=p.height;let sx=p.width,sz=p.depth,bv;
     // wall arms are built a few mm thinner than the post so their faces don't z-fight; here they get the post's exact thickness so the run reads as one smooth piece
     const ox=Math.abs(o.position.x-(cx+.5)),oz=Math.abs(o.position.z-(cy+.5));// arms sit off the cell centre along their run (hard-wall arms are shorter than they are thick, so size alone can't tell)
