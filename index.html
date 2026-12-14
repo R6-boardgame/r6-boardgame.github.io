@@ -15264,17 +15264,41 @@ NEWS.unshift({d:'2026-12-13',v:'v307',i:['俱樂部會所依紅線改為內凹�
 // textured strip along every exposed edge of the alpha mask, including holes.
 const paperHalfDepth309=.008;
 const papers308=new Map();
-function paper308(op){
- const T=THREE,k=artBase(op),special=k==='capitao'||k==='kapkan',aim=opAim(op);
- const url=special?'img/paper/'+k+'.png':aim||opArt(op);
+// Match-only prints. Normalized effect anchors refer to the trimmed artwork.
+const print310={
+ sledge:[0.986, 0.211], thatcher:[0.986, 0.187], ash:[0.986, 0.151], thermite:[0.986, 0.161], blitz:[0.986, 0.151],
+ iq:[0.986, 0.172], glaz:[0.986, 0.163], twitch:[0.986, 0.141], fuze:[0.986, 0.152], montagne:[0.986, 0.185],
+ smoke:[0.986, 0.171], mute:[0.986, 0.191], castle:[0.986, 0.123], pulse:[0.986, 0.141], jager:[0.986, 0.158],
+ bandit:[0.986, 0.17], doc:[0.986, 0.151], kapkan:[0.986, 0.175], tachanka:[0.986, 0.151], rook:[0.986, 0.173],
+ buck:[0.986, 0.14], blackbeard:[0.986, 0.159], capitao:[0.986, 0.169], hibana:[0.986, 0.165], frost:[0.986, 0.137],
+ valkyrie:[0.986, 0.172], caveira:[0.986, 0.343], echo:[0.986, 0.195], jackal:[0.986, 0.183], ying:[0.986, 0.143],
+ zofia:[0.986, 0.422], dokkaebi:[0.986, 0.157], mira:[0.986, 0.158], lesion:[0.986, 0.186], ela:[0.986, 0.154],
+ vigil:[0.986, 0.152], lion:[0.986, 0.168], finka:[0.986, 0.152], maverick:[0.986, 0.148], nomad:[0.986, 0.148],
+ maestro:[0.986, 0.129], alibi:[0.986, 0.169], clash:[0.986, 0.167], kaid:[0.986, 0.145], gridlock:[0.986, 0.138],
+ nokk:[0.986, 0.165], amaru:[0.986, 0.154], kali:[0.986, 0.164], mozzie:[0.986, 0.191], warden:[0.986, 0.152],
+ goyo:[0.986, 0.152], wamai:[0.986, 0.143], iana:[0.986, 0.148], ace:[0.986, 0.114], zero:[0.986, 0.161],
+ oryx:[0.986, 0.137], melusi:[0.986, 0.18], aruni:[0.986, 0.165], f:[0.985, 0.14], m:[0.985, 0.105],
+ f_smg:[0.922, 0.246], m_smg:[0.986, 0.216], f_hs:[0.986, 0.178], m_hs:[0.986, 0.205], f_sh:[0.986, 0.248],
+ m_sh:[0.985, 0.211], f_sg:[0.986, 0.168], m_sg:[0.986, 0.149], f_rf:[0.985, 0.179], m_rf:[0.986, 0.183],
+ f_sn:[0.985, 0.17], m_sn:[0.986, 0.169], f_mg:[0.986, 0.389], m_mg:[0.986, 0.415]
+};
+function printKey310(u){
+ const slot=unitCopSlot(u);
+ if(slot==null)return artBase(unitOp(u));
+ const sex=u.lvHero&&LVART[u.w]|| (slot?'m':'f');
+ return WART[u.w]?sex+'_'+u.w:sex;
+}
+function paper308(u){
+ const T=THREE,op=u.op,k=printKey310(u),mark310=print310[k];
+ const url=mark310?'img/paper/v310/'+k+'.webp':opAim(op)||opArt(op);
  if(!url)return Promise.resolve(null);
  if(!papers308.has(url))papers308.set(url,(async()=>{
   const im=new Image();im.src=url;await im.decode();
   const h=768,w=Math.round(h*im.width/im.height),canvas=document.createElement('canvas');
   canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
-  ctx.drawImage(im,0,0,im.width,im.height*(k==='kapkan'?.915:1),0,0,w,h);
+  ctx.drawImage(im,0,0,im.width,im.height,0,0,w,h);
   const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
-  const height=special?1.44:Math.min(1.35,1.34*h/w),width=height*w/h;
+  const height=mark310?Math.min(1.44,1.48*h/w):Math.min(1.35,1.34*h/w),width=height*w/h;
   const piece=new T.Group(),face=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,alphaTest:.5,side:T.DoubleSide,toneMapped:false}));
   face.position.set(0,height/2,paperHalfDepth309);face.castShadow=true;piece.add(face);
   const back=face.clone();back.position.z=-paperHalfDepth309;piece.add(back);
@@ -15300,20 +15324,22 @@ function paper308(op){
   for(let y of [0,20,42,61]){pen.fillStyle=y===0||y===61?'#f9e8ca':'#866340';pen.fillRect(0,y,128,3);}
   const grain=new T.CanvasTexture(pulp);grain.wrapS=T.RepeatWrapping;grain.encoding=T.sRGBEncoding;
   piece.add(new T.Mesh(geo,new T.MeshStandardMaterial({map:grain,side:T.DoubleSide,roughness:1,emissive:0x362413})));
-  const mark=special?[.947,k==='kapkan'?.175:.15]:AIMM[k]||[.9,.3];
+  const mark=mark310||AIMM[k]||[.9,.3];
   return {piece,tip:new T.Vector3(width*(mark[0]-.5),height*(1-mark[1]),paperHalfDepth309),height};
  })().catch(e=>{console.warn('Card art',op,e);papers308.delete(url);return null}));
  return papers308.get(url);
 }
 function mount308(f,u){
  const original=f.body.children.slice();
- f.paperReady=paper308(u.op).then(p=>{
+ f.paperReady=paper308(u).then(p=>{
   if(!p||R3?.figs[u.id]!==f)return;
   original.forEach(m=>m.visible=false);
   const sheet=p.piece.clone();sheet.scale.setScalar(1/f.body.scale.x);
   sheet.position.y=.065/f.body.scale.x;sheet.rotation.y=-Math.PI/2;
   sheet.traverse(m=>{m.userData.unit=u.id;m.userData.cell=[u.x,u.y];if(u.proj&&m.material)m.material=m.material.clone();});
-  f.body.add(sheet);f.paper=sheet;f.tip308=p.tip;f.height308=p.height;
+  f.body.add(sheet);
+  if(u.proj&&f._a!=null){const alpha=f._a;f._a=null;figAlpha(f,alpha);}
+  f.paper=sheet;f.tip308=p.tip;f.height308=p.height;
  });
 }
 let duel308=null;
@@ -15479,7 +15505,8 @@ async function fire308(d,hits){
 }
 Object.assign(I18X,{'實際扣血':['HP lost',''],'命中判定':['Scoring',''],'擲骰中':['Rolling',''],'保留最高骰':['Keep highest',''],'點一顆骰子重擲':['Tap a die to reroll',''],'弧形櫃檯':['Curved desk',''],'射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。':['New cardboard duels with gray locked dice and glowing reroll selections.','']});
 I18X['紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']=['Thinner cardboard edges and a single row for the mobile round and phase indicators.','紙の縁を薄くし、スマホのラウンドとフェーズを一列に固定。'];
-NEWS.unshift({d:'2026-12-14',v:'v309',i:['射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+I18X['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。']=['New board standees for 58 operators and 16 custom characters.',''];
+NEWS.unshift({d:'2026-12-14',v:'v310',i:['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}

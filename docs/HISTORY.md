@@ -1,3 +1,5 @@
+- v310：unit3D → mount308 → paper308 依 printKey310 選用 img/paper/v310 的 58 名幹員與 16 張自訂 WebP（含 Ela、Dokkaebi、Hibana 等八張 fix_v3）。去除圖中底座，沿用棋盤陣營底座。職業關用 LVART，一般培養用 unitCopSlot，未收錄沿用 opAim/opArt。投影載入後重套透明度。tests/paper-v310.cjs。
+
 - v309：paperHalfDepth309 控制紙板正反面、側邊與射線起點。手機 #tracker 禁止折行並讓階段箭頭彈性縮放，tests/duel-v308.cjs 驗證特寫前後的頂列與紙厚。
 
 - v308：紙牌側向鏡頭時以名稱和細框提示目標，扣血數字跟隨投影位置。unit3D 使用 mount308，依透明輪廓建立雙面紙牌與纖維紙芯，img/paper/ 兩張原圖供 Capitão 和 Kapkan 使用，其餘以既有 opAim/opArt 立繪呈現。shootUnit 預設肩後模式走 begin308 / roll308 / pick308 / fire308 / end308，保留第一人稱、教學及特殊骰原流程。protection 可選填來源陣列，absorb308 記錄額外減傷。遠端與本機沿用原骰值與結算。回歸 tests/cover-ray.cjs、tests/duel-v308.cjs。
