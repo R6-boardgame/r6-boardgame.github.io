@@ -15298,18 +15298,18 @@ function paper308(u){
   canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
   ctx.drawImage(im,0,0,im.width,im.height,0,0,w,h);
   const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
-  const height=mark310?Math.min(1.44,1.48*h/w):Math.min(1.35,1.34*h/w),width=height*w/h;
-  const piece=new T.Group(),face=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,alphaTest:.5,side:T.DoubleSide,toneMapped:false}));
-  face.position.set(0,height/2,paperHalfDepth309);face.castShadow=true;piece.add(face);
-  const back=face.clone();back.position.z=-paperHalfDepth309;piece.add(back);
+  let height=mark310?Math.min(1.44,1.48*h/w):Math.min(1.35,1.34*h/w),width=height*w/h;
   const n=560,m=Math.round(w*n/h),mask=document.createElement('canvas');mask.width=m;mask.height=n;
   const mc=mask.getContext('2d');mc.drawImage(canvas,0,0,m,n);
   const a=mc.getImageData(0,0,m,n).data,inside=(x,y)=>x>=0&&y>=0&&x<m&&y<n&&a[4*(y*m+x)+3]>127;
-  // v311: center the feet (bottom 8% of the silhouette) over the base.
-  let foot311=.5;if(mark310){let top=n,low=-1;for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(y<top)top=y;low=y;}
-   let sum=0,cnt=0;for(let y=Math.floor(low-(low-top)*.08);y<=low;y++)for(let x=0;x<m;x++)if(inside(x,y)){sum+=x;cnt++;}
-   if(cnt)foot311=sum/cnt/m;}
-  const shift311=(.5-foot311)*width;face.position.x=back.position.x=shift311;
+  // v311: center the stance (bottom 10% of the silhouette) over the base; v312 shrinks very wide stances toward the base width.
+  let foot311=.5,fit312=1;if(mark310){let top=n,low=-1;for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(y<top)top=y;low=y;}
+   let l=m,r=-1;for(let y=Math.floor(low-(low-top)*.1);y<=low;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(x<l)l=x;if(x>r)r=x;}
+   if(r>=l){foot311=(l+r+1)/2/m;fit312=Math.min(1,Math.max(.88,.76/((r+1-l)/m*width)));}}
+  height*=fit312;width*=fit312;const shift311=(.5-foot311)*width;
+  const piece=new T.Group(),face=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,alphaTest:.5,side:T.DoubleSide,toneMapped:false}));
+  face.position.set(shift311,height/2,paperHalfDepth309);face.castShadow=true;piece.add(face);
+  const back=face.clone();back.position.z=-paperHalfDepth309;piece.add(back);
   const points=[],uv=[],idx=[];
   function edge(x,y,X,Y){
    const j=points.length/3,s=(x+y)/24,d=(X+Y)/24;
@@ -15512,7 +15512,8 @@ Object.assign(I18X,{'實際扣血':['HP lost',''],'命中判定':['Scoring',''],
 I18X['紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']=['Thinner cardboard edges and a single row for the mobile round and phase indicators.','紙の縁を薄くし、スマホのラウンドとフェーズを一列に固定。'];
 I18X['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。']=['New board standees for 58 operators and 16 custom characters.',''];
 I18X['紙牌棋子的雙腳對準底座中心，不再歪向一邊。']=['Standee feet now sit centered on their bases.',''];
-NEWS.unshift({d:'2026-12-14',v:'v311',i:['紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+I18X['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。']=['Wide-stance standees now center between both feet and shrink slightly to fit their bases.',''];
+NEWS.unshift({d:'2026-12-14',v:'v312',i:['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
