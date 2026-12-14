@@ -1,3 +1,5 @@
+- v315：pve257.js iconFace 讓選角格與小隊槽只顯示 opIcon（.pvFace.icon315，CSS 用 !important 蓋過 desk311 角落小圖）。陣亡：dead315 記 deadT 並建 grave315（disc315 / token315：深色圓底、陣營色外環、opIcon），fade315 等身體倒平（或 4 秒保底）後 1.6 秒淡出，先複製材質避免共用紙牌材質一起變透明，alphaTest 隨淡出降低；淡完隱藏 grp 子物件只留圖示。復活會還原。figAlpha 略過 userData.keepA。BASEICON315：?baseicon=1 或 localStorage r6bg.baseicon=1 時，chip315 在底座朝鏡頭側放小圖示。tests/fallen315.cjs。
+
 - v314：使用者回報選擇頁卡、地圖頁特別卡。tick3D 在 #wiz.pv257 顯示時不繪製（簡報不透明，背景棋盤看不到）。pvDrawMap257 以 pvMapShots314 依地圖、牆高、面板與畫布尺寸快取截圖，再次選同一張地圖直接貼圖；首次繪製延後 140ms 並只畫最後點選的地圖。pve257.js/css 改 ?v=314。tests/setup314.cjs。
 
 - v313：沿用 v312 的紙牌置中。pve257.js、pve257.css、desk311.css 整合桌機及手機直式七步單人對戰簡報，choiceFx311、selectClock311、裝備箱、選角篩選及確認頁。保留教學與組隊原流程。renderOpsBar 與電腦小隊欄顯示已辨識敵方血量。沿用開發期 311 識別字，預設啟用，?desk=0 回舊版，?phone=0 僅停用手機簡報。回歸測試 tests/{brief,choices,phone,pick,preview}311.cjs。

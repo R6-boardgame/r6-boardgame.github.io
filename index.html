@@ -3623,7 +3623,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=314">
+<link rel="stylesheet" href="pve257.css?v=315">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -11212,10 +11212,53 @@ function unit3D(u){
   f.bc=document.createElement('canvas');f.bc.width=128;f.bc.height=148;f.btex=canvasTex(f.bc);f.btex.wrapS=f.btex.wrapT=THREE.ClampToEdgeWrapping;
   f.badge=new THREE.Sprite(new THREE.SpriteMaterial({map:f.btex,depthTest:false,transparent:true}));f.badge.scale.set(.78,.9,1);f.badge.position.y=1.75;f.badge.renderOrder=12;f.grp.add(f.badge);
   f.target=new THREE.Vector3();f.face=u.side==='A'?Math.PI:0;f.placed=false;
-  R3.unitG.add(f.grp);R3.figs[u.id]=f;mount308(f,u);return f;
+  R3.unitG.add(f.grp);R3.figs[u.id]=f;mount308(f,u);
+  if(BASEICON315&&!u.proj){f.chip315=disc315(u,.13);f.grp.add(f.chip315);}
+  return f;
 }
 // a Prisma hologram is Alibi's own figure: faded for her side, solid for the attackers who see it; when it breaks it flickers out in place and never falls
-function figAlpha(f,a){if(f._a===a)return;f._a=a;f.grp.traverse(o=>{if(!o.material||o===f.badge)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m._o0==null)m._o0=m.opacity;m.transparent=a<1||m._o0<1;m.opacity=m._o0*a;m.depthWrite=m._dw0!==false;m.needsUpdate=true;}});}
+// v315: operator icon tokens. A fallen operator falls, fades out and leaves only its icon on the floor.
+// ?baseicon=1 (or localStorage r6bg.baseicon=1) also shows a small icon on each live figure's base.
+const BASEICON315=(()=>{try{return new URLSearchParams(location.search).get('baseicon')==='1'||localStorage.getItem('r6bg.baseicon')==='1';}catch(e){return false;}})();
+function token315(u){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),team=u.side==='A'?'#ef7f3e':'#4aa8e2';
+  const base=()=>{g.clearRect(0,0,256,256);g.fillStyle='#0d1319';g.beginPath();g.arc(128,128,122,0,7);g.fill();g.lineWidth=14;g.strokeStyle=team;g.beginPath();g.arc(128,128,113,0,7);g.stroke();};
+  base();const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
+  const im=new Image();im.onload=()=>{base();g.drawImage(im,50,50,156,156);tex.needsUpdate=true;};im.src=opIcon(u.op);
+  return tex;
+}
+function disc315(u,r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:token315(u),transparent:true,depthWrite:false,toneMapped:false}));
+  m.rotation.x=-Math.PI/2;m.renderOrder=2;m.userData.keepA=true;m.userData.unit=u.id;return m;}
+function dead315(f,u){
+  if(!u.alive){
+    if(!f.deadT)f.deadT=performance.now();
+    if(!f.grave315){f.grave315=disc315(u,.34);f.grave315.position.y=.016;f.grave315.material.opacity=0;f.grp.add(f.grave315);}
+  }else if(f.deadT){
+    f.deadT=f.fellT=0;if(f.grave315)f.grave315.visible=false;(f.hid315||[]).forEach(c=>c.visible=true);f.hid315=null;
+    f.grp.traverse(o=>{const m=o.material;if(m&&m._at315!=null)m.alphaTest=m._at315;});figAlpha(f,1);
+  }
+}
+function fade315(f){
+  if(!f.deadT||f.vanish)return;
+  // Fade only after the fall has played out, however slow the frame rate is.
+  if(!f.fellT){if(Math.abs(f.body.rotation.x+Math.PI/2)>.12&&performance.now()-f.deadT<4000)return;f.fellT=performance.now();}
+  const age=(performance.now()-f.fellT)/1000,a=Math.max(0,Math.min(1,1-(age-.45)/1.6));
+  if(a<1&&!f.own315){f.own315=true;
+    f.grp.traverse(o=>{if(!o.material||o===f.badge||o.userData.keepA)return;
+      const own=m=>{const c=m.clone();c._dw0=m.depthWrite;c._o0=m._o0!=null?m._o0:m.opacity;c._at315=m.alphaTest;return c;};
+      o.material=Array.isArray(o.material)?o.material.map(own):own(o.material);});
+    f._a=null;}
+  if(f.own315)f.grp.traverse(o=>{const m=o.material;if(m&&m._at315)m.alphaTest=Math.max(.02,m._at315*a);});
+  figAlpha(f,Math.round(a*40)/40);
+  if(f.grave315){f.grave315.visible=true;f.grave315.material.opacity=.92*(1-a);}
+  if(a<=0&&!f.hid315){f.hid315=f.grp.children.filter(c=>c.visible&&c!==f.grave315&&c!==f.badge);f.hid315.forEach(c=>c.visible=false);}
+}
+function chip315(f){
+  const ch=f.chip315;if(!ch)return;ch.visible=!f.dead;if(!ch.visible)return;
+  const d=R3.camera.position.clone().sub(f.grp.position);d.y=0;if(d.lengthSq()<1e-6)return;d.normalize();
+  ch.position.set(d.x*.2,.068,d.z*.2);ch.rotation.set(-Math.PI/2,Math.atan2(d.x,d.z),0,'YXZ');
+}
+function figAlpha(f,a){if(f._a===a)return;f._a=a;f.grp.traverse(o=>{if(!o.material||o===f.badge||o.userData.keepA)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m._o0==null)m._o0=m.opacity;m.transparent=a<1||m._o0<1;m.opacity=m._o0*a;m.depthWrite=m._dw0!==false;m.needsUpdate=true;}});}
 function prisma3D(g){let f=R3.figs[g.pid];
   if(!g.alive){if(f&&!f.vanish){if(f.grp.visible)prismaVanish(f,g.pid);else{R3.unitG.remove(f.grp);delete R3.figs[g.pid];}}return;}
   const p=projU(g),mine=G.player==='D'||G.over,show=mine||projSeen(g,G.player);
@@ -11859,7 +11902,7 @@ function tick3D(){
     if(duel308?.f===f&&duel308.angle!=null){f.face=duel308.angle;if(f.paper)f.paper.rotation.z=duel308.pitch||0;}
     let d=f.face-f.body.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.body.rotation.y+=d*.25;
     const lying=f.dead?-Math.PI/2:0;f.body.rotation.x+=(lying-f.body.rotation.x)*.15;f.body.position.y+=((f.dead?.1:f.vault?.42:0)-f.body.position.y)*.25;f.body.rotation.z+=((f.vault?.6:0)-f.body.rotation.z)*.25;
-    f.badge.visible=!f.dead&&!R3.cine;f.ring.visible=!f.dead;
+    f.badge.visible=!f.dead&&!R3.cine;f.ring.visible=!f.dead;fade315(f);chip315(f);
     if(f.sel.visible)f.sel.material.opacity=.6+.4*Math.sin(t*5);}
   R3.dynG.children.forEach(o=>{if(o.userData.spawnGlow){o.userData.spawnGlow.opacity=(o.userData.hot?.42:.22)+.2*Math.sin(t*4);o.children.forEach(c=>{if(c.userData.bob)c.position.y=c.userData.bob+.12*Math.sin(t*3);});}
     if(o.userData.pop245)o.scale.y=.05+Math.sin(Math.min(1,Math.max(0,(Date.now()-o.userData.pop245)/180))*Math.PI/2)*.95;
@@ -11965,7 +12008,7 @@ function update3D(){
     f.grp.visible=show&&!(R3.cardHide&&R3.cardHide.has(u.id))&&R3.cineSelf!==u.id;
     f.target.set(cwx(u.x,u.y),u.alive?standY(u.x,u.y):0,cwz(u.x,u.y));if(u.nudge){f.target.x+=u.nudge[0];f.target.z+=u.nudge[1];}
     if(u.fd&&(u.fd[0]||u.fd[1]))f.face=Math.atan2(u.fd[0],u.fd[1]);else if(f.last&&(f.last[0]!==u.x||f.last[1]!==u.y))f.face=Math.atan2(u.x-f.last[0],u.y-f.last[1]);
-    f.last=[u.x,u.y];f.dead=!u.alive;f.vault=u.alive&&vaultAt(u.x,u.y);
+    f.last=[u.x,u.y];f.dead=!u.alive;f.vault=u.alive&&vaultAt(u.x,u.y);dead315(f,u);
     f.sel.visible=u===G.sel&&u.alive;f.spot.visible=u.side!==G.player&&u.spotted>0&&u.alive&&!G.over;
     f.grp.traverse(o=>{o.userData.cell=[u.x,u.y];});
     badgeDraw(f,u);
@@ -15564,7 +15607,9 @@ I18X['紙牌棋子的雙腳對準底座中心，不再歪向一邊。']=['Stande
 I18X['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。']=['Wide-stance standees now center between both feet and shrink slightly to fit their bases.',''];
 Object.assign(I18X,{'手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。':['The solo briefing now includes interactive side and mission selection, a gear case and a stopwatch on mobile and desktop.',''],'選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。':['Search operators by name, skill or role, or show unlocked operators only.',''],'電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。':['The desktop squad panel now keeps identified enemies’ health visible when they leave sight.','']});
 I18X['對戰電腦的選擇頁更順暢，切換地圖不再卡頓。']=['Smoother solo setup pages and instant map switching.',''];
-NEWS.unshift({d:'2026-12-14',v:'v314',i:['對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+I18X['選角按鈕改用幹員圖示。']=['Operator pick buttons now use operator icons.',''];
+I18X['陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。']=['Fallen operators fall, fade out and leave only their icon on the floor.',''];
+NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
@@ -15661,5 +15706,5 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
 </script>
-<script src="pve257.js?v=314"></script>
+<script src="pve257.js?v=315"></script>
 </body></html>
