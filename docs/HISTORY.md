@@ -1,3 +1,5 @@
+- v314：使用者回報選擇頁卡、地圖頁特別卡。tick3D 在 #wiz.pv257 顯示時不繪製（簡報不透明，背景棋盤看不到）。pvDrawMap257 以 pvMapShots314 依地圖、牆高、面板與畫布尺寸快取截圖，再次選同一張地圖直接貼圖；首次繪製延後 140ms 並只畫最後點選的地圖。pve257.js/css 改 ?v=314。tests/setup314.cjs。
+
 - v313：沿用 v312 的紙牌置中。pve257.js、pve257.css、desk311.css 整合桌機及手機直式七步單人對戰簡報，choiceFx311、selectClock311、裝備箱、選角篩選及確認頁。保留教學與組隊原流程。renderOpsBar 與電腦小隊欄顯示已辨識敵方血量。沿用開發期 311 識別字，預設啟用，?desk=0 回舊版，?phone=0 僅停用手機簡報。回歸測試 tests/{brief,choices,phone,pick,preview}311.cjs。
 
 - v312：paper308 腳位改取透明輪廓最底 10% 的最左與最右像素中點（不受盾牌、後腳面積影響）。fit312 = clamp(.76 ÷ 腳距世界寬, .88, 1)，縮放紙板寬高後再建正反面與紙邊，tip 與 height308 同步；mount308 不變。

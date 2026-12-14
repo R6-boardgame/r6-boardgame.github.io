@@ -40,10 +40,18 @@ function pvPlan257(m){
   return `<svg class="pvPlan" viewBox="${x-.6} ${y-.6} ${w+1.2} ${h+1.2}" role="img" aria-label="${esc(m.name)}格局圖" fill="none" stroke-linecap="round">${Object.entries(paths).map(([k,L])=>`<path class="${k}" d="${L.join(' ')}"/>`).join('')}</svg>`;
 }
 
+// v314: each map is rendered once per panel size; later visits paint the cached frame at once.
+const pvMapShots314=new Map();
+let pvMapWait314=0;
 function pvDrawMap257(el,mk){
   const canvas=el.querySelector('.pvMap3');
   if(!canvas||!R3)return;
-  requestAnimationFrame(()=>{
+  const key=mk+'|'+R3.wall+'|'+canvas.clientWidth+'x'+canvas.clientHeight+'|'+R3.renderer.domElement.width;
+  const paint=shot=>{canvas.width=shot.width;canvas.height=shot.height;canvas.getContext('2d').drawImage(shot,0,0);canvas.classList.add('ready');};
+  if(pvMapShots314.has(key))return paint(pvMapShots314.get(key));
+  clearTimeout(pvMapWait314);
+  // Let the tap and photo show first; quick taps through the list only build the last map.
+  pvMapWait314=setTimeout(()=>requestAnimationFrame(()=>{
     if(!canvas.isConnected||el.hidden||SCREEN!=='setup'||G||cfg.map!==mk)return;
     const {renderer,scene}=R3,m=MAPS[mk],world=renderer.domElement,targets=R3.tgtIM;
     const previous=G;
@@ -76,13 +84,13 @@ function pvDrawMap257(el,mk){
         cam.projectionMatrix.elements[9]+=(b+t)/2*cam.zoom+visibleY*.05;
         cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
         renderer.render(scene,cam);
-        canvas.width=Math.min(world.width,1600);canvas.height=Math.round(canvas.width/aspect);
-        canvas.getContext('2d').drawImage(world,0,0,canvas.width,canvas.height);
-        canvas.classList.add('ready');
+        const shot=document.createElement('canvas');shot.width=Math.min(world.width,1600);shot.height=Math.round(shot.width/aspect);
+        shot.getContext('2d').drawImage(world,0,0,shot.width,shot.height);
+        pvMapShots314.set(key,shot);paint(shot);
       }finally{targets.visible=old;}
     }catch(e){/* map photo and exact floor plan remain visible without WebGL */}
     finally{G=previous;}
-  });
+  }),140);
 }
 
 const pvCanAdd257=(k,picks)=>owned(k)&&picks.length<5&&!picks.some(p=>mfBase(p)===mfBase(k));

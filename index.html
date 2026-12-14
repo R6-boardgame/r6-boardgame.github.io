@@ -3623,7 +3623,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=313">
+<link rel="stylesheet" href="pve257.css?v=314">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -11868,7 +11868,8 @@ function tick3D(){
   if(R3.fx2&&R3.fx2.length)R3.fx2=R3.fx2.filter(f=>{let ok=false;try{ok=f(dt);}catch(e){}return ok;});
   for(let i=R3.tracers.length-1;i>=0;i--){const tr=R3.tracers[i];tr.life-=dt;tr.obj.children.forEach(c=>{c.material.opacity=Math.max(0,tr.life/.5);});if(tr.life<=0){R3.fxG.remove(tr.obj);R3.tracers.splice(i,1);}}
   if(R3.hoverCell&&G){const [x,y]=R3.hoverCell;const c=cell(x,y);const h=c&&isWallC(c)?WALLH[R3.wall]+.06:.06;R3.hover.scale.set(.98,h/.06,.98);R3.hover.position.set(cwx(x,y),h/2,cwz(x,y));R3.hover.visible=true;}else R3.hover.visible=false;
-  if(document.body.dataset.scr==='title'&&!R3.intro){const tt=$('#title');if(tt&&!tt.hidden)return;}// v164: the menus cover the 3D view completely, so skip drawing it
+  if(document.body.dataset.scr==='title'&&!R3.intro){const tt=$('#title');if(tt&&!tt.hidden)return;}
+  if(document.body.dataset.scr==='setup'&&!R3.intro){const wz=$('#wiz');if(wz&&!wz.hidden&&wz.classList.contains('pv257'))return;}// v314: the solo briefing is opaque, so skip drawing the board behind it// v164: the menus cover the 3D view completely, so skip drawing it
   if(R3.comp&&R3.hq)R3.comp.render();else R3.renderer.render(R3.scene,R3.camera);
 }
 // ---------- v118: map effects shared by both players (online they ride in the game state as G.fxq) ----------
@@ -15562,7 +15563,8 @@ I18X['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂
 I18X['紙牌棋子的雙腳對準底座中心，不再歪向一邊。']=['Standee feet now sit centered on their bases.',''];
 I18X['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。']=['Wide-stance standees now center between both feet and shrink slightly to fit their bases.',''];
 Object.assign(I18X,{'手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。':['The solo briefing now includes interactive side and mission selection, a gear case and a stopwatch on mobile and desktop.',''],'選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。':['Search operators by name, skill or role, or show unlocked operators only.',''],'電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。':['The desktop squad panel now keeps identified enemies’ health visible when they leave sight.','']});
-NEWS.unshift({d:'2026-12-14',v:'v313',i:['手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+I18X['對戰電腦的選擇頁更順暢，切換地圖不再卡頓。']=['Smoother solo setup pages and instant map switching.',''];
+NEWS.unshift({d:'2026-12-14',v:'v314',i:['對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
@@ -15659,5 +15661,5 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
 </script>
-<script src="pve257.js?v=313"></script>
+<script src="pve257.js?v=314"></script>
 </body></html>
