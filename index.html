@@ -7512,7 +7512,7 @@ async function shootUnit(sh,t,ow,moving=false){
   if(duel){
     const loss=Math.max(0,duel.hp-t.hp);
     stats308(duel,sum,loss);duel.status.textContent=tt(!t.alive?'陣亡':loss?'命中':sum?'擋下':'未命中');
-    if(loss){const pop=document.createElement('b');pop.className='loss308';pop.textContent='−'+loss;duel.el.append(pop);}
+    if(loss){const pop=document.createElement('b');pop.className='loss308';pop.style.left=Math.max(4,duel.hitX-45)+'px';pop.style.top=Math.max(88,duel.hitY-30)+'px';pop.textContent='−'+loss;duel.el.append(pop);}
   }
   if(rl&&!t.alive)rl.k=1;if(G.bot&&!t.proj)botNote(sh,t,tw,hits);
   {const dr=lineCells(sh.x,sh.y,t.x,t.y).filter(([x,y])=>{const c=cell(x,y);return c&&c.t==='bar'&&(c.kind==='door'||c.kind==='window');}),dw=dr.some(([x,y])=>cell(x,y).kind==='window'),dd=dr.some(([x,y])=>cell(x,y).kind!=='window');
@@ -15409,10 +15409,9 @@ async function begin308(sh,t,info){
  if(f.paper){const dy=d.end.y-S.y-.065;d.pitch=Math.max(-.32,Math.min(.32,Math.atan2(dy,L)-Math.asin(Math.min(1,f.tip308.y/Math.hypot(L,dy)))));}
  const fr=$('#frame').getBoundingClientRect(),r=el.getBoundingClientRect(),top=Math.max(86,fr.top,$('#opsBar')?.getBoundingClientRect().bottom||0),w=r.width,h=Math.max(160,el.querySelector('.tray308').getBoundingClientRect().top-top);
  const wide=w>h;
- // Slide the camera sideways when looking down the target's paper edge.
- const edgeOn=Math.abs(Math.sin(g.face-d.angle-Math.atan2(.62,L+1)))<.18;
- const side=edgeOn?Math.min(1.5,.65+.14*L):wide?.64:.62;
- const back=wide?.67:Math.max(1.1,side*1.32);
+ // Label edge-on targets without moving the defender or pulling the camera away.
+ const edge=Math.atan(Math.tan(g.face-d.angle));
+ const side=wide?.64:.62,back=wide?.67:1.1;
  const P=S.clone().addScaledVector(D,-back).addScaledVector(right,side);P.y+=(f.height308||1.44)+.39+(back-1)*.24;
  const yaw=Math.atan2(side,back)*.52+Math.atan2(side,L+back)*.48;
  const look=P.clone().addScaledVector(D,1.6).addScaledVector(right,-Math.tan(yaw)*1.6);look.y-=wide?.68:.51;
@@ -15427,6 +15426,15 @@ async function begin308(sh,t,info){
   if(a===1)break;await sleep(16);
  }
  cam.updateMatrixWorld();
+ const projected=d.end.clone().project(cam);
+ d.hitX=fr.left-r.left+(projected.x+1)*fr.width/2;d.hitY=fr.top+(1-projected.y)*fr.height/2;
+ if(Math.abs(edge-Math.atan2(side,L+back))<.22){
+  const badge=document.createElement('b');badge.style.cssText='position:absolute;padding:3px 7px;border-bottom:2px solid #9cdcff;background:#05101ed9;font-size:12px';
+  badge.style.left=Math.min(w-84,Math.max(0,d.hitX-30))+'px';badge.style.top=Math.max(top,d.hitY-54)+'px';
+  badge.textContent=OPS[t.op].name;el.append(badge);
+  const marker=document.createElement('div');marker.style.cssText='position:absolute;width:24px;height:46px;outline:1px solid #9cdbff99;background:#86c6ff14;box-shadow:0 0 14px #6cbdff66;transform:translate(-50%,-50%)';
+  marker.style.left=d.hitX+'px';marker.style.top=d.hitY+'px';el.append(marker);
+ }
  const pin=sources.find(s=>s.x!=null);
  if(pin){
   const q=new THREE.Vector3(cwx(pin.x,pin.y),.64,cwz(pin.x,pin.y)).project(cam);
