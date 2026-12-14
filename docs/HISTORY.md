@@ -1,3 +1,5 @@
+- v308：unit3D 使用 mount308，依透明輪廓建立雙面紙牌與纖維紙芯，img/paper/ 兩張原圖供 Capitão 和 Kapkan 使用，其餘以既有 opAim/opArt 立繪呈現。shootUnit 預設肩後模式走 begin308 / roll308 / pick308 / fire308 / end308，保留第一人稱、教學及特殊骰原流程。protection 可選填來源陣列，absorb308 記錄額外減傷。遠端與本機沿用原骰值與結算。回歸 tests/cover-ray.cjs、tests/duel-v308.cjs。
+
 - v307：依使用者在 v306 截圖的紅線與兩個叉叉修正俱樂部會所外牆。原 D21:D23 直牆改為內凹 perimeter：D21/E21/F21 + F22 + D23/E23/F23 共七格連續軟牆，D22/E22 為與 C22 屋外相通的凹口（`~`，非室內地板）。保留既有 P14 開口、其他地圖 rows、家具與領事館柱子移除。原本的門窗/軟牆破壞沿用；可從屋外走入凹口，炸開 F22 後可進屋。取代 v306 僅保留直牆的測試，使用 `tests/map-recess-v307.cjs` 以實際 parseMap/reach/destroyCell 驗證。
 
 - v306：使用者澄清要通行與可炸開，不要封實。移除 `wallJoins305/drawWallJoins305` 及 3D/微縮模式補塊處理。直接修正 clubhouse `rows`：D21:D23（x3,y20:22）由承重牆改為一面連續軟牆，沿原外牆與 D24 窗戶對齊；E21:F23（x4:5,y20:22）清為室內地板，形成可站可走的內側通道。P14（x15,y13）由軟牆改地板，Q14→P14→P15 走正交路線通過原斜角卡口，不放寬全域穿角規則。其他地圖 rows、所有家具維持 v305（領事館堵門柱子已移除）。使用原本軟牆破壞/補強/視線規則，無假牆或單純繪圖補丁。取代已不適用的 v305 離線測試為 `tests/map-passages-v306.cjs`，檢查實際 reach、破牆後通行及內外牆位置。
