@@ -11213,21 +11213,22 @@ function unit3D(u){
   f.badge=new THREE.Sprite(new THREE.SpriteMaterial({map:f.btex,depthTest:false,transparent:true}));f.badge.scale.set(.78,.9,1);f.badge.position.y=1.75;f.badge.renderOrder=12;f.grp.add(f.badge);
   f.target=new THREE.Vector3();f.face=u.side==='A'?Math.PI:0;f.placed=false;
   R3.unitG.add(f.grp);R3.figs[u.id]=f;mount308(f,u);
-  if(BASEICON315&&!u.proj){f.chip315=disc315(u,.352);f.grp.add(f.chip315);}
+  if(BASEICON315&&!u.proj){f.chip315=disc315(u,.355,true);f.grp.add(f.chip315);}
   return f;
 }
 // a Prisma hologram is Alibi's own figure: faded for her side, solid for the attackers who see it; when it breaks it flickers out in place and never falls
 // v315: operator icon tokens. A fallen operator falls, fades out and leaves only its icon on the floor.
 // ?baseicon=1 (or localStorage r6bg.baseicon=1) also covers each live figure's base top with its icon (v316: full base size).
 const BASEICON315=(()=>{try{return new URLSearchParams(location.search).get('baseicon')==='1'||localStorage.getItem('r6bg.baseicon')==='1';}catch(e){return false;}})();
-function token315(u){
+function token315(u,full){
   const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),team=u.side==='A'?'#ef7f3e':'#4aa8e2';
   const base=()=>{g.clearRect(0,0,256,256);g.fillStyle='#0d1319';g.beginPath();g.arc(128,128,122,0,7);g.fill();g.lineWidth=14;g.strokeStyle=team;g.beginPath();g.arc(128,128,113,0,7);g.stroke();};
   base();const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;
-  const im=new Image();im.onload=()=>{base();g.drawImage(im,50,50,156,156);tex.needsUpdate=true;};im.src=opIcon(u.op);
+  // full (v317 base icon): the icon art fills the whole disc, clipped to the circle, with only a thin team rim.
+  const im=new Image();im.onload=()=>{if(full){g.clearRect(0,0,256,256);g.save();g.beginPath();g.arc(128,128,124,0,7);g.clip();g.fillStyle='#0d1319';g.fillRect(0,0,256,256);const t=document.createElement('canvas');t.width=t.height=256;const tg=t.getContext('2d');tg.drawImage(im,0,0,256,256);const px=tg.getImageData(0,0,256,256).data;let l=256,r=-1,top=256,bot=-1;for(let y=0;y<256;y++)for(let x=0;x<256;x++)if(px[4*(y*256+x)+3]>16){if(x<l)l=x;if(x>r)r=x;if(y<top)top=y;if(y>bot)bot=y;}if(r<l){l=top=0;r=bot=255;}const bw=r-l+1,bh=bot-top+1,k=240/Math.max(bw,bh);g.drawImage(t,l,top,bw,bh,128-bw*k/2,128-bh*k/2,bw*k,bh*k);g.restore();g.lineWidth=6;g.strokeStyle=team;g.beginPath();g.arc(128,128,124,0,7);g.stroke();}else{base();g.drawImage(im,50,50,156,156);}tex.needsUpdate=true;};im.src=opIcon(u.op);
   return tex;
 }
-function disc315(u,r){const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:token315(u),transparent:true,depthWrite:false,toneMapped:false}));
+function disc315(u,r,full){const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),new THREE.MeshBasicMaterial({map:token315(u,full),transparent:true,depthWrite:false,toneMapped:false}));
   m.rotation.x=-Math.PI/2;m.renderOrder=2;m.userData.keepA=true;m.userData.unit=u.id;return m;}
 function dead315(f,u){
   if(!u.alive){

@@ -1,3 +1,5 @@
+- v317：使用者說底座 icon 沒蓋滿。token315(u,full) 以 opIcon 透明範圍裁切後長邊放到 240/256、裁成圓形，只留 6px 陣營色細邊；chip315 半徑 .355。地上陣亡 icon 不變。
+
 - v316：使用者要求底座 icon 跟底座一樣大。chip315 半徑 .13 → .352（底座頂面 .355），置中於 y=.064，仍朝鏡頭轉正；仍由 BASEICON315 控制，預設關。
 
 - v315：pve257.js iconFace 讓選角格與小隊槽只顯示 opIcon（.pvFace.icon315，CSS 用 !important 蓋過 desk311 角落小圖）。陣亡：dead315 記 deadT 並建 grave315（disc315 / token315：深色圓底、陣營色外環、opIcon），fade315 等身體倒平（或 4 秒保底）後 1.6 秒淡出，先複製材質避免共用紙牌材質一起變透明，alphaTest 隨淡出降低；淡完隱藏 grp 子物件只留圖示。復活會還原。figAlpha 略過 userData.keepA。BASEICON315：?baseicon=1 或 localStorage r6bg.baseicon=1 時，chip315 在底座朝鏡頭側放小圖示。tests/fallen315.cjs。
