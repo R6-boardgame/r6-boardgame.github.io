@@ -1,3 +1,5 @@
+- v311：paper308 對 v310 紙牌取透明輪廓最底 8% 的平均 x 為腳位，正反面、紙邊與 tip 一起平移 shift311，讓雙腳對準底座中心。以 tests/paper-v310.cjs 截圖確認。
+
 - v310：unit3D → mount308 → paper308 依 printKey310 選用 img/paper/v310 的 58 名幹員與 16 張自訂 WebP（含 Ela、Dokkaebi、Hibana 等八張 fix_v3）。去除圖中底座，沿用棋盤陣營底座。職業關用 LVART，一般培養用 unitCopSlot，未收錄沿用 opAim/opArt。投影載入後重套透明度。tests/paper-v310.cjs。
 
 - v309：paperHalfDepth309 控制紙板正反面、側邊與射線起點。手機 #tracker 禁止折行並讓階段箭頭彈性縮放，tests/duel-v308.cjs 驗證特寫前後的頂列與紙厚。

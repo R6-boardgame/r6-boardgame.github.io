@@ -15305,6 +15305,11 @@ function paper308(u){
   const n=560,m=Math.round(w*n/h),mask=document.createElement('canvas');mask.width=m;mask.height=n;
   const mc=mask.getContext('2d');mc.drawImage(canvas,0,0,m,n);
   const a=mc.getImageData(0,0,m,n).data,inside=(x,y)=>x>=0&&y>=0&&x<m&&y<n&&a[4*(y*m+x)+3]>127;
+  // v311: center the feet (bottom 8% of the silhouette) over the base.
+  let foot311=.5;if(mark310){let top=n,low=-1;for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(y<top)top=y;low=y;}
+   let sum=0,cnt=0;for(let y=Math.floor(low-(low-top)*.08);y<=low;y++)for(let x=0;x<m;x++)if(inside(x,y)){sum+=x;cnt++;}
+   if(cnt)foot311=sum/cnt/m;}
+  const shift311=(.5-foot311)*width;face.position.x=back.position.x=shift311;
   const points=[],uv=[],idx=[];
   function edge(x,y,X,Y){
    const j=points.length/3,s=(x+y)/24,d=(X+Y)/24;
@@ -15323,9 +15328,9 @@ function paper308(u){
   for(let i=0;i<1700;i++){pen.fillStyle=i%2?'#633e253f':'#ffe5b94a';pen.fillRect(Math.random()*128,Math.random()*64,1+Math.random()*9,1);}
   for(let y of [0,20,42,61]){pen.fillStyle=y===0||y===61?'#f9e8ca':'#866340';pen.fillRect(0,y,128,3);}
   const grain=new T.CanvasTexture(pulp);grain.wrapS=T.RepeatWrapping;grain.encoding=T.sRGBEncoding;
-  piece.add(new T.Mesh(geo,new T.MeshStandardMaterial({map:grain,side:T.DoubleSide,roughness:1,emissive:0x362413})));
+  const rim=new T.Mesh(geo,new T.MeshStandardMaterial({map:grain,side:T.DoubleSide,roughness:1,emissive:0x362413}));rim.position.x=shift311;piece.add(rim);
   const mark=mark310||AIMM[k]||[.9,.3];
-  return {piece,tip:new T.Vector3(width*(mark[0]-.5),height*(1-mark[1]),paperHalfDepth309),height};
+  return {piece,tip:new T.Vector3(width*(mark[0]-.5)+shift311,height*(1-mark[1]),paperHalfDepth309),height};
  })().catch(e=>{console.warn('Card art',op,e);papers308.delete(url);return null}));
  return papers308.get(url);
 }
@@ -15506,7 +15511,8 @@ async function fire308(d,hits){
 Object.assign(I18X,{'實際扣血':['HP lost',''],'命中判定':['Scoring',''],'擲骰中':['Rolling',''],'保留最高骰':['Keep highest',''],'點一顆骰子重擲':['Tap a die to reroll',''],'弧形櫃檯':['Curved desk',''],'射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。':['New cardboard duels with gray locked dice and glowing reroll selections.','']});
 I18X['紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']=['Thinner cardboard edges and a single row for the mobile round and phase indicators.','紙の縁を薄くし、スマホのラウンドとフェーズを一列に固定。'];
 I18X['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。']=['New board standees for 58 operators and 16 custom characters.',''];
-NEWS.unshift({d:'2026-12-14',v:'v310',i:['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+I18X['紙牌棋子的雙腳對準底座中心，不再歪向一邊。']=['Standee feet now sit centered on their bases.',''];
+NEWS.unshift({d:'2026-12-14',v:'v311',i:['紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
