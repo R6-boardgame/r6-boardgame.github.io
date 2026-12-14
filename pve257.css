@@ -2,7 +2,7 @@
 #wiz .wzTimingFlash{position:absolute;inset:0;z-index:200;pointer-events:none;background:#ffe7b4;animation:wzTimingFlash .26s ease-out both}
 @keyframes wzTimingFlash{from{opacity:.42}to{opacity:0}}
 /* Desktop PvE visual system. */
-@media(min-width:1000px) and (min-height:620px){
+@media(min-width:1000px) and (min-height:620px),(max-width:760px){
   #wiz.pv257{
     --pv-gold:#f1c978;--pv-ink:#f4efe5;--pv-muted:#c8c7c3;--pv-edge:#b4aea264;
     --pv-metal:url(img/ui/cultivation-v252/graphite.jpg);--pv-brass:url(img/ui/cultivation-v252/gold.jpg);
@@ -20,7 +20,7 @@
   #wiz.pv257 .pvBack{display:flex;align-items:center;gap:clamp(6px,.8vw,16px);height:62%;padding:0 clamp(13px,1.5vw,30px) 0 0;border:0;border-right:1px solid #a3a29a80;background:none;font-weight:700;font-size:clamp(17px,calc(var(--pv-u)*1.8),32px);text-align:left;position:relative;z-index:1}
   #wiz.pv257 .pvBack:hover{color:var(--pv-gold)}
   #wiz.pv257 .pvBack svg{width:1.2em;height:1.2em}
-  #wiz.pv257 kbd,#menuBack250 kbd{font:600 .65em var(--mono);border:1px solid currentColor;border-radius:4px;padding:.25em .5em;line-height:1;white-space:nowrap}
+  #wiz.pv257 kbd{font:600 .65em var(--mono);border:1px solid currentColor;border-radius:4px;padding:.25em .5em;line-height:1;white-space:nowrap}
   #wiz.pv257 .pvUtility{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(125deg,#292c2e,#12171b);border:1px solid var(--pv-edge);padding:5px 13px;font-size:clamp(12px,calc(var(--pv-u)*1.16),20px);font-weight:600;text-align:center}
   #wiz.pv257 .pvUtility:hover:not(:disabled),#wiz.pv257 .pvUtility.on{border-color:var(--pv-gold);color:#ffe2a2;background:#282319}
   #wiz.pv257 #wzRules{padding:6px clamp(15px,1.7vw,28px)}
@@ -178,4 +178,8 @@
 @media(max-height:720px) and (min-width:1000px){
   #wiz.pv257 .pvGearRow small{max-height:2.4em;overflow:auto;scrollbar-width:thin}
   #wiz.pv257 .pvChoiceLabel small{font-size:11px}
+}
+
+@media(min-width:1000px) and (min-height:620px){
+  #menuBack250 kbd{font:600 .65em var(--mono);border:1px solid currentColor;border-radius:4px;padding:.25em .5em;line-height:1;white-space:nowrap}
 }

@@ -1,11 +1,13 @@
-// v257: desktop solo PvE briefing. The mobile, tutorial and co-op wizards remain native.
+// Solo briefing. Portrait and desktop share this flow. Tutorial and co-op keep the native wizard.
 const PV_DESK257=matchMedia('(min-width:1000px) and (min-height:620px)');
 const PV_ART257='img/ui/pve-v257/';
 const PV_GEAR265=PV_ART257+'gear-v265/';
 const PV_ATTACK_POCKETS=['clay','frag','flash','smk','charges'];
 const PV_DEFEND_POCKETS=['bpcam',null,'impact','nitro','shield'];
 const PV_CLOCK257=[[0,'不計時'],[120,'入門'],[90,'冷靜'],[60,'標準'],[45,'極限']];
-const pvMode257=()=>PV_DESK257.matches&&!WZ.coop&&!(typeof TU!=='undefined'&&TU&&TU.ph==='pre');
+const phone311=preview311&&new URLSearchParams(location.search).get('phone')!=='0';
+const pvSmall311=matchMedia('(max-width:760px)');
+const pvMode257=()=>(PV_DESK257.matches||phone311&&pvSmall311.matches)&&!WZ.coop&&!(typeof TU!=='undefined'&&TU&&TU.ph==='pre');
 const pvMapArt257=k=>k==='bank'?'img/ui/lobby-bank-v249.jpg':mapBig(k)||mapThumb(k);
 const pvName257=k=>copSlot(k)==null?mfName(k):copAll()[copSlot(k)].nm;
 const pvFace257=k=>copSlot(k)==null?opFace(k):opArt(k);
@@ -94,7 +96,7 @@ function pvDossier257(k,picks){
   const hp=custom?unit.hp:unit.max,steps=custom?unit.mv:unit.speed;
   const part=picks.includes(k),can=part||pvCanAdd257(k,picks);
   return `<div class="pvDossierContent">
-    <header><b>${esc(pvName257(k))}</b><small>幹員定位 <strong>${esc(c.zh.role||OPS[k]?.role||'幹員')}</strong></small></header>
+    <header>${preview311?`<img src="${esc(opIcon(k))}" alt="">`:''}<b>${esc(pvName257(k))}</b><small>幹員定位 <strong>${esc(c.zh.role||OPS[k]?.role||'幹員')}</strong></small></header>
     <section class="pvSkill" aria-label="技能">
       <div class="pvSkillTitle">${ability&&equipped?`<i>${skillIcon(equipped)}</i>`:''}<div><small>技能</small><b>${esc(ability||'沒有裝備技能')}</b></div></div>
       ${desc?`<div class="pvSkillDesc">${desc}</div>`:''}
@@ -105,13 +107,99 @@ function pvDossier257(k,picks){
   </div><div class="pvHeroStage">${img?`<img class="pvHero" src="${esc(img)}" alt="">`:''}</div>`;
 }
 
+if(preview311)Object.assign(I18X,{
+  '搜尋幹員、技能或定位':['Search name, skill or role',''],
+  '五人在場時的每輪時間':['Round time with five operators',''],
+  '兩個啟動階段共用，依每輪在場人數計算。':['Both activation phases share the time, based on operators in play each round.',''],
+  '第一次玩建議不計時。':['For your first game, try playing without a timer.',''],
+  '進攻方要安裝拆彈器，防守方要阻止拆彈。':['Attackers plant the defuser. Defenders stop the defusal.',''],
+  '進攻方要救出人質，防守方要阻止救援。':['Attackers extract the hostage. Defenders prevent the rescue.',''],
+  '只看已解鎖':['Unlocked only',''],
+  '找不到符合的幹員':['No matching operators','']
+});
+
+// 270-degree scale, 0–120 seconds. Infinity is parked below the spindle.
+const dialAngle311=t=>t?t*2.25-135:180;
+function selectClock311(el,button){
+  const t=+button.dataset.tm,hand=el.querySelector('.watchHand311'),watch=el.querySelector('.watch311');
+  const m=new DOMMatrix(getComputedStyle(hand).transform);
+  const from=Math.atan2(m.b,m.a)*180/Math.PI;
+  const end=dialAngle311(t);
+  const delta=((end-from+540)%360)-180;
+  cfg.timer=t;
+  el.querySelectorAll('[data-tm]').forEach(b=>{
+    b.classList.toggle('on',b===button);b.setAttribute('aria-pressed',b===button);
+  });
+  el.querySelector('.clockDial311 strong').textContent=t?fmtClock(t*5000):'∞';
+  el.querySelector('.clockDial311 small').textContent=tt(t?'五人在場時的每輪時間':'不計時');
+  el.querySelector('.clockDemo311 p').textContent=tt(t?'兩個啟動階段共用，依每輪在場人數計算。':'第一次玩建議不計時。');
+  const rot=a=>'rotate('+a+'deg)';
+  for(const node of [watch,hand])node.getAnimations().forEach(a=>a.cancel());
+  hand.style.transform=rot(end);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  watch.animate(['none','translate(3px,1px) rotate(.65deg)','translate(-2px,-1px) rotate(-.55deg)','rotate(.24deg)','none'].map(transform=>({transform})),{duration:210});
+  hand.animate([from,from+delta*1.035,from+delta].map((a,i)=>({transform:rot(a),offset:[0,.78,1][i],easing:'cubic-bezier(.25,.05,.21,1)'})),{duration:500});
+}
+
+// Independent presentation layers on the two desktop briefing steps.
+function choiceArt311(key){
+  if(key==='hostage')return `<span class="room311" aria-hidden="true"><span class="beam311"></span><span class="pool311"></span><img src="${GIMG.hostageFig}" alt=""><span class="target311"></span></span>`;
+  const img=`<img src="${PV_ART257+key}.jpg" alt="">`;
+  if(key==='bomb')return `<span class="case311" aria-hidden="true">${img}<span class="readout311">${[...'00:00'].map(c=>`<i>${c}</i>`).join('')}</span><span class="lamp311"></span></span>`;
+  if(key==='defend')return img+`<span class="steel311" aria-hidden="true" style="background-image:url(${WALLIMG_SRC.reinf})"><i></i><b></b><b></b></span>`;
+  return img+`<span class="split311" aria-hidden="true"><i></i><i></i>${Array.from({length:18},()=>'<b></b>').join('')}</span>`;
+}
+function choiceFx311(el){
+  const card=el.querySelector('.pvChoices button.on');
+  if(!card)return;
+  const key=card.dataset.wzSide||card.dataset.wzMis;
+  SFX.play({A:'barricade',D:'reinforce311',bomb:'panel311',hostage:'spot311'}[key],.72,0);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const fx=(node,frames,duration,delay=0)=>node.animate(frames,{duration,delay,fill:'backwards',easing:'ease-out'});
+  const one=sel=>card.querySelector(sel);
+  const jolt=node=>fx(node,[{transform:'none'},{transform:'translate(3px,-2px)'},{transform:'translate(-2px,2px)'},{transform:'none'}],195);
+  if(key==='hostage'){
+    fx(one('.beam311'),[{opacity:0,transform:'translateX(-15%)'},{opacity:1,transform:'none'}],470);
+    fx(one('.pool311'),[{opacity:0},{opacity:1}],430);
+    fx(one('.room311 img'),[{filter:'brightness(.24) saturate(.45)'},{filter:'brightness(1.18)'},{filter:'brightness(1)'}],560);
+    fx(one('.target311'),[{opacity:0,transform:'scale(1.28)'},{opacity:1,transform:'scale(1)'}],310,230);
+  }else if(key==='bomb'){
+    jolt(one('.case311'));
+    fx(one('.lamp311'),[{opacity:0},{opacity:1},{opacity:.5},{opacity:1}],490);
+    card.querySelectorAll('.readout311 i').forEach((n,i)=>fx(n,[{opacity:0},{opacity:1}],100,95*i));
+  }else{
+    fx(one('.pvChoiceLabel i'),[{opacity:0,transform:'scale(2.3) rotate(-12deg)'},{opacity:1,transform:'scale(.9)'},{transform:'scale(1)'}],255,365);
+    if(key==='D'){
+      const wall=one('.steel311');
+      // The top rail stops briefly as each section seats.
+      const lift=[103,94,80,66,51,37,23,10,-2,0].map(y=>({transform:`translateY(${y}%)`,easing:'cubic-bezier(.2,.3,.35,1)'}));
+      wall.animate(lift,{duration:555});
+      fx(one('.steel311 i'),[{transform:'translateY(-65%)'},{transform:'none'}],100,475);
+      card.querySelectorAll('.steel311 b').forEach((n,i)=>fx(n,[{transform:'translateY(-120%)'},{transform:'translateY(5%)'},{transform:'none'}],120,480+85*i));
+      fx(wall,[{translate:'0 0'},{translate:'0 3px'},{translate:'0 -1px'},{translate:'0 0'}],120,640);
+    }else{
+      jolt(one('img'));
+      fx(one('.split311'),[{opacity:1},{opacity:1,offset:.47},{opacity:0}],670);
+      card.querySelectorAll('.split311 i').forEach((n,i)=>fx(n,[{transform:'none'},{transform:'translateX('+(i?95:-95)+'%) rotateY('+(i?60:-60)+'deg)'}],490));
+      card.querySelectorAll('.split311 b').forEach((n,i)=>{
+        const a=i*2.4,r=14+i%6*5;
+        fx(n,[{transform:'scale(.2)'},{transform:`translate(${Math.cos(a)*r}vw,${Math.sin(a)*r+6}vh) rotate(${i*61}deg)`}],510+i*7);
+      });
+    }
+  }
+}
+
 function pvRender257(el){
+  const mobile=phone311&&pvSmall311.matches;
+  el.classList.toggle('phone311',mobile);
+  const pickUI=preview311&&WZ.step===3;
+  const previous=pickUI&&el.querySelector('.pvFind[data-side="'+cfg.side+'"]');
   const st=WZ.step,side=cfg.side,mk=cfg.map,mis=cfg.mission,picks=cfg.picks[side],inv=cfg.inv[side],cap=INV_CAP[side],used=invUsed(side);
   const full=WZSTEPS[3].ok(),last=st===6,restore=scrollSnap(el);
   const focus=document.activeElement?.closest('#wiz button'), focusKey=focus&&['data-k','data-iv','data-pvslot','data-wz-side','data-wz-mis','data-wz-map','data-tm'].find(k=>focus.hasAttribute(k));
   const fs=focusKey&&[focusKey,focus.getAttribute(focusKey),focus.getAttribute('data-d')];
   const selected=(x,attr)=>`class="pvPlate${x?' on':''}" aria-pressed="${x}" ${attr}`;
-  const card=(key,attr,on,title,icon,desc)=>`<button ${selected(on,attr)}><img src="${PV_ART257+key}.jpg" alt=""><span class="pvChoiceLabel"><i>${icon}</i><span><b>${title}</b><small>${desc}</small></span>${on?'<em aria-hidden="true">✓</em>':''}</span></button>`;
+  const card=(key,attr,on,title,icon,desc)=>`<button ${selected(on,attr)}>${preview311?choiceArt311(key):`<img src="${PV_ART257+key}.jpg" alt="">`}<span class="pvChoiceLabel"><i>${icon}</i><span><b>${title}</b><small>${desc}</small></span>${on?'<em aria-hidden="true">✓</em>':''}</span></button>`;
   const portrait=(k,icon=true)=>`<img src="${esc(pvFace257(k)||opIcon(k))}" alt="" loading="lazy">${icon?`<i><img src="${esc(opIcon(k))}" alt=""></i>`:''}<b>${esc(pvName257(k))}</b>`;
   const mapImg=(k,cls='')=>`<img class="${cls}" src="${esc(pvMapArt257(k))}" alt="">`;
   const heading=['選擇陣營','選擇任務','選擇地圖','組成你的小隊','分配戰術裝備','計時方式','確認任務'][st];
@@ -119,7 +207,7 @@ function pvRender257(el){
   if(st===0){
     body=`<div class="pvChoices">${card('defend','data-wz-side="D"',side==='D','防守方',emblem('D'),'佈下陷阱與攝影機，守住炸彈點或人質')}${card('attack','data-wz-side="A"',side==='A','進攻方',emblem('A'),'無人機偵查、破牆、安裝拆彈器或救出人質')}</div>`;
   }else if(st===1){
-    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bomb,'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,'救出或守住人質')}</div>`;
+    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bomb,preview311?'進攻方要安裝拆彈器，防守方要阻止拆彈。':'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,preview311?'進攻方要救出人質，防守方要阻止救援。':'救出或守住人質')}</div>`;
   }else if(st===2){
     const maps=['bank','clubhouse','consulate','kafe',...Object.keys(MAPS).filter(k=>!['bank','clubhouse','consulate','kafe'].includes(k))];
     body=`<div class="pvMaps"><div class="pvMapList">${maps.map(k=>`<button ${selected(k===mk,`data-wz-map="${k}"`)}>${mapImg(k)}<b>${MAPS[k].name}</b></button>`).join('')}</div>
@@ -130,11 +218,11 @@ function pvRender257(el){
     const k=WZ.cur;
     body=`<div class="pvSquad"><div class="pvRoster">
       <div class="pvSlots pvPlate">${Array.from({length:5},(_,i)=>picks[i]?`<button class="pvFace" data-pvslot="${i}" aria-label="${esc(pvName257(picks[i]))} · 移出">${portrait(picks[i])}</button>`:`<div class="pvFace empty">${i+1}</div>`).join('')}<strong>${picks.length}/5</strong></div>
-      <div class="pvRosterBox pvPlate"><div class="pvRosterHead"><span>${side==='A'?'進攻方':'防守方'}</span><small>左鍵雙擊加入小隊</small></div><div class="pvOpGrid">${pool.map(id=>{
+      <div class="pvRosterBox pvPlate"><div class="pvRosterHead"><span>${side==='A'?'進攻方':'防守方'}</span><small>左鍵雙擊加入小隊</small></div><div class="pvOpGrid"${pickUI?' style="--cols:'+(pool.length>36?7:6)+'"':''}>${pool.map(id=>{
         const shown=picks.find(p=>p===id||copSlot(p)==null&&copSlot(id)==null&&mfBase(p)===mfBase(id))||id;
         const picked=picks.includes(shown),locked=!owned(shown);
         return `<button class="pvFace${picked?' picked':''}${locked?' locked':''}${shown===k?' current':''}" data-k="${esc(shown)}" aria-pressed="${shown===k}">${portrait(shown)}${locked?'<em aria-label="尚未解鎖">🔒</em>':picked?'<em aria-hidden="true">✓</em>':''}</button>`;
-      }).join('')}</div></div>
+      }).join('')}${pickUI?'<div class="pvNoMatch" hidden>找不到符合的幹員</div>':''}</div></div>
     </div><article class="pvDossier pvPlate">${pvDossier257(k,picks)}</article></div>`;
   }else if(st===4){
     const fixed=side==='A'?'另有 3 架無人機。':'另有 3 捲鐵絲網與地圖上的攝影機。';
@@ -143,7 +231,26 @@ function pvRender257(el){
       <div class="pvTray"><div class="pvCase"><img class="pvCasePhoto" src="${PV_GEAR265}case.webp" alt=""><ul>${(side==='A'?PV_ATTACK_POCKETS:PV_DEFEND_POCKETS).map((k,i)=>k?`<li data-case-item="${k}" ${inv[k]>0?'':'hidden'} data-pocket="${i}" title="${INV[side][k][0]}"><span>${pvGear257(k)}</span><b aria-hidden="true">×${inv[k]|0}</b><small>${INV[side][k][0]} · ${inv[k]|0}</small></li>`:'').join('')}</ul></div></div>
       <footer>${fixed}<button id="mfRnd" class="pvUtility">隨機</button></footer></aside></div>`;
   }else if(st===5){
-    body=`<div class="pvTimer"><p>每輪時間 = 在場幹員數 × 秒數，兩個啟動階段共用。第一次玩建議不計時。</p><div>${PV_CLOCK257.map(([t,n])=>`<button ${selected((cfg.timer||0)===t,`data-tm="${t}"`)}><b>${n}</b><strong>${t||'∞'}${t?'<small> 秒</small>':''}</strong>${t?'<span>每名幹員</span>':''}</button>`).join('')}</div></div>`;
+    if(preview311){
+      const t=cfg.timer||0;
+      body=`<div class="pvTiming311">
+        <div class="clockList311">${PV_CLOCK257.map(([sec,name])=>`<button ${selected(sec===t,`data-tm="${sec}"`)}><i>${WZI.clock(sec)}</i><b>${name}</b>${sec?'<span>每名幹員</span>':''}<strong>${sec||'∞'}${sec?'<small> 秒</small>':''}</strong></button>`).join('')}</div>
+        <section class="clockDemo311" aria-live="polite"><div class="watch311" aria-hidden="true">
+          <img alt="" src="img/ui/clock-v311/watch.png">
+          <div class="watchPlane311">
+            <svg class="watchHand311" style="transform:rotate(${dialAngle311(t)}deg)" viewBox="-250 -250 500 500">
+              <path fill="#18191d" d="M0 -162 L4 -130 L4 -127 L-4 -127 L-4 -130Z M0 -91 L4 -80 L3 29 A7 7 0 1 1 -3 29 L-4 -80Z"/>
+              <path fill="#b1230e" d="M0 -163 L5 -128 L-5 -128Z"/>
+              <circle r="12" fill="#242226" stroke="#090b0f" stroke-width="2"/>
+              <circle r="7" fill="#dfac61" stroke="#804419" stroke-width="2"/>
+              <circle r="2.5" fill="#221716"/>
+            </svg>
+          </div>
+        </div>
+        <div class="clockDial311"><small>${t?'五人在場時的每輪時間':'不計時'}</small><strong>${t?fmtClock(t*5000):'∞'}</strong></div>
+        <p>${t?'兩個啟動階段共用，依每輪在場人數計算。':'第一次玩建議不計時。'}</p></section>
+      </div>`;
+    }else body=`<div class="pvTimer"><p>每輪時間 = 在場幹員數 × 秒數，兩個啟動階段共用。第一次玩建議不計時。</p><div>${PV_CLOCK257.map(([t,n])=>`<button ${selected((cfg.timer||0)===t,`data-tm="${t}"`)}><b>${n}</b><strong>${t||'∞'}${t?'<small> 秒</small>':''}</strong>${t?'<span>每名幹員</span>':''}</button>`).join('')}</div></div>`;
   }else{
     const edit=(i,label,value,icon)=>`<button data-wz-edit="${i}" class="pvUtility"><i>${icon}</i><span><small>${label}</small><b>${value}</b></span><em>修改</em></button>`;
     const timer=PV_CLOCK257.find(([t])=>t===(cfg.timer||0))||PV_CLOCK257[0];
@@ -159,8 +266,12 @@ function pvRender257(el){
     <button id="wzBack" class="pvBack" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>返回</span><kbd>Esc</kbd></button>
     <h2>對戰電腦</h2><span id="wzOnline"></span><button id="wzRules" class="pvUtility">規則</button>
     </header><nav class="pvSteps" aria-label="對戰電腦設定">${WZSTEPS.map(({t},i)=>`<button data-wz-go="${i}" ${i===st?'aria-current="step"':canStep(i)?'':'disabled'}><span>${t}</span></button>`).join('')}</nav>
-    <main class="pvMain"><h3>${heading}</h3>${body}</main>
+    <main class="pvMain">${pickUI?`<div class="pvFind" data-side="${side}"><h3>${heading}</h3>
+      <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+      <input type="search" autocomplete="off" placeholder="搜尋幹員、技能或定位" aria-label="搜尋幹員、技能或定位"></label>
+      <button class="pvUtility" aria-pressed="false">只看已解鎖</button></div>`:`<h3>${heading}</h3>`}${body}</main>
     <footer class="pvFooter"><span>${String(st+1).padStart(2,'0')} / 07</span>
+    ${preview311&&[0,1,5].includes(st)?`<div class="pvSummary311"><b>${side==='A'?'進攻方':'防守方'}</b>${st>0?`<b>${mis==='hostage'?'人質':'炸彈'}</b>`:''}${st===5?`<b>${esc(MAPS[mk].name)}</b>`:''}</div>`:''}
     ${st===3?`<button id="mfRnd" class="pvUtility pvRandom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c1.9 0 3.6-1.8 5-4m4-4c1.4-2.2 3.1-4 5-4h2m-4-4 4 4-4 4"/></svg><span>隨機選角</span></button>`:''}
     <button id="wzNext" class="pvGold" ${st===3||st===4||last?'data-wz-sfx':''} ${(st===3||last)&&!full?'disabled':''}>${last?'開始任務':st===3&&!full?`再選 ${5-picks.length} 名`:'下一步'}<span aria-hidden="true">›</span></button></footer></div>`;
 
@@ -181,13 +292,40 @@ function pvRender257(el){
   on('#wzRules',()=>openRules());
   on('[data-wz-go]',b=>{const i=+b.dataset.wzGo;if(i!==st&&canStep(i))go(i);});
   on('[data-wz-edit]',b=>go(+b.dataset.wzEdit,6));
-  on('[data-wz-side]',b=>{if(cfg.side===b.dataset.wzSide)return;cfg.side=b.dataset.wzSide;WZ.cur=null;WZ.seen=Math.min(WZ.seen,2);if(!WZSTEPS[3].ok())WZ.ret=null;re();});
-  on('[data-wz-mis]',b=>{cfg.mission=b.dataset.wzMis;re();});
+  on('[data-wz-side]',b=>{if(cfg.side===b.dataset.wzSide){if(preview311)choiceFx311(el);return;}cfg.side=b.dataset.wzSide;WZ.cur=null;WZ.seen=Math.min(WZ.seen,2);if(!WZSTEPS[3].ok())WZ.ret=null;re();if(preview311)choiceFx311(el);});
+  on('[data-wz-mis]',b=>{cfg.mission=b.dataset.wzMis;re();if(preview311)choiceFx311(el);});
   on('[data-wz-map]',b=>{cfg.map=b.dataset.wzMap;re();});
-  on('[data-tm]',b=>{cfg.timer=+b.dataset.tm;re();});
+  on('[data-tm]',b=>{if(preview311)return selectClock311(el,b);cfg.timer=+b.dataset.tm;re();});
   on('[data-pvslot]',b=>{picks.splice(+b.dataset.pvslot,1);re();});
   if(st===3){
     const dossier=el.querySelector('.pvDossier'),cards=el.querySelectorAll('.pvOpGrid [data-k]');
+    if(pickUI){
+      const roster=el.querySelector('.pvRosterBox');
+      roster.querySelector('.pvRosterHead').after(el.querySelector('.pvFind'));
+      el.querySelector('.pvFooter').prepend(el.querySelector('.pvSlots'));
+      const stage=el.querySelector('.pvMain');
+      stage.dataset.side=side;
+      stage.style.setProperty('--arena','url("'+pvMapArt257(mk)+'")');
+      const input=el.querySelector('.pvFind input'),toggle=el.querySelector('.pvFind button');
+      const empty=el.querySelector('.pvNoMatch');
+      const entries=Array.from(cards,b=>{
+        const k=b.dataset.k,c=copCard(OPC[k]);
+        b.title=pvName257(k);
+        return [b,[b.title,c.zh.role,c.zh.g,c.g?.ab,copSlot(k)==null?skGet(k)?.g:'',tt(c.zh.role||''),tt(c.zh.g||'')].join(' ').toLowerCase()];
+      });
+      const filter=()=>{
+        const q=input.value.trim().toLowerCase(),only=toggle.getAttribute('aria-pressed')==='true';
+        for(const [b,str] of entries)b.hidden=(only&&b.classList.contains('locked'))||!str.includes(q);
+        empty.hidden=entries.some(([b])=>!b.hidden);
+      };
+      if(previous){
+        input.value=previous.querySelector('input').value;
+        toggle.setAttribute('aria-pressed',previous.querySelector('button').getAttribute('aria-pressed'));
+      }
+      input.oninput=filter;
+      toggle.onclick=()=>{toggle.setAttribute('aria-pressed',toggle.getAttribute('aria-pressed')!=='true');filter();};
+      filter();
+    }
     dossier.onclick=e=>{
       if(!e.target.closest('#mfAdd'))return;
       const k=WZ.cur,i=picks.indexOf(k);
@@ -197,16 +335,25 @@ function pvRender257(el){
     cards.forEach(b=>{
       const k=b.dataset.k;
       b.onclick=()=>{
-        if(WZ.cur===k)return;
+        if(WZ.cur===k){if(mobile)dossier.querySelector('#mfAdd')?.click();return;}
         WZ.cur=k;
         cards.forEach(card=>{const current=card===b;card.classList.toggle('current',current);card.setAttribute('aria-pressed',current);});
         dossier.innerHTML=pvDossier257(k,picks);
       };
-      b.ondblclick=e=>{
+      if(!mobile)b.ondblclick=e=>{
         if(e.button!==0||!pvCanAdd257(k,picks))return;
         picks.push(k);
         re();
       };
+    });
+  }
+  if(mobile&&st===4){
+    el.querySelector('.pvFooter').prepend(el.querySelector('#mfRnd'));
+    el.querySelectorAll('.pvGearRow').forEach(row=>{
+      const info=row.querySelector('div');
+      info.tabIndex=0;info.setAttribute('role','button');
+      info.onclick=()=>whyTip(info.querySelector('b').innerText,info.querySelector('small').textContent);
+      info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info.click();}};
     });
   }
   on('[data-iv]',b=>{
@@ -265,6 +412,7 @@ function pvRender257(el){
 // events so old per-dialog handlers cannot accidentally close a second layer.
 function pvEsc257(e){
   if(e.key!=='Escape'||e.isComposing||e.keyCode===229||e.defaultPrevented||!matchMedia('(pointer:fine)').matches)return;
+  if(e.target?.matches?.('.pvFind input')&&e.target.value)return;
   if(e.target?.closest?.('#cpNm'))return; // let the name editor cancel and keep the screen open
   const visible=el=>el&&!el.hidden&&!el.classList.contains('out')&&getComputedStyle(el).display!=='none'&&el.getClientRects().length;
   if(visible($('#boot'))||visible($('#login'))||visible($('#lgate')))return;
@@ -297,3 +445,5 @@ function pvEsc257(e){
 }
 addEventListener('keydown',pvEsc257,true);
 PV_DESK257.addEventListener('change',()=>{const el=$('#wiz');if(SCREEN==='setup'&&el&&!el.hidden)renderWiz();});
+
+if(phone311)pvSmall311.addEventListener('change',()=>{if(SCREEN==='setup'&&!$('#wiz')?.hidden)renderWiz();});

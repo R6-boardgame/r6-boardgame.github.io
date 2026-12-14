@@ -3623,7 +3623,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=269">
+<link rel="stylesheet" href="pve257.css?v=313">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -7352,7 +7352,10 @@ const SFX=(()=>{
     battle:.8,deploy1:.5,deploy2:.5,deploy3:.7,sniper:.75,shield:.65,nade_pin:.9,nade_hit:.6,boom1:.7,boom2:.65,fire:.4,barricade:.5,camera:.7,wall:.5,'gear-foam':.92,'gear-case':.55,'briefing-roster':.7,'briefing-start':.6,
     'camera-shot-1':.8,'camera-shot-3':.8,'gadget-short':.7},raw={},buf={};
   const FXK=new Set(['back','battle','deploy1','deploy2','deploy3','sniper','shield','nade_pin','nade_hit','boom1','boom2','fire','barricade','camera','wall','gear-foam','gear-case','briefing-roster','briefing-start','camera-shot-1','camera-shot-3','gadget-short']);
-  Object.keys(SMP).forEach(k=>{const ext=k==='briefing-roster'||k==='gadget-short'?'.wav':'.mp3';raw[k]=fetch((FXK.has(k)?'snd/fx/':'snd/')+k+ext+'?v=178').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);});
+  if(new URLSearchParams(location.search).get('desk')!=='0'){
+    for(const k of ['reinforce311','panel311','spot311']){SMP[k]=1;FXK.add(k);}
+  }
+  Object.keys(SMP).forEach(k=>{const ext=['reinforce311','panel311','spot311'].includes(k)?'-v4.mp3':k==='briefing-roster'||k==='gadget-short'?'.wav':'.mp3';raw[k]=fetch((FXK.has(k)?'snd/fx/':'snd/')+k+ext+'?v=178').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);});
   function decodeAll(){Object.keys(SMP).forEach(k=>{if(buf[k])return;buf[k]=1;raw[k].then(a=>{if(!a)return delete buf[k];ac.decodeAudioData(a.slice(0),d=>{buf[k]=d;},()=>{delete buf[k];});});});}
   function play(k,vol,jit,delay=0){if(!ok())return false;const b=buf[k];if(!b||b===1)return false;const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=1+(jit==null?.04:jit)*(Math.random()*2-1);
     const g=ac.createGain();g.gain.value=(vol==null?1:vol)*SMP[k];s.connect(g);g.connect(fxBus);s.start(ac.currentTime+delay);return true;}
@@ -7419,7 +7422,7 @@ const SFX=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac&&ac.state==='running'){try{ac.suspend().catch(()=>{});}catch(e){}}return;}if(ac&&ac.state!=='running'){try{ac.resume().catch(()=>{});}catch(e){}}});
   addEventListener('pagehide',()=>{if(ac&&ac.state==='running'){try{ac.suspend().catch(()=>{});}catch(e){}}});
   addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,[role=button]');if(!b)return;
-    if(b.matches('#wiz #wzNext[data-wz-sfx],#wiz.pv257[data-pv-step="4"] [data-iv][data-d="1"]'))return;
+    if(b.matches('html.desk311 #wiz.pv257 .pvChoices button,#wiz #wzNext[data-wz-sfx],#wiz.pv257[data-pv-step="4"] [data-iv][data-d="1"]'))return;
     // pick the sound by what the button does
     const k=b.matches('#gnav [data-gn],[data-trc],[data-trv]:not(.lobAr),.lobNav button,[data-sb-tab],.trnCh button')?'tab'
       :b.matches('.lobAr,.trnX,#osX,[aria-label="返回"],[aria-label="關閉"],.back,.lgOut')?'back'
@@ -9453,7 +9456,11 @@ function renderOpsBar(){let b=$('#opsBar');const show=G&&G.phase==='play'&&!G.ov
     return `<button data-ob="${u.id}" class="ob ${u.side==='A'?'a':'d'} ${st} ${G.sel===u?'sel':''}" aria-label="${OPS[u.op].name}"><img src="${opIcon(u.op)}" alt=""><span class="obHp">${[...Array(u.max)].map((_,i)=>`<i class="${i<u.hp?'f':''}"></i>`).join('')}</span>${
       G.active===u?`<b class="obMv" title="剩餘移動點">${mp}</b>`:''}${u.activated&&u.alive&&G.active!==u?'<em>✓</em>':''}</button>`;}).join('')
    +`</div><div class="obMid ${curSide()==='A'?'a':'d'}"><b>∞</b></div><div class="obTeam">`+foe.map(u=>{const k=u.seen1||G.over,st=(!u.alive?(u.evacd&&k?' evac':' dead'):'')+(u.alive&&u.stun&&k?' stun':'');
-    return `<div class="ob foe ${u.side==='A'?'a':'d'}${st}${k?'':' unk'}" aria-label="${k?OPS[u.op].name:'未發現的敵人'}">${k?`<img src="${opIcon(u.op)}" alt="">`:'<b class="obQ">?</b>'}</div>`;}).join('')+'</div>';obClock();}
+    // Once identified, a living enemy keeps live HP in the desktop roster.
+    const showHP=preview311&&desktop247()&&k&&u.alive;
+    const hp=showHP?Math.max(0,u.hp):0;
+    const meter=showHP?`<span class="enemyHP311 ${hp<=1?'critical':hp*2<=u.max?'hurt':''}"><span>${hp}/${u.max}</span><span class="segments311">${Array.from({length:u.max},(_,i)=>i<hp?'<i class="lit"></i>':'<i></i>').join('')}</span></span>`:'';
+    return `<div class="ob foe ${u.side==='A'?'a':'d'}${st}${k?'':' unk'}" aria-label="${k?OPS[u.op].name:'未發現的敵人'}${showHP?' HP '+hp+'/'+u.max:''}">${k?`<img src="${opIcon(u.op)}" alt="">`:'<b class="obQ">?</b>'}${meter}</div>`;}).join('')+'</div>';obClock();}
 function obClock(){const m=document.querySelector('#opsBar .obMid');if(!m||!G)return;const on=clockOn()&&!G.over,s=curSide(),ms=on?G.clock[s]:0,t=on?fmtClock(ms):'∞';
   const b=m.firstChild;if(b.textContent!==t)b.textContent=t;m.className='obMid '+(s==='A'?'a':'d')+(on?(ms<15000?' low':''):' inf');}
 const SVG_FR={add:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.6-3.8 3.2-5.8 6.5-5.8s5.9 2 6.5 5.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -11837,7 +11844,17 @@ function tick3D(){
   const camD=R3.camera.position.distanceTo(R3.controls.target),bs=Math.max(.32,Math.min(1,camD/15));
   for(const k in R3.figs){const f=R3.figs[k];if(!f.grp.visible)continue;
     const shieldUnit=G&&G.units.find(u=>u.id===k);if(shieldUnit)shieldClassFx(f,shieldUnit,t);
-    if(f.badge){f.badge.scale.set(.78*bs,.9*bs,1);f.badge.position.y=1.3+.45*bs;}
+    if(f.badge){
+      let size=bs, y=1.3+.45*bs;
+      if(preview311&&document.documentElement.classList.contains('desk311')&&document.body.classList.contains('desktop247')&&!R3.cine){
+        const c=R3.hoverCell,hot=c&&shieldUnit&&shieldUnit.x===c[0]&&shieldUnit.y===c[1];
+        const focus=hot||shieldUnit===G.sel||shieldUnit?.stun||shieldUnit?.overwatch;
+        size=bs*(hot?1:focus?.72:.54);
+        y=(f.height308||1.35)+.09+.48*size;
+        if(!f.vanish)f.badge.material.opacity=focus?1:.84;
+      }else if(preview311&&!f.vanish)f.badge.material.opacity=1;
+      f.badge.scale.set(.78*size,.9*size,1);f.badge.position.y=y;
+    }
     if(!f.placed){f.grp.position.copy(f.target);f.placed=true;}else f.grp.position.lerp(f.target,shieldUnit&&shieldUnit.dashT>Date.now()?.5:.28);
     if(duel308?.f===f&&duel308.angle!=null){f.face=duel308.angle;if(f.paper)f.paper.rotation.z=duel308.pitch||0;}
     let d=f.face-f.body.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.body.rotation.y+=d*.25;
@@ -15002,6 +15019,13 @@ NEWS[0].v='v243–v246';NEWS[0].i.unshift('道具外觀依參考圖重製：妖�
 Object.assign(I18X,{'道具外觀依參考圖重製：妖怪無人機、Mag-NET、氣震錘、Argus、電爪、蠱毒與 Banshee；雷射門配合門窗尺寸，Castle 一次封整扇雙格門，Hibana／Thermite 加入貼牆燃燒爆破動畫。':['Reference-based gadget models, opening-sized laser gates, single-use double-door Castle panels, and timed Hibana/Thermite breaching effects.','']});
 // ---------- v247: desktop tactical workspace; mobile and combat rules retain their existing paths ----------
 const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:new Set(),wheel:0};
+// v313: briefing and desktop HUD default on. Opt out with desk=0 for regression checks.
+const preview311=new URLSearchParams(location.search).get('desk')!=='0';
+if(preview311){
+  document.documentElement.classList.add('desk311');
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=313';
+  css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
+}
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
 function deskCamera261(){return desktop247()||!!(G&&G.phase==='setup'&&!G.tut&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
 const DESK_GEAR247={frag:'破片手榴彈',flash:'閃光彈',smk:'煙霧彈',impact:'衝擊手榴彈',nitro:'C4 遙控炸藥',charge:'爆破炸藥',drone:'無人機',clay:'闊刀地雷',wire:'鐵絲網',shield:'可部署盾牌',bpcam:'防彈攝影機'};
@@ -15018,6 +15042,30 @@ function deskTab247(t){if(!desktop247())return;DESK247.tab=t;renderPanel();setTi
 function renderDesktop247(){const p=$('#panel'),u=G.sel;document.getElementById('actsR')?.replaceChildren();if(DESK247.game!==G){DESK247.game=G;DESK247.tab='action';DESK247.saved=null;DESK247.mod=null;}
   let top=document.getElementById('deskTop247');if(!top){top=document.createElement('div');top.id='deskTop247';document.body.appendChild(top);}top.innerHTML='<strong>'+tt('戰術指揮')+'</strong><span class="'+(myPh()?'mine':'')+'">'+tt(myPh()?(G.player==='A'?'你的進攻階段':'你的防守階段'):'對手行動中')+'</span><small>'+tt('第')+' '+G.round+' / '+G.maxRounds+' '+tt('輪')+'</small>';
   let sq=document.getElementById('deskSquad247');if(!sq){sq=document.createElement('aside');sq.id='deskSquad247';document.body.appendChild(sq);}const team=G.units.filter(t=>t.side===G.player);sq.innerHTML='<div class="dsSquadHead247"><small>SQUAD</small><b>'+tt('我方小隊')+'</b></div><div class="dsUnits247">'+team.map(t=>'<button data-unit247="'+t.id+'" class="dsUnit247 '+(G.sel===t?'selected ':'')+(!t.alive?'dead':t.activated?'spent':'ready')+'" '+(!t.alive||t.x<0?'disabled':'')+'><img src="'+portraitURL(t.op)+'" alt=""><span><b>'+esc(OPS[t.op].name)+'</b><small>HP '+t.hp+' / '+t.max+'</small>'+hpBar(t)+'<em><i></i>'+tt(!t.alive?(t.evacd?'已撤離':'已陣亡'):G.active===t?'行動中':t.activated?'已行動':'未行動')+'</em></span></button>').join('')+'</div><button id="dsLogToggle247">'+tt('戰鬥紀錄')+' <span>↗</span></button>';
+  if(preview311&&document.documentElement.classList.contains("desk311")){
+    sq.querySelectorAll('[data-unit247]').forEach((b,i)=>{
+      const t=team[i],a=!t.alive?0:G.active===t?t.ap:t.activated?0:2;
+      const dots=document.createElement('span');dots.className='ap311';
+      dots.textContent=(a>0?'◆':'◇')+(a>1?'◆':'◇');
+      dots.title=tt('行動點')+' '+a;b.querySelector('small').append(dots);
+      const skill=hasClassSkill(t)?CSK[t.w].n:skName(skillOp(t));
+      const text=document.createElement('span');text.className='skill311';
+      text.textContent=skill?tt(skill):'';b.querySelector('b').after(text);
+      if(!t.alive||t.x<0)return;
+      const loc=document.createElement('span');loc.className='pos311';
+      loc.textContent=coord(t.x,t.y);b.append(loc);
+      const mp=G.active===t?t.mp:t.activated?0:t.speed;
+      const move=document.createElement('span');move.className='move311';
+      move.textContent=tt('移動')+' '+mp;
+      const state=b.querySelector('em');state.append(move);
+      const warnings=[t.stun&&'震暈',t.guPoison&&'蠱毒',t.overwatch&&'高處掩護'].filter(Boolean).map(v=>tt(v));
+      if(warnings.length){
+        const flag=document.createElement('span');flag.className='flag311';
+        flag.textContent=warnings.join(' · ');b.append(flag);
+      }
+      b.title=[OPS[t.op].name,loc.textContent,text.textContent,dots.title,move.textContent,...warnings].filter(Boolean).join(' · ');
+    });
+  }
   sq.querySelectorAll('[data-unit247]').forEach(b=>b.onclick=()=>deskSelect247(team.find(t=>t.id===b.dataset.unit247)));sq.querySelector('#dsLogToggle247').onclick=()=>{const l=$('#dsLog247');if(l)l.hidden=!l.hidden;};
   const own=u&&u.side===G.player,actor=own&&twSelected()||u,ap=u?(G.active===u?u.ap:u.activated?0:2):0,mp=actor?(actor!==u?actor.mp:G.active===u?u.mp:u.activated?0:u.speed):0,prevLog=$('#dsLog247')&&!$('#dsLog247').hidden;
   p.classList.remove('open','dep');p.innerHTML='<div class="dsMission247"><span>'+tt(G.mission==='hostage'?(G.player==='A'?'救出人質':'保護人質'):(G.player==='A'?'安裝拆彈器':'守住 A／B 點'))+'</span><small>'+tt('本階段可啟動')+' '+Math.max(0,3-G.acts)+'</small></div>'+(u?'<div class="dsProfile247"><div class="dsPortrait247"><img src="'+portraitURL(u.op)+'" alt=""><img class="dsOpIcon247" src="'+opIcon(u.op)+'" alt=""></div><div><h2>'+esc(OPS[u.op].name)+'</h2><p>'+tt(actor!==u?remoteName(actor):OPS[u.op].role)+'</p><small>HP '+u.hp+' / '+u.max+'</small>'+hpBar(u)+'<div class="dsBudget247"><span>'+tt('行動點')+' <b>'+[0,1].map(i=>'<i class="'+(i<ap?'filled':'')+'">◆</i>').join('')+'</b></span><span>'+tt('移動')+' <strong>'+mp+'</strong></span></div></div></div>'+deskDice247(u):'<div class="dsEmpty247">'+tt('選擇左側幹員')+'</div>')+'<nav class="dsTabs247" aria-label="'+tt('操作分頁')+'">'+[['action','行動','M'],['gear','道具','G'],['info','情報','I']].map(([k,n,h])=>'<button data-tab247="'+k+'" class="'+(DESK247.tab===k?'on':'')+'">'+tt(n)+'<kbd>'+h+'</kbd></button>').join('')+'</nav><div class="dsContent247"><div id="dsActions247" '+(DESK247.tab!=='action'?'hidden':'')+'></div><div id="dsGear247" '+(DESK247.tab!=='gear'?'hidden':'')+'></div><div id="dsInfo247" '+(DESK247.tab!=='info'?'hidden':'')+'>'+(u?deskInfo247(u):'')+'</div></div><footer class="dsFooter247"><button id="dsDone247">✓ '+tt('完成動作')+'<kbd>Space</kbd></button><button id="endphase" aria-keyshortcuts="Space"><span>'+tt('結束階段')+' »</span><kbd>Space · 2s</kbd></button></footer><div id="acts" hidden></div><section id="dsLog247" '+(!prevLog?'hidden':'')+'><header><b>'+tt('戰鬥紀錄')+'</b><button id="dsLogClose247" aria-label="'+tt('關閉')+'">×</button></header><div id="log"></div><div id="moves"></div></section>';
@@ -15513,7 +15561,8 @@ I18X['紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排�
 I18X['對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。']=['New board standees for 58 operators and 16 custom characters.',''];
 I18X['紙牌棋子的雙腳對準底座中心，不再歪向一邊。']=['Standee feet now sit centered on their bases.',''];
 I18X['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。']=['Wide-stance standees now center between both feet and shrink slightly to fit their bases.',''];
-NEWS.unshift({d:'2026-12-14',v:'v312',i:['大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+Object.assign(I18X,{'手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。':['The solo briefing now includes interactive side and mission selection, a gear case and a stopwatch on mobile and desktop.',''],'選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。':['Search operators by name, skill or role, or show unlocked operators only.',''],'電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。':['The desktop squad panel now keeps identified enemies’ health visible when they leave sight.','']});
+NEWS.unshift({d:'2026-12-14',v:'v313',i:['手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
@@ -15610,5 +15659,5 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
 </script>
-<script src="pve257.js?v=269"></script>
+<script src="pve257.js?v=313"></script>
 </body></html>

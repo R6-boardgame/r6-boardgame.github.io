@@ -1,3 +1,5 @@
+- v313：沿用 v312 的紙牌置中。pve257.js、pve257.css、desk311.css 整合桌機及手機直式七步單人對戰簡報，choiceFx311、selectClock311、裝備箱、選角篩選及確認頁。保留教學與組隊原流程。renderOpsBar 與電腦小隊欄顯示已辨識敵方血量。沿用開發期 311 識別字，預設啟用，?desk=0 回舊版，?phone=0 僅停用手機簡報。回歸測試 tests/{brief,choices,phone,pick,preview}311.cjs。
+
 - v312：paper308 腳位改取透明輪廓最底 10% 的最左與最右像素中點（不受盾牌、後腳面積影響）。fit312 = clamp(.76 ÷ 腳距世界寬, .88, 1)，縮放紙板寬高後再建正反面與紙邊，tip 與 height308 同步；mount308 不變。
 
 - v311：paper308 對 v310 紙牌取透明輪廓最底 8% 的平均 x 為腳位，正反面、紙邊與 tip 一起平移 shift311，讓雙腳對準底座中心。以 tests/paper-v310.cjs 截圖確認。

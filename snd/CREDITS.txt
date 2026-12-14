@@ -13,3 +13,8 @@ Mixed to mono mp3; the low thumps are synthesized.
 snd/fx and snd/mus (v178): the project owner's own Foley set ("Rainbow six siege-The Board Game/Foley"), converted to mp3.
 fx: back battle deploy1-3 sniper shield nade_pin nade_hit boom1-2 fire barricade camera wall
 mus: lobby1-5 (大聽音樂2-6), queue (線上對戰等待中), prep (對戰前準備), mission (任務模式音樂)
+
+Desktop preview, choice effects v311 mix 4. Project owner's v178 Foley with generated layers.
+reinforce311-v4: shield, deploy1, barricade, nade_hit, back, steel resonance and room reflections.
+panel311-v4: deploy3 with two equal-frequency electronic pulses.
+spot311-v4: back, deploy2, shield, fire, electrical hum, air burst and room reflections.
