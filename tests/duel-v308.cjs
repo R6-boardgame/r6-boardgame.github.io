@@ -16,19 +16,30 @@ const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright'),fs=require('fs
  await p.waitForFunction(()=>window.THREE&&typeof R3!=='undefined'&&R3)
  await p.addStyleTag({content:'#boot,#loading,#login,.mapintro,#lgate,#tuOverlay{display:none!important}'})
  await p.evaluate(()=>{CINE.on=false;TU=null;mkBoard('bank','bomb','A');G.phase='play';G.phaseIdx=0;G.round=2;G.gadgets=[];G.units=['capitao','twitch','sledge','thermite','iq'].map((id,i)=>mkUnit(id,'A',i)).concat(['kapkan','vigil','smoke','echo','lesion'].map((id,i)=>mkUnit(id,'D',i)));G.units.forEach((u,i)=>{u.x=i===0?5:i===5?10:i+12;u.y=i===0?8:9;u.fd=i===5?[-1,1]:[1,0];u.hidden=false});G.sel=G.units[0];G.mode='shoot';G.units[5].spotted=1;SCREEN='game';render()})
+const checkHud=async()=>assert.equal(await p.evaluate(()=>{
+ const boxes=[...document.querySelectorAll('header.top #online,#tracker>span:first-child,#tracker .chev,#manualBtn,#homeBtn')].map(e=>e.getBoundingClientRect());
+ return boxes.length===(document.querySelector('header.top #online')?5:4)&&boxes.every(r=>r.width>20&&r.left>=0&&r.right<=innerWidth&&Math.abs(r.top-boxes[0].top)<2&&r.bottom<document.querySelector('#opsBar').getBoundingClientRect().top);
+}),true);
 for(const [width,height] of [[390,844],[1400,900],[320,640]]){
  await p.setViewportSize({width,height})
  await p.evaluate(()=>{G.units[5].fd=innerWidth===320?[1,0]:[-1,1];G.sel.mp=5;G.sel.ap=2;G.active=null;G.mode='shoot';G.units[5].hp=20;G.sel.pd=['YORR','YORR','YORR'];G.sel.w='rf';G.units[5].w=innerWidth===390?'smg':'';G.reroll=innerWidth===320?{A:1}:null;G.busy=true;render()})
  await p.waitForTimeout(950)
+ if(width<760){
+  await p.evaluate(()=>{ONLINE.n=0;placeOnline()});await checkHud()
+  const before=await p.locator('#tracker').boundingBox()
+  await p.evaluate(()=>{ONLINE.n=1;placeOnline()});await checkHud()
+  assert.deepEqual(await p.locator('#tracker').boundingBox(),before)
+ }
  await p.evaluate(()=>{CINE.on=true;R3.intro=null;R3.camGoal=null;window.done=shootUnit(G.sel,G.units[5],false,true).then(()=>true).catch(e=>{console.log('CHECK',e.stack);return false})})
  await p.waitForSelector('.die308:enabled',{timeout:10000})
+ if(width<760)await checkHud();
  assert.equal(await p.evaluate(()=>{
   const dice=[...document.querySelectorAll('.die308')],row=document.querySelector('.dice308').getBoundingClientRect();
   const locked=dice.filter(b=>b.classList.contains('locked308'));
   return dice.length===4 && locked.length===Number(innerWidth===390) &&
     locked.every(b=>b.disabled&&!b.querySelector('span').getAnimations().length&&getComputedStyle(b).filter.includes('grayscale')) &&
     dice.every(b=>{const r=b.getBoundingClientRect();return r.left>=row.left&&r.right<=row.right&&r.bottom<=row.bottom&&r.top>=row.top}) &&
-    R3.figs[G.sel.id].paper.children[2].geometry.index.count>0 &&
+    R3.figs[G.sel.id].paper.children[2].geometry.index.count>0 && R3.figs[G.sel.id].paper.children[0].position.z===.008 &&
     !document.querySelector('.sintro')&&duel308.cost===1;
  }),true);
  if(process.env.R6_CAPTURE)await p.screenshot({path:process.env.R6_CAPTURE+width+'.jpg'})

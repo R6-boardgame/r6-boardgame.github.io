@@ -518,6 +518,17 @@ html body #title:is([data-s="title"],[data-s="lib"],[data-s="train"],[data-s="bo
 body.in308:not(.desktop247) :is(#panel,#actsR,#logBtn,.actsR,.logBtn,.twToggle,.flowBtn,#twBtn,#barBtn,#scanBtn){visibility:hidden!important}
 .duel308{position:fixed;inset:0;z-index:310;touch-action:none;background:linear-gradient(0deg,#03091299,transparent 38%);color:#eef7ff}
 .duel308 .tray308{position:absolute;inset:auto 0 0;pointer-events:auto;display:grid;grid-template-columns:100%;padding:0 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -10px 35px #02060980,inset 0 1px #ffe6a4;border-top:2px solid #e0a932;background:repeating-linear-gradient(125deg,#ffffff04 0 1px,transparent 1px 4px),linear-gradient(115deg,#2a3945,#101b25 48%,#23313d 85%,#0b151f)}
+@media(max-width:760px){
+ html body[data-scr="game"] header.top{padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+ html body[data-scr="game"] header.top .topright{width:100%;gap:clamp(3px,1.3vw,6px);justify-content:center;white-space:nowrap}
+ html body[data-scr="game"] header.top .topright:not(:has(#online))::before{content:"";flex:none;width:clamp(78px,23vw,96px)}
+ html body[data-scr="game"] header.top #online{min-width:clamp(78px,23vw,96px);font-variant-numeric:tabular-nums}
+ html body[data-scr="game"] header.top #tracker{min-width:0;flex:1 1 auto;flex-wrap:nowrap;gap:inherit;max-width:185px}
+ html body[data-scr="game"] #tracker .seg.chev{flex:1 1 auto;min-width:0;padding-inline:5px}
+ html body[data-scr="game"] #tracker .seg.chev>i{min-width:0;flex:1 1 22px;max-width:22px}
+ html body[data-scr="game"] header.top :is(.manualbtn,.online),html body[data-scr="game"] #tracker>span:first-child{flex:none;padding-inline:clamp(4px,calc(6vw - 15px),10px);white-space:nowrap}
+ html body[data-scr="game"] header.top #homeBtn{padding:0;width:36px}
+}
 .tray308 header{display:flex;align-items:center;justify-content:space-between;height:36px;font-weight:700;font-size:12px;color:#f5cb6b;gap:4px}
 .tray308 header b{background:linear-gradient(120deg,#ffdb77,#c38c2e);color:#14191e;clip-path:polygon(0 0,100% 0,86% 100%,0 100%);padding:5px 22px 6px 12px;margin-left:-12px;font-size:14px}
 .tray308 header small{font-size:12px;color:#cadae7}
@@ -15251,6 +15262,7 @@ NEWS.unshift({d:'2026-12-13',v:'v306',i:['俱樂部會所田字區改為外側�
 NEWS.unshift({d:'2026-12-13',v:'v307',i:['俱樂部會所依紅線改為內凹外牆：拆除打叉的直牆，中間改為屋外凹口，三側保留可炸開的軟牆。']});
 // v308: shared die-cut cardboard geometry. The two printed faces enclose a
 // textured strip along every exposed edge of the alpha mask, including holes.
+const paperHalfDepth309=.008;
 const papers308=new Map();
 function paper308(op){
  const T=THREE,k=artBase(op),special=k==='capitao'||k==='kapkan',aim=opAim(op);
@@ -15264,15 +15276,15 @@ function paper308(op){
   const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
   const height=special?1.44:Math.min(1.35,1.34*h/w),width=height*w/h;
   const piece=new T.Group(),face=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map:tex,alphaTest:.5,side:T.DoubleSide,toneMapped:false}));
-  face.position.set(0,height/2,.023);face.castShadow=true;piece.add(face);
-  const back=face.clone();back.position.z=-.023;piece.add(back);
+  face.position.set(0,height/2,paperHalfDepth309);face.castShadow=true;piece.add(face);
+  const back=face.clone();back.position.z=-paperHalfDepth309;piece.add(back);
   const n=560,m=Math.round(w*n/h),mask=document.createElement('canvas');mask.width=m;mask.height=n;
   const mc=mask.getContext('2d');mc.drawImage(canvas,0,0,m,n);
   const a=mc.getImageData(0,0,m,n).data,inside=(x,y)=>x>=0&&y>=0&&x<m&&y<n&&a[4*(y*m+x)+3]>127;
   const points=[],uv=[],idx=[];
   function edge(x,y,X,Y){
    const j=points.length/3,s=(x+y)/24,d=(X+Y)/24;
-   for(const z of [-.023,.023])points.push((x/m-.5)*width,(1-y/n)*height,z,(X/m-.5)*width,(1-Y/n)*height,z);
+   for(const z of [-paperHalfDepth309,paperHalfDepth309])points.push((x/m-.5)*width,(1-y/n)*height,z,(X/m-.5)*width,(1-Y/n)*height,z);
    uv.push(s,0,d,0,s,1,d,1);idx.push(j,j+1,j+2,j+2,j+1,j+3);
   }
   for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){
@@ -15289,7 +15301,7 @@ function paper308(op){
   const grain=new T.CanvasTexture(pulp);grain.wrapS=T.RepeatWrapping;grain.encoding=T.sRGBEncoding;
   piece.add(new T.Mesh(geo,new T.MeshStandardMaterial({map:grain,side:T.DoubleSide,roughness:1,emissive:0x362413})));
   const mark=special?[.947,k==='kapkan'?.175:.15]:AIMM[k]||[.9,.3];
-  return {piece,tip:new T.Vector3(width*(mark[0]-.5),height*(1-mark[1]),.023),height};
+  return {piece,tip:new T.Vector3(width*(mark[0]-.5),height*(1-mark[1]),paperHalfDepth309),height};
  })().catch(e=>{console.warn('Card art',op,e);papers308.delete(url);return null}));
  return papers308.get(url);
 }
@@ -15466,7 +15478,9 @@ async function fire308(d,hits){
  parent.remove(beam);flash.geometry.dispose();mat.dispose();
 }
 Object.assign(I18X,{'實際扣血':['HP lost',''],'命中判定':['Scoring',''],'擲骰中':['Rolling',''],'保留最高骰':['Keep highest',''],'點一顆骰子重擲':['Tap a die to reroll',''],'弧形櫃檯':['Curved desk',''],'射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。':['New cardboard duels with gray locked dice and glowing reroll selections.','']});
-NEWS.unshift({d:'2026-12-14',v:'v308',i:['射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。']});
+I18X['紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']=['Thinner cardboard edges and a single row for the mobile round and phase indicators.','紙の縁を薄くし、スマホのラウンドとフェーズを一列に固定。'];
+NEWS.unshift({d:'2026-12-14',v:'v309',i:['射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+
 
 try{init3D();}catch(e){console.error(e);R3=null;}
 render();loadPBR();loadModels();loadWallImg();loadC3D();

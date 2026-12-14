@@ -1,3 +1,5 @@
+- v309：paperHalfDepth309 控制紙板正反面、側邊與射線起點。手機 #tracker 禁止折行並讓階段箭頭彈性縮放，tests/duel-v308.cjs 驗證特寫前後的頂列與紙厚。
+
 - v308：紙牌側向鏡頭時以名稱和細框提示目標，扣血數字跟隨投影位置。unit3D 使用 mount308，依透明輪廓建立雙面紙牌與纖維紙芯，img/paper/ 兩張原圖供 Capitão 和 Kapkan 使用，其餘以既有 opAim/opArt 立繪呈現。shootUnit 預設肩後模式走 begin308 / roll308 / pick308 / fire308 / end308，保留第一人稱、教學及特殊骰原流程。protection 可選填來源陣列，absorb308 記錄額外減傷。遠端與本機沿用原骰值與結算。回歸 tests/cover-ray.cjs、tests/duel-v308.cjs。
 
 - v307：依使用者在 v306 截圖的紅線與兩個叉叉修正俱樂部會所外牆。原 D21:D23 直牆改為內凹 perimeter：D21/E21/F21 + F22 + D23/E23/F23 共七格連續軟牆，D22/E22 為與 C22 屋外相通的凹口（`~`，非室內地板）。保留既有 P14 開口、其他地圖 rows、家具與領事館柱子移除。原本的門窗/軟牆破壞沿用；可從屋外走入凹口，炸開 F22 後可進屋。取代 v306 僅保留直牆的測試，使用 `tests/map-recess-v307.cjs` 以實際 parseMap/reach/destroyCell 驗證。
