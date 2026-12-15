@@ -10577,6 +10577,9 @@ function setupPost(){
   const comp=new THREE.EffectComposer(r,rt);
   comp.addPass(new THREE.RenderPass(R3.scene,R3.camera));
   const ssao=new THREE.SSAOPass(R3.scene,R3.camera,sz.x,sz.y);{const ro=ssao.renderOverride.bind(ssao);ssao.renderOverride=function(r,mat,...a){const z=mat===this.normalMaterial&&R3.zoneG&&R3.zoneG.visible;if(z)R3.zoneG.visible=false;ro(r,mat,...a);if(z)R3.zoneG.visible=true;};}ssao.kernelRadius=.45;ssao.minDistance=.00008;ssao.maxDistance=.004;comp.addPass(ssao);
+  // v322: SSAOPass draws the final colour into its own beauty target, whose default depth buffer is 16-bit in three r147.
+  // Thin floor items (the consulate rug) then fought the floor and showed red stripes. Give it a 24-bit depth texture.
+  {const dt=new THREE.DepthTexture(sz.x,sz.y);dt.type=THREE.UnsignedIntType;ssao.beautyRenderTarget.depthTexture=dt;}
   const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(sz.x,sz.y),.28,.55,.9);comp.addPass(bloom);
   const tm=new THREE.ShaderPass(THREE.ACESFilmicToneMappingShader);tm.uniforms.exposure.value=r.toneMappingExposure;comp.addPass(tm);
   const gc=new THREE.ShaderPass(THREE.GammaCorrectionShader);comp.addPass(gc);
@@ -15773,6 +15776,8 @@ I18X['救援後，人質會站起來跟在救援者上一格，轉動鏡頭可�
 Object.assign(I18X,{'人質面':['Hostage face',''],'子彈面':['Bullet face',''],'射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。':['Shots crossing the hostage space trigger one coin toss after all rolls. The hostage face loses the mission for the shooter’s team. The bullet face resolves the shot normally. Escort movement is halved, rounded up.',''],'射線經過人質格':['Shot through the hostage space',''],'人質面 · 人質死亡':['Hostage · Hostage killed',''],'子彈面 · 人質安全':['Bullet · Hostage safe',''],'進攻方射擊':['Attacker firing',''],'防守方射擊':['Defender firing',''],'進攻方誤擊人質':['Attackers shot the hostage',''],'防守方誤擊人質':['Defenders shot the hostage','']});
 I18X['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。']=['The coin toss shows only who is shooting; the shot plays after it, and a hit hostage falls before the game ends.',''];
 I18X['修正電腦版對戰電腦選擇頁在線上時內容消失。']=['Fixed the desktop solo briefing going blank while online.',''];
+I18X['修正高畫質下地毯等地面物件出現紅色條紋。']=['Fixed striped rugs and floor items in high quality.',''];
+NEWS.unshift({d:'2026-12-15',v:'v322',i:['修正高畫質下地毯等地面物件出現紅色條紋。']});
 NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});

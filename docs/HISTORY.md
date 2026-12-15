@@ -1,3 +1,5 @@
+- v322：使用者回報地上紅線（領事館鋼琴房紅地毯）。只在高畫質（R3.comp）出現：SSAOPass 預設輸出會用自己的 beautyRenderTarget 重畫場景，three r147 這個 target 的深度是 16-bit renderbuffer，地毯頂面 .02 與地板互相 z-fighting 成條紋。setupPost 給 ssao.beautyRenderTarget 一個 UnsignedIntType DepthTexture（24-bit），resize 正常。標準畫質與測試用軟體模式不受影響。
+
 - v321：使用者要求金幣畫面只留「（角色）射擊」，角色名依陣營色（攻 #ef7f3e、守 #4aa8e2），射擊維持 #eec884；showCoin317(face,side,op) 移除其他文字，coin317 事件帶 op。collateral317(sh,t,fire) 人質面時先跑 fire 回呼（shootUnit 用 fire308/shotFX 射向人質格並 end308；end308 加重入保護），再 fxEv hfall321 → hostageFall321 讓 hostCard315.pivot 0.45 秒向後倒（faceHost315 每幀套用），才 finish。電腦版選擇頁：desk311 的 .pvHeader 為 display:contents，登入後 #wzOnline 有內容變成 grid 項目把主內容擠到最後一列，畫面只剩頂列與底部；改為絕對定位在規則鈕左側，並在有在線標籤時加大步驟列右邊距。desk311.css?v=321。tests/hostage-coin-v317.cjs 更新。
 
 - v320：基於主線 fcc378d 合併預覽版裝備箱及人質功能，保留主線底座與陣亡動畫。pvGear257、防守四槽 gear-v314。hostage3D、paperAsset315 使用 img/paper/v320 的 V3 白邊跪姿和八方向，避免再次疊黃邊。follow316 記錄上一格、faceHost315 旋轉切圖。escortMP317 移動減半進位。crosses317、collateral317 判定射線經過人質格（不含擦角），最終骰後 fxEv 共享一次翻幣結果，使用 coin-v317 Blender 渲染。人質面開槍方輸。測試 defender-case-v314、hostage-v315、hostage-v316、hostage-coin-v317、fallen315。檔名沿用開發代號。
