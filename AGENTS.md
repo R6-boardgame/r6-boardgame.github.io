@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v317**（2026-12-15）。下一版是 **v318**。
+- **目前版本：v318**（2026-12-15）。下一版是 **v319**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -143,6 +143,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v318**：底座 icon 預設開啟，`?baseicon=0` 或 localStorage `r6bg.baseicon=0` 關閉。
 - **v317**：底座 icon 圖案裁掉留白後填滿整個底座（仍 `?baseicon=1`）。
 - **v316**：`?baseicon=1` 的底座 icon 放大成整個底座頂面大小（仍預設關）。
 - **v315**：選角按鈕改 icon；陣亡倒下→淡出→地上留 icon。`?baseicon=1` 試看底座 icon（預設關）。

@@ -23,10 +23,10 @@ const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright'),fs=require('fs
  assert.deepEqual(await p.evaluate(()=>{const grid=[...document.querySelectorAll('.pvOpGrid .pvFace')];return [grid.length>20,grid.every(b=>b.classList.contains('icon315')&&b.querySelector('i.ic315 img')&&!b.querySelector(':scope>img'))]}),[true,true])
  await p.evaluate(()=>{CINE.on=false;TU=null;mkBoard('bank','bomb','A');G.phase='play';G.phaseIdx=0;G.round=2;G.gadgets=[];G.units=['hibana','ying','iq'].map((id,i)=>mkUnit(id,'A',i)).concat(['ela','smoke'].map((id,i)=>mkUnit(id,'D',i)));G.units.forEach((u,i)=>{u.x=5+i;u.y=8;u.fd=[1,0];u.hidden=false;u.spotted=1});G.sel=null;G.mode=null;SCREEN='game';render()})
  await p.waitForFunction(()=>G.units.every(u=>R3.figs[u.id]?.paper))
- assert.equal(await p.evaluate(()=>Object.values(R3.figs).some(f=>f.chip315)),false)
+ assert.equal(await p.evaluate(()=>G.units.every(u=>R3.figs[u.id].chip315)),true)
  await p.evaluate(()=>{for(const i of [1,3]){G.units[i].hp=0;G.units[i].alive=false}render()})
  await p.waitForFunction(()=>[1,3].every(i=>{const f=R3.figs[G.units[i].id];return f.hid315&&f.grave315.visible&&f.grave315.material.opacity>.9}),null,{timeout:90000})
- assert.deepEqual(await p.evaluate(()=>[1,3].map(i=>{const f=R3.figs[G.units[i].id];return [f.body.visible,Math.abs(f.body.rotation.x+Math.PI/2)<.2]})),[[false,true],[false,true]])
+ assert.deepEqual(await p.evaluate(()=>[1,3].map(i=>{const f=R3.figs[G.units[i].id];return [f.body.visible,Math.abs(f.body.rotation.x+Math.PI/2)<.2,f.chip315.visible]})),[[false,true,false],[false,true,false]])
  assert.equal(await p.evaluate(()=>G.units.filter(u=>u.alive).every(u=>{const f=R3.figs[u.id];return (f._a??1)===1&&f.body.visible&&f.paper.children[0].material.opacity===1})),true)
  // revive restores the figure
  await p.evaluate(()=>{const u=G.units[1];u.alive=true;u.hp=1;render()})

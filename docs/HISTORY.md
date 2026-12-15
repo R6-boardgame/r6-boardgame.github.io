@@ -1,3 +1,5 @@
+- v318：使用者說「打開」，BASEICON315 預設 true，?baseicon=0 / localStorage r6bg.baseicon=0 關閉。tests/fallen315.cjs 改驗每個棋子都有底座 icon、陣亡後隱藏。
+
 - v317：使用者說底座 icon 沒蓋滿。token315(u,full) 以 opIcon 透明範圍裁切後長邊放到 240/256、裁成圓形，只留 6px 陣營色細邊；chip315 半徑 .355。地上陣亡 icon 不變。
 
 - v316：使用者要求底座 icon 跟底座一樣大。chip315 半徑 .13 → .352（底座頂面 .355），置中於 y=.064，仍朝鏡頭轉正；仍由 BASEICON315 控制，預設關。
