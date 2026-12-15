@@ -1,3 +1,5 @@
+- v324：使用者問為什麼這麼鋸齒。高畫質下 SSAOPass（OUTPUT.Default）把場景重畫進自己的 beautyRenderTarget（無 MSAA）再輸出，composer rt 的 samples 4 與 renderer antialias 都沒用到。加載 FXAAShader.js，在 GammaCorrection 後加 FXAA pass，size3D 依 pixelRatio 設 resolution。試過 beautyRenderTarget.samples=4：軟體 GL 下地毯紅條紋復發，放棄。
+
 - v323：使用者說「好啊反光」。bankProp gpiano 原本 P('#0d0e10') 幾乎全黑，改 gm('gpiano323') MeshPhysicalMaterial color 0x1c1f24、roughness .32、clearcoat 1、clearcoatRoughness .06、envMapIntensity 1.6，看得出琴身亮面反光。
 
 - v322：使用者回報地上紅線（領事館鋼琴房紅地毯）。只在高畫質（R3.comp）出現：SSAOPass 預設輸出會用自己的 beautyRenderTarget 重畫場景，three r147 這個 target 的深度是 16-bit renderbuffer，地毯頂面 .02 與地板互相 z-fighting 成條紋。setupPost 給 ssao.beautyRenderTarget 一個 UnsignedIntType DepthTexture（24-bit），resize 正常。標準畫質與測試用軟體模式不受影響。

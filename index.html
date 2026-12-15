@@ -3781,6 +3781,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/ACESFilmicToneMappingShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/GammaCorrectionShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/FXAAShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/math/SimplexNoise.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
@@ -10570,7 +10571,7 @@ function init3D(){
 function cellName(x,y){const c=cell(x,y);if(!c)return '';const t={hard:'承重牆',soft:'軟牆',reinf:c.elec&&elecVisible(x,y)?'通電加固牆':'加固牆',out:'室外'}[c.t];
   if(t)return t;if(c.t==='bar')return c.kind==='window'?'窗（路障）':'門（路障）';return c.site&&!bombHid(c.site)?`${c.site} 炸彈點`:(c.rubble?'破口':'地板');}
 function size3D(){if(!R3)return;const f=$('#frame');const w=Math.max(200,f.clientWidth),h=Math.max(200,f.clientHeight);
-  R3.renderer.setSize(w,h);R3.camera.aspect=w/h;R3.camera.updateProjectionMatrix();if(R3.bar&&R3.bar.m)try{barBuild(R3.bar.m);}catch(e){}if(R3.comp){const pr=R3.renderer.getPixelRatio();R3.comp.setPixelRatio(pr);R3.comp.setSize(w,h);}}
+  R3.renderer.setSize(w,h);R3.camera.aspect=w/h;R3.camera.updateProjectionMatrix();if(R3.bar&&R3.bar.m)try{barBuild(R3.bar.m);}catch(e){}if(R3.comp){const pr=R3.renderer.getPixelRatio();R3.comp.setPixelRatio(pr);R3.comp.setSize(w,h);if(R3.fxaa)R3.fxaa.uniforms.resolution.value.set(1/(w*pr),1/(h*pr));}}
 function setupPost(){
   if(!THREE.EffectComposer||!THREE.SSAOPass||!THREE.UnrealBloomPass||!THREE.ACESFilmicToneMappingShader)return;
   const r=R3.renderer,sz=r.getSize(new THREE.Vector2());
@@ -10584,6 +10585,9 @@ function setupPost(){
   const bloom=new THREE.UnrealBloomPass(new THREE.Vector2(sz.x,sz.y),.28,.55,.9);comp.addPass(bloom);
   const tm=new THREE.ShaderPass(THREE.ACESFilmicToneMappingShader);tm.uniforms.exposure.value=r.toneMappingExposure;comp.addPass(tm);
   const gc=new THREE.ShaderPass(THREE.GammaCorrectionShader);comp.addPass(gc);
+  // v324: SSAOPass re-renders the scene into its own non-MSAA beauty target and that is what reaches the screen,
+  // so the renderer's antialias is lost in high quality and edges looked jagged. Finish with FXAA (after gamma, as FXAA expects).
+  if(THREE.FXAAShader){const fx=new THREE.ShaderPass(THREE.FXAAShader);fx.material.toneMapped=false;comp.addPass(fx);R3.fxaa=fx;}
   for(const p of comp.passes)if(p.material)p.material.toneMapped=false;tm.material.toneMapped=false;gc.material.toneMapped=false;
   R3.comp=comp;R3.ssao=ssao;size3D();
 }
@@ -15781,6 +15785,8 @@ I18X['修正高畫質下地毯等地面物件出現紅色條紋。']=['Fixed str
 NEWS.unshift({d:'2026-12-15',v:'v322',i:['修正高畫質下地毯等地面物件出現紅色條紋。']});
 I18X['鋼琴改成亮面烤漆，會反光。']=['The piano now has a glossy lacquer finish with reflections.',''];
 NEWS.unshift({d:'2026-12-15',v:'v323',i:['鋼琴改成亮面烤漆，會反光。']});
+I18X['高畫質模式加上反鋸齒，邊緣不再一格一格。']=['High quality now has anti-aliasing, so edges are smooth.',''];
+NEWS.unshift({d:'2026-12-15',v:'v324',i:['高畫質模式加上反鋸齒，邊緣不再一格一格。']});
 NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});

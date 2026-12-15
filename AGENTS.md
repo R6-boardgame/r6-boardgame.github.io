@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v323**（2026-12-15）。下一版是 **v324**。
+- **目前版本：v324**（2026-12-15）。下一版是 **v325**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -143,6 +143,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v324**：高畫質（R3.comp）最後加 FXAA pass（R3.fxaa，size3D 更新 resolution）。SSAOPass 輸出用自己的無 MSAA beauty target，原本 renderer antialias 被吃掉；改 beauty samples=4 在軟體 GL 會讓地毯條紋復發，故不用。
 - **v323**：領事館鋼琴材質改 MeshPhysicalMaterial 亮面烤漆（clearcoat 1、clearcoatRoughness .06、envMapIntensity 1.6），不再是全黑一塊。
 - **v322**：高畫質 SSAOPass beauty target 改 24-bit 深度，修正領事館地毯等薄地面物件的紅色條紋（z-fighting）。
 - **v321**：金幣只顯示「角色 射擊」（名字陣營色、射擊金色），擲完播射擊，人質面時人質倒下後才 finish。電腦版簡報 header 為 display:contents，#wzOnline 改絕對定位，修正在線時內容區空白。
