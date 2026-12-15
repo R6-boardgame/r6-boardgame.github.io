@@ -1,3 +1,5 @@
+- v319：正式站慢速環境 fallen315 失敗，倒下原本是每幀 lerp，低幀率時 4 秒保底先觸發淡出而沒倒平。fade315 改為依 deadT 計時：0.45 秒 ease-in 倒平後才開始淡出。
+
 - v318：使用者說「打開」，BASEICON315 預設 true，?baseicon=0 / localStorage r6bg.baseicon=0 關閉。tests/fallen315.cjs 改驗每個棋子都有底座 icon、陣亡後隱藏。
 
 - v317：使用者說底座 icon 沒蓋滿。token315(u,full) 以 opIcon 透明範圍裁切後長邊放到 240/256、裁成圓形，只留 6px 陣營色細邊；chip315 半徑 .355。地上陣亡 icon 不變。

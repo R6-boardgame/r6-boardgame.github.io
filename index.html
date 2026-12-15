@@ -11243,7 +11243,9 @@ function dead315(f,u){
 function fade315(f){
   if(!f.deadT||f.vanish)return;
   // Fade only after the fall has played out, however slow the frame rate is.
-  if(!f.fellT){if(Math.abs(f.body.rotation.x+Math.PI/2)>.12&&performance.now()-f.deadT<4000)return;f.fellT=performance.now();}
+  // v319: the fall is timed (0.45 s, ease-in like gravity) so it plays fully at any frame rate.
+  const fall=Math.min(1,(performance.now()-f.deadT)/450);f.body.rotation.x=-Math.PI/2*fall*fall;
+  if(!f.fellT){if(fall<1)return;f.fellT=performance.now();}
   const age=(performance.now()-f.fellT)/1000,a=Math.max(0,Math.min(1,1-(age-.45)/1.6));
   if(a<1&&!f.own315){f.own315=true;
     f.grp.traverse(o=>{if(!o.material||o===f.badge||o.userData.keepA)return;
