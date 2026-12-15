@@ -1,3 +1,5 @@
+- v323：使用者說「好啊反光」。bankProp gpiano 原本 P('#0d0e10') 幾乎全黑，改 gm('gpiano323') MeshPhysicalMaterial color 0x1c1f24、roughness .32、clearcoat 1、clearcoatRoughness .06、envMapIntensity 1.6，看得出琴身亮面反光。
+
 - v322：使用者回報地上紅線（領事館鋼琴房紅地毯）。只在高畫質（R3.comp）出現：SSAOPass 預設輸出會用自己的 beautyRenderTarget 重畫場景，three r147 這個 target 的深度是 16-bit renderbuffer，地毯頂面 .02 與地板互相 z-fighting 成條紋。setupPost 給 ssao.beautyRenderTarget 一個 UnsignedIntType DepthTexture（24-bit），resize 正常。標準畫質與測試用軟體模式不受影響。
 
 - v321：使用者要求金幣畫面只留「（角色）射擊」，角色名依陣營色（攻 #ef7f3e、守 #4aa8e2），射擊維持 #eec884；showCoin317(face,side,op) 移除其他文字，coin317 事件帶 op。collateral317(sh,t,fire) 人質面時先跑 fire 回呼（shootUnit 用 fire308/shotFX 射向人質格並 end308；end308 加重入保護），再 fxEv hfall321 → hostageFall321 讓 hostCard315.pivot 0.45 秒向後倒（faceHost315 每幀套用），才 finish。電腦版選擇頁：desk311 的 .pvHeader 為 display:contents，登入後 #wzOnline 有內容變成 grid 項目把主內容擠到最後一列，畫面只剩頂列與底部；改為絕對定位在規則鈕左側，並在有在線標籤時加大步驟列右邊距。desk311.css?v=321。tests/hostage-coin-v317.cjs 更新。

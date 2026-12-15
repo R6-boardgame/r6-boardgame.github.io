@@ -9318,7 +9318,8 @@ function bankProp(g,p,i,B,P,M3){
       b.scale.setScalar(.04);b.position.set(cx+Math.cos(a)*rr,yy,cz+Math.sin(a)*rr);g.add(b);}
     mesh(SPH3,P('#f6d860',{emissive:'#e8c040',emissiveIntensity:1}),cx,1.93,cz).scale.setScalar(.08);
     for(const [a,b,c] of [[-.35,.3,'#b8322c'],[.3,.35,'#2d5d8a'],[.05,-.4,'#c9a24a']]){mesh(BOX3,P(c,{roughness:.5}),cx+a*R,.1,cz+b*R).scale.set(.22,.2,.22);}return true;}
-  if(t==='gpiano'){const blk=P('#0d0e10',{roughness:.18,metalness:.2}),grp=new THREE.Group();grp.position.set(cx,0,cz);g.add(grp);
+  if(t==='gpiano'){// v323: glossy piano-black lacquer (clear coat) so the piano reads as a piano, not a black hole
+    const blk=gm('gpiano323',()=>new THREE.MeshPhysicalMaterial({color:0x1c1f24,roughness:.32,metalness:0,clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.6,reflectivity:.6})),grp=new THREE.Group();grp.position.set(cx,0,cz);g.add(grp);
     const sh=new THREE.Shape();sh.moveTo(-w/2,-h/2);sh.lineTo(w/2*.2,-h/2);sh.bezierCurveTo(w/2,-h/2,w/2,h*.1,w/2*.6,h/2);sh.lineTo(-w/2,h/2);sh.closePath();
     const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.32,bevelEnabled:false}),blk);body.rotation.x=Math.PI/2;body.position.y=.72;body.castShadow=body.receiveShadow=true;grp.add(body);
     const lid=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false}),blk);lid.rotation.x=Math.PI/2-.45;lid.position.set(0,.78,-.08);lid.castShadow=true;grp.add(lid);
@@ -15778,6 +15779,8 @@ I18X['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時�
 I18X['修正電腦版對戰電腦選擇頁在線上時內容消失。']=['Fixed the desktop solo briefing going blank while online.',''];
 I18X['修正高畫質下地毯等地面物件出現紅色條紋。']=['Fixed striped rugs and floor items in high quality.',''];
 NEWS.unshift({d:'2026-12-15',v:'v322',i:['修正高畫質下地毯等地面物件出現紅色條紋。']});
+I18X['鋼琴改成亮面烤漆，會反光。']=['The piano now has a glossy lacquer finish with reflections.',''];
+NEWS.unshift({d:'2026-12-15',v:'v323',i:['鋼琴改成亮面烤漆，會反光。']});
 NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
