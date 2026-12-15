@@ -1,3 +1,4 @@
+- v320：基於主線 fcc378d 合併預覽版裝備箱及人質功能，保留主線底座與陣亡動畫。pvGear257、防守四槽 gear-v314。hostage3D、paperAsset315 使用 img/paper/v320 的 V3 白邊跪姿和八方向，避免再次疊黃邊。follow316 記錄上一格、faceHost315 旋轉切圖。escortMP317 移動減半進位。crosses317、collateral317 判定射線經過人質格（不含擦角），最終骰後 fxEv 共享一次翻幣結果，使用 coin-v317 Blender 渲染。人質面開槍方輸。測試 defender-case-v314、hostage-v315、hostage-v316、hostage-coin-v317、fallen315。檔名沿用開發代號。
 - v319：正式站慢速環境 fallen315 失敗，倒下原本是每幀 lerp，低幀率時 4 秒保底先觸發淡出而沒倒平。fade315 改為依 deadT 計時：0.45 秒 ease-in 倒平後才開始淡出。
 
 - v318：使用者說「打開」，BASEICON315 預設 true，?baseicon=0 / localStorage r6bg.baseicon=0 關閉。tests/fallen315.cjs 改驗每個棋子都有底座 icon、陣亡後隱藏。

@@ -564,6 +564,18 @@ body.in308:not(.desktop247) :is(#panel,#actsR,#logBtn,.actsR,.logBtn,.twToggle,.
 .desktop247 .stats308 strong{font-size:36px}
 }
 </style>
+<style id="coin317">.flip317{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;background:radial-gradient(ellipse,#07101bd9,#02060aeb);color:#f9f4e9;text-align:center;backdrop-filter:blur(4px);--coin:min(49vw,34vh,236px)}
+.flip317 section{display:grid;justify-items:center;gap:min(2vh,15px)}
+.flip317 small{font-size:14px;letter-spacing:.22em;color:#eec884;font-weight:800}
+.flip317 strong{font-size:clamp(20px,5vw,29px);letter-spacing:.04em}
+.flip317 b{min-height:1.6em;font-size:clamp(17px,4vw,22px)}
+.stage317{perspective:900px;margin:3vh 0;filter:drop-shadow(0 18px 16px #000b)}
+.coin317{width:var(--coin);height:var(--coin);position:relative;transform-style:preserve-3d;transform:rotateX(var(--stop317));animation:toss317 1.15s cubic-bezier(.20,.45,.46,1)}
+@keyframes toss317{0%{transform:translateY(38%) rotateX(0deg) scale(.7)}42%{transform:translateY(-18%) rotateX(610deg) scale(1.14)}87%{transform:translateY(4%) rotateX(calc(var(--stop317) - 24deg))}100%{transform:rotateX(var(--stop317))}}
+.metal317{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;transform:translateZ(2px)}
+.tails317{transform:rotateX(180deg) translateZ(2px)}
+.coin317:before{content:"";position:absolute;inset:1.8%;border-radius:50%;background:#90602b;box-shadow:0 2px #ca903d}
+</style>
 </head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
@@ -3674,7 +3686,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
         <div class="rqDiaRow"><span class="rqFan"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 28 L3.4 6.5 A27 27 0 0 1 36.6 6.5 Z" fill="rgba(255,196,80,.35)" stroke="#ffc450" stroke-width="1.5"/><circle cx="20" cy="27" r="3" fill="#ef7f3e"/></svg></span><p><b>視野可以共享</b>：隊友、無人機或監視器看得到的敵人，只要在射程內，就能射擊。</p></div></section>
       <section id="m-win"><h3>1．怎樣才算贏？</h3>
         <div class="rqCards">
-          <div class="rqCard"><h4><img class="rqImg" data-eq="hostage" alt="">人質局</h4><p><b class="a">進攻方</b>：將人質帶到戶外撤離點，或殲滅防守方。</p><p><b class="d">防守方</b>：守到時間結束，或殲滅進攻方。</p></div>
+          <div class="rqCard"><h4><img class="rqImg" data-eq="hostage" alt="">人質局</h4><p><b class="a">進攻方</b>：將人質帶到戶外撤離點，或殲滅防守方。</p><p><b class="d">防守方</b>：守到時間結束，或殲滅進攻方。</p><p>射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。</p></div>
           <div class="rqCard"><h4><img class="rqImg" data-eq="bomb" alt="">炸彈局</h4><p><b class="a">進攻方</b>：到 A 或 B 點安裝拆彈器，守住它，直到安裝後的第三個防守階段結束，即可獲勝。也可以在安裝前殲滅防守方獲勝。</p><p><b class="d">防守方</b>：守到時間結束，或在拆彈器安裝前殲滅進攻方。</p></div></div>
         <p class="rqNote"><b>注意：拆彈器一旦裝好，防守方就必須解除它。即使消滅所有進攻方，仍要解除拆彈器才能獲勝。</b></p></section>
       <section id="m-turn"><h3>2．一回合怎麼進行？</h3>
@@ -3919,7 +3931,7 @@ Object.assign(window.R6_TEX,{"bkMarble":{"color":"data:image/jpeg;base64,/9j/4AA
 
 - **控制任務（Control）**：進攻方與防守方爭奪區域控制權以取得勝利分數。推薦新手先玩控制任務，最適合學習遊戲。
 - **炸彈任務（Bomb）**：進攻方必須拆除兩顆相連炸彈中的一顆，防守方則要阻止他們。
-- **人質任務（Hostage）**：進攻方的目標是把人質帶離遊戲區域，防守方必須阻止。
+- **人質任務（Hostage）**：進攻方的目標是把人質帶離遊戲區域，防守方必須阻止。 射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。
 
 各任務的詳細說明請見任務手冊。
 
@@ -5479,7 +5491,7 @@ There are three missions, each with its own objective:
 
 - **Control**: attackers and defenders fight over areas to score victory points. Control is the recommended first mission and the best for learning the game.
 - **Bomb**: the attackers must defuse one of two linked bombs, and the defenders must stop them.
-- **Hostage**: the attackers aim to get the hostage out of the play area, and the defenders must stop them.
+- **Hostage**: the attackers aim to get the hostage out of the play area, and the defenders must stop them. Shots crossing the hostage space trigger one coin toss after all rolls. The hostage face loses the mission for the shooter’s team. The bullet face resolves the shot normally. Escort movement is halved, rounded up.
 
 See the Mission Guide for details on each mission.
 
@@ -7147,7 +7159,7 @@ const projSeen=(g,side)=>side==='D'||G.over||(G.phase==='play'&&seenBy(side,proj
 const pdirG=()=>G&&G.pdir&&G.gadgets.find(g=>g.alive&&g.pid===G.pdir);
 function prismaBreak(g,why){if(!g||!g.alive)return;g.alive=false;log(`${why}，那只是 Alibi 的投影分身，閃了幾下就消失了`,'ks');render();}
 function prismaHit(cells,why){for(const [x,y] of cells){const g=prismaAt(x,y);if(g)prismaBreak(g,why);}}
-function decoyReach(u){const k=decoyOf(u);if(!k)return new Map();const mp=G.active===u?u.mp:u.speed,m=reach({...u,x:k.x,y:k.y,mp});
+function decoyReach(u){const k=decoyOf(u);if(!k)return new Map();const mp=G.active===u?u.mp:escortMP317(u),m=reach({...u,x:k.x,y:k.y,mp});
   for(const [i,v] of [...m])if(v.d<=0||v.pass||unitAt(i%G.W,(i/G.W)|0)||(G.decoys||[]).some(o=>o.alive&&o.x===i%G.W&&o.y===((i/G.W)|0)))m.delete(i);return m;}
 async function moveDecoy(u,x,y){const k=decoyOf(u),n=decoyReach(u).get(y*G.W+x);if(!k||!n)return;u.mp-=n.d;k.x=x;k.y=y;note(u,'移動誘餌');render();await sleep(80);revealCheck();}
 function aiDecoy(u){const m=[...decoyReach(u)];if(!m.length)return;const [i,n]=m[Math.floor(Math.random()*m.length)];const k=decoyOf(u);k.x=i%G.W;k.y=(i/G.W)|0;u.mp-=n.d;}
@@ -7489,10 +7501,71 @@ function askReroll(hits){return new Promise(res=>{const el=document.createElemen
   el.innerHTML=`<b>${hits?`這一槍 ${hits} 傷`:'沒打中'}</b><span>要用掉唯一一次重擲嗎？會保留點數最高的一顆，其他重擲</span><div><button class="primary" data-r="1">重擲</button><button data-r="0">不用</button></div>`;
   document.body.appendChild(el);let done=false;const fin=v=>{if(done)return;done=true;el.remove();res(v);};el.querySelectorAll('button').forEach(b=>b.onclick=()=>fin(b.dataset.r==='1'));setTimeout(()=>fin(false),9000);});}
 function heavyShieldBlocks(t,sh){if(!t||t.w!=='hs'||!t.heavyGuard||!t.alive||!sh)return false;const f=t.fd||[0,t.side==='A'?-1:1],dx=sh.x-t.x,dy=sh.y-t.y,len=Math.hypot(dx,dy)*Math.hypot(...f);return len>0&&(dx*f[0]+dy*f[1])/len>=.5-1e-9;}
+// v317: the visible trailing square is authoritative for shots only.
+function hostageCell317(h){
+  const u=h.by&&G.units.find(v=>v.id===h.by);
+  if(!u)return [h.x,h.y];
+  const [x,y]=h.trail316||[];
+  if(Number.isInteger(x)&&Number.isInteger(y)&&cheb(x,y,u.x,u.y)===1&&cell(x,y))return [x,y];
+  const [dx,dy]=u.fd||[0,1];
+  return adj8(u.x,u.y).filter(([a,b])=>!unitAt(a,b)&&!moveBlock(cell(a,b)))
+    .sort(([a,b],[c,d])=>(a-c)*dx+(b-d)*dy)[0]||[h.x,h.y];
+}
+function escortMP317(u,n=u.speed){
+  return G?.hostage?.by!=null&&G.hostage.by===u.id?Math.ceil(n/2):n;
+}
+function crosses317(sh,t){
+  if(!G||G.over||G.mission!=='hostage'||!G.hostage||!sh||!t)return false;
+  const [x,y]=hostageCell317(G.hostage);
+  // A point contact with a corner does not enter the cell.
+  return (t.x===x&&t.y===y)||segCells(sh.x,sh.y,t.x,t.y).some(({c,c2})=>!c2&&c[0]===x&&c[1]===y);
+}
+function coinFace317(face){
+ const img=new Image();
+ img.className='metal317 '+(face?'heads317':'tails317');
+ img.alt=tt(face?'人質面':'子彈面');
+ img.src='img/ui/coin-v317/'+(face?'portrait':'bullet')+'.webp';
+ return img;
+}
+async function showCoin317(face,side){
+ const el=document.createElement('div');el.className='flip317';el.setAttribute('role','status');
+ el.innerHTML='<section><small></small><strong></strong><div class="stage317"><div class="coin317"></div></div><b></b></section>';
+ const coin=el.querySelector('.coin317'),label=el.querySelector('b');
+ el.querySelector('small').textContent=tt(side==='A'?'進攻方射擊':'防守方射擊');
+ el.querySelector('strong').textContent=tt('射線經過人質格');
+ const faces=[coinFace317(true),coinFace317(false)];
+ coin.append(...faces);
+ await Promise.race([Promise.all(faces.map(im=>im.decode().catch(()=>{}))),sleep(750)]);
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ coin.style.setProperty('--stop317',face?'1440deg':'1620deg');
+ if(reduced)coin.style.animation='none';
+ document.body.append(el);
+ try{
+  await sleep(reduced?80:1150);
+  coin.style.animation='none';
+  coin.style.transform=face?'rotateX(0deg)':'rotateX(180deg)';
+  label.textContent=tt(face?'人質面 · 人質死亡':'子彈面 · 人質安全');
+  label.style.color=face?'#ff9587':'#89ead9';
+  try{SFX.tick()}catch{}
+  await sleep(1250);
+ }finally{el.remove()}
+}
+async function collateral317(sh,t){
+ if(!crosses317(sh,t))return false;
+ const game=G,face=Math.random()<.5,side=sh.side;
+ await fxEv({k:'coin317',face,side});
+ if(G!==game||G.over)return true;
+ log(face?'人質面 · 人質死亡':'子彈面 · 人質安全',face?'kd':'ks');
+ if(!face)return false;
+ if(side===G.player){G._hk=1;AS.n.hk=(AS.n.hk||0)+1;}
+ G.hostage=null;SFX.siren();
+ finish(side==='A'?'D':'A',side==='A'?'進攻方誤擊人質':'防守方誤擊人質');
+ return true;
+}
 async function shootUnit(sh,t,ow,moving=false){
   if(sh.heavyGuard)return;if(t&&remoteDrone(t))return twReceive(sh,t,ow);
 
-  if(heavyShieldBlocks(t,sh)){sh.fd=[Math.sign(t.x-sh.x),Math.sign(t.y-sh.y)];ST(sh).shots++;log(`${nm(t)}：此路不通，擋下正面武器攻擊`,t.side==='A'?'ka':'kd');SFX.shoot();render();await sleep(350);return;}
+  if(heavyShieldBlocks(t,sh)){sh.fd=[Math.sign(t.x-sh.x),Math.sign(t.y-sh.y)];ST(sh).shots++;log(`${nm(t)}：此路不通，擋下正面武器攻擊`,t.side==='A'?'ka':'kd');SFX.shoot();render();await sleep(350);await collateral317(sh,t);return;}
   const {d,b,p,pool,locked}=shotPool(sh,t,moving),tw=thruWall(sh,t);try{fxEv({k:'shot',x0:sh.x,y0:sh.y,x1:t.x,y1:t.y,side:sh.side});}catch(e){}if(tw&&!t.proj)t.hitFrom=[sh.x,sh.y];if(tw){if(!NOLOC.has(sh.op)){if(!sh.spotted)log(`${nm(sh)} 隔牆開火，位置被標記`,'ks');sh.spotted=1;sh.wmark=1;}}else if(sh.hidden)reveal(sh,ow?'還擊時':'開火時');
   let idx=[...pool].map(()=>Math.floor(Math.random()*6)),rolls=[...pool].map((ch,i)=>DIE[ch.toUpperCase()][idx[i]]),sum=rolls.reduce((a,c)=>a+c,0),hits=Math.max(0,sum-p);
   if(G.tut2){const w=tuRigW(sh,t);if(w!=null){idx=tuRig(pool,p,w);rolls=[...pool].map((ch,i)=>DIE[ch.toUpperCase()][idx[i]]);sum=rolls.reduce((a,c)=>a+c,0);hits=Math.max(w,sum-p);}}
@@ -7514,6 +7587,7 @@ async function shootUnit(sh,t,ow,moving=false){
       log(`${sh.side===G.player?'你':'對手'}用掉了重擲標記`,sh.side==='A'?'ka':'kd');
       if(duel)await roll308(duel,pool,idx,locked,-1,keep);else await rollDice3D(pool,idx,`<small>重擲（保留最高的一顆）</small><span>${dice} = ${sum}${p?` <em>− 掩護 ${p}${thruWall(sh,t)?'（穿牆）':''}</em>`:''}</span><b class="${hits?'hit':'miss'}">${hits?hits+' 傷':'未命中'}</b>`,G.ai||ow,undefined,locked);}}
   diceHide();
+  if(await collateral317(sh,t)){if(si)si.kill();return;}
   {const off=hits?0:(Math.random()<.5?-1:1)*.75,dx=t.x-sh.x,dy=t.y-sh.y,L=Math.hypot(dx,dy)||1;
    G.fx={x0:sh.x,y0:sh.y,x1:t.x+(-dy/L)*off,y1:t.y+(dx/L)*off,until:performance.now()+700,c:sh.side==='A'?COL.atk:COL.def};}
   SFX.gun(sh.w,Math.min(4,pool.length));setTimeout(()=>hits?SFX.hit():SFX.miss(),170);
@@ -7580,7 +7654,7 @@ const SRCOP={'毒氣':'smoke','電擊':'bandit','闊刀地雷':null,'集束炸�
 async function damage(u,n,src,direct=false){
   if(!u.alive)return;if(!direct)n=dmgMod(u,n);if(!direct&&['sh','hs'].includes(u.w)&&n>0){const m=Math.min(u.w==='sh'?1:2,n);absorb308(u,'盾牌',m);n-=m;log(`${nm(u)} 的盾牌擋下 ${m} 傷`,u.side==='A'?'ka':'kd');}if(n<=0)return;{let by=DMGBY;if(!by&&src&&SRCOP[src])by=G.units.find(x=>x.op===SRCOP[src]&&x.side!==u.side);if(!by&&!src)by=null;
     const real=Math.min(n,u.hp);ST(u).taken+=real;if(by&&by.side===u.side&&by!==u&&by.side===G.player)G._fd=1;if(by&&by.side===u.side&&by!==u&&by.side===G.player&&u.hp-n<=0){G._ff=1;G._ffn=(G._ffn||0)+1;}if(by&&by.side!==u.side&&by.side===G.player&&u.hp-n<=0)(G._kl=G._kl||[]).push({s:src||'',d:cheb(by.x,by.y,u.x,u.y),op:by.op,t:performance.now()});if(by&&by.side!==u.side){ST(by).dmg+=real;if(u.hp-n<=0)ST(by).k++;}if(by&&u.hp-n<=0)u.kby=by.op;if(u.hp-n<=0)u._dth={r:G.round,src:src||'',by:by?(by===u?'self':by.op):''};}if(u.hidden)reveal(u,'受傷後');u.exp=[u.x,u.y];u.hp-=n; if(src)log(`${nm(u)} 受到${src} ${n} 點傷害`,'ks');
-  if(u.hp<=0&&finkaSave(u))return render();if(u.hp<=0){SFX.kill();onKill(u);u.alive=false;u.hp=0;u.overwatch=false;if(G.hostage&&G.hostage.by===u.id){G.hostage.by=null;G.hostage.x=u.x;G.hostage.y=u.y;log('人質留在原地','ks');}log(`${nm(u)} 陣亡`,u.side==='A'?'kd':'ka');}
+  if(u.hp<=0&&finkaSave(u))return render();if(u.hp<=0){SFX.kill();onKill(u);u.alive=false;u.hp=0;u.overwatch=false;if(G.hostage&&G.hostage.by===u.id){G.hostage.by=null;delete G.hostage.trail316;G.hostage.x=u.x;G.hostage.y=u.y;log('人質留在原地','ks');}log(`${nm(u)} 陣亡`,u.side==='A'?'kd':'ka');}
   render(); checkWin();
 }
 function checkWin(){
@@ -7622,12 +7696,17 @@ function finish(w,why){if(G&&G.tut2)return tuFinish(w,why);
   $('#menu').onclick=()=>{b.hidden=true;G=null;showMenu();};
   render();
 }
+// Preserve the carrier's objective coordinates for the rules and older clients.
+function follow316(u,x,y){
+ const h=G.hostage;
+ if(h&&h.by===u.id)h.trail316=[x,y];
+}
 async function step(u,x,y){DMGBY=null;if(twUser(u)&&!twChoose(u,'body'))return false;
   ECU=u;const occ=unitAt(x,y),cost=enterCost(x,y,u.x,u.y);if(vaultAt(x,y)&&!occ&&u.mp<cost+1)return false; // Reserve a step to land beyond a window or deployed shield.
-  if(occ&&occ.side===u.side&&u.mp>cost){u.fd=[Math.sign(x-u.x),Math.sign(y-u.y)];u.x=x;u.y=y;u.exp=null;spotTrack(u);camDiscover();u.mp-=cost;if(G.cur&&G.cur.u===u)G.cur.path.push([x,y,pubNow(u)]);render();await sleep(70);await skillMoved(u);return await riposte(u,true);} // pass through teammates
+  if(occ&&occ.side===u.side&&u.mp>cost){follow316(u,u.x,u.y);u.fd=[Math.sign(x-u.x),Math.sign(y-u.y)];u.x=x;u.y=y;u.exp=null;spotTrack(u);camDiscover();u.mp-=cost;if(G.cur&&G.cur.u===u)G.cur.path.push([x,y,pubNow(u)]);render();await sleep(70);await skillMoved(u);return await riposte(u,true);} // pass through teammates
   if(occ){ if(occ.side!==u.side){if(!NOLOC.has(occ.op))occ.spotted=1;if(occ.hidden)reveal(occ,'被撞見，');log(`${nm(u)} 撞見了 ${nm(occ)}！`,'ks');} u.mp=Math.max(0,u.mp-1);return false; }
   const px=u.x,py=u.y;u.fd=[Math.sign(x-u.x),Math.sign(y-u.y)];u.x=x;u.y=y;u.exp=null;spotTrack(u);camDiscover();u.mp=Math.max(0,u.mp-cost);
-  if(G.hostage&&G.hostage.by===u.id){G.hostage.x=x;G.hostage.y=y;}
+  if(G.hostage&&G.hostage.by===u.id){follow316(u,px,py);G.hostage.x=x;G.hostage.y=y;}
   if(G.cur&&G.cur.u===u)G.cur.path.push([x,y,pubNow(u)]); if(pub(u))SFX.step(); render(); await sleep(G.ai?(pub(u)?300:10):70);if(vaultAt(x,y)&&(pub(u)||u.side===G.player))await sleep(260);
   if(u.side==='A'){
     const tr=gadgetAt(x,y,'trap');
@@ -7763,7 +7842,7 @@ function gHint(c){if(!c||!G)return;const mine=c.u.side===G.player;if(!mine)retur
   const hb=($('header.top')||{getBoundingClientRect:()=>({bottom:50})}).getBoundingClientRect().bottom;el.style.top=(hb+6+obH())+'px';
   el.className=c.u.side==='A'?'a':'d';el.innerHTML=`<img src="${ic}" alt=""><div><b>${esc(name)}</b>${(c.msgs.length?c.msgs:['已使用']).map(m=>`<span>${String(m).replace(/<[^>]+>/g,'')}</span>`).join('')}</div>`;
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),G.ai?2200:3000);}
-async function afterAct(u){if(G&&G._ghCap){const c=G._ghCap;G._ghCap=null;try{gHint(c);}catch(e){}}try{await clayScan();}catch(e){}if(!u||!u.alive||G.over)return;camCheck(u);await riposte(u);revealCheck();}
+async function afterAct(u){if(G?.over)return;if(G&&G._ghCap){const c=G._ghCap;G._ghCap=null;try{gHint(c);}catch(e){}}try{await clayScan();}catch(e){}if(!u||!u.alive||G.over)return;camCheck(u);await riposte(u);revealCheck();}
 // a wall going down: flash, flying chunks in the wall's colours and a dust cloud, so it never just vanishes
 // v203: blasts borrow the one point light that always sits in the scene. Adding a light of their own changed the light count, which made
 // three.js recompile every lit material on the map (~28 shaders) each time a wall or grenade went off - the stutter on phones and laptops.
@@ -7861,6 +7940,7 @@ function camClicks(u){if(!u||u.side!==G.player||!canAct(u)||(G.active===u&&!canD
   return G.gadgets.filter(g=>canHitG(u,g)&&dt.some(([a,b])=>a===g.x&&b===g.y)).map(g=>[g.x,g.y]);}
 async function doDestroy(u,x,y){const td=G.gadgets.find(g=>g.x===x&&g.y===y&&remoteDrone(g)&&twCanHit(u,g));if(td){useAct(u,'destroy');await twReceive(u,td);await afterAct(u);return;}const mirror=G.gadgets.find(g=>g.x===x&&g.y===y&&mirCanOpen(u,g));if(mirror)return mirOpen(u,mirror,'destroy');useAct(u,'destroy');const hs=G.gadgets.filter(g=>g.x===x&&g.y===y&&canHitG(u,g));const g=hs.find(g=>g.type==='mat')||hs[0];
   if(g){
+    if((CAMT.includes(g.type)||ELECTRONIC_GADGETS.has(g.type)||cheb(u.x,u.y,x,y)>1)&&await collateral317(u,g))return;
     g.alive=false;
     const hitSound=CAMT.includes(g.type)?'camera':ELECTRONIC_GADGETS.has(g.type)?'gadget-short':null;
     if(hitSound){
@@ -8033,7 +8113,7 @@ async function deployGadget(u,kind,x,y,w){
     if(u.side===G.player&&!G.ai){G.shdir=sg;G.mode='shdir';bigNote('選擇盾牌正面','點盾牌旁邊的格子，只擋那一側的半圓','d',1600);}}
   render();if(G.phase==='play')await afterAct(u);
 }
-async function escort(u){useAct(u,'obj');G.hostage.known=true;note(u,'護送人質');G.hostage.by=u.id;G.hostage.x=u.x;G.hostage.y=u.y;SFX.alert();bigNote('人質已被帶走','送到任一出生區就能撤離','a',2200);log(`${nm(u)} 帶上人質，送到任一出生區就能撤離`,'ka');render();await afterAct(u);}
+async function escort(u){useAct(u,'obj');G.hostage.known=true;note(u,'護送人質');G.hostage.by=u.id;u.mp=escortMP317(u,u.mp);follow316(u,G.hostage.x,G.hostage.y);G.hostage.x=u.x;G.hostage.y=u.y;SFX.alert();bigNote('人質已被帶走','送到任一出生區就能撤離','a',2200);log(`${nm(u)} 帶上人質，送到任一出生區就能撤離`,'ka');render();await afterAct(u);}
 function plant(u){if(u.side===G.player)G._pl=true;useAct(u,'obj');note(u,'安裝拆彈器');G.defuser={x:u.x,y:u.y,timer:3};const s=cell(u.x,u.y).site;SFX.siren();bigNote('拆彈器已安裝',`${s} 點 · 第三個防守階段結束時完成拆除`,'bomb',2600);log(`${nm(u)} 在 ${s} 點安裝了拆彈器！第三個防守階段結束時完成拆除，進攻方獲勝。`,'ka');render();}
 function defuse(u){useAct(u,'obj');note(u,'開始拆彈');G.defuser.by=u.id;G.defuser.dleft=2;u.defusing=true;u.overwatch=false;u.ap=0;u.mp=0;u.activated=true;SFX.alert();bigNote('開始拆彈',`${OPS[u.op].name} 要撐一回合，期間不能行動`,'d',2200);log(`${nm(u)} 開始拆除拆彈器，要撐一回合，期間不能移動或射擊`,'kd');if(G.active===u&&u.side===G.player&&!G.ai)endAct(u);render();}
 function dfU(){const d=G&&G.defuser;if(!d||!d.by)return null;const u=G.units.find(x=>x.id===d.by);return u&&u.alive&&u.defusing?u:null;}
@@ -8068,9 +8148,9 @@ const DIR8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],dir8=v=>DIR8[
 const dirName=([dx,dy])=>{const a=Math.atan2(dy,dx)*180/Math.PI;return ['東','東南','南','西南','西','西北','北','東北'][((Math.round(a/45)%8)+8)%8];};
 async function useCsk(u){if(!hasClassSkill(u))return;const w=u.w,s=u.side==='A'?'ka':'kd';if(w==='hs'){u.heavyGuard=!u.heavyGuard;u.overwatch=false;u.mgOw=0;G.mode='move';note(u,u.heavyGuard?'此路不通':'解除重盾防禦');render();await afterAct(u);return;}if(!CSK[w]||u.csk===G.round)return;u.csk=G.round;
   if(w==='rf'){u.aim=1;note(u,'精準射擊');log(`${nm(u)} 穩住準心：下一槍無視掩護`,s);}
-  else if(w==='smg'){useAct(u,'cls');u.mp+=u.run;note(u,'衝刺');log(`${nm(u)} 額外奔跑，增加 ${u.run} 移動點`,s);}
+  else if(w==='smg'){useAct(u,'cls');u.mp+=escortMP317(u,u.run);note(u,'衝刺');log(`${nm(u)} 額外奔跑，增加 ${escortMP317(u,u.run)} 移動點`,s);}
   render();await afterAct(u);}
-async function machineSweep(u,v){if(!hasClassSkill(u))return;if(u.csk===G.round)return;u.csk=G.round;useAct(u,'cls');note(u,'機槍掃射');const f=Math.abs(v[0])>=Math.abs(v[1])?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])];u.fd=f.slice();const cells=[];for(let i=1;i<=10;i++){const x=u.x+f[0]*i,y=u.y+f[1]*i,c=cell(x,y);if(!c||blocks(c))break;cells.push([x,y]);}for(let i=1;i<=cells.length;i++){G.scanFx={cells:cells.slice(0,i),until:performance.now()+180,c:0xffc23c};render();await sleep(70);}const K=new Map(cells.map((p,i)=>[p.join(),i])),t=G.units.filter(a=>a.alive&&a.side!==u.side&&K.has([a.x,a.y].join())).sort((a,b)=>K.get([a.x,a.y].join())-K.get([b.x,b.y].join()))[0];SFX.shoot();if(t){if(t.hidden)reveal(t,'被機槍掃射，');if(!heavyShieldBlocks(t,u))await damage(t,2,'機槍掃射');log(`${nm(u)} 朝${dirName(f)}方掃射，第一個目標 ${nm(t)} ${heavyShieldBlocks(t,u)?'以重盾擋下攻擊':'受到 2 傷'}`,u.side==='A'?'ka':'kd');}else log(`${nm(u)} 朝${dirName(f)}方掃射，路徑上沒有目標`,u.side==='A'?'ka':'kd');G.mode='move';render();await afterAct(u);}
+async function machineSweep(u,v){if(!hasClassSkill(u))return;if(u.csk===G.round)return;u.csk=G.round;useAct(u,'cls');note(u,'機槍掃射');const f=Math.abs(v[0])>=Math.abs(v[1])?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])];u.fd=f.slice();const cells=[];for(let i=1;i<=10;i++){const x=u.x+f[0]*i,y=u.y+f[1]*i,c=cell(x,y);if(!c||blocks(c))break;cells.push([x,y]);}for(let i=1;i<=cells.length;i++){G.scanFx={cells:cells.slice(0,i),until:performance.now()+180,c:0xffc23c};render();await sleep(70);}const K=new Map(cells.map((p,i)=>[p.join(),i])),t=G.units.filter(a=>a.alive&&a.side!==u.side&&K.has([a.x,a.y].join())).sort((a,b)=>K.get([a.x,a.y].join())-K.get([b.x,b.y].join()))[0];SFX.shoot();if(cells.length&&await collateral317(u,t||{x:cells.at(-1)[0],y:cells.at(-1)[1]}))return;if(t){if(t.hidden)reveal(t,'被機槍掃射，');if(!heavyShieldBlocks(t,u))await damage(t,2,'機槍掃射');log(`${nm(u)} 朝${dirName(f)}方掃射，第一個目標 ${nm(t)} ${heavyShieldBlocks(t,u)?'以重盾擋下攻擊':'受到 2 傷'}`,u.side==='A'?'ka':'kd');}else log(`${nm(u)} 朝${dirName(f)}方掃射，路徑上沒有目標`,u.side==='A'?'ka':'kd');G.mode='move';render();await afterAct(u);}
 // thermal sight: enemies in the chosen direction's fan show as unnamed pins until the round ends (a snapshot, not a live track)
 async function heatScan(u,v){if(!hasClassSkill(u))return;if(u.csk===G.round)return;u.csk=G.round;useAct(u,'cls');note(u,'熱感瞄準');
   const f=Math.abs(v[0])>=Math.abs(v[1])?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])],o=u.fd;u.fd=f;if(R3&&R3.figs&&R3.figs[u.id])R3.figs[u.id].face=Math.atan2(f[0],f[1]);
@@ -8139,7 +8219,7 @@ function wreckCover(x,y){const m=G.map;let n=0;
   const c=cell(x,y);if(c&&c.obst&&!c.bomb){c.obst=false;c.tall=false;c.stand=0;n++;}if(n){G._wv=(G._wv||0)+1;if(R3)R3.sig='';}return n>0;}
 const propOn=i=>!(G&&G.propGone&&G.propGone.has(i));
 const heatPins=()=>!G?[]:[...(G.heat||[]).filter(h=>h.r===G.round),...(G.lionMarks||[]).filter(h=>h.phase===movementPhase()&&G.units.some(u=>u.id===h.id&&u.alive))].filter(h=>h.side===G.player&&!G.units.some(e=>e.alive&&e.x===h.x&&e.y===h.y&&e.side!==G.player&&seenBy(G.player,e)));
-function sprint(u){note(u,'奔跑');useAct(u,'run');u.mp+=u.run;}
+function sprint(u){note(u,'奔跑');useAct(u,'run');u.mp+=escortMP317(u,u.run);}
 
 // ---------- Twitch: persistent shock drone, mutually exclusive operator control ----------
 function twUser(u){return !!u&&['twitch','echo','mozzie'].includes(u.sk||u.op);}
@@ -8160,11 +8240,12 @@ async function twDeploy(u,x,y){if(!twCan(u)||!twDeployTargets(u).some(([a,b])=>a
   u.twStock=(u.twStock??u.ch??2)-1;u.ch=u.twStock;u.twControl=true;useAct(u,'special');ST(u).gad++;
   const d={type:'drone',own:u.sk||u.op,op:u.sk||u.op,id:'tw'+u.id+':'+(u.twSerial=(u.twSerial||0)+1),by:u.id,side:u.side,alive:true,hp:1,x,y,mp:5,vr:(u.sk||u.op)==='echo'?6:10,fh:90,fd:[x-u.x,y-u.y],twBudget:G.round};G.gadgets.push(d);if(u.side==='A')mozzieFeed();u.mp=0;G.mode='twmove';G._wv=(G._wv||0)+1;
   note(u,'部署'+remoteName(d));SFX.step();camDiscover();revealCheck();followCam(d);render();await twReact(d);return true;}
-function twSwitch(u){if(!twCan(u)||G.busy||twLock(u))return;const d=twDrone(u);if(!d){G.mode='twdeploy';render();return;}u.twControl=!u.twControl;if(u.twControl){twRefresh(u,d);G.mode='twmove';followCam(d);}else{G.mode='move';if(G.active===u)u.mp=u.speed;followCam(u);}render();}
+function twSwitch(u){if(!twCan(u)||G.busy||twLock(u))return;const d=twDrone(u);if(!d){G.mode='twdeploy';render();return;}u.twControl=!u.twControl;if(u.twControl){twRefresh(u,d);G.mode='twmove';followCam(d);}else{G.mode='move';if(G.active===u)u.mp=escortMP317(u);followCam(u);}render();}
 function twCanHit(u,d){return !!(d&&d.alive&&remoteDrone(d)&&d.own!=='echo'&&u&&u.alive&&u.side!==d.side&&inSight(u,d)&&!smokeAt(d.x,d.y));}
 async function twReceive(sh,d,ow=false){if(!d||!d.alive)return;const i=Math.floor(Math.random()*6),hit=i>=3;
   if(sh){sh.fd=[d.x-sh.x,d.y-sh.y];ST(sh).shots++;if(sh.hidden)reveal(sh,'射擊電擊無人機');fxEv({k:'shot',x0:sh.x,y0:sh.y,x1:d.x,y1:d.y,side:sh.side});SFX.gadgetShot();}else SFX.shot(1);
   await rollDice3D('Y',[i],'電擊無人機 · '+(hit?'命中':'MISS'),!!G.ai,['miss','miss','miss','hit','hit','hit']);diceHide();
+  if(sh&&await collateral317(sh,d))return;
   if(hit){if(sh){ST(sh).hits++;SFX.play('gadget-short',1,0);}d.alive=false;d.moving=false;G._wv=(G._wv||0)+1;log('電擊無人機被擊毀','ks');}else log('電擊無人機：MISS','ks');render();}
 async function twReact(d){for(const e of G.units){if(!d.alive||G.over)return false;if(!e.alive||e.heavyGuard||e.side===d.side||!e.overwatch||e.x<0||(e.owShot&&!e.mgOw)||(e.owHit&&e.owHit.has(d.id)))continue;
     if((e.mgOw||(d.x-e.x)*e.owd[0]+(d.y-e.y)*e.owd[1]>0)&&twCanHit(e,d)){(e.owHit||(e.owHit=new Set())).add(d.id);e.owShot=1;await twReceive(e,d,true);}}
@@ -8219,7 +8300,7 @@ function closeMovementPhase(){trackMovement();const phase=movementPhase();G.prev
 function lionScan(u){trackMovement();const ids=new Set(G.previousMovers||[]),hit=G.units.filter(e=>e.alive&&e.side!==u.side&&e.x>=0&&ids.has(e.id));G.lionMarks=(G.lionMarks||[]).filter(h=>h.side!==u.side).concat(hit.map(e=>({id:e.id,x:e.x,y:e.y,side:u.side,phase:movementPhase()})));return hit;}
 const pubNow=u=>pub(u);
 function note(u,t){if(G._ghCap&&G._ghCap.u===u&&!G._ghCap.name)G._ghCap.name=t;if(G.cur&&G.cur.u===u)G.cur.acts.push(t);}
-function beginAct(u){trackMovement();u._actMoved=false;delete u._moveReaction;u.activated=true;u._s2=0;u.mgOw=0;u.noShoot=0;u.mp=u.speed;u.ap=2;u.used=new Set();u.overwatch=false;u.gassed=false;u.shocked=false;u.burned=false;u._eye=0;u._trax=0;G.acts++;G.active=u;G.tEnd=0;if(u.twControl&&twDrone(u))twRefresh(u,twDrone(u));
+function beginAct(u){trackMovement();u._actMoved=false;delete u._moveReaction;u.activated=true;u._s2=0;u.mgOw=0;u.noShoot=0;u.mp=escortMP317(u);u.ap=2;u.used=new Set();u.overwatch=false;u.gassed=false;u.shocked=false;u.burned=false;u._eye=0;u._trax=0;G.acts++;G.active=u;G.tEnd=0;if(u.twControl&&twDrone(u))twRefresh(u,twDrone(u));
   G.cur={u,side:u.side,round:G.round,ph:G.phaseIdx,path:[[u.x,u.y,pubNow(u)]],acts:[]};}
 function recordAct(){const r=G.cur;G.cur=null;if(!r||(r.path.length<2&&!r.acts.length))return;G.moves.push(r);
   if(r.side===G.player||r.path.some(p=>p[2]))G.hl=G.moves.length-1;}
@@ -8868,7 +8949,7 @@ async function onCell(x,y){
   }
   if(G.mode==='move'&&u&&canAct(u)&&!(G.active===u&&u.mp<=0)){
     if(G.active!==u&&u.activated)return;
-    const mp=G.active===u?u.mp:u.speed;const tmp={...u,mp};const m=reach(tmp);const node=m.get(y*G.W+x);
+    const mp=G.active===u?u.mp:escortMP317(u);const tmp={...u,mp};const m=reach(tmp);const node=m.get(y*G.W+x);
     if(node&&node.d>0&&!unitAt(x,y)&&!node.pass){
       commit(u);const p=pathFrom(m,x,y);
       return act(async()=>{for(const [a,b] of p){if(!(await step(u,a,b)))break;}});
@@ -9843,7 +9924,7 @@ async function ianaClone(u,x,y,s){const f={...u,mp:5,matStuck:false},m=reach(f),
   try{for(const [a,b] of p){const fd=[Math.sign(a-px)||0,Math.sign(b-py)||0];k.x=a;k.y=b;px=a;py=b;const fake={...u,x:a,y:b,fd,hidden:false,spotted:0,id:'ianaClone'};render();await sleep(220);
     for(const e of G.units)if(e.alive&&e.side!==u.side&&e.x>=0&&inFan(fake,e.x,e.y,10,60)&&los(a,b,e.x,e.y)){if(e.hidden)reveal(e,'被 Iana 的分身看見，');if(!NOLOC.has(e.op)&&!(e.spotted>0)){e.spotted=1;log(`Iana 的分身標記了 ${nm(e)}`,s);}}
     shot=G.units.find(e=>e.alive&&e.side!==u.side&&e.overwatch&&e.x>=0&&!e.owShot&&!e.stun&&(e.mgOw||(a-e.x)*e.owd[0]+(b-e.y)*e.owd[1]>0)&&losAs(e,()=>inSight(e,fake)));
-    if(shot){shot.owShot=1;G.fx={x0:shot.x,y0:shot.y,x1:a,y1:b,until:performance.now()+400,c:COL.def};SFX.shot&&SFX.shot();log(`${nm(shot)} 對 Iana 的分身開火，分身消失了`,'kd');break;}}
+    if(shot){shot.owShot=1;G.fx={x0:shot.x,y0:shot.y,x1:a,y1:b,until:performance.now()+400,c:COL.def};SFX.shot&&SFX.shot();if(await collateral317(shot,{x:a,y:b}))return;log(`${nm(shot)} 對 Iana 的分身開火，分身消失了`,'kd');break;}}
   }finally{k.alive=false;G.gadgets=G.gadgets.filter(g=>g!==k);}
   if(!shot)log('Iana 的分身移動結束後消失',s);render();}
 // v133: Finka's adrenal surge heals herself and every teammate within 4 squares at once (no target to pick)
@@ -9973,7 +10054,7 @@ echo:(u,x,y,s)=>droneLike(u,x,y,async room=>{const R=new Set(room.map(([a,b])=>b
  hibana:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 X-KAIROS 炸開了牆面`,s);},
  ace:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 S.E.L.M.A. 炸開了牆面`,s);},
  maverick:async(u,x,y,s)=>{destroyCell(x,y);log(`${nm(u)} 用噴槍燒穿了一面牆`,s);},
- oryx:async(u,x,y,s)=>{u.rnd=G.round;destroyCell(x,y);u.x=x;u.y=y;u.mp=(u.mp|0)+2;log(`${nm(u)} 撞穿牆面衝了進來，額外獲得 2 格移動`,s);await clayCheck(u);},
+ oryx:async(u,x,y,s)=>{u.rnd=G.round;destroyCell(x,y);u.x=x;u.y=y;u.mp=(u.mp|0)+escortMP317(u,2);log(`${nm(u)} 撞穿牆面衝了進來，額外獲得 2 格移動`,s);await clayCheck(u);},
  capitao:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;log(`${nm(u)} 射出燃燒箭`,s);await ignite(x,y,'A',8);},
  gridlock:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;G.gadgets.push({type:'trax',x,y,side:'A',alive:true});log(`${nm(u)} 在 ${coord(x,y)} 撒下 Trax 尖刺`,s);},
  zero:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;G.gadgets.push({type:'argus',x,y,side:'A',alive:true});log(`${nm(u)} 射出 Argus 攝影機`,s);},
@@ -10088,7 +10169,7 @@ function render(){trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.act
   // targets
   const tg=curTargets();
   if(G.mode==='move'&&G.sel&&G.phase==='play'&&canAct(G.sel)&&!(G.active===G.sel&&G.sel.mp<=0)){
-    const mp=G.active===G.sel?G.sel.mp:G.sel.speed;const m=reach({...G.sel,mp});ctx.fillStyle='rgba(70,209,124,.34)';
+    const mp=G.active===G.sel?G.sel.mp:escortMP317(G.sel);const m=reach({...G.sel,mp});ctx.fillStyle='rgba(70,209,124,.34)';
     for(const [k,v] of m)if(v.d>0)ctx.fillRect((k%G.W)*S+1,((k/G.W)|0)*S+1,S-2,S-2);
   } else if(tg.length&&!(G.phase==='setup'&&G.mode==='move')){ctx.strokeStyle=(G.mode==='shoot'||G.mode==='twshoot')?COL.danger:(G.mode==='dronemove'||G.mode==='twmove')?'#46d17c':COL.accent;ctx.lineWidth=2;tg.forEach(([x,y])=>ctx.strokeRect(x*S+2.5,y*S+2.5,S-5,S-5));}
   // move trail
@@ -10137,14 +10218,14 @@ function renderTracker(){
 function hpBar(u){return `<span class="hp">${[...Array(u.max)].map((_,i)=>`<i class="${i<u.hp?'f':''}"></i>`).join('')}</span>`;}
 function opCard(u){
   const o=OPS[u.op];const own=u.side===G.player;
-  const apN=own&&G.phase==='play'?(G.active===u?u.ap:u.activated?0:2):2,mpN=G.active===u?u.mp:5;
+  const apN=own&&G.phase==='play'?(G.active===u?u.ap:u.activated?0:2):2,mpN=G.active===u?u.mp:escortMP317(u);
   const oc=`<div class="oc ${u.side==='A'?'a':'d'}"><div class="ocL"><img class="ocP" src="${portraitURL(u.op)}" alt="${o.name} 頭像"><img class="ocI" src="${opIcon(u.op)}" alt=""></div>
     <div class="ocM"><b class="ocN">${o.name}</b><span class="ocR">${u.side==='A'?'進攻':'防守'} · ${o.role}</span><span class="ocH"><small>HP ${u.hp} / ${u.max}</small>${hpBar(u)}</span></div>
     <div class="ocS"><div class="ocAp">${u.alive||G.phase!=='play'?`<small>行動點</small><span>${[0,1].map(i=>`<i class="${i<apN?'f':''}"></i>`).join('')}</span><small class="ocMp">移動 ${mpN}</small>`:`<small class="ocKia">已陣亡${dthTxt(u)?'<br>'+dthTxt(u).replace('死因：',''):''}</small>`}</div>
     <div class="ocG">${own&&u.alive&&G.phase==='play'&&o.g&&(hasClassSkill(u)||!NOBTN.has(u.op))?`<button class="ocGB" aria-label="${(GSH[u.op]||o.g)}">${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}</button>`:`${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}`}<div><b>${(o.g&&GSH[u.op])||o.g||o.passive}${o.g&&own?` <em>${hasClassSkill(u)?(u.w==='hs'?'免費切換':u.csk===G.round?'本回合已用':'每回合 1 次'):'剩 '+(u.ch>50?'∞':u.ch)}</em>`:''}</b>${gdChips(o.g?o.gd:o.pd)}<span class="gdT">${o.g?o.gd:o.pd}</span></div></div></div></div>`;
   return `<div class="card">${oc}<div class="nm"><img class="port" src="${portraitURL(u.op)}" alt="${o.name} 頭像"><b class="${u.side==='A'?'a':'d'}">${o.name}</b><span class="hint">${u.side==='A'?'進攻':'防守'} · ${o.role}</span></div>
   <dt>耐力</dt><dd>${hpBar(u)} ${u.hp}/${u.max}</dd>
-  <dt>移動／奔跑</dt><dd>5 點 · ${u.run?`奔跑 +${u.run}`:'不能奔跑'} · 破壞力${PROF[u.op].dr}</dd>
+  <dt>移動／奔跑</dt><dd>${escortMP317(u)} 點 · ${u.run?`奔跑 +${escortMP317(u,u.run)}`:'不能奔跑'} · 破壞力${PROF[u.op].dr}</dd>
   <dt>命中骰</dt><dd><span class="dicerow">${PROF[u.op].d.map((d,i)=>`<span>${BAND[i]}${['1–3','4–6','7+'][i]}</span><span>${diceHTML(d)}</span>`).join('')}</span></dd>
   ${u.hidden&&(own||G.over)?`<dt>狀態</dt><dd>隱藏中（對手看不到）</dd>`:''}${u.matStuck&&u.alive?`<dt>捕獸夾</dt><dd style="color:var(--danger)">被夾住，不能移動（花 1 行動拆掉）</dd>`:''}${u.spotted&&u.alive?`<dt>標記</dt><dd style="color:var(--danger)">位置已被標記${u.stun?'，被震暈':''}</dd>`:''}
   ${own&&G.phase==='play'?`<dt>本次啟動</dt><dd>${G.active===u?`移動點 ${u.mp} · 行動 ${u.ap}${u.used.size?`（已用：${[...u.used].map(k=>ACTN[k]).join('、')}）`:''}`:u.activated?(u.overwatch?'掩護射擊中':'本輪已行動'):'可啟動'}</dd>`:''}
@@ -10236,7 +10317,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
     {const sht=shootables(u),sb=btn('射擊',sub('shoot',sht.length||!ok?'1 行動':'沒有目標'),G.mode==='shoot',!can('shoot')||!sht.length,tmode('shoot',sht));
       if(sb.dis&&ok)sb.why=isA&&u.ap<=0?['沒有行動點','這名幹員的 2 個行動點都用完了']:isA&&u.used.has('shoot')?['這次啟動已經射擊過','每次啟動只能射擊一次']:isA&&u.heavyGuard?['重盾架起中','先關閉重盾才能射擊']:!sht.length?(G.units.some(e=>e.alive&&e.side!==u.side&&e.x>=0&&(!e.hidden||e.spotted>0)&&seenBy(u.side,e)&&Math.hypot(e.x-u.x,e.y-u.y)<=VR(u)+.01)?['被擋住了','看得到敵人是靠隊友或攝影機，但這名幹員和他之間有牆或煙擋住']:['看不到敵人','視線內沒有現身或被標記的敵人，先用無人機或攝影機找人']):null;
       L.push(sb);}
-    L.push(btn('奔跑',u.run?sub('run',`1 行動 · +${u.run} 移動點`):'這名幹員不能奔跑',false,!can('run')||!u.run,wrap(async()=>{if(G.active!==u)return;sprint(u);await afterAct(u);})));
+    L.push(btn('奔跑',u.run?sub('run',`1 行動 · +${escortMP317(u,u.run)} 移動點`):'這名幹員不能奔跑',false,!can('run')||!u.run,wrap(async()=>{if(G.active!==u)return;sprint(u);await afterAct(u);})));
     const dt=destroyTargets(u);{const db=btn('破壞',sub('destroy',(PROF[u.op].dz||1)>=2?'路障、軟牆或道具':'路障或道具'),G.mode==='destroy',!can('destroy')||!dt.length,tmode('destroy',dt));
       if(db.dis&&ok&&!dt.length&&(!isA||canDo(u,'destroy')))db.why=['沒有可破壞的目標','相鄰或視線內沒有路障或看得到的敵方道具'];L.push(db);}
     const o=OPS[u.op];GB=null;
@@ -11833,11 +11914,57 @@ function makeHostageFig(){
   }
   return grp;
 }
-function hostage3D(h){const grp=new THREE.Group();grp.position.set(cwx(h.x,h.y),0,cwz(h.x,h.y));if(h.by)grp.position.x+=.28;
-  if(!R3.hostFig){R3.hostFig=makeHostageFig();envTune(R3.hostFig,.5);}
-  const f=R3.hostFig.clone();if(h.by){f.scale.setScalar(.55);f.position.y=.2;}
-  const cam=R3.camera;if(cam)f.rotation.y=Math.atan2(cam.position.x-grp.position.x,cam.position.z-grp.position.z);grp.add(f);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.42,.48,6),gm('hosr',()=>new THREE.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.9,side:THREE.DoubleSide})));ring.rotation.x=-Math.PI/2;ring.position.y=.03;if(!h.by)grp.add(ring);return grp;}
+function hostage3D(h){
+  // One reusable group per board. Its parent is removed by update3D when hidden.
+  if(!R3.hostCard315){
+    const T=THREE,grp=new T.Group(),pivot=new T.Group();
+    const base=new T.Mesh(new T.CylinderGeometry(.38,.40,.065,48),new T.MeshStandardMaterial({color:0x353434,roughness:.85}));
+    base.position.y=.0325;base.receiveShadow=true;
+    const ring=new T.Mesh(new T.RingGeometry(.42,.48,6),new T.MeshBasicMaterial({color:0xffd84a,transparent:true,opacity:.9,side:T.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=.03;
+    grp.add(pivot,base,ring);
+    const card=R3.hostCard315={grp,pivot,base,ring};
+    card.ready=paperAsset315('img/paper/v320/hostage-kneeling.webp','hostage','hostage',null,true).then(p=>{
+      const fig=p?p.piece.clone():makeHostageFig();
+      fig.name=p?'hostagePaper315':'hostageFallback315';
+      card.kneeling=fig;pivot.add(fig);faceHost315();return fig;
+    });
+  }
+  const card=R3.hostCard315,{grp,pivot,base,ring}=card;
+  const u=h.by&&G.units.find(v=>v.id===h.by);
+  const [x,y]=hostageCell317(h);
+  if(u){
+    card.heading=Math.atan2(cwx(u.x,u.y)-cwx(x,y),cwz(u.x,u.y)-cwz(x,y));
+    if(!card.views){
+      card.views=[];
+      card.standing=Promise.all(Array.from({length:8},async(_,i)=>{
+        const url='img/paper/v320/hostage-'+String(i*45).padStart(3,'0')+'.webp';
+        const p=await paperAsset315(url,'hostage','hostage',[.5,0]);
+        if(!p)return;
+        const fig=p.piece.clone();fig.visible=false;fig.position.y=-.016;
+        card.views[i]=fig;pivot.add(fig);
+        if(R3?.hostCard315===card)faceHost315();
+      }));
+    }
+  }
+  card.escorting=!!u;
+  grp.position.set(cwx(x,y),standY(x,y)+.045,cwz(x,y));
+  base.visible=ring.visible=true;pivot.position.y=.065;
+  faceHost315();return grp;
+}
+function faceHost315(){
+  const card=R3.hostCard315,{pivot,grp}=card,c=R3.camera.position;
+  const angle=Math.atan2(c.x-grp.position.x,c.z-grp.position.z);
+  pivot.rotation.y=angle;
+  const i=card.escorting?(Math.round((card.heading-angle)*4/Math.PI)+8)%8:-1;
+  const fig=i<0?null:card.views[i]||card.views[0];
+  if(card.active!==fig){
+    if(card.active)card.active.visible=false;
+    if(fig)fig.visible=true;
+    card.active=fig;
+  }
+  if(card.kneeling)card.kneeling.visible=!fig;
+}
 function hostage3Dold(h){const grp=new THREE.Group();grp.position.set(cwx(h.x,h.y),0,cwz(h.x,h.y));if(h.by)grp.position.x+=.28;
   const body=new THREE.Mesh(SPH3,gm('hos',()=>std(0xe8e2d4,{roughness:.9})));body.scale.set(.13,h.by?.3:.2,.11);body.position.y=h.by?.42:.2;grp.add(body);
   const head=new THREE.Mesh(SPH3,gm('hosh',()=>std(0xd9a07a,{roughness:.6})));head.scale.setScalar(.075);head.position.y=h.by?.8:.47;grp.add(head);
@@ -11908,6 +12035,7 @@ function tick3D(){
     const lying=f.dead?-Math.PI/2:0;f.body.rotation.x+=(lying-f.body.rotation.x)*.15;f.body.position.y+=((f.dead?.1:f.vault?.42:0)-f.body.position.y)*.25;f.body.rotation.z+=((f.vault?.6:0)-f.body.rotation.z)*.25;
     f.badge.visible=!f.dead&&!R3.cine;f.ring.visible=!f.dead;fade315(f);chip315(f);
     if(f.sel.visible)f.sel.material.opacity=.6+.4*Math.sin(t*5);}
+  if(R3.hostCard315?.grp.parent)faceHost315();
   R3.dynG.children.forEach(o=>{if(o.userData.spawnGlow){o.userData.spawnGlow.opacity=(o.userData.hot?.42:.22)+.2*Math.sin(t*4);o.children.forEach(c=>{if(c.userData.bob)c.position.y=c.userData.bob+.12*Math.sin(t*3);});}
     if(o.userData.pop245)o.scale.y=.05+Math.sin(Math.min(1,Math.max(0,(Date.now()-o.userData.pop245)/180))*Math.PI/2)*.95;
     if(o.userData.blink)o.userData.blink.visible=Math.sin(t*6)>0;if(o.userData.gas)o.rotation.y=t*.15;if(o.userData.zap)o.userData.zap(t);
@@ -11923,7 +12051,9 @@ function tick3D(){
 let FXSEEN=0;
 function fxEv(e){if(!G)return null;e.id=G.fxn=(G.fxn||0)+1;e.ts=Date.now();(G.fxq||(G.fxq=[])).push(e);if(G.fxq.length>12)G.fxq.splice(0,G.fxq.length-12);FXSEEN=e.id;return fxPlay(e);}
 function fxSync(){if(!G||!G.fxq)return;if((G.fxn||0)<FXSEEN)FXSEEN=0;for(const e of G.fxq){if(e.id<=FXSEEN)continue;FXSEEN=e.id;try{fxPlay(e);}catch(x){}}}
-function fxPlay(e){if(!G)return null;if(e.k==='twzap')return twBeam(e);if(e.k==='mirror'){if(!e.ts||Date.now()-e.ts<15000)SFX.mirror();return null;}const foe=!!e.side&&e.side!==G.player;
+function fxPlay(e){if(!G)return null;
+  if(e.k==='coin317')return Date.now()-e.ts<15000?showCoin317(e.face,e.side):null;
+  if(e.k==='twzap')return twBeam(e);if(e.k==='mirror'){if(!e.ts||Date.now()-e.ts<15000)SFX.mirror();return null;}const foe=!!e.side&&e.side!==G.player;
   if(e.k==='throw'){if(foe)edgeAlert(e.x1,e.y1);return mapThrow(e);}
   if(e.k==='shot'){if(foe){edgeAlert(e.x0,e.y0);edgeAlert(e.x1,e.y1);}return null;}
   if(e.k==='evac')return evacBeam(e);
@@ -12025,7 +12155,7 @@ function update3D(){
   // reach + targets
   const reach=[],tg=[],glow=[];const WH=WALLH[R3.wall];
   if(G.mode==='move'&&G.sel&&G.phase==='play'&&canAct(G.sel)&&!(G.active===G.sel&&G.sel.mp<=0)){
-    const mp=G.active===G.sel?G.sel.mp:G.sel.speed;const m=reach2(G.sel,mp);for(const [k,v] of m)if(v.d>0&&!v.pass)reach.push([k%G.W,(k/G.W)|0]);}
+    const mp=G.active===G.sel?G.sel.mp:escortMP317(G.sel);const m=reach2(G.sel,mp);for(const [k,v] of m)if(v.d>0&&!v.pass)reach.push([k%G.W,(k/G.W)|0]);}
   if(G.mode==='move'&&G.sel&&G.phase==='play')for(const [x,y] of camClicks(G.sel))tg.push([x,y,.08,0xe8574e]);
   else if(!(G.phase==='setup'&&G.mode==='move')){const col=(G.mode==='shoot'||G.mode==='twshoot')?0xe8574e:(G.mode==='dronemove'||G.mode==='twmove')?0x46d17c:0xe3aa3e;
     const rg=G.phase==='setup'&&G.mode==='rearr'&&!G.rearrCam;
@@ -14903,6 +15033,7 @@ function mgDieFace(v){const c=document.createElement('canvas');c.width=c.height=
 const MG_DIE_IMG=new Image();MG_DIE_IMG.src='img/ui/class-skills-v233.jpg';
 async function machineBurst(u,t){if(!hasClassSkill(u)||u.w!=='mg'||u.csk===G.round||!mgTargets(u).includes(t)||!canDo(u,'cls'))return;u.csk=G.round;useAct(u,'cls');note(u,'機槍連射');DMGBY=u;let n=0;try{await MG_DIE_IMG.decode();}catch(e){}
   while(!G.over){const i=Math.floor(Math.random()*6);await rollDice3D('R',[i],tt('機槍連射')+' · '+n+' '+tt('傷害'),!!G.ai,['mg','mg','mg','mg','blank','blank']);diceHide();if(i>=4)break;n++;}
+  if(await collateral317(u,t)){DMGBY=null;return;}
   u.fd=[t.x-u.x,t.y-u.y];ST(u).shots++;if(u.hidden)reveal(u,'開火時');const si=await shotIntro(u,t,!!G.ai,null);try{for(let i=0;i<Math.max(1,Math.min(n,12));i++){fxEv({k:'shot',x0:u.x,y0:u.y,x1:t.x,y1:t.y,side:u.side});G.fx={x0:u.x,y0:u.y,x1:t.x,y1:t.y,until:performance.now()+250,c:COL.danger};SFX.shot(1);render();await sleep(65);}if(si)si.fire(n);if(n&&!heavyShieldBlocks(t,u)){ST(u).hits++;await damage(t,n,'機槍連射');}log(`${nm(u)} 機槍連射：${n} 傷`,u.side==='A'?'ka':'kd');}finally{if(si)si.kill();shotCamEnd();}await afterAct(u);}
 // Orange ring and sonic / air shock waves; events are also replayed by the remote client.
 function skillFX(e){if(!R3||!R3.fxG||!window.THREE||document.hidden)return;const T=THREE,g=new T.Group(),m=new T.MeshBasicMaterial({color:e.color||0xff9a35,transparent:true,opacity:.8,side:T.DoubleSide,depthWrite:false}),geo=new T.RingGeometry(.88,1,48);R3.fxG.add(g);const waves=[];
@@ -15071,7 +15202,7 @@ const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:ne
 const preview311=new URLSearchParams(location.search).get('desk')!=='0';
 if(preview311){
   document.documentElement.classList.add('desk311');
-  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=313';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=320';
   css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
 }
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
@@ -15102,7 +15233,7 @@ function renderDesktop247(){const p=$('#panel'),u=G.sel;document.getElementById(
       if(!t.alive||t.x<0)return;
       const loc=document.createElement('span');loc.className='pos311';
       loc.textContent=coord(t.x,t.y);b.append(loc);
-      const mp=G.active===t?t.mp:t.activated?0:t.speed;
+      const mp=G.active===t?t.mp:t.activated?0:escortMP317(t);
       const move=document.createElement('span');move.className='move311';
       move.textContent=tt('移動')+' '+mp;
       const state=b.querySelector('em');state.append(move);
@@ -15115,7 +15246,7 @@ function renderDesktop247(){const p=$('#panel'),u=G.sel;document.getElementById(
     });
   }
   sq.querySelectorAll('[data-unit247]').forEach(b=>b.onclick=()=>deskSelect247(team.find(t=>t.id===b.dataset.unit247)));sq.querySelector('#dsLogToggle247').onclick=()=>{const l=$('#dsLog247');if(l)l.hidden=!l.hidden;};
-  const own=u&&u.side===G.player,actor=own&&twSelected()||u,ap=u?(G.active===u?u.ap:u.activated?0:2):0,mp=actor?(actor!==u?actor.mp:G.active===u?u.mp:u.activated?0:u.speed):0,prevLog=$('#dsLog247')&&!$('#dsLog247').hidden;
+  const own=u&&u.side===G.player,actor=own&&twSelected()||u,ap=u?(G.active===u?u.ap:u.activated?0:2):0,mp=actor?(actor!==u?actor.mp:G.active===u?u.mp:u.activated?0:escortMP317(u)):0,prevLog=$('#dsLog247')&&!$('#dsLog247').hidden;
   p.classList.remove('open','dep');p.innerHTML='<div class="dsMission247"><span>'+tt(G.mission==='hostage'?(G.player==='A'?'救出人質':'保護人質'):(G.player==='A'?'安裝拆彈器':'守住 A／B 點'))+'</span><small>'+tt('本階段可啟動')+' '+Math.max(0,3-G.acts)+'</small></div>'+(u?'<div class="dsProfile247"><div class="dsPortrait247"><img src="'+portraitURL(u.op)+'" alt=""><img class="dsOpIcon247" src="'+opIcon(u.op)+'" alt=""></div><div><h2>'+esc(OPS[u.op].name)+'</h2><p>'+tt(actor!==u?remoteName(actor):OPS[u.op].role)+'</p><small>HP '+u.hp+' / '+u.max+'</small>'+hpBar(u)+'<div class="dsBudget247"><span>'+tt('行動點')+' <b>'+[0,1].map(i=>'<i class="'+(i<ap?'filled':'')+'">◆</i>').join('')+'</b></span><span>'+tt('移動')+' <strong>'+mp+'</strong></span></div></div></div>'+deskDice247(u):'<div class="dsEmpty247">'+tt('選擇左側幹員')+'</div>')+'<nav class="dsTabs247" aria-label="'+tt('操作分頁')+'">'+[['action','行動','M'],['gear','道具','G'],['info','情報','I']].map(([k,n,h])=>'<button data-tab247="'+k+'" class="'+(DESK247.tab===k?'on':'')+'">'+tt(n)+'<kbd>'+h+'</kbd></button>').join('')+'</nav><div class="dsContent247"><div id="dsActions247" '+(DESK247.tab!=='action'?'hidden':'')+'></div><div id="dsGear247" '+(DESK247.tab!=='gear'?'hidden':'')+'></div><div id="dsInfo247" '+(DESK247.tab!=='info'?'hidden':'')+'>'+(u?deskInfo247(u):'')+'</div></div><footer class="dsFooter247"><button id="dsDone247">✓ '+tt('完成動作')+'<kbd>Space</kbd></button><button id="endphase" aria-keyshortcuts="Space"><span>'+tt('結束階段')+' »</span><kbd>Space · 2s</kbd></button></footer><div id="acts" hidden></div><section id="dsLog247" '+(!prevLog?'hidden':'')+'><header><b>'+tt('戰鬥紀錄')+'</b><button id="dsLogClose247" aria-label="'+tt('關閉')+'">×</button></header><div id="log"></div><div id="moves"></div></section>';
   p.querySelectorAll('[data-tab247]').forEach(b=>b.onclick=()=>deskTab247(b.dataset.tab247));p.querySelector('#dsLogClose247').onclick=()=>$('#dsLog247').hidden=true;renderLog();renderMoves();
   const actBox=$('#dsActions247'),gearBox=$('#dsGear247');if(u&&own&&u.alive){renderActs();const buttons=[...($('#acts')?.children||[])],keys=deskGearKeys247();
@@ -15138,7 +15269,7 @@ function deskMode247(command){if(!deskEligible247())return false;const u=G.sel,d
 }
 function deskFinish247(){if(!deskEligible247())return;const u=G.sel;if(G.mode==='owq'){const a=owqActor(u),f=a?.fd||[0,1];if(a)return owqTap(a.x+Math.sign(f[0]),a.y+Math.sign(f[1]));}if(dmOf()){if(commit(u))return act(()=>droneFinish(u));return;}if(G.active!==u)return;if(twSelected()){twChoose(u,'drone');return playerAfterAct();}G.mode='move';owFinish(u);}
 async function deskTurn247(sign){if(!deskEligible247())return;const u=G.sel,a=G.mode==='owq'?owqActor(u):twSelected()||u;if(!a||u.defusing)return;const f=dir8(a.fd||[0,1]),r=sign*Math.PI/4,x=Math.round((f[0]*Math.cos(r)-f[1]*Math.sin(r))*1e6),y=Math.round((f[0]*Math.sin(r)+f[1]*Math.cos(r))*1e6),v=dir8([x,y]);if(G.mode==='owq'){a.fd=v;return render();}G.mode=a===u?'face':'twface';await onCell(a.x+v[0],a.y+v[1]);}
-async function deskStep247(code){if(!deskEligible247()||!deskMode247('move'))return;const u=G.sel,a=twSelected()||dmOf()||u;let f=[0,-1];if(R3){const t=R3.controls.target,p=R3.camera.position;f=dir8([t.x-p.x,t.z-p.z]);if(!f[0]&&!f[1])f=[0,-1];}const right=[-f[1],f[0]],v=code==='KeyW'?f:code==='KeyS'?f.map(n=>-n):code==='KeyD'?right:right.map(n=>-n);let x=a.x+v[0],y=a.y+v[1];if(unitAt(x,y)&&unitAt(x,y)!==u)return;const m=a===u?reach({...u,mp:G.active===u?u.mp:u.speed}):null;if(m){let n=m.get(y*G.W+x);for(let i=0;n?.pass&&i<3;i++){x+=v[0];y+=v[1];n=m.get(y*G.W+x);}if(!n||n.pass||n.d<=0||unitAt(x,y))return;}await onCell(x,y);}
+async function deskStep247(code){if(!deskEligible247()||!deskMode247('move'))return;const u=G.sel,a=twSelected()||dmOf()||u;let f=[0,-1];if(R3){const t=R3.controls.target,p=R3.camera.position;f=dir8([t.x-p.x,t.z-p.z]);if(!f[0]&&!f[1])f=[0,-1];}const right=[-f[1],f[0]],v=code==='KeyW'?f:code==='KeyS'?f.map(n=>-n):code==='KeyD'?right:right.map(n=>-n);let x=a.x+v[0],y=a.y+v[1];if(unitAt(x,y)&&unitAt(x,y)!==u)return;const m=a===u?reach({...u,mp:G.active===u?u.mp:escortMP317(u)}):null;if(m){let n=m.get(y*G.W+x);for(let i=0;n?.pass&&i<3;i++){x+=v[0];y+=v[1];n=m.get(y*G.W+x);}if(!n||n.pass||n.d<=0||unitAt(x,y))return;}await onCell(x,y);}
 const deskVisible261=el=>!el.hidden&&el.getClientRects().length&&getComputedStyle(el).display!=='none';
 const deskTyping261=e=>e.isComposing||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 function deskInput247(e){if(!desktop247()||deskTyping261(e))return false;return ![...document.querySelectorAll('#manual,#rbook,#opsel,#cop,#shop,#wfAsk,#hmenu,#achp,.psettings,.rerollAsk,.sintro,.dicebox')].some(deskVisible261);}
@@ -15385,8 +15516,12 @@ function printKey310(u){
  return WART[u.w]?sex+'_'+u.w:sex;
 }
 function paper308(u){
- const T=THREE,op=u.op,k=printKey310(u),mark310=print310[k];
+ const op=u.op,k=printKey310(u),mark310=print310[k];
  const url=mark310?'img/paper/v310/'+k+'.webp':opAim(op)||opArt(op);
+ return paperAsset315(url,op,k,mark310);
+}
+function paperAsset315(url,op,k,mark310,kneeling=false){
+ const T=THREE;
  if(!url)return Promise.resolve(null);
  if(!papers308.has(url))papers308.set(url,(async()=>{
   const im=new Image();im.src=url;await im.decode();
@@ -15394,12 +15529,12 @@ function paper308(u){
   canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d');
   ctx.drawImage(im,0,0,im.width,im.height,0,0,w,h);
   const tex=new T.CanvasTexture(canvas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
-  let height=mark310?Math.min(1.44,1.48*h/w):Math.min(1.35,1.34*h/w),width=height*w/h;
+  let height=kneeling?.99:mark310?Math.min(1.44,1.48*h/w):Math.min(1.35,1.34*h/w),width=height*w/h;
   const n=560,m=Math.round(w*n/h),mask=document.createElement('canvas');mask.width=m;mask.height=n;
   const mc=mask.getContext('2d');mc.drawImage(canvas,0,0,m,n);
   const a=mc.getImageData(0,0,m,n).data,inside=(x,y)=>x>=0&&y>=0&&x<m&&y<n&&a[4*(y*m+x)+3]>127;
   // v311: center the stance (bottom 10% of the silhouette) over the base; v312 shrinks very wide stances toward the base width.
-  let foot311=.5,fit312=1;if(mark310){let top=n,low=-1;for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(y<top)top=y;low=y;}
+  let foot311=kneeling?.40:.5,fit312=1;if(mark310){let top=n,low=-1;for(let y=0;y<n;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(y<top)top=y;low=y;}
    let l=m,r=-1;for(let y=Math.floor(low-(low-top)*.1);y<=low;y++)for(let x=0;x<m;x++)if(inside(x,y)){if(x<l)l=x;if(x>r)r=x;}
    if(r>=l){foot311=(l+r+1)/2/m;fit312=Math.min(1,Math.max(.88,.76/((r+1-l)/m*width)));}}
   height*=fit312;width*=fit312;const shift311=(.5-foot311)*width;
@@ -15614,7 +15749,11 @@ I18X['對戰電腦的選擇頁更順暢，切換地圖不再卡頓。']=['Smooth
 I18X['選角按鈕改用幹員圖示。']=['Operator pick buttons now use operator icons.',''];
 I18X['陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。']=['Fallen operators fall, fade out and leave only their icon on the floor.',''];
 I18X['棋子底座印上幹員圖示，一眼就認得出是誰。']=['Figure bases now show the operator icon.',''];
-NEWS.unshift({d:'2026-12-15',v:'v318',i:['棋子底座印上幹員圖示，一眼就認得出是誰。']});
+I18X['防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。']=['The defender case now has a fitted foam insert and a slot for the collapsed shield.',''];
+I18X['人質換上跪姿紙牌棋子，轉動視角也能看到正面。']=['The hostage is now a kneeling standee that faces the camera.',''];
+I18X['救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。']=['After rescue, the hostage stands in the escort’s previous space and turns through eight views as you rotate the camera.',''];
+Object.assign(I18X,{'人質面':['Hostage face',''],'子彈面':['Bullet face',''],'射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。':['Shots crossing the hostage space trigger one coin toss after all rolls. The hostage face loses the mission for the shooter’s team. The bullet face resolves the shot normally. Escort movement is halved, rounded up.',''],'射線經過人質格':['Shot through the hostage space',''],'人質面 · 人質死亡':['Hostage · Hostage killed',''],'子彈面 · 人質安全':['Bullet · Hostage safe',''],'進攻方射擊':['Attacker firing',''],'防守方射擊':['Defender firing',''],'進攻方誤擊人質':['Attackers shot the hostage',''],'防守方誤擊人質':['Defenders shot the hostage','']});
+NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
 
@@ -15712,5 +15851,5 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
 </script>
-<script src="pve257.js?v=315"></script>
+<script src="pve257.js?v=320"></script>
 </body></html>
