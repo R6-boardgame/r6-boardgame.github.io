@@ -51,10 +51,14 @@ console.log('game')
  }),[true,false,true,3,3,5,true,false,false])
  for(const [width,height,face] of [[390,844,true],[1400,900,false]]){
    await p.setViewportSize({width,height});
-   await p.evaluate(face=>{size3D();render();window.capture315=true;window.flipDone=showCoin317(face,face?'A':'D')},face)
-   await p.waitForFunction(()=>document.querySelector('.flip317 b')?.textContent)
-   assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".metal317")].every(im=>im.complete&&im.naturalWidth>0)))
-   assert.equal(await p.evaluate(()=>new DOMMatrix(getComputedStyle(document.querySelector('.coin317')).transform).m22),face?1:-1)
+   await p.evaluate(face=>{size3D();render();window.capture315=true;window.flipDone=showCoin317(face,face?'A':'D',face?'hibana':'ela')},face)
+   await p.waitForFunction(()=>document.querySelector('.flip317 .who321 em')?.textContent)
+   // v321: only "<operator> 射擊"; the name takes the side colour and 射擊 stays gold.
+   assert.deepEqual(await p.evaluate(()=>{const s=document.querySelector('.flip317 section'),n=s.querySelector('.who321 span'),em=s.querySelector('.who321 em');
+     return [s.innerText.replace(/\s+/g,' ').trim(),n.className,getComputedStyle(n).color,getComputedStyle(em).color]}),
+     face?['Hibana 射擊','atk321','rgb(239, 127, 62)','rgb(238, 200, 132)']:['Ela 射擊','def321','rgb(74, 168, 226)','rgb(238, 200, 132)'])
+   assert.deepEqual(await p.evaluate(()=>new Promise(ok=>{const id=setInterval(()=>{const c=document.querySelector('.coin317');if(!c||getComputedStyle(c).animationName!=='none')return;clearInterval(id);
+     ok([[...document.querySelectorAll('.metal317')].every(im=>im.complete&&im.naturalWidth>0),new DOMMatrix(getComputedStyle(c).transform).m22])},5)})),[true,face?1:-1])
    await p.screenshot({path:(process.env.R6_SHOT_DIR||'/tmp')+'/coin-'+width+'.png'})
    await p.evaluate(()=>window.flipDone)
  }
@@ -62,7 +66,7 @@ console.log('game')
    const events=[],rng=Math.random,src=G.units[0],t=G.units[5];
    t.x=7;t.y=8;src.w='smg';G.reroll=null;G.tut2=false;
    begin308=async()=>null;shotCam=async()=>true;shotIntro=async()=>null;shotCamEnd=()=>{};
-   rollDice3D=async()=>events.push('dice');showCoin317=async(h,s)=>events.push([h,s]);
+   rollDice3D=async()=>events.push('dice');showCoin317=async(h,s)=>events.push([h,s]);hostageFall321=async()=>events.push('fall');
    finish=(w)=>{G.over=true;events.push(w)};
    const h=G.hostage;
    for(const [a,b] of [[src,t],[t,src]]){
@@ -71,7 +75,7 @@ console.log('game')
    }
    G.over=false;G.hostage=h;Math.random=()=>.9;events.push(await collateral317(src,t));
    Math.random=rng;return events
- }),['dice',[true,'A'],'D','dice',[true,'D'],'A',[false,'A'],false])
+ }),['dice',[true,'A'],'fall','D','dice',[true,'D'],'fall','A',[false,'A'],false])
  assert.deepEqual(errors,[])
  console.log('PASS')
  }finally{await b.close()}

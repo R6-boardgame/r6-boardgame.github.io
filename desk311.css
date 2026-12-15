@@ -163,6 +163,8 @@ html.desk311 #wiz.pv257:is([data-pv-step="0"],[data-pv-step="1"],[data-pv-step="
  & .pvHeader h2,& .pvFind h3,&[data-pv-step="3"] .pvFooter>span{display:none}
  & .pvBack,& #wzRules{align-self:center;grid-row:1;border:0}
  & #wzRules{grid-column:3;background:#182332;border:1px solid #405060}
+ & #wzOnline{position:absolute;right:calc(2vw + 92px);top:4vh;transform:translateY(-50%);z-index:3}/* v321: the header is display:contents here, so keep the online badge out of the grid flow */
+ &:has(#wzOnline:not(:empty)) .pvSteps{margin-right:calc(3vw + 96px)}
  & .pvSteps{grid-row:1;grid-column:2;margin:0 3vw;background:none;border:0}
  & .pvSteps button{font-size:clamp(14px,1.28vw,23px);color:#bed0df}
  & .pvSteps button:after{display:none}

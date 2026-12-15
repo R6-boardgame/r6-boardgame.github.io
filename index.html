@@ -569,6 +569,7 @@ body.in308:not(.desktop247) :is(#panel,#actsR,#logBtn,.actsR,.logBtn,.twToggle,.
 .flip317 small{font-size:14px;letter-spacing:.22em;color:#eec884;font-weight:800}
 .flip317 strong{font-size:clamp(20px,5vw,29px);letter-spacing:.04em}
 .flip317 b{min-height:1.6em;font-size:clamp(17px,4vw,22px)}
+.who321{display:flex;gap:.4em;align-items:baseline;font-size:clamp(22px,5.4vw,32px)}.who321 em{font-style:normal;color:#eec884}.who321 .atk321{color:#ef7f3e}.who321 .def321{color:#4aa8e2}
 .stage317{perspective:900px;margin:3vh 0;filter:drop-shadow(0 18px 16px #000b)}
 .coin317{width:var(--coin);height:var(--coin);position:relative;transform-style:preserve-3d;transform:rotateX(var(--stop317));animation:toss317 1.15s cubic-bezier(.20,.45,.46,1)}
 @keyframes toss317{0%{transform:translateY(38%) rotateX(0deg) scale(.7)}42%{transform:translateY(-18%) rotateX(610deg) scale(1.14)}87%{transform:translateY(4%) rotateX(calc(var(--stop317) - 24deg))}100%{transform:rotateX(var(--stop317))}}
@@ -7527,12 +7528,13 @@ function coinFace317(face){
  img.src='img/ui/coin-v317/'+(face?'portrait':'bullet')+'.webp';
  return img;
 }
-async function showCoin317(face,side){
+async function showCoin317(face,side,op){
+ // v321: the toss shows only "<operator> 射擊": the name in the shooter's side colour, 射擊 in gold.
  const el=document.createElement('div');el.className='flip317';el.setAttribute('role','status');
- el.innerHTML='<section><small></small><strong></strong><div class="stage317"><div class="coin317"></div></div><b></b></section>';
- const coin=el.querySelector('.coin317'),label=el.querySelector('b');
- el.querySelector('small').textContent=tt(side==='A'?'進攻方射擊':'防守方射擊');
- el.querySelector('strong').textContent=tt('射線經過人質格');
+ el.innerHTML='<section><strong class="who321"><span></span><em></em></strong><div class="stage317"><div class="coin317"></div></div></section>';
+ const coin=el.querySelector('.coin317'),who=el.querySelector('.who321 span');
+ who.textContent=op&&OPS[op]?OPS[op].name:tt(side==='A'?'進攻方':'防守方');who.className=side==='A'?'atk321':'def321';
+ el.querySelector('.who321 em').textContent=tt('射擊');
  const faces=[coinFace317(true),coinFace317(false)];
  coin.append(...faces);
  await Promise.race([Promise.all(faces.map(im=>im.decode().catch(()=>{}))),sleep(750)]);
@@ -7544,19 +7546,31 @@ async function showCoin317(face,side){
   await sleep(reduced?80:1150);
   coin.style.animation='none';
   coin.style.transform=face?'rotateX(0deg)':'rotateX(180deg)';
-  label.textContent=tt(face?'人質面 · 人質死亡':'子彈面 · 人質安全');
-  label.style.color=face?'#ff9587':'#89ead9';
   try{SFX.tick()}catch{}
-  await sleep(1250);
+  await sleep(900);
  }finally{el.remove()}
 }
-async function collateral317(sh,t){
+// v321: the hostage standee tips over backwards; the game ends only after it has fallen.
+async function hostageFall321(){
+ const card=R3?.hostCard315;if(!card||!card.grp.parent)return sleep(400);
+ card.fall321={t:performance.now(),game:G};await sleep(1100);
+}
+async function collateral317(sh,t,fire){
  if(!crosses317(sh,t))return false;
  const game=G,face=Math.random()<.5,side=sh.side;
- await fxEv({k:'coin317',face,side});
+ await fxEv({k:'coin317',face,side,op:sh.op});
  if(G!==game||G.over)return true;
  log(face?'人質面 · 人質死亡':'子彈面 · 人質安全',face?'kd':'ks');
  if(!face)return false;
+ // v321: after the toss the shot plays out at the hostage, the hostage falls, then the game ends.
+ try{
+  const [hx,hy]=hostageCell317(G.hostage);
+  G.fx={x0:sh.x,y0:sh.y,x1:hx,y1:hy,until:performance.now()+700,c:side==='A'?COL.atk:COL.def};
+  if(fire)await fire(hx,hy);else{try{SFX.gun(sh.w,3);setTimeout(()=>SFX.hit(),170);}catch(e){}render();await sleep(600);}
+ }catch(e){}
+ if(G!==game||G.over)return true;
+ await fxEv({k:'hfall321'});
+ if(G!==game||G.over)return true;
  if(side===G.player){G._hk=1;AS.n.hk=(AS.n.hk||0)+1;}
  G.hostage=null;SFX.siren();
  finish(side==='A'?'D':'A',side==='A'?'進攻方誤擊人質':'防守方誤擊人質');
@@ -7587,7 +7601,7 @@ async function shootUnit(sh,t,ow,moving=false){
       log(`${sh.side===G.player?'你':'對手'}用掉了重擲標記`,sh.side==='A'?'ka':'kd');
       if(duel)await roll308(duel,pool,idx,locked,-1,keep);else await rollDice3D(pool,idx,`<small>重擲（保留最高的一顆）</small><span>${dice} = ${sum}${p?` <em>− 掩護 ${p}${thruWall(sh,t)?'（穿牆）':''}</em>`:''}</span><b class="${hits?'hit':'miss'}">${hits?hits+' 傷':'未命中'}</b>`,G.ai||ow,undefined,locked);}}
   diceHide();
-  if(await collateral317(sh,t)){if(si)si.kill();return;}
+  if(await collateral317(sh,t,async()=>{SFX.gun(sh.w,Math.min(4,pool.length));setTimeout(()=>SFX.hit(),170);if(si)si.fire(0);render();if(duel){await fire308(duel,0);duel.status.textContent=tt('誤擊人質');await sleep(450);end308(duel);}else{await shotFX(0,cine||!!si);}render();})){if(si)si.kill();return;}
   {const off=hits?0:(Math.random()<.5?-1:1)*.75,dx=t.x-sh.x,dy=t.y-sh.y,L=Math.hypot(dx,dy)||1;
    G.fx={x0:sh.x,y0:sh.y,x1:t.x+(-dy/L)*off,y1:t.y+(dx/L)*off,until:performance.now()+700,c:sh.side==='A'?COL.atk:COL.def};}
   SFX.gun(sh.w,Math.min(4,pool.length));setTimeout(()=>hits?SFX.hit():SFX.miss(),170);
@@ -11964,6 +11978,8 @@ function faceHost315(){
     card.active=fig;
   }
   if(card.kneeling)card.kneeling.visible=!fig;
+  const fall=card.fall321&&card.fall321.game===G?Math.min(1,(performance.now()-card.fall321.t)/450):0;
+  pivot.rotation.order='YXZ';pivot.rotation.x=-Math.PI/2*fall*fall;
 }
 function hostage3Dold(h){const grp=new THREE.Group();grp.position.set(cwx(h.x,h.y),0,cwz(h.x,h.y));if(h.by)grp.position.x+=.28;
   const body=new THREE.Mesh(SPH3,gm('hos',()=>std(0xe8e2d4,{roughness:.9})));body.scale.set(.13,h.by?.3:.2,.11);body.position.y=h.by?.42:.2;grp.add(body);
@@ -12052,7 +12068,8 @@ let FXSEEN=0;
 function fxEv(e){if(!G)return null;e.id=G.fxn=(G.fxn||0)+1;e.ts=Date.now();(G.fxq||(G.fxq=[])).push(e);if(G.fxq.length>12)G.fxq.splice(0,G.fxq.length-12);FXSEEN=e.id;return fxPlay(e);}
 function fxSync(){if(!G||!G.fxq)return;if((G.fxn||0)<FXSEEN)FXSEEN=0;for(const e of G.fxq){if(e.id<=FXSEEN)continue;FXSEEN=e.id;try{fxPlay(e);}catch(x){}}}
 function fxPlay(e){if(!G)return null;
-  if(e.k==='coin317')return Date.now()-e.ts<15000?showCoin317(e.face,e.side):null;
+  if(e.k==='coin317')return Date.now()-e.ts<15000?showCoin317(e.face,e.side,e.op):null;
+  if(e.k==='hfall321')return Date.now()-e.ts<15000?hostageFall321():null;
   if(e.k==='twzap')return twBeam(e);if(e.k==='mirror'){if(!e.ts||Date.now()-e.ts<15000)SFX.mirror();return null;}const foe=!!e.side&&e.side!==G.player;
   if(e.k==='throw'){if(foe)edgeAlert(e.x1,e.y1);return mapThrow(e);}
   if(e.k==='shot'){if(foe){edgeAlert(e.x0,e.y0);edgeAlert(e.x1,e.y1);}return null;}
@@ -15202,7 +15219,7 @@ const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:ne
 const preview311=new URLSearchParams(location.search).get('desk')!=='0';
 if(preview311){
   document.documentElement.classList.add('desk311');
-  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=320';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=321';
   css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
 }
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
@@ -15722,6 +15739,7 @@ async function begin308(sh,t,info){
  }catch(e){console.warn('Duel view',e);end308(d);return null;}
 }
 function end308(d){
+ if(d.ended321)return;d.ended321=true;
  d.el.remove();document.body.classList.remove('in308');duel308=null;
  if(d.f.paper)d.f.paper.rotation.z=0;
  if(!R3)return;
@@ -15753,6 +15771,9 @@ I18X['防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。']=['
 I18X['人質換上跪姿紙牌棋子，轉動視角也能看到正面。']=['The hostage is now a kneeling standee that faces the camera.',''];
 I18X['救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。']=['After rescue, the hostage stands in the escort’s previous space and turns through eight views as you rotate the camera.',''];
 Object.assign(I18X,{'人質面':['Hostage face',''],'子彈面':['Bullet face',''],'射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。':['Shots crossing the hostage space trigger one coin toss after all rolls. The hostage face loses the mission for the shooter’s team. The bullet face resolves the shot normally. Escort movement is halved, rounded up.',''],'射線經過人質格':['Shot through the hostage space',''],'人質面 · 人質死亡':['Hostage · Hostage killed',''],'子彈面 · 人質安全':['Bullet · Hostage safe',''],'進攻方射擊':['Attacker firing',''],'防守方射擊':['Defender firing',''],'進攻方誤擊人質':['Attackers shot the hostage',''],'防守方誤擊人質':['Defenders shot the hostage','']});
+I18X['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。']=['The coin toss shows only who is shooting; the shot plays after it, and a hit hostage falls before the game ends.',''];
+I18X['修正電腦版對戰電腦選擇頁在線上時內容消失。']=['Fixed the desktop solo briefing going blank while online.',''];
+NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
 
