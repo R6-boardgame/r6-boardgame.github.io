@@ -552,6 +552,7 @@ body.in308:not(.desktop247) :is(#panel,#actsR,#logBtn,.actsR,.logBtn,.twToggle,.
 .stats308 svg,.pin308 svg{width:18px;color:var(--c)}
 .stats308 span{font-size:12px;font-weight:700;overflow-wrap:anywhere}
 .stats308 strong{grid-column:1/-1;text-align:center;font:800 28px/1 'Saira Condensed',sans-serif;color:var(--c)}
+.duel308.shake308{animation:shake308 .32s}@keyframes shake308{20%{transform:translate(-5px,3px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
 .loss308{position:absolute;top:24%;right:18%;font:900 42px/1 'Saira Condensed',sans-serif;color:#fff;text-shadow:0 2px 5px #000,0 0 10px #ff3920;animation:loss308 .7s ease-out both}
 @keyframes loss308{from{transform:translateY(25px) scale(.5)}40%{transform:scale(1.18)}to{transform:translateY(-18px)}}
 .pin308{position:absolute;display:flex;align-items:center;gap:4px;padding:4px 9px;background:#0a2235ed;border-top:2px solid #90d5ff;font-weight:800;font-size:13px;color:#b2e4ff}
@@ -8082,7 +8083,16 @@ const impactTargets=u=>within(u.x,u.y,6).filter(([x,y])=>{const c=cell(x,y);retu
 const FGSVG='<svg viewBox="0 0 40 40"><rect x="17" y="3" width="9" height="7" rx="1.5" fill="#9aa3a8"/><path d="M25 6c6 0 9 4 9 9" stroke="#c9d0d4" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="8" r="3" fill="none" stroke="#c9d0d4" stroke-width="2"/><ellipse cx="21" cy="24" rx="12" ry="13" fill="#4d5a3a"/><path d="M10 20h22M9.5 26h23M14 13v22M21 11v26M28 13v22" stroke="#2f3824" stroke-width="1.6"/><ellipse cx="17" cy="19" rx="4" ry="5" fill="#fff" opacity=".18"/></svg>';
 const GRENADE_DIE=[0,1,1,2,2,3],FUZE_DIE=[0,1,1,2,2,3];
 const grenadePips=n=>Array.from({length:n},()=>FGSVG.replace('<svg ','<svg style="width:18px;height:22px;display:inline-block;vertical-align:middle" ')).join('')||'—';
-async function fragShow(u,a,pool,idx,r,ctr,faces=GRENADE_DIE,label='破片手榴彈'){
+async function fragShow(u,a,pool,idx,r,ctr,faces=GRENADE_DIE,label='破片手榴彈',hit=null,first=true){
+  // v325: frag grenades use the same shoulder close-up as shooting, rolling grenade dice; hit() applies the damage while the close-up is open.
+  if(hit){const d=a!==u&&u.alive?await begin308(u,a,{p:0,b:0,d:cheb(u.x,u.y,a.x,a.y),fast:!!G.ai,nade:label,ctr}):null;
+    if(!d){await fragShow(u,a,pool,idx,r,ctr,faces,label);await hit();return;}
+    try{await nade308(d,first);await roll308(d,pool,idx,null,-1,-1,faces);
+      if(r)SFX.hit();else SFX.miss();await hit();const loss=Math.max(0,d.hp-a.hp);
+      stats308(d,r,loss);d.status.textContent=tt(!a.alive?'陣亡':loss?'命中':r?'擋下':'未受傷');
+      if(loss){const pop=document.createElement('b');pop.className='loss308';pop.style.left=Math.max(4,d.hitX-45)+'px';pop.style.top=Math.max(88,d.hitY-30)+'px';pop.textContent='−'+loss;d.el.append(pop);}
+      await sleep(a.alive?650:1100);}finally{end308(d);}
+    return;}
   if(!CINE.on||document.hidden||a===u||!u.alive){const dice=[...pool].map((ch,i)=>`<i class="die" style="background:${DIEC.Y}">${grenadePips(faces[idx[i]])}</i>`).join('');
     await rollDice3D(pool,idx,`<small>${label} → ${OPS[a.op].name}${ctr?' · 正中':' · 波及'}</small><span>${dice} = ${r}</span><b class="${r?'hit':'miss'}">${r?r+' 傷':'未受傷'}</b>`,G.ai,faces);diceHide();return;}
   const fast=!!G.ai,si=await shotIntro(u,a,fast,false);
@@ -8108,7 +8118,7 @@ async function throwGadget(u,kind,x,y){ST(u).gad++;if(u.side===G.player)(G._gt=G
     if(hostHarm(area,u.side,fr?'破片手榴彈':'C4')){SFX.boom();return;}
     const hit=G.units.filter(inA);if(fr&&!hit.length)SFX.fx('nade_hit');if(!fr||!hit.length)SFX.boom();G.scanFx={cells:area,until:performance.now()+900,c:0xff7a2a};if(fr)for(const [i,j] of area)await blastDestroy(i,j,1);
     if(!fr){prismaHit(area,'C4 炸開');await droneHit(area,'C4');await volcBlast(area);}
-    for(const a of hit){if(!a.alive)continue;const ctr=a.x===x&&a.y===y;let r;if(fr){const idx=[Math.floor(Math.random()*6)];r=GRENADE_DIE[idx[0]];await fragShow(u,a,'Y',idx,r,ctr);}else r=roll('O',ctr?2:1);if(r)await damage(a,r,fr?'破片':'C4');}if(fr&&hit.length){diceHide();shotCamEnd();}}
+    for(const a of hit){if(!a.alive)continue;const ctr=a.x===x&&a.y===y;let r;if(fr){const idx=[Math.floor(Math.random()*6)];r=GRENADE_DIE[idx[0]];await fragShow(u,a,'Y',idx,r,ctr,GRENADE_DIE,'破片手榴彈',async()=>{if(r&&a.alive)await damage(a,r,'破片');},a===hit.find(b=>b.alive));continue;}r=roll('O',ctr?2:1);if(r)await damage(a,r,'C4');}if(fr&&hit.length){diceHide();shotCamEnd();}}
   else if(kind==='impact'){gdec(u,'impact');note(u,'衝擊手榴彈');const c=cell(x,y),w=c.t==='soft'?'軟牆':c.t==='bar'?(c.kind==='window'?'窗戶路障':'門路障'):'道具';await blastDestroy(x,y,2);log(`${nm(u)} 的衝擊手榴彈炸掉了${w}`,side);}
   else if(kind==='flash'){SFX.flash();gdec(u,'flash');note(u,'閃光彈');let n=0;for(const a of G.units)if(inA(a)){stunU(a);if(a.hidden)reveal(a,'被閃光彈');n++;}
     log(`${nm(u)} 丟出閃光彈，${n} 名幹員被震暈（射擊只擲兩顆黃骰，到回合結束）`,side);}
@@ -10195,8 +10205,8 @@ function render(){trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.act
     ctx.fillStyle=col;pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x*S+S/2,y*S+S/2,(i===0||i===pts.length-1)?S*.15:S*.08,0,7);ctx.fill();});}
   // units
   const vis=sees(G.player);
-  for(const u of G.units){if(!u.alive||u.x<0)continue;if(!G.over&&smokeAt(u.x,u.y))continue;if(u.side!==G.player&&!vis.has(u.id)&&!G.over)continue;
-    const cx=u.x*S+S/2,cy=u.y*S+S/2,r=S*.38;ctx.globalAlpha=(u.activated&&u!==G.active&&G.phase==='play')?.55:1;
+  for(const u of G.units){if(!u.alive||u.x<0)continue;const smk=!G.over&&smokeAt(u.x,u.y);if(smk&&u.side!==G.player)continue;if(u.side!==G.player&&!vis.has(u.id)&&!G.over)continue;
+    const cx=u.x*S+S/2,cy=u.y*S+S/2,r=S*.38;ctx.globalAlpha=((u.activated&&u!==G.active&&G.phase==='play')?.55:1)*(smk?.45:1);
     drawToken(u,cx,cy,r);
     ctx.globalAlpha=1;
     ctx.fillStyle='rgba(10,14,18,.75)';ctx.fillRect(u.x*S+2,u.y*S+S-6,S-4,5);for(let i=0;i<u.max;i++){ctx.fillStyle=i<u.hp?COL.ok:'#3a2a2a';ctx.fillRect(u.x*S+3+i*(S-6)/u.max,u.y*S+S-5,(S-6)/u.max-1,3);}
@@ -11365,6 +11375,10 @@ function chip315(f){
   const d=R3.camera.position.clone().sub(f.grp.position);d.y=0;if(d.lengthSq()<1e-6)return;d.normalize();
   ch.position.set(0,.064,0);ch.rotation.set(-Math.PI/2,Math.atan2(d.x,d.z),0,'YXZ');
 }
+// v325: own operators inside smoke stay visible to their own side, drawn see-through. Materials are shared, so the figure gets its own copies first.
+function smokeA325(f,on){if(!on){if(f.smk325){f.smk325=0;f.grp.traverse(o=>{const m=o.material;for(const x of m?(Array.isArray(m)?m:[m]):[])if(x._at325!=null)x.alphaTest=x._at325;});figAlpha(f,1);}return;}
+  let fresh=false;f.grp.traverse(o=>{if(!o.material||o===f.badge||o.userData.keepA)return;const own=m=>{if(m._own325)return m;fresh=true;const c=m.clone();c._own325=1;c._dw0=m._dw0!=null?m._dw0:m.depthWrite;c._o0=m._o0!=null?m._o0:m.opacity;c._at315=m._at315!=null?m._at315:m.alphaTest;c._at325=m.alphaTest;return c;};o.material=Array.isArray(o.material)?o.material.map(own):own(o.material);});
+  if(fresh||!f.smk325){f._a=null;f.grp.traverse(o=>{const m=o.material;for(const x of m?(Array.isArray(m)?m:[m]):[])if(x._at325)x.alphaTest=Math.min(x._at325,.12);});}f.smk325=1;figAlpha(f,.45);}
 function figAlpha(f,a){if(f._a===a)return;f._a=a;f.grp.traverse(o=>{if(!o.material||o===f.badge||o.userData.keepA)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(m._o0==null)m._o0=m.opacity;m.transparent=a<1||m._o0<1;m.opacity=m._o0*a;m.depthWrite=m._dw0!==false;m.needsUpdate=true;}});}
 function prisma3D(g){let f=R3.figs[g.pid];
   if(!g.alive){if(f&&!f.vanish){if(f.grp.visible)prismaVanish(f,g.pid);else{R3.unitG.remove(f.grp);delete R3.figs[g.pid];}}return;}
@@ -12160,7 +12174,7 @@ function update3D(){
   const sig=staticSig();if(sig!==R3.sig){R3.sig=sig;buildStatic(G.map);if(R3.cine&&R3.cineClr)try{cineClear(...R3.cineClr);}catch(e){}}
   const vis=sees(G.player);
   for(const u of G.units){if(u.x<0){if(R3.figs[u.id])R3.figs[u.id].grp.visible=false;continue;}
-    const f=unit3D(u);const seen=G.over||(R3.cineShow&&R3.cineShow.has(u.id))||(!smokeAt(u.x,u.y)&&(u.side===G.player||vis.has(u.id)));void vis;
+    const f=unit3D(u);const smk=u.alive&&!G.over&&u.side===G.player&&smokeAt(u.x,u.y);const seen=G.over||smk||(R3.cineShow&&R3.cineShow.has(u.id))||(!smokeAt(u.x,u.y)&&(u.side===G.player||vis.has(u.id)));void vis;if(u.alive)smokeA325(f,smk);
     if(u.alive&&seen)f.seenDead=true;
     const show=u.alive?seen:(f.seenDead||G.over);
     if(!f.grp.visible&&show)f.placed=false;
@@ -13221,7 +13235,7 @@ function trCalc(win,mine,pvp){const P=G.player,why=G._why||G.why||'',L=[];
     if(G._df||P==='A'&&/炸彈已被拆除|人質已安全撤離/.test(why))L.push(['完成任務',2]);}
   else{L.push(['落敗',pvp?-4:-3]);if(G._hk)L.push(['殺害人質',-1]);}
   if(G._ffn)L.push(['誤殺隊友 '+G._ffn,-G._ffn]);return L;}
-function trGame(win,mine,pvp){if(!G||G._trd)return G&&G._trd;const L=trCalc(win,mine,pvp),o=trN(),n=Math.max(rkFloor(o),o+L.reduce((a,b)=>a+b[1],0)),best=n>(ECO.trMax|0);
+function trGame(win,mine,pvp){if(!G||G._trd)return G&&G._trd;const L=trCalc(win,mine,pvp),o=trN(),sm=L.reduce((a,b)=>a+b[1],0);if(o<RKGOLD&&sm<0)L.push(['黃金前不扣',-sm]);const n=Math.max(rkFloor(o),o+L.reduce((a,b)=>a+b[1],0)),best=n>(ECO.trMax|0);
   ECO.tr=n;if(best)ECO.trMax=n;G._trd={o,n,d:n-o,best,L};return G._trd;}
 function trResHTML(t){return t?`${trIco(26)} 獎盃 ${fmtN(t.o)} → <b>${fmtN(t.n)}</b>（${t.d>=0?'+':''}${t.d}）${t.best&&t.d>0?' · <b>新紀錄</b>':''}${typeof rkOf==='function'&&rkOf(t.o)!==rkOf(t.n)?`<span class="trUp"><img src="${rkImg(rkOf(t.n)[0])}" alt="">${t.d>0?'升上':'降到'} <b>${rkOf(t.n)[1]}</b></span>`:''}${t.L?`<small class="trL">${t.L.map(x=>`<span><i>${x[0]}</i> ${x[1]>0?'+':''}${x[1]}</span>`).join(' · ')}</small>`:''}`:'';}
 // v299: trophy ranks (20 badges from the owner's rank sheet, img/rank/<key>.webp). Each rank is a node on the trophy road with a one-time reward
@@ -13237,7 +13251,8 @@ const rkGrp=k=>k.replace(/[234s]$/,'');
 const rkIdx=t=>{let i=0;RKS.forEach((r,j)=>{if((t|0)>=r[2])i=j;});return i;};
 const rkOf=t=>RKS[rkIdx(t)];
 const rkImg=k=>'img/rank/'+k+'.webp';
-const rkFloor=t=>{const g=rkGrp(rkOf(t)[0]);return RKS.find(r=>rkGrp(r[0])===g)[2];};
+// v325: below Gold (600) a match never costs trophies: the floor is the current count.
+const RKGOLD=600,rkFloor=t=>{if((t|0)<RKGOLD)return Math.max(0,t|0);const g=rkGrp(rkOf(t)[0]);return RKS.find(r=>rkGrp(r[0])===g)[2];};
 const rkClaimed=()=>Array.isArray(ECO.trClaim)?ECO.trClaim:[];
 const rkCan=i=>!!RKRW[i]&&(ECO.trMax|0)>=RKS[i][2]&&!rkClaimed().includes(i);
 const rkCanN=()=>RKS.reduce((n,r,i)=>n+(rkCan(i)?1:0),0);
@@ -13264,7 +13279,7 @@ function rkHTML(){const t=trN(),r=rkOf(t),nx=rkNext(t),fl=rkFloor(t),best=Math.m
   <div class="rkMain"><section class="rkHero"><div class="rkRing" style="--p:${nx.pct.toFixed(1)}"><img src="${rkImg(r[0])}" alt=""></div><h3>${r[1]}</h3>
     <p>${nx.r?`距離 ${nx.r[1]} 還差 <b>${fmtN(nx.need)}</b> 獎盃`:'已經是最高段位'}</p>
     <div class="rkStats"><div><b>${trIco(16)}${fmtN(t)}</b><small>目前獎盃</small></div><div><b>${fmtN(best)}</b><small>最高紀錄</small></div><div><b>${fmtN(fl)}</b><small>保底（${rkOf(fl)[1]}）</small></div></div>
-    <p class="rkHint">線上對戰勝 +7、敗 −4；對戰電腦勝 +5、敗 −3。存活幹員 +1、完成任務 +2。獎盃不會掉到目前顏色的第一段以下。</p></section>
+    <p class="rkHint">線上對戰勝 +7、敗 −4；對戰電腦勝 +5、敗 −3。存活幹員 +1、完成任務 +2。升上黃金以前輸了不扣獎盃；之後不會掉到目前顏色的第一段以下。</p></section>
   <section class="rkPath"><div class="rkPh"><b>段位之路</b><span>每升一段都有獎勵，左右滑動查看</span></div>${rkRoad()}</section></div></div>`;}
 function rkRender(){const el=$('#rkPage');if(!el||el.hidden)return;const sc=($('#rkRoad')||{}).scrollLeft;el.innerHTML=rkHTML();rkBind(el,sc);}
 function rkBind(el,sc){el.querySelector('#rkBk').onclick=rkClose;el.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>rkClaim(+b.dataset.rk));
@@ -15621,21 +15636,21 @@ function result308(d){
  stats308(d,total);d.status.textContent=tt('命中判定');
 }
 const face308=new Map();
-function die308(ch,index,locked){
+function die308(ch,index,locked,faces){
  const el=document.createElement('button');el.type='button';el.className='die308';el.disabled=true;
  const cube=document.createElement('span');el.append(cube);
  for(let i=0;i<6;i++){
-  const v=DIE[ch][(i+index)%6],key=ch+v;
-  if(!face308.has(key))face308.set(key,dieFace(DIEC[ch],v,false,false).toDataURL());
+  const v=(faces||DIE[ch])[(i+index)%6],key=(faces?'g':'')+ch+v;
+  if(!face308.has(key))face308.set(key,dieFace(DIEC[ch],v,false,!!faces).toDataURL());
   const img=new Image();img.alt='';img.src=face308.get(key);cube.append(img);
  }
- el.dataset.value=DIE[ch][index];el.setAttribute('aria-label',locked?tt('鎖定'):DIE[ch][index]+'');
+ el.dataset.value=(faces||DIE[ch])[index];el.setAttribute('aria-label',locked?tt('鎖定'):el.dataset.value);
  if(locked){el.classList.add('locked308');el.insertAdjacentHTML('beforeend',icon308(3));}
  return el;
 }
-async function roll308(d,pool,idx,locked,only=-1,keep=-1){
+async function roll308(d,pool,idx,locked,only=-1,keep=-1,faces=null){
  const row=d.el.querySelector('.dice308'),skip=d.el.querySelector('.dskip');
- d.rolls=[...pool].map((x,i)=>DIE[x][idx[i]]);
+ d.rolls=[...pool].map((x,i)=>(faces||DIE[x])[idx[i]]);
  const count=pool.length+Number(!!locked);
  row.style.setProperty('--num',Math.max(count,1));
  if(only<0&&keep<0)row.replaceChildren();
@@ -15643,7 +15658,7 @@ async function roll308(d,pool,idx,locked,only=-1,keep=-1){
   const old=row.children[i];
   if(i===keep){old.classList.add('glow308');continue;}
   if(only>=0&&only!==i)continue;
-  const box=die308(pool[i],idx[i],false);box.classList.add('tumble308');
+  const box=die308(pool[i],idx[i],false,faces);box.classList.add('tumble308');
   if(only===i)box.classList.add('glow308');
   if(old)old.replaceWith(box);else row.append(box);
  }
@@ -15692,7 +15707,7 @@ async function begin308(sh,t,info){
  if(info.p&&protection(sh,t,sources)!==info.p)sources.splice(0,sources.length,{name:'掩護',n:info.p});
  await Promise.race([Promise.all([f.paperReady,g.paperReady]),sleep(350)]);
  el.className='duel308';
- el.innerHTML=`<div class="tray308 dicebox"><header><b>⚄　${tt('攻擊骰')}</b><span></span><small>${tt(BAND[d.b]+'距離')}　${d.d} ${tt('格')}</small></header>
+ el.innerHTML=`<div class="tray308 dicebox"><header><b>⚄　${tt(d.nade?'手榴彈骰':'攻擊骰')}</b><span></span><small>${d.nade?tt(d.nade)+' · '+tt(d.ctr?'正中':'波及'):tt(BAND[d.b]+'距離')+'　'+d.d+' '+tt('格')}</small></header>
  <button class="dskip" hidden>${tt('跳過')}</button><div class="dice308"></div>
  <div class="stats308">${['命中','掩護','實際扣血'].map((s,i)=>'<div>'+icon308(i)+'<span class="'+(i===1?'cost308':'')+'">'+tt(s)+'</span><strong></strong></div>').join('')}</div>
  <div class="choice308"></div></div>`;
@@ -15754,6 +15769,23 @@ function end308(d){
  const cam=R3.camera;cam.clearViewOffset();cam.aspect=d.aspect;cam.fov=d.fov;cam.updateProjectionMatrix();
  R3.controls.minDistance=d.min;R3.controls.enabled=d.enabled;shotCamEnd();
 }
+// v325: grenade arc from the thrower's hand to the target, then a blast, inside the duel close-up.
+async function nade308(d,first){
+ const f=d.f;f.body.rotation.y=d.angle;
+ const T=d.g.target.clone();T.y+=.12;
+ const boom=async()=>{const m=new THREE.MeshBasicMaterial({color:0xffa23a,transparent:true,toneMapped:false,depthWrite:false}),b=new THREE.Mesh(new THREE.SphereGeometry(.5,16,12),m);b.position.copy(T);R3.fxG.add(b);
+  SFX.fx('nade_hit');SFX.boom();d.el.classList.remove('shake308');void d.el.offsetWidth;d.el.classList.add('shake308');
+  const t0=performance.now(),L=d.fast?260:380;for(;;){const q=Math.min(1,(performance.now()-t0)/L);b.scale.setScalar(.15+q*1.35);m.opacity=.95*(1-q);m.color.setHex(q<.35?0xfff1b0:0xff7a2a);if(q>=1)break;await sleep(16);}
+  R3.fxG.remove(b);b.geometry.dispose();m.dispose();};
+ if(!first){await boom();return;}
+ const from=f.paper?f.paper.localToWorld(f.tip308.clone()):f.target.clone().add(new THREE.Vector3(0,1.1,0));
+ const g=new THREE.Group(),body=new THREE.Mesh(new THREE.SphereGeometry(.075,14,10),new THREE.MeshStandardMaterial({color:0x3d4a33,roughness:.55,metalness:.3})),cap=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.05,8),new THREE.MeshStandardMaterial({color:0x9aa3a8,metalness:.7,roughness:.35}));
+ body.scale.set(1,1.2,1);cap.position.y=.1;g.add(body,cap);g.position.copy(from);R3.fxG.add(g);
+ const peak=Math.max(from.y,T.y)+.55+from.distanceTo(T)*.12,t0=performance.now(),L=d.fast?420:640;
+ for(;;){const q=Math.min(1,(performance.now()-t0)/L);g.position.lerpVectors(from,T,q);g.position.y=(1-q)*(1-q)*from.y+2*(1-q)*q*peak+q*q*T.y;g.rotation.set(q*9,0,q*5);if(q>=1)break;await sleep(16);}
+ R3.fxG.remove(g);g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
+ await boom();await sleep(d.fast?80:160);
+}
 async function fire308(d,hits){
  const f=d.f;f.body.rotation.y=d.angle;
  if(f.paper)f.paper.rotation.z=d.pitch;
@@ -15786,10 +15818,12 @@ NEWS.unshift({d:'2026-12-15',v:'v322',i:['修正高畫質下地毯等地面物�
 I18X['鋼琴改成亮面烤漆，會反光。']=['The piano now has a glossy lacquer finish with reflections.',''];
 NEWS.unshift({d:'2026-12-15',v:'v323',i:['鋼琴改成亮面烤漆，會反光。']});
 I18X['高畫質模式加上反鋸齒，邊緣不再一格一格。']=['High quality now has anti-aliasing, so edges are smooth.',''];
+Object.assign(I18X,{'手榴彈骰':['Grenade dice',''],'黃金前不扣':['No loss before Gold',''],'未受傷':['Unhurt',''],'升上黃金以前輸了不扣獎盃。':['Losses cost no trophies until you reach Gold.',''],'煙霧裡的隊友改成半透明顯示，看得到自己人在哪。':['Teammates inside smoke now show as see-through figures.',''],'破片手榴彈改用和射擊一樣的特寫動畫，擲的是手榴彈骰。':['Frag grenades now use the same close-up as shooting, rolling grenade dice.',''],"線上對戰勝 +7、敗 −4；對戰電腦勝 +5、敗 −3。存活幹員 +1、完成任務 +2。升上黃金以前輸了不扣獎盃；之後不會掉到目前顏色的第一段以下。":['Online: win +7, loss −4. Versus AI: win +5, loss −3. +1 per surviving operator, +2 for the objective. Losses cost no trophies until you reach Gold; after that, trophies never fall below the first rank of your current colour.','']});
 NEWS.unshift({d:'2026-12-15',v:'v324',i:['高畫質模式加上反鋸齒，邊緣不再一格一格。']});
 NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+NEWS.unshift({d:'2026-12-16',v:'v325',i:['煙霧裡的隊友改成半透明顯示，看得到自己人在哪。','升上黃金以前輸了不扣獎盃。','破片手榴彈改用和射擊一樣的特寫動畫，擲的是手榴彈骰。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}

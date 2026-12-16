@@ -1,3 +1,5 @@
+- v325：使用者三個要求。(1) 煙霧裡的同隊要看到半透明：update3D 的 seen 對 u.side===G.player 且在煙中改為 true，呼叫 smokeA325(f,on)；材質是共用的，所以先 clone（標 _own325，保留 _o0/_dw0/_at315），alphaTest 壓到 ≤.12 否則 .45 透明度會被紙牌 alphaTest 整張丟掉，離開煙霧還原 alphaTest 並 figAlpha(1)。2D 棋盤畫自己人 globalAlpha×.45。敵人在煙中照舊看不到。(2) 上金牌前不扣獎盃：RKGOLD=600，rkFloor(t<600)=t；trGame 在 o<600 且總和為負時加一列「黃金前不扣」+N 抵銷；段位頁說明文字更新（I18X）。(3) 手榴彈動畫同射擊：fragShow 新增 hit 回呼與 first 參數，有 hit 時用 begin308（info.nade=label、ctr）→ nade308（第一個目標畫 3D 手榴彈拋物線，之後的只爆炸；橘色球體擴散＋shake308）→ roll308(...,faces=GRENADE_DIE)（die308 用 dieFace(...,grenade=true) 畫手榴彈圖案）→ hit() 扣血 → stats308/−N 彈出 → end308。begin308 失敗（第一人稱模式、CINE 關）時退回舊 2D 畫面並仍呼叫 hit()。Fuze 集束炸彈沒傳 hit，維持舊畫面。測試 tests/smoke-gold-nade-v325.cjs。
+
 - v324：使用者問為什麼這麼鋸齒。高畫質下 SSAOPass（OUTPUT.Default）把場景重畫進自己的 beautyRenderTarget（無 MSAA）再輸出，composer rt 的 samples 4 與 renderer antialias 都沒用到。加載 FXAAShader.js，在 GammaCorrection 後加 FXAA pass，size3D 依 pixelRatio 設 resolution。試過 beautyRenderTarget.samples=4：軟體 GL 下地毯紅條紋復發，放棄。
 
 - v323：使用者說「好啊反光」。bankProp gpiano 原本 P('#0d0e10') 幾乎全黑，改 gm('gpiano323') MeshPhysicalMaterial color 0x1c1f24、roughness .32、clearcoat 1、clearcoatRoughness .06、envMapIntensity 1.6，看得出琴身亮面反光。
