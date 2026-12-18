@@ -9946,8 +9946,8 @@ function dmgMod(u,n){if(n>0&&G.gadgets.some(g=>g.alive&&g.type==='kona'&&inRoomO
 function onKill(u){const by=DMGBY;if(by&&by.op==='caveira'&&u.side==='A'){alive('A').filter(a=>a!==u).forEach(locU);log('Caveira 審訊完畢，所有進攻方的位置都被標記','kd');}}
 // v214: Iana's Gemini clone walks up to 5 squares (no walls), reveals and marks enemies in its 120° / 10-square view, and vanishes if an enemy on overwatch fires at it or when it stops
 async function ianaClone(u,x,y,s){const f={...u,mp:5,matStuck:false},m=reach(f),p=pathFrom(m,x,y);if(!p.length)return;
-  const k={type:'drone',own:'iana',x:u.x,y:u.y,side:'A',alive:true};G.gadgets.push(k);log(`${nm(u)} 放出 Gemini 分身`,s);let px=u.x,py=u.y,shot=null;
-  try{for(const [a,b] of p){const fd=[Math.sign(a-px)||0,Math.sign(b-py)||0];k.x=a;k.y=b;px=a;py=b;const fake={...u,x:a,y:b,fd,hidden:false,spotted:0,id:'ianaClone'};render();await sleep(220);
+  const k={type:'drone',own:'iana',x:u.x,y:u.y,side:'A',alive:true,owner:u.id,pid:'gem'+(G.gemN=(G.gemN||0)+1),fd:(u.fd||[0,-1]).slice()};G.gadgets.push(k);log(`${nm(u)} 放出 Gemini 分身`,s);let px=u.x,py=u.y,shot=null;
+  try{for(const [a,b] of p){const fd=[Math.sign(a-px)||0,Math.sign(b-py)||0];k.x=a;k.y=b;px=a;py=b;const fake={...u,x:a,y:b,fd,hidden:false,spotted:0,id:'ianaClone'};if(fd[0]||fd[1])k.fd=fd;render();await sleep(220);
     for(const e of G.units)if(e.alive&&e.side!==u.side&&e.x>=0&&inFan(fake,e.x,e.y,10,60)&&los(a,b,e.x,e.y)){if(e.hidden)reveal(e,'被 Iana 的分身看見，');if(!NOLOC.has(e.op)&&!(e.spotted>0)){e.spotted=1;log(`Iana 的分身標記了 ${nm(e)}`,s);}}
     shot=G.units.find(e=>e.alive&&e.side!==u.side&&e.overwatch&&e.x>=0&&!e.owShot&&!e.stun&&(e.mgOw||(a-e.x)*e.owd[0]+(b-e.y)*e.owd[1]>0)&&losAs(e,()=>inSight(e,fake)));
     if(shot){shot.owShot=1;G.fx={x0:shot.x,y0:shot.y,x1:a,y1:b,until:performance.now()+400,c:COL.def};SFX.shot&&SFX.shot();if(await collateral317(shot,{x:a,y:b}))return;log(`${nm(shot)} 對 Iana 的分身開火，分身消失了`,'kd');break;}}
@@ -10183,7 +10183,7 @@ function render(){trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.act
   if(R3){update3D();return;}
   sizeBoard();ctx.save();ctx.translate(M,M);drawMap(G.map);
   // gadgets
-  for(const g of G.gadgets){if(!g.alive||g.type==='prisma')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const cx=g.x*S+S/2+gadgetOffset(g)*S,cy=g.y*S+S/2;
+  for(const g of G.gadgets){if(!g.alive||g.type==='prisma')continue;if(g.own==='iana'){const p=gemU(g),cx=g.x*S+S/2,cy=g.y*S+S/2;ctx.globalAlpha=g.side===G.player||G.over?.55:1;drawToken(p,cx,cy,S*.38);ctx.globalAlpha=1;continue;}if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const cx=g.x*S+S/2+gadgetOffset(g)*S,cy=g.y*S+S/2;
     if(g.type==='gas'){const gr=ctx.createRadialGradient(cx,cy,S*.2,cx,cy,S*1.7);gr.addColorStop(0,'rgba(140,220,90,.55)');gr.addColorStop(1,'rgba(120,200,80,.05)');ctx.fillStyle=gr;ctx.fillRect((g.x-1)*S,(g.y-1)*S,3*S,3*S);}
     else{if(g.type==='ced'){ctx.strokeStyle=COL.elec;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.strokeRect((g.x-1)*S+1,(g.y-1)*S+1,3*S-2,3*S-2);ctx.setLineDash([]);}if(g.type==='jammer'){ctx.strokeStyle=COL.def;ctx.setLineDash([3,3]);ctx.lineWidth=1;ctx.strokeRect((g.x-2)*S+1,(g.y-2)*S+1,5*S-2,5*S-2);ctx.setLineDash([]);}drawGadgetIcon(g.type,cx,cy,g);if(g.bp){ctx.strokeStyle='#e3aa3e';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,S*.27,0,7);ctx.stroke();}}}
   // fog
@@ -11389,6 +11389,15 @@ function prisma3D(g){let f=R3.figs[g.pid];
   f.grp.visible=show&&!(R3.cardHide&&R3.cardHide.has(g.pid));
   f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));f.face=Math.atan2(g.fd[0],g.fd[1]);f.dead=false;
   f.sel.visible=false;f.spot.visible=false;f.grp.traverse(o=>{o.userData.cell=[g.x,g.y];});badgeDraw(f,p);}
+// v326: Iana's Gemini clone is a hologram of Iana herself (her own figure, faded for her side, solid for the defenders), not a drone; it flickers out like a Prisma when it ends
+function gemU(g){const o=G.units.find(a=>a.id===g.owner)||{op:'iana',side:'A',hp:3,max:3};return {...o,hp:o.alive===false?o.max:o.hp,id:g.pid,x:g.x,y:g.y,fd:g.fd||[0,-1],alive:true,hidden:false,spotted:0,overwatch:false,stun:false,exp:null,gem:g};}
+function gemini326(){const live=new Set();
+  for(const g of G.gadgets){if(!g.alive||g.own!=='iana'||!g.pid)continue;live.add(g.pid);const p=gemU(g);let f=R3.figs[g.pid];
+    if(!f){f=unit3D(p);f.grp.traverse(o=>{if(!o.material||o===f.badge)return;o.material=Array.isArray(o.material)?o.material.map(m=>{const c=m.clone();c._dw0=m.depthWrite;return c;}):(c=>(c._dw0=o.material.depthWrite,c))(o.material.clone());});f.gem=1;f.face=Math.atan2(p.fd[0],p.fd[1]);f.body.rotation.y=f.face;f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));}
+    figAlpha(f,g.side===G.player||G.over?.55:1);f.grp.visible=true;
+    f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));f.face=Math.atan2(p.fd[0],p.fd[1]);f.dead=false;
+    f.sel.visible=false;f.spot.visible=false;f.grp.traverse(o=>{o.userData.cell=[g.x,g.y];});badgeDraw(f,p);}
+  for(const k in R3.figs){const f=R3.figs[k];if(f.gem&&!live.has(k)&&!f.vanish)prismaVanish(f,k);}}
 function prismaVanish(f,k){f.vanish=1;const a0=f._a||1;let t=0;SFX.miss&&SFX.miss();
   (R3.fx2||(R3.fx2=[])).push(dt=>{t+=dt;const q=t/1.1;
     if(q>=1||R3.figs[k]!==f){R3.unitG.remove(f.grp);if(R3.figs[k]===f)delete R3.figs[k];return false;}
@@ -12187,6 +12196,7 @@ function update3D(){
     badgeDraw(f,u);
   }
   for(const g of G.gadgets)if(g.type==='prisma'&&g.pid)prisma3D(g);
+  gemini326();
   // shot tracer + face the target
   if(G.fx&&G.fx!==R3.fxId){R3.fxId=G.fx;if(!duel308)addTracer(G.fx);const sh=unitAt(G.fx.x0,G.fx.y0);if(sh&&R3.figs[sh.id])R3.figs[sh.id].face=Math.atan2(G.fx.x1-G.fx.x0,G.fx.y1-G.fx.y0);}
   // fog
@@ -12204,7 +12214,7 @@ function update3D(){
   setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow].map(c=>c[0]+','+c[1]));
   // gadgets, defuser, trail
   const dg=R3.dynG;while(dg.children.length)dg.remove(dg.children[0]);
-  for(const g of G.gadgets){if(!g.alive||g.type==='prisma')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const gm3=gadget3D(g);if(CAMT.includes(g.type)||g.wall||g.type==='mirror'||g.own==='twitch')gm3.userData.cell=[g.x,g.y];dg.add(gm3);}
+  for(const g of G.gadgets){if(!g.alive||g.type==='prisma'||g.own==='iana')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const gm3=gadget3D(g);if(CAMT.includes(g.type)||g.wall||g.type==='mirror'||g.own==='twitch')gm3.userData.cell=[g.x,g.y];dg.add(gm3);}
   aruniGates246(dg);
   if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id)))dg.add(pin3D(u.x,u.y));
     if(G.player==='D')for(const k of G.decoys||[])if(k.alive)dg.add(token3D(k.x,k.y,true));
@@ -15208,7 +15218,7 @@ function breachFX246(e){return new Promise(resolve=>{if(!R3||!R3.fxG||!window.TH
   const ms=e.ms||1900,t0=performance.now();let done=false;const fin=()=>{if(done)return;done=true;R3.fxG.remove(g);resolve();};const timer=setTimeout(fin,ms+150);(R3.fx2||(R3.fx2=[])).push(()=>{if(done)return false;const age=performance.now()-t0,q=Math.min(1,Math.max(0,(age-300)/(ms-300)));if(e.mode==='hibana')g.position.copy(start).lerp(target,Math.min(1,age/280));for(let i=0;i<sparks.length;i++){const p=sparks[i];p.visible=age>300;if(e.mode==='thermite'){const t=((q-i*.006+1)%1)*4;let x,y;if(t<1){x=-.245+t*.49;y=.34;}else if(t<2){x=.245;y=.34-(t-1)*.68;}else if(t<3){x=.245-(t-2)*.49;y=-.34;}else{x=-.245;y=-.34+(t-3)*.68;}p.position.set(x+Math.sin(age*.03+i)*.012,y+Math.cos(age*.02+i)*.012,.06+(i%3)*.012);}else{const k=i%6;p.position.set((k%3-1)*.18+Math.sin(age*.04+i)*.035,(Math.floor(k/3)-.5)*.18+Math.cos(age*.03+i)*.035,.035+(i%3)*.018);}p.scale.setScalar(.006+(i%4)*.002);}if(age>=ms){clearTimeout(timer);fin();return false;}return true;});
   try{SFX.fx('fire');}catch(err){} });}
 {const base=fxPlay;fxPlay=function(e){if(e.k==='breach246')return breachFX246(e);return base(e);};}
-// v286/v326: Jackal (Eyenox) / Dokkaebi (Logic Bomb) mark an operator: the camera lifts to a top-down view over the whole board, holds, then flies back to the old view.
+// v286/v327: Jackal (Eyenox) / Dokkaebi (Logic Bomb) mark an operator: the camera lifts to a top-down view over the whole board, holds, then flies back to the old view.
 // Goes through fxEv so the other player in an online game sees the same close-up (fxSync -> fxPlay).
 function topGoal326(){const W=G.W,H=G.H,cam=R3.camera,tx=W/2,tz=H/2+.3,V3=THREE.Vector3;
   if(cam.aspect<1){const e=Math.PI/2-.08,vf=cam.fov*Math.PI/360,d=(W/2+.4)/(Math.tan(vf)*cam.aspect),sh=d*Math.tan(Math.atan(.26*Math.tan(vf)))/Math.sin(e),t=new V3(tx,0,tz+sh);return {p:t.clone().add(new V3(0,d*Math.sin(e),d*Math.cos(e))),t};}
@@ -15221,7 +15231,7 @@ async function markCine286(e){try{if(!R3||!R3.figs||!R3.camera||!G||G.over||G.tu
   R3.cineShow=new Set([...(R3.cineShow||[]),u.id]);try{update3D();}catch(x){}
   const f=R3.figs[u.id];if(!f||!f.grp){if(own)shotCamEnd();return false;}
   // (slight 4-5 degree tilt keeps the board's heading steady during the flight; a straight-down goal spins it)
-  // v326: instead of a face close-up, lift the camera straight above the whole board so both sides' positions show at a glance (every marked enemy is drawn as a figure)
+  // v327: instead of a face close-up, lift the camera straight above the whole board so both sides' positions show at a glance (every marked enemy is drawn as a figure)
   for(const t of G.units)if(t.alive&&t.x>=0&&t.side!==G.player&&t.spotted>0)R3.cineShow.add(t.id);try{update3D();}catch(x){}
   const gl=topGoal326(),p=gl.p,look=gl.t;
   R3.cine=true;R3.cineGoal={p,t:look};flyTo(p,look);
@@ -15826,9 +15836,10 @@ NEWS.unshift({d:'2026-12-15',v:'v324',i:['高畫質模式加上反鋸齒，邊�
 NEWS.unshift({d:'2026-12-15',v:'v321',i:['擲金幣時只顯示誰射擊；擲完後播出射擊，誤擊人質時人質倒下後才結束。','修正電腦版對戰電腦選擇頁在線上時內容消失。']});
 NEWS.unshift({d:'2026-12-15',v:'v320',i:['射線經過人質格，擲骰後翻一次硬幣。人質面由開槍方判負，子彈面照常結算。護送者步數減半，奇數進位。','救援後，人質會站起來跟在救援者上一格，轉動鏡頭可看到八個方向。','人質換上跪姿紙牌棋子，轉動視角也能看到正面。','防守方裝備箱換上專用海綿內襯，盾牌收合後入箱。','棋子底座印上幹員圖示，一眼就認得出是誰。']});
 NEWS.unshift({d:'2026-12-14',v:'v315',i:['選角按鈕改用幹員圖示。','陣亡的幹員會先倒下再淡出，地上只留下幹員圖示。','對戰電腦的選擇頁更順暢，切換地圖不再卡頓。','手機和電腦的對戰電腦流程全面更新，加入互動式陣營、任務、裝備箱和計時碼錶。','選角可以搜尋幹員、技能與定位，也能只看已解鎖的幹員。','電腦版對局更新小隊資訊，已辨識的敵人離開視野後仍會顯示血量。','大跨步的紙牌改以兩腳中間對準底座，腳距特別寬的會稍微縮小。','紙牌棋子的雙腳對準底座中心，不再歪向一邊。','對局棋盤換上新版紙牌棋子，包含 58 名幹員與 16 張自訂角色立繪。','射擊特寫改用厚紙板棋子，鎖骰顯示灰鎖，重擲時選中的骰子會發光。','紙牌側邊變薄，手機的回合數和階段箭頭固定在同一排。']});
+NEWS.unshift({d:'2026-12-18',v:'v326',i:['Iana 的 Gemini 分身改成 Iana 本人的人形投影（自己這邊半透明，敵人看到的是實體），不再是無人機。']});
 NEWS.unshift({d:'2026-12-16',v:'v325',i:['煙霧裡的隊友改成半透明顯示，看得到自己人在哪。','升上黃金以前輸了不扣獎盃。','破片手榴彈改用和射擊一樣的特寫動畫，擲的是手榴彈骰。']});
 Object.assign(I18X,{'Jackal、Dokkaebi 找到敵人後，鏡頭改成拉到整張地圖正上方俯視，一眼看清敵我位置，再飛回原本的視角。':['When Jackal or Dokkaebi finds an enemy, the camera now lifts straight above the whole map so you can see everyone at a glance, then flies back.','']});
-NEWS.unshift({d:'2026-12-18',v:'v326',i:['Jackal、Dokkaebi 找到敵人後，鏡頭改成拉到整張地圖正上方俯視，一眼看清敵我位置，再飛回原本的視角。']});
+NEWS.unshift({d:'2026-12-18',v:'v327',i:['Jackal、Dokkaebi 找到敵人後，鏡頭改成拉到整張地圖正上方俯視，一眼看清敵我位置，再飛回原本的視角。']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}

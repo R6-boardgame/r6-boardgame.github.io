@@ -1,9 +1,9 @@
-// v326: Jackal / Dokkaebi marking an operator lifts the camera to a top-down view over the whole board, then flies back to the old view.
-// Run: python3 -m http.server 8016 & node tests/mark-top-v326.cjs   (R6_CHROME / R6_PLAYWRIGHT / R6_TEST_URL optional)
+// v327: Jackal / Dokkaebi marking an operator lifts the camera to a top-down view over the whole board, then flies back to the old view.
+// Run: python3 -m http.server 8016 & node tests/mark-top-v327.cjs   (R6_CHROME / R6_PLAYWRIGHT / R6_TEST_URL optional)
 const R6V=process.env.R6_VIEW;const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
 (async()=>{const browser=await chromium.launch(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{});const page=await browser.newPage({viewport:process.env.R6_VIEW==='desktop'?{width:1400,height:900}:{width:390,height:844}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 if(process.env.R6_THREE_DIR)await page.route(/cdn\.jsdelivr\.net\/npm\/three@0\.147\.0\//,r=>r.fulfill({path:process.env.R6_THREE_DIR+'/'+r.request().url().split('three@0.147.0/')[1],contentType:'application/javascript'}));// offline copy of three@0.147.0 (npm pack)
-const snap=async n=>{const d=await page.evaluate(()=>{R3.renderer.render(R3.scene,R3.camera);return R3.renderer.domElement.toDataURL('image/png');});require('fs').writeFileSync((process.env.R6_SHOT_DIR||'/tmp')+'/mark-top-v326-'+n+'.png',Buffer.from(d.split(',')[1],'base64'));};
+const snap=async n=>{const d=await page.evaluate(()=>{R3.renderer.render(R3.scene,R3.camera);return R3.renderer.domElement.toDataURL('image/png');});require('fs').writeFileSync((process.env.R6_SHOT_DIR||'/tmp')+'/mark-top-v327-'+n+'.png',Buffer.from(d.split(',')[1],'base64'));};
 try{await page.goto(process.env.R6_TEST_URL||'http://127.0.0.1:8016/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>typeof markCine286==='function'&&!!R3);
 for(const op of ['jackal','dokkaebi']){
   const r=await page.evaluate(async op=>{CINE.on=true;document.querySelectorAll('#boot,#loading,#login,.mapintro,#lgate,#tuOverlay').forEach(e=>e.remove());document.body.dataset.scr='game';mkBoard('bank','bomb','A');G.phase='play';G.round=2;G.player='A';
