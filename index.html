@@ -11393,7 +11393,7 @@ function prisma3D(g){let f=R3.figs[g.pid];
 function gemU(g){const o=G.units.find(a=>a.id===g.owner)||{op:'iana',side:'A',hp:3,max:3};return {...o,hp:o.alive===false?o.max:o.hp,id:g.pid,x:g.x,y:g.y,fd:g.fd||[0,-1],alive:true,hidden:false,spotted:0,overwatch:false,stun:false,exp:null,gem:g};}
 function gemini326(){const live=new Set();
   for(const g of G.gadgets){if(!g.alive||g.own!=='iana'||!g.pid)continue;live.add(g.pid);const p=gemU(g);let f=R3.figs[g.pid];
-    if(!f){f=unit3D(p);f.grp.traverse(o=>{if(!o.material||o===f.badge)return;o.material=Array.isArray(o.material)?o.material.map(m=>{const c=m.clone();c._dw0=m.depthWrite;return c;}):(c=>(c._dw0=o.material.depthWrite,c))(o.material.clone());});f.gem=1;f.face=Math.atan2(p.fd[0],p.fd[1]);f.body.rotation.y=f.face;f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));}
+    if(!f){f=unit3D(p);f.grp.traverse(o=>{if(!o.material||o===f.badge)return;o.material=Array.isArray(o.material)?o.material.map(m=>{const c=m.clone();c._dw0=m.depthWrite;return c;}):(c=>(c._dw0=o.material.depthWrite,c))(o.material.clone());for(const m of Array.isArray(o.material)?o.material:[o.material])if(m.alphaTest)m.alphaTest=Math.min(m.alphaTest,.12);});f.gem=1;f.face=Math.atan2(p.fd[0],p.fd[1]);f.body.rotation.y=f.face;f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));}
     figAlpha(f,g.side===G.player||G.over?.55:1);f.grp.visible=true;
     f.target.set(cwx(g.x,g.y),standY(g.x,g.y),cwz(g.x,g.y));f.face=Math.atan2(p.fd[0],p.fd[1]);f.dead=false;
     f.sel.visible=false;f.spot.visible=false;f.grp.traverse(o=>{o.userData.cell=[g.x,g.y];});badgeDraw(f,p);}
@@ -15625,9 +15625,9 @@ function mount308(f,u){
   original.forEach(m=>m.visible=false);
   const sheet=p.piece.clone();sheet.scale.setScalar(1/f.body.scale.x);
   sheet.position.y=.065/f.body.scale.x;sheet.rotation.y=-Math.PI/2;
-  sheet.traverse(m=>{m.userData.unit=u.id;m.userData.cell=[u.x,u.y];if(u.proj&&m.material)m.material=m.material.clone();});
+  sheet.traverse(m=>{m.userData.unit=u.id;m.userData.cell=[u.x,u.y];if((u.proj||u.gem)&&m.material){m.material=m.material.clone();if(u.gem&&m.material.alphaTest)m.material.alphaTest=Math.min(m.material.alphaTest,.12);}});
   f.body.add(sheet);
-  if(u.proj&&f._a!=null){const alpha=f._a;f._a=null;figAlpha(f,alpha);}
+  if((u.proj||u.gem)&&f._a!=null){const alpha=f._a;f._a=null;figAlpha(f,alpha);}
   f.paper=sheet;f.tip308=p.tip;f.height308=p.height;
  });
 }
