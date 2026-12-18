@@ -143,6 +143,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v326**：Jackal／Dokkaebi 標記到敵人時，鏡頭從臉部特寫改成飛到整張地圖上空俯視（`markCine286` 內 `topGoal326`），被標記的敵人都畫出人形，約 2.3 秒後飛回。
 - **v325**：煙霧中的我方幹員半透明可見（`smokeA325`：先複製材質再 `figAlpha(.45)`，alphaTest 壓到 ≤.12；2D 也 .45）。黃金（`RKGOLD`=600）以前 `rkFloor` = 目前獎盃，輸了不扣，結算列加「黃金前不扣」。破片手榴彈改用 duel308 肩後特寫（`fragShow` 第 9 參數 `hit` 回呼、`nade308` 3D 拋物線＋爆炸、`roll308`/`die308` 支援 `faces` 手榴彈骰）；Fuze 仍走舊畫面。測試 `tests/smoke-gold-nade-v325.cjs`。
 - **v324**：高畫質（R3.comp）最後加 FXAA pass（R3.fxaa，size3D 更新 resolution）。SSAOPass 輸出用自己的無 MSAA beauty target，原本 renderer antialias 被吃掉；改 beauty samples=4 在軟體 GL 會讓地毯條紋復發，故不用。
 - **v323**：領事館鋼琴材質改 MeshPhysicalMaterial 亮面烤漆（clearcoat 1、clearcoatRoughness .06、envMapIntensity 1.6），不再是全黑一塊。
