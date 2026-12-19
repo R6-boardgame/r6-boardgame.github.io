@@ -13392,11 +13392,13 @@ NEWS[0].v='v237–v238';NEWS[0].i.unshift('部署護盾與 Goyo 護盾可以像�
 NEWS[0].v='v237–v242';NEWS[0].i.unshift('Twitch 電擊無人機改為持續留場、人車互斥操作：5 步、180° 視野、6 格電擊直接扣 1 血；遭攻擊擲 50% 命中特殊骰。Twitch 陣亡後電車仍提供視野，但無法操作。');NEWS[0].i.unshift('黑鏡不再提供獨立視野或自動標記；關閉時僅讓內側幹員的自身視線穿往外側，開鏡後才雙向通視。');NEWS[0].i.unshift('Mira 黑鏡改為附掛窗體：可選內側朝向、保留軟牆／鐵牆材質，內側視線內可遠距開鏡，新增氣閥音效與玻璃、氣瓶掉落動畫。');NEWS[0].i.unshift('掩護只計算射線穿過的格子，鄰格牆壁不再額外減傷；站在掩體上不享有家具掩護。');
 NEWS.unshift({d:'2026-11-09',v:'v243',i:['電車行動後由電車選擇朝向，不再要求 Twitch 轉向；電車模型縮小一半。']});
 const newsKey=()=>NEWS[0].d+'#'+NEWS[0].i.length;
-function newsUnread(){try{return localStorage.getItem('newsSeen')!==newsKey();}catch(e){return false;}}
+// v332: the dialog lists the last 15 days only; older entries stay in NEWS as the record
+const newsRecent=()=>{const t=new Date();t.setHours(0,0,0,0);t.setDate(t.getDate()-15);const no=n=>+n.v.match(/\d+$/)[0];return NEWS.filter(n=>new Date(n.d+'T00:00:00')>=t).sort((a,b)=>b.d.localeCompare(a.d)||no(b)-no(a));};
+function newsUnread(){if(!newsRecent().length)return false;try{return localStorage.getItem('newsSeen')!==newsKey();}catch(e){return false;}}
 function newsBadge(){const n=$('#t-news');if(n)n.classList.toggle('unread',newsUnread());}
 // v191: news grouped by day with the date on each group; opening it marks it read and clears the lobby badge
 function openNews(){const f=d=>d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1/$2/$3');
-  tsDlg('versionNews','版本公告',`<div class="psbox"><div class="pshead"><div><b>版本公告</b><span>最後更新 ${f(NEWS[0].d)}</span></div><button class="tsX" aria-label="關閉">✕</button></div>${NEWS.map((n,k)=>`<section class="nwDay"><h4>${f(n.d)}${k===0&&newsUnread()?'<em class="nwNew">NEW</em>':''}<small>${n.v}</small></h4><div class="splist">${n.i.map(t=>`<span>${t}</span>`).join('')}</div></section>`).join('')}</div>`);
+  tsDlg('versionNews','版本公告',`<div class="psbox"><div class="pshead"><div><b>版本公告</b><span>最後更新 ${f(NEWS[0].d)} · 顯示最近 15 天</span></div><button class="tsX" aria-label="關閉">✕</button></div>${newsRecent().map((n,k)=>`<section class="nwDay"><h4>${f(n.d)}${k===0&&newsUnread()?'<em class="nwNew">NEW</em>':''}<small>${n.v}</small></h4><div class="splist">${n.i.map(t=>`<span>${t}</span>`).join('')}</div></section>`).join('')||'<section class="nwDay"><div class="splist"><span>最近 15 天沒有更新</span></div></section>'}</div>`);
   try{localStorage.setItem('newsSeen',newsKey());}catch(e){}newsBadge();}
 // 回報附圖：縮到長邊 1600px 的 JPEG，避免超過寄信附件上限
 const FB_MAXI=3;
@@ -15853,6 +15855,7 @@ NEWS.unshift({d:'2026-12-19',v:'v328',i:['選角格只留幹員圖示，並且�
 Object.assign(I18X,{'選角格只留幹員圖示，並且放大。':['The operator picker now shows bigger icons only, without names.',''],'對戰電腦的選擇頁不再顯示在線人數，標題不會被蓋住。':['The solo briefing no longer shows the online count, so the title is not covered.',''],'修正防守方拆掉窗戶路障後，窗框和兩旁牆壁斷開的問題。':['Fixed gaps between the window frame and the walls after defenders remove a window barricade.','']});
 NEWS.unshift({d:'2026-12-19',v:'v329',i:['炸彈和人質任務換上新圖示。']});I18X['炸彈和人質任務換上新圖示。']=['New icons for the bomb and hostage missions.',''];
 NEWS.unshift({d:'2026-12-19',v:'v330',i:['4v4 組隊和線上對戰換成和對戰電腦一樣的選角介面：揭曉、幹員、裝備、確認。','4v4 組隊的陣營、任務和地圖改成隨機，兩人一起看結果。','4v4 可以帶自己的自訂幹員。每人最多一名，兩人不能帶同性別的。','先選好的人會在確認頁等隊友，按下確認出戰之前都能回去修改。']});Object.assign(I18X,{'4v4 組隊和線上對戰換成和對戰電腦一樣的選角介面：揭曉、幹員、裝備、確認。':['4v4 and online now use the same pick screens as solo play: reveal, operators, gear, confirm.',''],'4v4 組隊的陣營、任務和地圖改成隨機，兩人一起看結果。':['4v4 side, mission and map are now random, revealed to both players.',''],'4v4 可以帶自己的自訂幹員。每人最多一名，兩人不能帶同性別的。':['Bring your own trained operator to 4v4: one each, and not both women or both men.',''],'先選好的人會在確認頁等隊友，按下確認出戰之前都能回去修改。':['Finish early and you wait on the confirm page; you can go back and change picks until you press Ready.','']});
+I18T.push(['最後更新 {0} · 顯示最近 15 天','Updated {0} · last 15 days','']);I18X['最近 15 天沒有更新']=['No updates in the last 15 days',''];
 NEWS.unshift({d:'2026-12-19',v:'v331',i:['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']});I18X['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']=['Desktop setup pages now share one title bar and step tabs across solo, 4v4 and online.',''];
 
 

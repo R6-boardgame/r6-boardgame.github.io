@@ -1,3 +1,5 @@
+- v332：使用者指定公告只顯示 15 天內。`newsRecent()` 以玩家當地日期過濾，`openNews` 改用它；15 天內沒有更新時顯示一行說明且不亮紅點。回歸：tests/news-v332.cjs。
+
 - v331：使用者要頂列以裝備／確認頁那套為準。desk311.css 原本讓 step 0/1/3/5 的 .pvHeader display:contents、步驟列擠在同一行；拿掉後沿用 pve257.css 的標題列與箭頭，`--pv-strip` 讓步驟列高度位置與其他步完全相同，主區與底列自己鋪深藍底。v321 的 #wzOnline 補丁隨之移除。手機本來就一致，沒改。回歸：tests/topbar-v331.cjs（四種尺寸、15 個畫面比對位置與字級）。
 
 - v330：使用者要 4v4、線上對戰都用對戰電腦的乾淨介面。`pick330.js` 只負責畫，狀態沿用 MF（線上）與 PT（4v4）。pve257.js 抽出 `iconFace`、`pvGearBody257`、`pvGearBind257`，`pvDossier257` 多第三參數 btn。兩份 CSS 的 `#wiz` 全改 `:is(#wiz,#pk330)`；#pk330 建立時移除 #wiz 避免 id 重複（renderWiz 會重建）。
