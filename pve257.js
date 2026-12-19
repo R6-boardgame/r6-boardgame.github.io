@@ -210,7 +210,7 @@ function pvRender257(el){
   const selected=(x,attr)=>`class="pvPlate${x?' on':''}" aria-pressed="${x}" ${attr}`;
   const card=(key,attr,on,title,icon,desc)=>`<button ${selected(on,attr)}>${preview311?choiceArt311(key):`<img src="${PV_ART257+key}.jpg" alt="">`}<span class="pvChoiceLabel"><i>${icon}</i><span><b>${title}</b><small>${desc}</small></span>${on?'<em aria-hidden="true">✓</em>':''}</span></button>`;
   // v315: operator pick buttons show the operator icon instead of the portrait.
-  const iconFace=k=>`<i class="ic315"><img src="${esc(opIcon(k))}" alt=""></i><b>${esc(pvName257(k))}</b>`;
+  const iconFace=k=>`<i class="ic315"><img src="${esc(opIcon(k))}" alt=""></i>`; // v328: icon only, the name is the button's label
   const portrait=(k,icon=true)=>`<img src="${esc(pvFace257(k)||opIcon(k))}" alt="" loading="lazy">${icon?`<i><img src="${esc(opIcon(k))}" alt=""></i>`:''}<b>${esc(pvName257(k))}</b>`;
   const mapImg=(k,cls='')=>`<img class="${cls}" src="${esc(pvMapArt257(k))}" alt="">`;
   const heading=['選擇陣營','選擇任務','選擇地圖','組成你的小隊','分配戰術裝備','計時方式','確認任務'][st];
@@ -232,7 +232,7 @@ function pvRender257(el){
       <div class="pvRosterBox pvPlate"><div class="pvRosterHead"><span>${side==='A'?'進攻方':'防守方'}</span><small>左鍵雙擊加入小隊</small></div><div class="pvOpGrid"${pickUI?' style="--cols:'+(pool.length>36?7:6)+'"':''}>${pool.map(id=>{
         const shown=picks.find(p=>p===id||copSlot(p)==null&&copSlot(id)==null&&mfBase(p)===mfBase(id))||id;
         const picked=picks.includes(shown),locked=!owned(shown);
-        return `<button class="pvFace icon315${picked?' picked':''}${locked?' locked':''}${shown===k?' current':''}" data-k="${esc(shown)}" aria-pressed="${shown===k}">${iconFace(shown)}${locked?'<em aria-label="尚未解鎖">🔒</em>':picked?'<em aria-hidden="true">✓</em>':''}</button>`;
+        return `<button class="pvFace icon315${picked?' picked':''}${locked?' locked':''}${shown===k?' current':''}" data-k="${esc(shown)}" aria-label="${esc(pvName257(shown))}${locked?' · 尚未解鎖':''}" aria-pressed="${shown===k}">${iconFace(shown)}${locked?'<em aria-label="尚未解鎖">🔒</em>':picked?'<em aria-hidden="true">✓</em>':''}</button>`;
       }).join('')}${pickUI?'<div class="pvNoMatch" hidden>找不到符合的幹員</div>':''}</div></div>
     </div><article class="pvDossier pvPlate">${pvDossier257(k,picks)}</article></div>`;
   }else if(st===4){
@@ -271,7 +271,7 @@ function pvRender257(el){
       <section class="pvPlate"><header><b>裝備</b><button data-wz-edit="4" class="pvUtility">修改</button></header><div class="pvReviewGear">${Object.keys(INV[side]).filter(k=>inv[k]>0).map(k=>`<span title="${INV[side][k][0]}">${pvGear257(k)}<b>×${inv[k]}</b></span>`).join('')||'<small>未選</small>'}</div></section>
     </div><figure class="pvReviewArt pvPlate">${mapImg(mk)}<figcaption>${MAPS[mk].name}</figcaption></figure></div>`;
   }
-  el.dataset.pvStep=st;
+  el.dataset.pvStep=st;placeOnline();
   const canStep=i=>i<=WZ.seen&&WZSTEPS.slice(0,i).every(x=>x.ok());
   el.innerHTML=`<div class="pvFrame"><header class="pvHeader">
     <button id="wzBack" class="pvBack" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>返回</span><kbd>Esc</kbd></button>

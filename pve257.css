@@ -184,9 +184,9 @@
   #menuBack250 kbd{font:600 .65em var(--mono);border:1px solid currentColor;border-radius:4px;padding:.25em .5em;line-height:1;white-space:nowrap}
 }
 
-/* v315: icon-only operator pick buttons (important: overrides desk311 corner icon rules) */
-#wiz.pv257 .pvFace.icon315{background:radial-gradient(circle at 50% 40%,#2c3c4c,#0e161f 74%)}
-#wiz.pv257 .pvFace.icon315 i.ic315{position:absolute!important;top:8%!important;bottom:30%!important;left:0!important;right:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;display:flex;justify-content:center;filter:drop-shadow(0 2px 3px #000a)}
-#wiz.pv257 .pvFace.icon315 i.ic315 img{height:100%;width:auto;max-width:80%;object-fit:contain}
-#wiz.pv257 .pvFace.icon315 b{padding:3px 2px!important;text-align:center}
+/* v315: operator icon pick buttons. v328: bigger icon, no name (important: overrides desk311 corner icon rules) */
+#wiz.pv257 .pvFace.icon315{background:radial-gradient(circle at 50% 50%,#2c3c4c,#0e161f 80%)}
+#wiz.pv257 .pvFace.icon315 i.ic315{position:absolute!important;inset:4%!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 3px #000a)}
+#wiz.pv257 .pvFace.icon315 i.ic315 img{height:100%;width:100%;object-fit:contain;transform:scale(1.16)}
+#wiz.pv257 .pvFace.icon315 em{z-index:2}
 #wiz.pv257 .pvFace.icon315.locked i.ic315{filter:grayscale(.85) brightness(.55)}

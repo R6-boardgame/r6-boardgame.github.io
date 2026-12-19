@@ -3637,7 +3637,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=315">
+<link rel="stylesheet" href="pve257.css?v=328">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -10824,7 +10824,7 @@ function siteBadge(s){const c=document.createElement('canvas');c.width=c.height=
   const gr=g.createRadialGradient(50,46,6,64,64,60);gr.addColorStop(0,'#f6a467');gr.addColorStop(1,'#b8501d');g.fillStyle=gr;g.beginPath();g.arc(64,64,56,0,7);g.fill();
   g.strokeStyle='#fff';g.lineWidth=6;g.stroke();g.fillStyle='#fff';g.font='700 70px Saira Condensed, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,64,68);return c;}
 function barStickerMat(){if(R3.bstk)return R3.bstk;const i=gImg('barricade');if(!i)return null;const t=new THREE.Texture(i);t.encoding=THREE.sRGBEncoding;t.anisotropy=R3.renderer.capabilities.getMaxAnisotropy();t.needsUpdate=true;return R3.bstk=new THREE.MeshStandardMaterial({map:t,roughness:.78,metalness:.05});}
-const wj=c=>isWallC(c)||!!(c&&c.wasBar);
+const wj=c=>isWallC(c)||!!(c&&(c.wasBar||(c.unbar&&c.kind==='window'))); // v328: walls also reach a window whose barricade the defenders took down
 // a shot-through soft wall: built from thin columns around a ragged opening you can actually see through, splinters on the rim, debris below
 function holeWall(g,x,y,c,th,WH,mats,M3){const cc=[x,y],cx=x+.5,cz=y+.5,r=rng(hash(x,y)*7+3),hz=wj(cell(x-1,y))||wj(cell(x+1,y))||!(wj(cell(x,y-1))||wj(cell(x,y+1)));
   const put=(u,yy,w,h,d,mt,sh)=>hz?addBox(g,mt||mats,cx+u,yy,cz,w,h,d??th,cc,sh):addBox(g,mt||mats,cx,yy,cz+u,d??th,h,w,cc,sh);
@@ -13214,7 +13214,7 @@ const ONLINE={n:0,room:null};
 (async()=>{try{if(!window.claude||!claude.use)return;const room=await claude.use('room');if(!room)return;ONLINE.room=room;
   room.presence({here:1}).catch(()=>{});
   room.onPeers(ch=>{const ids=new Set(ch.peers.filter(p=>p.kind==='viewer').map(p=>p.by||p.peer));ONLINE.n=ids.size;placeOnline();},()=>{ONLINE.room=null;ONLINE.n=0;placeOnline();});}catch(e){}})();
-function placeOnline(){let b=$('#online');if(!ONLINE.n){if(b)b.remove();return;}
+function placeOnline(){let b=$('#online');if(!ONLINE.n||($('#wiz.pv257')&&!$('#wiz').hidden)){if(b)b.remove();return;} // v328: no online count over the solo briefing
   if(!b){b=document.createElement('span');b.id='online';b.className='online';b.setAttribute('aria-live','polite');}
   b.innerHTML=`<i></i>在線 ${ONLINE.n} 人`;b.title='現在開著這個遊戲的人數';
   const scr=document.body.dataset.scr,wz=$('#wzOnline');
@@ -15840,6 +15840,8 @@ NEWS.unshift({d:'2026-12-18',v:'v326',i:['Iana 的 Gemini 分身改成 Iana 本�
 NEWS.unshift({d:'2026-12-16',v:'v325',i:['煙霧裡的隊友改成半透明顯示，看得到自己人在哪。','升上黃金以前輸了不扣獎盃。','破片手榴彈改用和射擊一樣的特寫動畫，擲的是手榴彈骰。']});
 Object.assign(I18X,{'Jackal、Dokkaebi 找到敵人後，鏡頭改成拉到整張地圖正上方俯視，一眼看清敵我位置，再飛回原本的視角。':['When Jackal or Dokkaebi finds an enemy, the camera now lifts straight above the whole map so you can see everyone at a glance, then flies back.','']});
 NEWS.unshift({d:'2026-12-18',v:'v327',i:['Jackal、Dokkaebi 找到敵人後，鏡頭改成拉到整張地圖正上方俯視，一眼看清敵我位置，再飛回原本的視角。']});
+NEWS.unshift({d:'2026-12-19',v:'v328',i:['選角格只留幹員圖示，並且放大。','對戰電腦的選擇頁不再顯示在線人數，標題不會被蓋住。','修正防守方拆掉窗戶路障後，窗框和兩旁牆壁斷開的問題。']});
+Object.assign(I18X,{'選角格只留幹員圖示，並且放大。':['The operator picker now shows bigger icons only, without names.',''],'對戰電腦的選擇頁不再顯示在線人數，標題不會被蓋住。':['The solo briefing no longer shows the online count, so the title is not covered.',''],'修正防守方拆掉窗戶路障後，窗框和兩旁牆壁斷開的問題。':['Fixed gaps between the window frame and the walls after defenders remove a window barricade.','']});
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
@@ -15936,5 +15938,5 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
 </script>
-<script src="pve257.js?v=320"></script>
+<script src="pve257.js?v=328"></script>
 </body></html>

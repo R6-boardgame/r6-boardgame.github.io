@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v327**（2026-12-18）。下一版是 **v328**。
+- **目前版本：v328**（2026-12-19）。下一版是 **v329**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -143,6 +143,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v328**：對戰電腦簡報頁不顯示在線人數（`placeOnline`）；選角格與小隊槽只留放大的 icon、不顯示名字（名字在 aria-label）；`wj` 把拆掉路障的窗戶（`unbar`）也算進牆的連接，窗框不再和兩旁牆斷開。測試 `tests/briefing-window-v328.cjs`。
 - **v327**：Jackal／Dokkaebi 標記到敵人時，鏡頭從臉部特寫改成飛到整張地圖上空俯視（`markCine286` 內 `topGoal326`），被標記的敵人都畫出人形，約 2.3 秒後飛回。
 - **v326**：Iana 的 Gemini 分身畫成 Iana 本人的人形（`gemini326`／`gemU`，仿 Alibi 投影 `prisma3D`：自己陣營 `figAlpha(.55)`、敵方實體；結束時 `prismaVanish` 閃爍消失；2D 用 `drawToken`）。分身仍是 `type:'drone',own:'iana'` 的 gadget（規則不變），只是 3D/2D 不再畫成無人機。測試 `tests/iana-gemini-v326.cjs`。
 - **v325**：煙霧中的我方幹員半透明可見（`smokeA325`：先複製材質再 `figAlpha(.45)`，alphaTest 壓到 ≤.12；2D 也 .45）。黃金（`RKGOLD`=600）以前 `rkFloor` = 目前獎盃，輸了不扣，結算列加「黃金前不扣」。破片手榴彈改用 duel308 肩後特寫（`fragShow` 第 9 參數 `hit` 回呼、`nade308` 3D 拋物線＋爆炸、`roll308`/`die308` 支援 `faces` 手榴彈骰）；Fuze 仍走舊畫面。測試 `tests/smoke-gold-nade-v325.cjs`。
