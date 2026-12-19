@@ -1,3 +1,5 @@
+- v333：依使用者附件（Claude R6 A）原封套用 `boardHTML()` 與 `champAstyle`，另加 `champAwallet` 讓電腦版面板上緣從 78px 移到 104px，避開右上錢包框。`lbRows`／`lbMyRank`／`lbLoad`／`lbPush`／`lbArt` 沒動；舊的 `.boardPage` 樣式與 `lbEntry`／`lbBust250` 保留（大廳與其他頁可能用到）。回歸：tests/champ-board-v333.cjs（附件指定 390×844、320×568、1440×960，加 1000×620、1920×1080）。
+
 - v332：使用者指定公告只顯示 15 天內。`newsRecent()` 以玩家當地日期過濾，`openNews` 改用它；15 天內沒有更新時顯示一行說明且不亮紅點。回歸：tests/news-v332.cjs。
 
 - v331：使用者要頂列以裝備／確認頁那套為準。desk311.css 原本讓 step 0/1/3/5 的 .pvHeader display:contents、步驟列擠在同一行；拿掉後沿用 pve257.css 的標題列與箭頭，`--pv-strip` 讓步驟列高度位置與其他步完全相同，主區與底列自己鋪深藍底。v321 的 #wzOnline 補丁隨之移除。手機本來就一致，沒改。回歸：tests/topbar-v331.cjs（四種尺寸、15 個畫面比對位置與字級）。

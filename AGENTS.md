@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v332**（2026-12-19）。下一版是 **v333**。
+- **目前版本：v333**（2026-12-19）。下一版是 **v334**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v333**：排行榜換成使用者提供的 A 版「冠軍殿堂」（`boardHTML`、`<style id="champAstyle">`，排名與資料讀寫沒改）。測試 `tests/champ-board-v333.cjs`。
 - **v332**：版本公告只列最近 15 天（`newsRecent`），舊條目仍留在 `NEWS`。測試 `tests/news-v332.cjs`。
 - **v331**：電腦版簡報頂列統一成金屬標題列＋金色箭頭步驟（對戰電腦七步、4v4、線上都一樣大小位置）。測試 `tests/topbar-v331.cjs`。
 - **v330**：4v4 與線上對戰的選角改用對戰電腦的介面（`pick330.js`，元素 `#pk330`；狀態仍在 `MF`／`PT`）。流程：揭曉 `pkReveal330` → 幹員 → 裝備 → 確認 `pkDraw330`，確認前可來回。4v4 陣營／任務／地圖隨機（`cpHostGo`），可帶自訂幹員（每人一名、同性別全隊只能一名，`cpKey`）。761–999px 寬或矮視窗仍走舊版 `mfDraw`／`cpRender`。測試 `tests/pick-v330.cjs`。
