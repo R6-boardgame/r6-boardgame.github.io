@@ -13,14 +13,14 @@ const look=tag=>p.evaluate(M=>{const q=s=>document.querySelector(s),R=s=>{const 
  for(const s of need){const r=R(s);if(!r)out.push('missing '+s);else if(s!=='#lobHero'&&(r.l<-1||r.r>innerWidth+1||r.t<-1||r.b>innerHeight+1))out.push('off screen '+s)}
  const blk=M?['.tplayer','.tside','.laEv','#t-board','#lobSq','.laOp','.laPlay','#gnav']:['.tplayer','.tside','.laMenu','.laSide','.laOp','.laBoard'];
  for(let i=0;i<blk.length;i++)for(let j=i+1;j<blk.length;j++)if(hit(R(blk[i]),R(blk[j])))out.push(blk[i]+' covers '+blk[j]);
- if(hit(R('#pcard'),R('#t-rkd')))out.push('profile covers rank');
+ if(hit(R('#pcard'),R('#t-rkd')))out.push('profile covers rank');if(!R('#pcard .ptag em'))out.push('no title');{const a=R('#pcard .ptag>:first-child'),c=R('#pcard .ptag b');if(Math.abs((a.t+a.b)-(c.t+c.b))>10)out.push('coins wrap')}for(const s of ['#pcard .pinfo>b','#pcard .ptag b','#pcard .ptag em'])if(hit(R(s),R('#t-rkd'))||hit(R(s),R('.tside'))||(M&&hit(R(s),R('.laLine')))||(R(s)&&R(s).t<0))out.push(s+' covers the top bar');
  for(const e of document.querySelectorAll('#tlob .la .laMode>span,#tlob .la .laActs button,#tlob .la .laBd,#tlob .la .laEv,#tlob .la .laSq .lb,#tlob .la .laWho'))if(e.scrollWidth>e.clientWidth+1)out.push('cut '+e.className+' '+e.textContent.slice(0,12));
  for(const e of document.querySelectorAll('#tlob .la .laWho>b'))if(e.scrollHeight>e.clientHeight+3)out.push('name cut '+e.textContent);
  for(const s of ['#t-pve','#t-rank','#t-board','#t-love','#t-rkd','[data-lob="1"]'].concat(M?['#gnav [data-gn=cop]','#lobSq .lb']:['#t-train','#t-cop','#t-lib','#lobSq .lb'])){const r=R(s);if(!r)continue;const e=document.elementFromPoint((r.l+r.r)/2,(r.t+r.b)/2),x=q(s);if(!(e&&(x===e||x.contains(e))))out.push(s+' not clickable: '+(e&&(e.id||e.className)))}
  if(!M){const B=R('.laBoard');for(const e of document.querySelectorAll('.laFace>*,.laFace .laPic,.laFace small')){const r=e.getBoundingClientRect();if(r.height&&(r.top<B.t-1||r.bottom>B.b+1))out.push('board content cut '+e.getAttribute('class')+' '+e.textContent.slice(0,10));}}
  if(document.documentElement.scrollWidth>innerWidth)out.push('sideways scroll');const ids=[...document.querySelectorAll('[id]')].map(e=>e.id),d=ids.filter((x,i)=>ids.indexOf(x)!==i);if(d.length)out.push('duplicate ids '+d);if(!document.documentElement.classList.contains('laOn'))out.push('laOn off');return out},M).then(o=>o.forEach(x=>bad.push(v+' '+tag+': '+x)));
 const shot=n=>p.screenshot({path:`${D}/la-${w}-${n}.png`});
-await p.evaluate(()=>{TU=null;LB.busy=true;LB.t=Date.now();LB.list=[];const c=copAll();Object.assign(c[0],{nm:'新進人員',w:null,k:28,sv:16});Object.assign(c[1],{nm:'超長名字的王牌狙擊手',w:'sn',k:1234,sv:567});ECO.rn=1234567;
+await p.evaluate(()=>{TU=null;LB.busy=true;LB.t=Date.now();LB.list=[];const c=copAll();Object.assign(c[0],{nm:'新進人員',w:null,k:28,sv:16});Object.assign(c[1],{nm:'超長名字的王牌狙擊手',w:'sn',k:1234,sv:567});ECO.rn=1234567;ECO.title='ash';ECO.mx=Object.assign({},ECO.mx,{ash:1e9});ECO.tr=642;ECO.trMax=688;
  LB.list=[['夜梟','m','rf'],['霜狼','f','smg'],['燼','m','sg']].map(([nm,g,w2],i)=>({id:'x'+i,nm,by:'測試玩家'+i,i:g==='m'?1:0,w:w2,k:2000-i,sv:20-i}));LOBI=0;renderPlayer();});
 await home();await p.waitForTimeout(700);await look('base');await shot('base');
 // previous / next operator, long name

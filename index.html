@@ -766,6 +766,7 @@ html.laOn #t-fb{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 html body #tlob .la.cinema248 .lobHero{filter:drop-shadow(0 8px 18px #0006)}
 html body #tlob .la.cinema248 .lobHero.reference249{top:4%;bottom:auto;right:4%;height:114%;width:auto;max-width:none}
 #tlob .la .laLine{top:10%}
+#tlob .la svg:not(.laPic){width:calc(var(--k)*22);height:calc(var(--k)*22)}
 html.laOn body #title[data-s="title"] .tplayer{top:0;height:10%;gap:calc(var(--k)*12)}
 html.laOn body #title[data-s="title"] .tplayer .pcard{gap:calc(var(--k)*12)}
 html.laOn body #title[data-s="title"] .pcard .pav{width:calc(var(--k)*42);height:calc(var(--k)*42)}
@@ -786,7 +787,7 @@ html.laOn body #title[data-s="title"] .ttopr{display:flex;left:36%;right:auto;to
 #tlob .la .laMode b{font-size:clamp(17px,min(2.05vw,3.5vh),60px);letter-spacing:2px}
 #tlob .la .laMode.go b{font-size:clamp(20px,min(2.55vw,4.3vh),74px)}
 #tlob .la .laMode small{font-size:calc(var(--k)*13);margin-top:calc(var(--k)*4);letter-spacing:1px}
-#tlob .la .laMode>svg:first-child{width:calc(var(--k)*30);height:calc(var(--k)*30)}
+#tlob .la .laMode>svg:first-child:first-child{width:calc(var(--k)*30);height:calc(var(--k)*30)}
 #tlob .la .laMode>svg:last-child{width:calc(var(--k)*22)}
 #tlob .la .laActs{display:flex;justify-content:space-between;border-top:1px solid var(--ll);margin-top:3vh;padding-top:2vh}
 #tlob .la .laActs button{padding:.5vh 0;font-weight:bold;font-size:clamp(12px,1.15vw,32px);gap:calc(var(--k)*6);white-space:nowrap}
@@ -813,7 +814,7 @@ html.laOn body #title[data-s="title"] .ttopr{display:flex;left:36%;right:auto;to
 #tlob .la .laFace small{font:400 calc(var(--k)*13)/1.35 var(--lf);color:#bdcad4;margin-top:calc(var(--k)*3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tlob .la .laRk,#tlob .la .laMe{display:flex;align-items:center;height:72%;min-width:0;border-left:1px solid var(--ll);padding-left:1.8vw;padding-right:.5vw;gap:.8vw}
 #tlob .la .laRk em{flex:none;font:italic bold 2.1vw/1 Arial;color:#a2afbd}#tlob .la .laRk.r1 em{color:var(--lg)}
-#tlob .la .laRk .laPic{flex:none;align-self:stretch;width:5.6vw;height:100%;max-height:100%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#tlob .la .laEv svg{width:calc(var(--k)*18)}#tlob .la .laStats svg{width:calc(var(--k)*19)}#tlob .la .laRk .laPic{flex:none;align-self:stretch;width:5.6vw;height:100%;max-height:100%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 #tlob .la .laRk>span,#tlob .la .laMe>span{min-width:0}
 #tlob .la .laRk b{display:block;font-size:clamp(12px,1.35vw,38px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tlob .la .laRk.none{color:#8d9ba8}#tlob .la .laRk.none em{opacity:.5}#tlob .la .laRk.none b{font-weight:400}
@@ -824,13 +825,15 @@ html.laOn body #title[data-s="title"] .ttopr{display:flex;left:36%;right:auto;to
 @media(max-width:760px){
 html body #tlob .lob.m.la::before{background:linear-gradient(90deg,#09111c66,transparent 45%);z-index:0}
 #tlob .la .laShade{background:linear-gradient(#07101ae6,transparent 24%,transparent 47%,#060e18dc 70%,#060e18 93%)}
-html body #tlob .la.m .lobHero{z-index:1;filter:drop-shadow(0 8px 18px #0006);transform:translateX(calc(-50% - 22px + var(--hx,0px) + 14.8vw)) scale(1.153);transform-origin:50% 0}
+html body #tlob .la.m .lobHero{z-index:1;filter:drop-shadow(0 8px 18px #0006);transform:translateX(calc(-50% - 22px + var(--hx,0px) + max(0px,14.8vw - max(0px,var(--hx,0px))))) scale(1.153);transform-origin:50% 0}
 #tlob .la .laLine{top:calc(9% + var(--lt))}
 html.laOn body #title[data-s="title"] .tplayer{top:var(--lt);height:9%;gap:6px;max-width:calc(92% - 45.5vw - 2px)}
 html.laOn body #title[data-s="title"] .tplayer .pcard{gap:6px;flex:0 1 auto}
 html.laOn body #title[data-s="title"] .pcard .pav{width:29px;height:29px}
 html.laOn body #title[data-s="title"] .pinfo>b{font-size:13px;max-width:none}
 html.laOn body #title[data-s="title"] .pinfo .ptag b{font-size:12px}
+/* v335: an equipped title gets its own line on phones, so it can never reach the rank badge */
+html.laOn body #title[data-s="title"] .pinfo .prank{display:block;min-width:0}html.laOn body #title[data-s="title"] .pinfo .ptag{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;min-width:0;max-width:100%;gap:2px 4px}html.laOn body #title[data-s="title"] .pinfo .ptag b{white-space:nowrap}html.laOn body #title[data-s="title"] .pinfo .ptag em{grid-column:1/3;justify-self:start;min-width:0;max-width:100%;margin:0;padding:1px 5px;font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.laOn body #title[data-s="title"] .tplayer .pcard{max-width:calc(100% - 32px)}
 html.laOn body #title[data-s="title"] #t-rkd{flex:none;min-height:40px}
 html.laOn body #title[data-s="title"] #t-rkd .rkTi img{height:29px}
 html.laOn body #title[data-s="title"] .tside{top:var(--lt);height:9%;gap:0}
@@ -866,7 +869,7 @@ html.laOn body #gnav button.on{color:var(--lg);box-shadow:inset 0 2px 0 var(--lg
 }
 @media(max-width:760px) and (max-height:720px){#tlob .la .laTag{display:none}#tlob .la .laEv{padding:4px}#tlob .la .laSq{gap:1px}#tlob .la .laWho{margin:2px 0}#tlob .la .laStats{padding-top:3px}html.laOn body #gnav{height:calc(max(52px,9dvh) + var(--lb))}}
 @media(max-width:760px){#tlob .la:lang(en) .laBd{font-size:2.72vw;letter-spacing:-.02em}#tlob .la:lang(en) .laMode b,#tlob .la:lang(en) .laMode.go b{letter-spacing:0}}
-@media(max-width:350px){#tlob .la .laSq .lb{font-size:10px}#tlob .la .laSq .lb::before{width:5px;height:5px;margin-right:2px}#tlob .la .laSq .lb i{margin-left:1px;font-size:5px}#tlob .la:lang(en) .laMode>svg:last-child{display:none}}
+@media(max-width:350px){html.laOn body #title[data-s="title"] .pinfo .ptag b{font-size:11px;letter-spacing:0}#tlob .la .laSq .lb{font-size:10px}#tlob .la .laSq .lb::before{width:5px;height:5px;margin-right:2px}#tlob .la .laSq .lb i{margin-left:1px;font-size:5px}#tlob .la:lang(en) .laMode>svg:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){#tlob .la *{transition:none}}
 </style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
@@ -16163,6 +16166,7 @@ I18T.push(['最後更新 {0} · 顯示最近 15 天','Updated {0} · last 15 day
 NEWS.unshift({d:'2026-12-19',v:'v331',i:['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']});I18X['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']=['Desktop setup pages now share one title bar and step tabs across solo, 4v4 and online.',''];
 NEWS.unshift({d:'2026-12-19',v:'v333',i:['排行榜換成冠軍殿堂版：第一名有大張立繪，第二名起依序列出，下方固定顯示我的排名。']});Object.assign(I18X,{'排行榜換成冠軍殿堂版：第一名有大張立繪，第二名起依序列出，下方固定顯示我的排名。':['New champion-hall leaderboard: the top operator gets a large portrait, the rest are listed in order, and your rank stays at the bottom.',''],'幹員排行榜':['Operator leaderboard',''],'擊殺優先，同分比存活場數':['Kills first, then matches survived',''],'幹員 / 玩家':['Operator / player',''],'尚無幹員上榜':['No operators ranked yet','']});I18T.push(['我的排名\u3000— 尚未上榜','My rank\u3000— not ranked yet','']);
 NEWS.unshift({d:'2026-12-19',v:'v334',i:['大廳全新黑金戰術風格：手機和電腦版同步更新，電腦版大廳也能直接邀請好友組隊。']});Object.assign(I18X,{'大廳全新黑金戰術風格：手機和電腦版同步更新，電腦版大廳也能直接邀請好友組隊。':['New black and gold lobby on phone and desktop. You can now invite a friend to your squad right from the desktop lobby.',''],'從缺':['Vacant',''],'作戰選單':['MAIN MENU','']});I18T.push(['小隊 {0}/2','Squad {0}/2','']);
+NEWS.unshift({d:'2026-12-19',v:'v335',i:['手機大廳：配戴稱號時不再蓋到段位徽章。']});I18X['手機大廳：配戴稱號時不再蓋到段位徽章。']=['Phone lobby: an equipped title no longer covers the rank badge.',''];
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}

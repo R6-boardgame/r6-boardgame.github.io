@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v334**（2026-12-19）。下一版是 **v335**。
+- **目前版本：v335**（2026-12-19）。下一版是 **v336**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v335**：大廳手機版稱號獨立一行；大螢幕圖示跟著 `--k` 放大；手機角色右移量扣掉後台已設定的 x。
 - **v334**：大廳改為「A 版黑金戰術」。結構在 `lobHTML`／`lobbyDesktop248`／`laOper`／`lobbyBoard249`，樣式全在 `<style id="lobbyA">`，只作用於 `.la` 與 `html.laOn`（`laSync` 判斷大廳在最前面才開）。電腦版大廳也有小隊框（`#lobSq`，沿用 `ptSq266`）。底部榜單人物以 `COPHEAD` 頭盔座標對齊（新立繪要補一列）。回歸 tests/lobby-a-v334.cjs。
 - **v333**：排行榜換成使用者提供的 A 版「冠軍殿堂」（`boardHTML`、`<style id="champAstyle">`，排名與資料讀寫沒改）。測試 `tests/champ-board-v333.cjs`。
 - **v332**：版本公告只列最近 15 天（`newsRecent`），舊條目仍留在 `NEWS`。測試 `tests/news-v332.cjs`。
