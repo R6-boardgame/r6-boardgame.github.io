@@ -1,3 +1,5 @@
+- v334：使用者定稿「手機 A＋電腦 A 黑金戰術大廳」。依附件原型移植構圖、配色、比例與字體；資料、ID、事件、後台調過的角色位置（data/lobby.json）沿用。段位與進度條移到頂部列；電腦版新增小隊框與邀請。樣式以 html.laOn 限定，離開大廳即還原。底部榜單固定三格，不足顯示「從缺」。回歸：tests/lobby-a-v334.cjs（8 種尺寸、長名、滿隊、英文、16 種武器）。
+
 - v333：依使用者附件（Claude R6 A）原封套用 `boardHTML()` 與 `champAstyle`，另加 `champAwallet` 讓電腦版面板上緣從 78px 移到 104px，避開右上錢包框。`lbRows`／`lbMyRank`／`lbLoad`／`lbPush`／`lbArt` 沒動；舊的 `.boardPage` 樣式與 `lbEntry`／`lbBust250` 保留（大廳與其他頁可能用到）。回歸：tests/champ-board-v333.cjs（附件指定 390×844、320×568、1440×960，加 1000×620、1920×1080）。
 
 - v332：使用者指定公告只顯示 15 天內。`newsRecent()` 以玩家當地日期過濾，`openNews` 改用它；15 天內沒有更新時顯示一行說明且不亮紅點。回歸：tests/news-v332.cjs。

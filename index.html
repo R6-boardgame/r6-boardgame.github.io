@@ -679,7 +679,196 @@ html body #title[data-s=board] #tmenu .champA .hero b{font-size:18px!important}
 html body #title[data-s=board] #tmenu .champA{gap:5px!important}
 html body #title[data-s=board] #tmenu .champA .row{height:49px!important}
 }
-</style><style id="champAwallet">/* v333: desktop only, keep the board clear of the wallet card */@media(min-width:761px){html body #title[data-s=board] #tmenu{inset:max(104px,10.8vh) 3% 3vh!important}}</style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
+</style><style id="champAwallet">/* v333: desktop only, keep the board clear of the wallet card */@media(min-width:761px){html body #title[data-s=board] #tmenu{inset:max(104px,10.8vh) 3% 3vh!important}}</style><style id="lobbyA">/* v334: lobby "A" black & gold. Everything is scoped to html.laOn (only while the lobby itself is showing) or to .la markup, so other pages keep their look. */
+html.laOn{--lg:#ffcb60;--ll:#ffffff38;--ls:#c2cbd3;--lt:env(safe-area-inset-top);--lb:env(safe-area-inset-bottom);--lf:Arial,'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif;--k:clamp(.84px,min(.069444vw,.111111vh),2.4px)}
+#tlob .la{position:absolute;inset:0;display:block;overflow:hidden;color:#fff;font:400 16px/normal var(--lf);letter-spacing:normal;text-align:left;isolation:isolate}
+#tlob .la *,#tlob .la *::before,#tlob .la *::after{box-sizing:border-box}
+#tlob .la button{appearance:none;-webkit-appearance:none;margin:0;min-width:0;min-height:0;background:none;color:inherit;border:0;border-radius:0;font:inherit;letter-spacing:inherit;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:left;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+#tlob .la button[disabled]{cursor:default;opacity:1}
+#tlob .la button:focus-visible,html.laOn body #title .tside .tsb:focus-visible,html.laOn body #title .tplayer button:focus-visible{outline:2px solid var(--lg);outline-offset:2px}
+#tlob .la svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor}
+#tlob .la small{display:block;color:var(--ls)}
+#tlob .la .laShade0,#tlob .la .laShade{position:absolute;inset:0;pointer-events:none}
+#tlob .la .laShade0{z-index:0}#tlob .la .laShade{z-index:2}
+#tlob .la .laLine,#tlob .la .laTag,#tlob .la .laSide,#tlob .la .laOp,#tlob .la .laPlay,#tlob .la .laMenu,#tlob .la .laBoard{z-index:3}
+#tlob .la .laLine{position:absolute;left:4%;right:4%;height:1px;background:var(--ll);pointer-events:none}
+#tlob .la .laTag{display:flex;align-items:center;color:var(--lg);font:bold 12px/1.2 monospace;letter-spacing:3px;gap:12px}
+#tlob .la .laTag::before{content:'';width:26px;height:2px;background:var(--lg)}
+#tlob .la .laOp{position:absolute;text-shadow:0 2px 9px #000;pointer-events:none}
+#tlob .la .laWho{display:flex;align-items:center}
+#tlob .la .laWho>b{min-width:0;font-weight:700;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#tlob .la .laWho>i{flex:none;font:bold 14px/1.2 Arial;border:1px solid currentColor;padding:2px 5px}
+#tlob .la .laWho>small{flex:none;font-size:13px;letter-spacing:1px}
+#tlob .la .laWho>button{flex:none;width:35px;height:37px;background:#07101a60;border:1px solid var(--ll);clip-path:none;position:static;transform:none;padding:0}
+#tlob .la .laWho>button:hover{color:var(--lg);border-color:var(--lg)}
+#tlob .la .laWho>.prev{margin-left:auto}#tlob .la .laWho>.prev svg{transform:rotate(180deg)}
+#tlob .la .laStats{display:flex;align-items:center;border-top:1px solid var(--ll);color:#d8dfe6}
+#tlob .la .laStats b{font:bold 26px/1.1 Arial;color:#fff}
+#tlob .la .laStats svg{color:var(--lg);width:19px}
+#tlob .la .laStats u{display:block;border-right:1px solid var(--ll);height:20px;margin:0 10px;text-decoration:none}
+#tlob .la .laMode b{display:block;font-weight:700;line-height:1.15;white-space:nowrap}
+#tlob .la .laMode>span{min-width:0}
+#tlob .la .laMode>svg:last-child{margin-left:auto}
+#tlob .la .laMode{color:#fff;background:linear-gradient(110deg,#22303eeb,#111d29ac);border-left:3px solid #8091a2;transition:filter .2s}
+#tlob .la .laMode.go{color:#121923;background:linear-gradient(112deg,#ffda86,#e5a32f);border-color:#fff2c1}
+#tlob .la .laMode.go small{color:#3d331e}
+#tlob .la .laMode:hover{filter:brightness(1.12)}#tlob .la .laMode:active{filter:brightness(.92)}
+#tlob .la .laEv{background:linear-gradient(95deg,#0a121ec9,#111822de),url(img/ui/event.webp) center 25%/cover;border:1px solid #ffffff35;border-left:3px solid var(--lg);font-weight:bold}
+#tlob .la .laEv span{color:#ded6c9;font-weight:400}
+#tlob .la .laEv svg,#tlob .la .laBd svg{color:var(--lg);width:18px}
+#tlob .la .laSq{background:#0c1724df;border:1px solid #ffffff35;display:flex;align-items:center}
+#tlob .la .laSq:empty{display:none}
+#tlob .la .laSq .lb{gap:0;white-space:nowrap;padding:4px}
+#tlob .la .laSq .lb svg{display:none}
+#tlob .la .laSq .lb::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:#76d6a1;margin-right:7px}
+#tlob .la .laSq .lb b{font-weight:400}
+#tlob .la .laSq .lb i{font-style:normal;font-size:8px;margin-left:4px;transition:transform .2s}
+#tlob .la .laSq.mini .lb i{transform:rotate(180deg)}
+#tlob .la .laSq.mini>:not(.lb){display:none}
+#tlob .la .laSq .av{position:relative;flex:none;width:29px;height:29px;border:1px solid #82c3a1;background:#1e2a34}
+#tlob .la .laSq .av img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+#tlob .la .laSq .av .cr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:10px;line-height:1}
+#tlob .la .laSq .av .st{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;background:#76d6a1;border:1px solid #0a0e12}
+#tlob .la .laSq .av.nr{border-color:#56636f}#tlob .la .laSq .av.nr .st{background:#e3aa3e}
+#tlob .la .laSq .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlob .la .laSq .add{color:var(--lg);font-weight:bold;white-space:nowrap;padding:4px;gap:4px}
+#tlob .la .laSq .x{color:#ff9d93;padding:4px;white-space:nowrap}
+/* shared top bar, lobby only */
+html.laOn body #title .tplayer,html.laOn body #title .tplayer .pcard,html.laOn body #title .tside,html.laOn body #title .tside .tsb,html.laOn body #title #t-rkd{font-family:var(--lf)}
+html.laOn body #title[data-s="title"] .tplayer{display:flex;align-items:center;left:4%;width:auto;max-width:none;z-index:4}
+html.laOn body #title[data-s="title"] .tplayer .pcard{width:auto;min-width:0;min-height:0;padding:0;background:none;border:0;box-shadow:none;clip-path:none;display:flex;align-items:center;overflow:visible}
+html.laOn body #title[data-s="title"] .pcard .pav{flex:none;object-fit:cover;object-position:top;border:1px solid #b1b9be;background:#14202d}
+html.laOn body #title[data-s="title"] .pinfo{min-width:0;display:block}
+html.laOn body #title[data-s="title"] .pinfo>b{display:block;font-weight:700;line-height:1.25;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.laOn body #title[data-s="title"] .pinfo .ptag b{color:var(--lg);font-family:Arial;letter-spacing:1px}
+html.laOn body #title[data-s="title"] #t-rkd{display:grid;justify-items:center;align-content:center;gap:2px;width:auto;min-width:0;min-height:0;padding:0;background:none;border:0;box-shadow:none;clip-path:none;cursor:pointer}
+html.laOn body #title[data-s="title"] #t-rkd .rkTi{position:relative;display:block;flex:none;height:auto;width:auto;min-height:0}
+html.laOn body #title[data-s="title"] #t-rkd .rkTi img{position:static;display:block;width:auto;object-fit:contain;filter:none}
+html.laOn body #title[data-s="title"] #t-rkd .rkTb{display:block;width:90%;height:3px;min-height:0;background:#ffffff44;border:0;border-radius:0;overflow:hidden;text-decoration:none}
+html.laOn body #title[data-s="title"] #t-rkd .rkTb u{display:block;height:100%;background:var(--lg);text-decoration:none}
+html.laOn body #title[data-s="title"] .tside{display:flex;align-items:center;right:4%;width:auto;z-index:4}
+html.laOn body #title[data-s="title"] .tside .tsb{display:flex;align-items:center;justify-content:center;background-color:transparent;border:0;box-shadow:none;clip-path:none;border-radius:0;color:#fff;font-weight:400;letter-spacing:0;position:relative;overflow:visible}
+html.laOn body #title[data-s="title"] .tside .tsb:hover{color:var(--lg);background-color:#fff1}
+html.laOn body #title[data-s="title"] .tside .tsb>svg{display:none}
+html.laOn body #title[data-s="title"] .tside .tsb::before{content:'';flex:none;display:block;position:static;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html.laOn body #title[data-s="title"] .tside #t-love{color:#ff9993}
+html.laOn #t-task{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 4H19V21H5Z M9 3H15V6H9Z M8 13L11 16L16 10'/%3E%3C/svg%3E")}
+html.laOn #t-fr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+html.laOn #t-news{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9L19 4V18L3 13Z M6 15L8 21H12L10 16'/%3E%3C/svg%3E")}
+html.laOn #t-love{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 21L3 12C-2 4 8 1 12 7C16 1 26 4 21 12Z'/%3E%3C/svg%3E")}
+html.laOn #t-fb{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 3H21V17H10L4 21V17H3Z M7 10H17'/%3E%3C/svg%3E")}
+
+#tlob .la .laMode b{color:#fff}#tlob .la .laMode.go b{color:#121923}
+@media(min-width:761px){
+#tlob .la .laEv b{font-weight:400}
+#tlob .la .laShade0{background:linear-gradient(90deg,#060f19ef,#07132255 48%,transparent 75%)}
+#tlob .la .laShade{background:linear-gradient(#040910cd,transparent 22%,transparent 49%,#07111cc9 77%,#060d15)}
+html body #tlob .la.cinema248 .lobHero{filter:drop-shadow(0 8px 18px #0006)}
+html body #tlob .la.cinema248 .lobHero.reference249{top:4%;bottom:auto;right:4%;height:114%;width:auto;max-width:none}
+#tlob .la .laLine{top:10%}
+html.laOn body #title[data-s="title"] .tplayer{top:0;height:10%;gap:calc(var(--k)*12)}
+html.laOn body #title[data-s="title"] .tplayer .pcard{gap:calc(var(--k)*12)}
+html.laOn body #title[data-s="title"] .pcard .pav{width:calc(var(--k)*42);height:calc(var(--k)*42)}
+html.laOn body #title[data-s="title"] .pinfo>b{font-size:calc(var(--k)*17);max-width:20vw}
+html.laOn body #title[data-s="title"] .pinfo .ptag b{font-size:calc(var(--k)*14)}
+html.laOn body #title[data-s="title"] #t-rkd .rkTi img{height:calc(var(--k)*42)}
+html.laOn body #title[data-s="title"] .tside{top:0;height:10%;gap:calc(var(--k)*23)}
+html.laOn body #title[data-s="title"] .tside .tsb,html.laOn body #title[data-s="title"] .tside #t-love,html.laOn body #title[data-s="title"] .tside #t-fb{width:auto;max-width:none;height:calc(var(--k)*38);padding:0 calc(var(--k)*6);font-size:calc(var(--k)*14);gap:calc(var(--k)*7)}
+html.laOn body #title[data-s="title"] .tside .tsb::before{width:calc(var(--k)*19);height:calc(var(--k)*22)}
+html.laOn body #title[data-s="title"] .tside #t-news.unread{background-image:radial-gradient(circle at calc(100% - 4px) 8px,#e5483b 3.5px,transparent 4px)}
+html.laOn:lang(zh) body #title[data-s="title"] .tside #t-news::after,html.laOn:lang(zh) body #title[data-s="title"] .tside #t-news.unread::after{content:'公告'}
+html.laOn body #title[data-s="title"] .ttopr{display:flex;left:36%;right:auto;top:5%;transform:translateY(-50%);opacity:.8;z-index:4}
+#tlob .la .laMenu{position:absolute;left:4%;top:17%;width:31%;max-width:calc(var(--k)*490)}
+#tlob .la .laTag{font-size:calc(var(--k)*12)}
+#tlob .la .laModes{display:flex;flex-direction:column;gap:calc(var(--k)*9);margin:calc(var(--k)*19) 0}
+#tlob .la .laMode{width:100%;height:10vh;padding:0 6%;justify-content:flex-start;gap:calc(var(--k)*20);clip-path:polygon(0 0,100% 0,calc(100% - 17px) 100%,0 100%)}
+#tlob .la .laMode.go{height:12vh}
+#tlob .la .laMode b{font-size:clamp(17px,min(2.05vw,3.5vh),60px);letter-spacing:2px}
+#tlob .la .laMode.go b{font-size:clamp(20px,min(2.55vw,4.3vh),74px)}
+#tlob .la .laMode small{font-size:calc(var(--k)*13);margin-top:calc(var(--k)*4);letter-spacing:1px}
+#tlob .la .laMode>svg:first-child{width:calc(var(--k)*30);height:calc(var(--k)*30)}
+#tlob .la .laMode>svg:last-child{width:calc(var(--k)*22)}
+#tlob .la .laActs{display:flex;justify-content:space-between;border-top:1px solid var(--ll);margin-top:3vh;padding-top:2vh}
+#tlob .la .laActs button{padding:.5vh 0;font-weight:bold;font-size:clamp(12px,1.15vw,32px);gap:calc(var(--k)*6);white-space:nowrap}
+#tlob .la .laActs button:hover{color:var(--lg)}#tlob .la .laActs svg{color:var(--lg);width:calc(var(--k)*22);height:calc(var(--k)*22)}
+#tlob .la .laSide{position:absolute;left:4%;bottom:20%;display:flex;gap:calc(var(--k)*10);align-items:stretch;max-width:54%}
+#tlob .la .laEv{padding:calc(var(--k)*8) calc(var(--k)*13);font-size:calc(var(--k)*13);gap:calc(var(--k)*8);white-space:nowrap}
+#tlob .la .laEv span{font-size:calc(var(--k)*11)}
+#tlob .la .laSq{padding:calc(var(--k)*4) calc(var(--k)*9);gap:calc(var(--k)*10);font-size:calc(var(--k)*13);min-height:calc(var(--k)*39)}
+#tlob .la .laSq .av{width:calc(var(--k)*29);height:calc(var(--k)*29)}
+#tlob .la .laSq .nm{font-size:calc(var(--k)*12);max-width:10vw}
+#tlob .la .laOp{right:5%;bottom:21%;width:33%}
+#tlob .la .laWho{gap:calc(var(--k)*12);margin:calc(var(--k)*10) 0}
+#tlob .la .laWho>b{font-size:calc(var(--k)*36);letter-spacing:3px}
+#tlob .la .laWho>b.long{font-size:calc(var(--k)*24);letter-spacing:1px}
+#tlob .la .laWho>i{font-size:calc(var(--k)*14)}#tlob .la .laWho>small{font-size:calc(var(--k)*13)}
+#tlob .la .laWho>button{width:calc(var(--k)*35);height:calc(var(--k)*37)}
+#tlob .la .laStats{gap:calc(var(--k)*12);padding-top:calc(var(--k)*12);font-size:calc(var(--k)*15)}
+#tlob .la .laStats b{font-size:calc(var(--k)*26)}
+#tlob .la .laBoard{position:absolute;left:4%;right:4%;bottom:4%;height:13%;width:auto;padding:0;display:block;overflow:hidden;background:linear-gradient(100deg,#1a2835dd,#101c29d9);border-top:1px solid #ffffff45;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#tlob .la .laBoard:hover{border-top-color:var(--lg)}
+#tlob .la .laFace{position:absolute;inset:0;display:grid;grid-template-columns:17% repeat(3,minmax(0,1fr)) 14%;grid-template-rows:minmax(0,1fr);align-items:center}
+#tlob .la .laBt{display:flex;align-items:center;justify-content:center;gap:calc(var(--k)*12);font-size:clamp(14px,1.55vw,44px);font-weight:bold}
+#tlob .la .laBt svg,#tlob .la .laMe svg{color:var(--lg)}
+#tlob .la .laFace small{font:400 calc(var(--k)*13)/1.35 var(--lf);color:#bdcad4;margin-top:calc(var(--k)*3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlob .la .laRk,#tlob .la .laMe{display:flex;align-items:center;height:72%;min-width:0;border-left:1px solid var(--ll);padding-left:1.8vw;padding-right:.5vw;gap:.8vw}
+#tlob .la .laRk em{flex:none;font:italic bold 2.1vw/1 Arial;color:#a2afbd}#tlob .la .laRk.r1 em{color:var(--lg)}
+#tlob .la .laRk .laPic{flex:none;align-self:stretch;width:5.6vw;height:100%;max-height:100%;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+#tlob .la .laRk>span,#tlob .la .laMe>span{min-width:0}
+#tlob .la .laRk b{display:block;font-size:clamp(12px,1.35vw,38px);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tlob .la .laRk.none{color:#8d9ba8}#tlob .la .laRk.none em{opacity:.5}#tlob .la .laRk.none b{font-weight:400}
+#tlob .la .laNil{grid-column:2/5;justify-self:stretch;display:grid;place-items:center;height:72%;border-left:1px solid var(--ll);color:#bdcad4;font-size:calc(var(--k)*15)}
+#tlob .la .laMe{font-size:calc(var(--k)*16)}#tlob .la .laMe svg{margin-left:auto;margin-right:1vw}
+}
+@media(min-width:761px) and (max-width:1100px){#tlob .la .laRk .laPic{display:none}}
+@media(max-width:760px){
+html body #tlob .lob.m.la::before{background:linear-gradient(90deg,#09111c66,transparent 45%);z-index:0}
+#tlob .la .laShade{background:linear-gradient(#07101ae6,transparent 24%,transparent 47%,#060e18dc 70%,#060e18 93%)}
+html body #tlob .la.m .lobHero{z-index:1;filter:drop-shadow(0 8px 18px #0006);transform:translateX(calc(-50% - 22px + var(--hx,0px) + 14.8vw)) scale(1.153);transform-origin:50% 0}
+#tlob .la .laLine{top:calc(9% + var(--lt))}
+html.laOn body #title[data-s="title"] .tplayer{top:var(--lt);height:9%;gap:6px;max-width:calc(92% - 45.5vw - 2px)}
+html.laOn body #title[data-s="title"] .tplayer .pcard{gap:6px;flex:0 1 auto}
+html.laOn body #title[data-s="title"] .pcard .pav{width:29px;height:29px}
+html.laOn body #title[data-s="title"] .pinfo>b{font-size:13px;max-width:none}
+html.laOn body #title[data-s="title"] .pinfo .ptag b{font-size:12px}
+html.laOn body #title[data-s="title"] #t-rkd{flex:none;min-height:40px}
+html.laOn body #title[data-s="title"] #t-rkd .rkTi img{height:29px}
+html.laOn body #title[data-s="title"] .tside{top:var(--lt);height:9%;gap:0}
+html.laOn body #title[data-s="title"] .tside .tsb{width:9.1vw;height:42px;padding:0;font-size:0}
+html.laOn body #title[data-s="title"] .tside .tsb::before{width:17px;height:22px}
+html.laOn body #title[data-s="title"] .ttopr{top:calc(9% + var(--lt) + 6px);right:4%}
+#tlob .la .laSide{position:absolute;top:calc(11% + var(--lt));left:3.5%;width:18vw;display:flex;flex-direction:column;gap:6px}
+#tlob .la .laEv,#tlob .la .laBd{width:100%;flex-direction:column;font-size:12px;border:1px solid #ffffff35;border-left:2px solid var(--lg)}
+#tlob .la .laEv{padding:9px 3px;gap:1px}#tlob .la .laEv svg,#tlob .la .laBd svg{width:16px;height:22px}
+#tlob .la .laEv span{font-size:10px}
+#tlob .la .laBd{min-height:51px;padding:6px 3px;gap:4px;font-weight:bold;background:#0c1724df;white-space:nowrap}
+#tlob .la .laSq{width:100%;flex-direction:column;gap:5px;padding:5px 2px;margin-top:4px;font-size:10px}
+#tlob .la .laSq .lb{width:100%;min-height:30px;font-size:11px;padding:0}
+#tlob .la .laSq .lb::before{width:6px;height:6px;margin-right:3px}#tlob .la .laSq .lb i{font-size:6px;margin-left:2px}
+#tlob .la .laSq .av{width:34px;height:34px}
+#tlob .la .laSq .nm{max-width:100%;padding:0 2px}
+#tlob .la .laSq .add{width:100%;min-height:30px;font-size:12px}#tlob .la .laSq .x{width:100%;min-height:26px;font-size:11px}
+#tlob .la .laOp{left:5%;right:5%;bottom:calc(22% + var(--lb))}
+#tlob .la .laTag{font-size:10px;letter-spacing:2px}
+#tlob .la .laWho{margin:6px 0 10px;gap:8px}
+#tlob .la .laWho>b{font-size:7vw;letter-spacing:3px}#tlob .la .laWho>b.long{font-size:5vw;letter-spacing:0}
+#tlob .la .laWho>small{font-size:12px}
+#tlob .la .laStats{padding-top:8px;font-size:13px;gap:9px}#tlob .la .laStats b{font-size:21px}
+#tlob .la .laPlay{position:absolute;left:4%;width:92%;bottom:calc(10.8% + var(--lb));display:flex;gap:5px}
+#tlob .la .laMode{flex:1;height:8.7dvh;min-height:48px;padding:0 3vw;justify-content:space-between;clip-path:polygon(0 0,100% 0,100% 80%,calc(100% - 12px) 100%,0 100%)}
+#tlob .la .laMode.go{flex:1.35}
+#tlob .la .laMode b{font-size:5vw;letter-spacing:1px}#tlob .la .laMode.go b{font-size:5.9vw}
+#tlob .la .laMode small{font-size:max(10px,2.65vw);margin-top:2px;white-space:nowrap}
+#tlob .la .laMode>svg:first-child{display:none}#tlob .la .laMode>svg:last-child{width:16px}
+html.laOn body #gnav{height:calc(9dvh + var(--lb));padding:0 2% calc(1dvh + var(--lb));box-sizing:border-box;border-top:1px solid var(--ll);background:#090f17;font-family:var(--lf)}
+html.laOn body #gnav button{justify-content:center;gap:4px;padding:0;font-size:12px;color:#b1bbc4}
+html.laOn body #gnav button.on{color:var(--lg);box-shadow:inset 0 2px 0 var(--lg)}html.laOn body #gnav svg{width:21px;height:21px;stroke-width:1.6}
+}
+@media(max-width:760px) and (max-height:720px){#tlob .la .laTag{display:none}#tlob .la .laEv{padding:4px}#tlob .la .laSq{gap:1px}#tlob .la .laWho{margin:2px 0}#tlob .la .laStats{padding-top:3px}html.laOn body #gnav{height:calc(max(52px,9dvh) + var(--lb))}}
+@media(max-width:760px){#tlob .la:lang(en) .laBd{font-size:2.72vw;letter-spacing:-.02em}#tlob .la:lang(en) .laMode b,#tlob .la:lang(en) .laMode.go b{letter-spacing:0}}
+@media(max-width:350px){#tlob .la .laSq .lb{font-size:10px}#tlob .la .laSq .lb::before{width:5px;height:5px;margin-right:2px}#tlob .la .laSq .lb i{margin-left:1px;font-size:5px}#tlob .la:lang(en) .laMode>svg:last-child{display:none}}
+@media(prefers-reduced-motion:reduce){#tlob .la *{transition:none}}
+</style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
 #boot.out{opacity:0;pointer-events:none}
@@ -12396,7 +12585,7 @@ const lobNm=(c,i)=>c.nm&&c.nm!=='新進人員'?c.nm:COPN[i];
 const lobCls=c=>c.w&&WPN[c.w]?WPN[c.w].t:'新進人員';
 const LBSK='<path d="M12 2C7 2 4 5.5 4 10c0 2.6 1.2 4.4 3 5.5V19h2v-2h2v2h2v-2h2v2h2v-3.5c1.8-1.1 3-2.9 3-5.5 0-4.5-3-8-8-8z"/><circle cx="9" cy="10.5" r="2" fill="#0b0f13"/><circle cx="15" cy="10.5" r="2" fill="#0b0f13"/>';
 const lobKD=(sv,k)=>`<div class="lobKD"><div class="kb"><svg viewBox="0 0 24 24" aria-hidden="true">${LBSK}</svg><em>${k|0}</em><small>KILLS<br><b>擊殺</b></small></div><div class="sb"><svg class="ecg" viewBox="0 0 60 16" aria-hidden="true"><path d="M0 8h14l3-6 4 12 4-10 3 4h32"/></svg><em>${sv|0}</em><small>存活</small></div></div>`;
-const LOBI_SVG={home:'<path d="M3 11l9-7 9 7v9H3z"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',shop:'<path d="M4 8h16l-1 12H5z"/><path d="M9 8a3 3 0 016 0"/>',book:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/>',gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/>',trophy:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/>',train:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'};
+const LOBI_SVG={target:'<path d="M12 1V7M12 17V23M1 12H7M17 12H23M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12"/>',home:'<path d="M3 11l9-7 9 7v9H3z"/>',flag:'<path d="M5 21V4h12l-2 4 2 4H5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',shop:'<path d="M4 8h16l-1 12H5z"/><path d="M9 8a3 3 0 016 0"/>',book:'<path d="M4 4h7v16H4zM13 4h7v16h-7z"/>',gift:'<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13"/>',trophy:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/>',train:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'};
 const lobIc=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${LOBI_SVG[k]}</svg>`;
 // leaderboard: every player publishes their two custom operators to the shared store (board/<uid>_<slot>); top = most kills, then most matches survived
 const LB={list:null,t:0,busy:false,me:null,sig:'',tab:'alive',pushing:false,published:new Map()};
@@ -12585,14 +12774,19 @@ function libHTML(){const M=lobMob(),all=OPBASE.filter(b=>!/^recruit_/.test(b)),o
 // v248: cinematic desktop lobby; all controls keep their original handlers.
 function lobbyIcon248(k){const paths={monitor:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/>',helmet:'<path d="M4 13V10a8 8 0 0116 0v3M3 13h18v4h-5l-2 4h-4l-2-4H3zM8 13v3m8-3v3"/>',pulse:'<path d="M12 2l8 3v7c0 5-8 10-8 10S4 17 4 12V5zM6 12h3l2-5 2 10 2-5h3"/>',chevron:'<path d="M9 5l7 7-7 7"/>'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[k]||LOBI_SVG[k]||LOBI_SVG.train}</svg>`;}
 const LOBBY249={tab:'alive',next:0,visible:false,busy:false};
-function lobbyBoard249(tab){const L=lbRows(tab).slice(0,3),m=lbMyRank(tab);return `<span class="lcBoardFace249" data-board-category="${tab}"><span class="lcBoardTitle248">${lobbyIcon248('trophy')}<b>排行榜</b><small>${tab==='fallen'?'英勇烈士':'現役菁英'}</small></span><span class="lcPodium248">${L.length?L.map((r,n)=>`<span class="lcRank248 rank${n+1}"><em>${n+1}</em>${lbBust250(r)}<span><b>${esc(r.nm)}</b><small>${esc(r.by||'?')} 的幹員</small><small>擊殺 ${r.k|0} · 存活 ${r.sv|0}</small></span></span>`).join(''):`<span class="lcEmpty248">${LB.list==null?'讀取中…':tab==='fallen'?'尚無陣亡幹員上榜':'還沒有人上榜'}</span>`}</span><span class="lcMyRank248"><small>我的排名</small><b>${m?'# '+m.n:'—'}</b><small>${m?esc(m.r.nm):'還沒上榜'}</small></span></span>`;}
+// v334: one half-body framing for every custom operator. [helmet centre x, helmet top y, helmet width] in each 900px-tall picture;
+// the helmet is always the same size and place, whatever the weapon or shield around it. New art needs a line here.
+const COPHEAD={f:[245,384,2,88],f_hs:[434,675,125,116],f_mg:[379,665,38,105],f_rf:[155,354,16,94],f_sg:[270,424,44,95],f_sh:[380,651,106,110],f_smg:[272,550,26,115],f_sn:[250,596,45,155],m:[255,397,0,92],m_hs:[237,619,119,108],m_mg:[266,534,0,102],m_rf:[294,530,0,102],m_sg:[277,493,0,102],m_sh:[401,600,49,122],m_smg:[405,739,0,195],m_sn:[236,523,0,102]};
+function copHalf(u,cls,up,tall){const k=(/([fm](?:_[a-z]+)?)\.webp/.exec(u)||[])[1],h=COPHEAD[k]||COPHEAD.m,w=h[3];
+ return `<svg class="${cls}" viewBox="${h[0]-w/2} ${h[2]-up*w} ${w} ${tall*w}" preserveAspectRatio="xMidYMin meet" aria-hidden="true" data-cop="${k||''}"><image href="${u}" width="${h[1]}" height="900"/></svg>`;}
+function lobbyBoard249(tab){const L=lbRows(tab).slice(0,3),m=lbMyRank(tab);return `<span class="laFace" data-board-category="${tab}"><span class="laBt">${lobbyIcon248('trophy')}<span>排行榜<small>${tab==='fallen'?'英勇烈士':'現役菁英'}</small></span></span>${L.length?[0,1,2].map(n=>{const r=L[n];return r?`<span class="laRk r${n+1}" title="${esc(r.nm)} · ${esc(r.by||'?')}"><em>0${n+1}</em>${copHalf(lbArt(r),'laPic',.15,2.7)}<span><b>${esc(r.nm)}</b><small>${esc(r.by||'?')}</small><small><span>擊殺</span> ${r.k|0} · <span>存活</span> ${r.sv|0}</small></span></span>`:`<span class="laRk r${n+1} none"><em>0${n+1}</em><span><b>從缺</b></span></span>`;}).join(''):`<span class="laNil">${LB.list==null?'讀取中…':tab==='fallen'?'尚無陣亡幹員上榜':'還沒有人上榜'}</span>`}<span class="laMe"><span><span>我的排名</span><small>${m?'# '+m.n:'還沒上榜'}</small>${m?`<small>${esc(m.r.nm)}</small>`:''}</span>${lobbyIcon248('chevron')}</span></span>`;}
 async function lobbyFlip249(now=Date.now()){
- const board=document.querySelector('.cinema248 .lcBoard248');const visible=!!(board&&SCREEN==='title'&&!document.hidden&&!$('#title')?.hidden&&gnavState()==='home');
+ const board=document.querySelector('#tlob .laBoard');const visible=!!(board&&SCREEN==='title'&&!document.hidden&&!$('#title')?.hidden&&gnavState()==='home');
  if(!visible){LOBBY249.visible=false;return;}
  if(!LOBBY249.visible){LOBBY249.visible=true;LOBBY249.next=now+10000;return;}
  if(now<LOBBY249.next||LOBBY249.busy)return;
  LOBBY249.next=now+10000;LOBBY249.tab=LOBBY249.tab==='alive'?'fallen':'alive';
- const old=board.querySelector('.lcBoardFace249');board.insertAdjacentHTML('beforeend',lobbyBoard249(LOBBY249.tab));const fresh=board.lastElementChild;
+ const old=board.querySelector('.laFace');board.insertAdjacentHTML('beforeend',lobbyBoard249(LOBBY249.tab));const fresh=board.lastElementChild;
  board.setAttribute('aria-label',tt(LOBBY249.tab==='fallen'?'英勇烈士':'現役菁英'));
  if(!old)return;
  old.setAttribute('aria-hidden','true');LOBBY249.busy=true;
@@ -12602,20 +12796,23 @@ async function lobbyFlip249(now=Date.now()){
  ]);}catch(e){}finally{old.remove();LOBBY249.busy=false;}
 }
 setInterval(()=>lobbyFlip249(),250);
-function lobbyDesktop248(c,i,art,nmB){const hero=!c.w&&i===0?'img/ui/lobby-operator-v249.png':art;const entry=(id,ic,name,sub,cls='')=>`<button id="${id}" class="lcEntry248 ${cls}"><span class="lcIcon248">${lobbyIcon248(ic)}</span><span class="lcText248"><b>${name}</b><small>${sub}</small></span>${lobbyIcon248('chevron')}</button>`;
- return `<div class="lob d cinema248"><div class="lcBackdrop248" aria-hidden="true"></div><div class="lcShade249" aria-hidden="true"></div><img class="lobHero ${hero!==art?'reference249':''}" id="lobHero" src="${hero}" alt="${esc(lobNm(c,i))}" role="button" tabindex="0" aria-label="培養幹員">
- <nav class="lcMenu248" aria-label="主選單"><div class="lcModes248">${entry('t-rank','flag','線上對戰','PVP · 單人或組隊','primary248')}${entry('t-pve','monitor','對戰電腦','PVE · 選陣營、地圖與幹員')}${entry('t-train','train','訓練任務','新手教學 · 可重溫')}</div><div class="lcLinks248">${entry('t-cop','helmet','培養幹員','養成你的專屬幹員')}${entry('t-shop','shop','商店','解鎖幹員、技能')}${entry('t-lib','book','作戰檔案','規則 · 圖鑑 · 成就')}</div><button class="lcEvent248" disabled>${lobbyIcon248('gift')}<span>活動</span><small>準備中</small></button></nav>
- <section class="lcOperator248" aria-label="幹員資訊"><div class="lcIdentity248"><button class="lobAr" data-lob="-1" aria-label="上一位">‹</button><div>${nmB}<span class="lobHint">點角色進入培養</span></div><button class="lobAr" data-lob="1" aria-label="下一位">›</button></div><div class="lcStats248"><div class="kills248"><svg viewBox="0 0 24 24" aria-hidden="true">${LBSK}</svg><strong>${c.k|0}</strong><span>擊殺</span></div><div class="survival248">${lobbyIcon248('pulse')}<strong>${c.sv|0}</strong><span>存活場次</span></div></div></section>
- <button class="lcBoard248" id="t-board" aria-label="${LOBBY249.tab==='fallen'?'英勇烈士':'現役菁英'}">${lobbyBoard249(LOBBY249.tab)}</button></div>`;}
-function lobHTML(){const cs=copAll(),i=LOBI%2,c=cs[i],rk=copScore(c).rk,art=copArt(c,i),M=lobMob();
-  const nmB=`<b>${esc(lobNm(c,i))}<i style="color:${RKC[rk]}">${rk}</i></b><small>${lobCls(c)}</small>`;
-  if(M)return `<div class="lob m"><div class="lobGlow"></div><div class="lobRing"></div><img class="lobHero" id="lobHero" src="${art}" alt="">
-    <div class="lobOp"><button class="lobAr" data-lob="-1" aria-label="上一位">‹</button><div class="lobNm">${nmB}${lobKD(c.sv,c.k)}</div><button class="lobAr" data-lob="1" aria-label="下一位">›</button></div>
-    <div class="lobSide">${rkTile('lobEv rkT','t-rk')}<button class="lobEv ev" disabled aria-label="活動"><i class="pic" style="background-image:url(img/ui/event.webp)"><em>準備中</em></i><b>活動</b></button><button class="lobEv lb" id="t-board"><i>${lobIc('trophy')}</i><b>排行榜</b></button><div class="lobSq" id="lobSq"></div></div>
-    <div class="lobPlay"><button class="lobB" id="t-pve"><b>對戰電腦</b><small>PVE · 單人或組隊</small></button><button class="lobB play" id="t-rank"><b>線上對戰</b><small>PVP · 單人或組隊</small></button></div>
-</div>`;
-  lbLoad();const L=lbRows().slice(0,3);
-  return lobbyDesktop248(c,i,art,nmB,L);
+// v334: lobby "A" (black & gold). Shared pieces for phone and desktop; ids and data attributes are the same ones the rest of the game listens to.
+const laMode=(id,ic,n,s,go)=>`<button class="laMode${go?' go':''}" id="${id}">${lobbyIcon248(ic)}<span><b>${n}</b><small>${s}</small></span>${lobbyIcon248('chevron')}</button>`;
+const laEvent=()=>`<button class="laEv" disabled aria-label="活動">${lobbyIcon248('gift')}<b>活動</b><span>準備中</span></button>`;
+function laOper(c,i){const rk=copScore(c).rk,n=lobNm(c,i);return `<section class="laOp" aria-label="幹員資訊"><div class="laTag">OPERATOR / 0${i+1}</div><div class="laWho"><b class="${[...n].length>6?'long':''}" title="${esc(n)}">${esc(n)}</b><i style="color:${RKC[rk]}">${rk}</i><small>${lobCls(c)}</small><button class="lobAr prev" data-lob="-1" aria-label="上一位">${lobbyIcon248('chevron')}</button><button class="lobAr" data-lob="1" aria-label="下一位">${lobbyIcon248('chevron')}</button></div><div class="laStats">${lobbyIcon248('target')}<span>擊殺</span><b>${c.k|0}</b><u></u>${lobbyIcon248('pulse')}<span>存活場次</span><b>${c.sv|0}</b></div></section>`;}
+// the lobby look also restyles the shared top bar and bottom tabs, but only while the lobby itself is in front
+function laSync(){const t=$('#title'),on=SCREEN==='title'&&!!t&&!t.hidden&&gnavState()==='home'&&!!$('#tlob .la');document.documentElement.classList.toggle('laOn',on);}
+addEventListener('click',()=>{requestAnimationFrame(laSync);setTimeout(laSync,40);});
+function lobbyDesktop248(c,i,art){const hero=!c.w&&i===0?'img/ui/lobby-operator-v249.png':art,act=(id,ic,n,t)=>`<button id="${id}" title="${t}">${lobbyIcon248(ic)}<span>${n}</span></button>`;
+ return `<div class="lob d cinema248 la"><div class="lcBackdrop248" aria-hidden="true"></div><div class="laShade0"></div><img class="lobHero ${hero!==art?'reference249':''}" id="lobHero" src="${hero}" alt="${esc(lobNm(c,i))}" role="button" tabindex="0" aria-label="培養幹員" title="點角色進入培養"><div class="laShade"></div><div class="laLine"></div>
+ <nav class="laMenu" aria-label="主選單"><div class="laTag">PLAY / <span>作戰選單</span></div><div class="laModes">${laMode('t-rank','flag','線上對戰','PVP · 單人或組隊',1)}${laMode('t-pve','monitor','對戰電腦','PVE · 單人或組隊')}${laMode('t-train','train','訓練任務','新手教學 · 可重溫')}</div><div class="laActs">${act('t-cop','helmet','培養幹員','養成你的專屬幹員')}${act('t-shop','shop','商店','解鎖幹員、技能')}${act('t-lib','book','作戰檔案','規則 · 圖鑑 · 成就')}</div></nav>
+ <div class="laSide">${laEvent()}<div class="laSq" id="lobSq"></div></div>${laOper(c,i)}
+ <button class="laBoard" id="t-board" aria-label="${LOBBY249.tab==='fallen'?'英勇烈士':'現役菁英'}">${lobbyBoard249(LOBBY249.tab)}</button></div>`;}
+function lobHTML(){const cs=copAll(),i=LOBI%2,c=cs[i],art=copArt(c,i);
+  if(lobMob())return `<div class="lob m la"><img class="lobHero" id="lobHero" src="${art}" alt="${esc(lobNm(c,i))}"><div class="laShade"></div><div class="laLine"></div>
+    <div class="laSide">${laEvent()}<button class="laBd" id="t-board">${lobbyIcon248('trophy')}<span>排行榜</span></button><div class="laSq" id="lobSq"></div></div>${laOper(c,i)}
+    <div class="laPlay">${laMode('t-pve','monitor','對戰電腦','PVE · 單人或組隊')}${laMode('t-rank','flag','線上對戰','PVP · 單人或組隊',1)}</div></div>`;
+  lbLoad();return lobbyDesktop248(c,i,art);
 }
 
 // v160: phone bottom tabs stay on every menu page (lobby, training, operators, shop, files); pages they sit over get their bottom raised by --gnH
@@ -12624,10 +12821,10 @@ let GNSW=false;// v169: while switching tabs, closing the shop or operators page
 function gnavGo(k){const shop=$('#shop'),cop=$('#cop'),al=$('#copAl');let sw=false;const closeAll=keep=>{GNSW=true;try{{const ap=$('#achp');if(ap)ap.remove();}{const mn=$('#manual');if(mn&&!mn.hidden)mn.hidden=true;const rb=$('#rbook');if(rb&&!rb.hidden)rb.hidden=true;const os=$('#opsel');if(os&&!os.hidden)os.hidden=true;}if(keep!=='shop'&&shop&&!shop.hidden)closeShop();if(keep!=='cop'){if(al&&!al.hidden)al.hidden=true;if(cop&&!cop.hidden){closeCop();sw=true;}}if(keep!=='shop'&&shop&&!shop.hidden)sw=true;}finally{GNSW=false;}};
   NETMSG='';if(k==='cop'){closeAll('cop');CP.i=LOBI;openCop();}else if(k==='shop'){closeAll('shop');if(!shop||shop.hidden)openShop();}
   else{closeAll();const s={home:'title',train:'train',lib:'lib'}[k];let f=false;if(k==='train'){f=TRS.v!=='cats'||!!TRS.pk;trnTop();}if(SCREEN!==s||sw||f){SCREEN=s;renderTitle();}}gnavSync();}
-function gnavSync(){let el=$('#gnav');const show=lobMob()&&preGame()&&document.body.dataset.scr==='title';
+function gnavSync(){laSync();let el=$('#gnav');const show=lobMob()&&preGame()&&document.body.dataset.scr==='title';
   if(!el){if(!show)return;el=document.createElement('nav');el.id='gnav';el.setAttribute('aria-label','主選單');document.body.appendChild(el);}
   document.documentElement.classList.toggle('gnav',show);if(!show){if(!el.hidden){el.hidden=true;el.innerHTML='';}return;}
-  if(el.hidden||!el.firstChild){el.hidden=false;el.innerHTML=[['home','t-home','home','大廳'],['train','t-train2','flag','訓練'],['cop','t-cop','user','培養'],['shop','t-shop','shop','商店'],['lib','t-lib','book','作戰檔案']].map(([k,id,ic,l])=>`<button data-gn="${k}">${lobIc(ic)}<span>${l}</span></button>`).join('');
+  if(el.hidden||!el.firstChild){el.hidden=false;el.innerHTML=[['home','t-home','home','大廳'],['train','t-train2','train','訓練'],['cop','t-cop','user','培養'],['shop','t-shop','shop','商店'],['lib','t-lib','book','作戰檔案']].map(([k,id,ic,l])=>`<button data-gn="${k}">${lobIc(ic)}<span>${l}</span></button>`).join('');
     el.querySelectorAll('[data-gn]').forEach(b=>b.onclick=()=>{if(b.classList.contains('on')&&b.dataset.gn!=='home')return;el.querySelectorAll('[data-gn]').forEach(x=>x.classList.toggle('on',x===b));requestAnimationFrame(()=>setTimeout(()=>gnavGo(b.dataset.gn),0));});}
   const st=gnavState();el.querySelectorAll('[data-gn]').forEach(b=>b.classList.toggle('on',b.dataset.gn===st));}
 setInterval(gnavSync,250);
@@ -12894,7 +13091,7 @@ function invShow(d){let el=$('#invc');if(el)el.remove();el=document.createElemen
 async function ptLeave(){if(!PT.pid)return;const db=await ptDb();const me=PT.role,pid=PT.pid;if(db)try{await db.doc(`pt/${pid}/${me}`).set({left:1,ts:Date.now()});}catch(e){}ptReset();}
 // squad strip: a vertical column on the lobby's free right side (desktop: between the operator and the tiles)
 function ptUI(){let el=$('#sqd');const lobby=SCREEN==='title'&&!G&&!($('#wiz')&&!$('#wiz').hidden)&&!$('#cpk'),show=!!PT.pid&&lobby;
-  if(lobMob()){if(el)el.remove();ptSq266(lobby);return;}
+  if(lobMob()||$('#lobSq')){if(el)el.remove();ptSq266(lobby);return;}/* v334: desktop lobby has its own squad box too */
   if(!show){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='sqd';document.body.appendChild(el);}
   el.className='sqd '+(lobMob()?'m':'d');
@@ -12906,8 +13103,8 @@ setInterval(ptUI,800);
 // v266: on phones the squad column is always in the lobby, under the leaderboard; empty slot opens friends to invite
 function ptSq266(lobby){const box=$('#lobSq');if(!box||!lobby)return;
   const me={name:meName(),best:frBest()},inP=!!PT.pid,host=!inP||PT.role==='h',H=host?me:PT.mate,M=inP?(host?PT.mate:me):null;
-  const av=(p,cr)=>p?`<div class="av${p===me||Date.now()-(p.ts||0)<45000?'':' nr'}">${cr&&inP?'<span class="cr">👑</span>':''}<img src="${bestAv(p.best)}" alt=""><span class="st"></span></div><span class="nm">${esc(p.name||'')}</span>`:'';
-  const html=`<button class="lb" aria-label="收合或展開小隊"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 19c.5-3 2.8-5 6-5s5.5 2 6 5M12 14.6c1-.4 2.5-.6 4-.6 3.2 0 5.5 2 6 5"/></svg><b>小隊 ${M?2:1}/2</b><i>▲</i></button>${av(H,1)}${M?av(M):`<button class="add" aria-label="邀請好友">＋</button><span class="hint">邀請</span>`}${inP?'<button class="x">離開</button>':''}`;
+  const av=(p,cr)=>p?`<div class="av${p===me||Date.now()-(p.ts||0)<45000?'':' nr'}">${cr&&inP?'<span class="cr">👑</span>':''}<img src="${bestAv(p.best)}" alt=""><span class="st"></span></div><span class="nm" title="${esc(p.name||'')}">${esc(p.name||'')}</span>`:'';
+  const html=`<button class="lb" aria-label="收合或展開小隊"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 19c.5-3 2.8-5 6-5s5.5 2 6 5M12 14.6c1-.4 2.5-.6 4-.6 3.2 0 5.5 2 6 5"/></svg><b>小隊 ${M?2:1}/2</b><i>▲</i></button>${av(H,1)}${M?av(M):`<button class="add" aria-label="邀請好友">＋ <span>邀請</span></button>`}${inP?'<button class="x">離開</button>':''}`;
   let mini=false;try{mini=localStorage.getItem('sqMini276')==='1'}catch(e){}box.classList.toggle('mini',mini);
   if(box._h===html)return;box._h=html;box.innerHTML=html;
   box.querySelector('.lb').onclick=()=>{const m=!box.classList.contains('mini');box.classList.toggle('mini',m);try{localStorage.setItem('sqMini276',m?'1':'0')}catch(e){}};
@@ -15965,6 +16162,7 @@ NEWS.unshift({d:'2026-12-19',v:'v330',i:['4v4 組隊和線上對戰換成和對�
 I18T.push(['最後更新 {0} · 顯示最近 15 天','Updated {0} · last 15 days','']);I18X['最近 15 天沒有更新']=['No updates in the last 15 days',''];
 NEWS.unshift({d:'2026-12-19',v:'v331',i:['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']});I18X['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']=['Desktop setup pages now share one title bar and step tabs across solo, 4v4 and online.',''];
 NEWS.unshift({d:'2026-12-19',v:'v333',i:['排行榜換成冠軍殿堂版：第一名有大張立繪，第二名起依序列出，下方固定顯示我的排名。']});Object.assign(I18X,{'排行榜換成冠軍殿堂版：第一名有大張立繪，第二名起依序列出，下方固定顯示我的排名。':['New champion-hall leaderboard: the top operator gets a large portrait, the rest are listed in order, and your rank stays at the bottom.',''],'幹員排行榜':['Operator leaderboard',''],'擊殺優先，同分比存活場數':['Kills first, then matches survived',''],'幹員 / 玩家':['Operator / player',''],'尚無幹員上榜':['No operators ranked yet','']});I18T.push(['我的排名\u3000— 尚未上榜','My rank\u3000— not ranked yet','']);
+NEWS.unshift({d:'2026-12-19',v:'v334',i:['大廳全新黑金戰術風格：手機和電腦版同步更新，電腦版大廳也能直接邀請好友組隊。']});Object.assign(I18X,{'大廳全新黑金戰術風格：手機和電腦版同步更新，電腦版大廳也能直接邀請好友組隊。':['New black and gold lobby on phone and desktop. You can now invite a friend to your squad right from the desktop lobby.',''],'從缺':['Vacant',''],'作戰選單':['MAIN MENU','']});I18T.push(['小隊 {0}/2','Squad {0}/2','']);
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}
