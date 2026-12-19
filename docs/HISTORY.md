@@ -1,3 +1,11 @@
+- v330：使用者要 4v4、線上對戰都用對戰電腦的乾淨介面。`pick330.js` 只負責畫，狀態沿用 MF（線上）與 PT（4v4）。pve257.js 抽出 `iconFace`、`pvGearBody257`、`pvGearBind257`，`pvDossier257` 多第三參數 btn。兩份 CSS 的 `#wiz` 全改 `:is(#wiz,#pk330)`；#pk330 建立時移除 #wiz 避免 id 重複（renderWiz 會重建）。
+  - 線上：`mfSlot` 在新版寬度改走 `pkReveal330`（5 秒），`mfPick` 計時不變。新增「離開」：寫 picks 文件 `{quit:1}`，對方收到就 `netAbort`。房主是防守方時以前要等部署有動作才推送，進攻方訪客會在倒數後 30 秒誤判斷線；`netStartGame` 現在立刻 `netPush()`。`mfStart` 的 inv 改複製，避免改到 INV_DEF。
+  - 4v4：隊長按「對戰電腦」直接 `cpHostGo`，陣營／任務／`ONLINE_MAPS` 隨機；`PT.t0` = 揭曉結束時間，`PT.since` = 按下時間（過濾舊對局文件用）；隊員用 d.ts-d.t0 換算成自己的時鐘。裝備預設 `cpDefGear`。隊員中途離開＝退出小隊，隊長回大廳。
+  - 4v4 自訂幹員：使用者規則＝幹員各自擁有，但同一個（男或女）全隊只能出一名，每人最多一名。重複判斷用 `cpKey`（自訂幹員看欄位、其他看 base）。`ptSave` 選角時附 `cop`（copSnap）與 `copG`（攜帶道具），`cpLaunch` 合成 `COOPCOP`，newGame 套用並放進 `G.copNet`。戰績照 `u.own`（`myCopU` 原本就支援）。隨機補滿不會自動派自訂幹員（會永久陣亡）。對方是舊版（沒有 `pk`）時不開放。
+  - 回歸：tests/pick-v330.cjs（兩個瀏覽器＋本機 MQTT，aedes＋ws）。
+
+- v329：使用者提供炸彈、人質兩張任務圖示。原檔去背時深藍底被挖出半透明洞，補回 #0a1825 後裁邊縮成 320px webp。使用者要求所有出現的地方都換：簡報任務步驟、確認頁、組隊選任務卡與摘要、規則頁（`GIMG.bomb`／`GIMG.hostage`）、線上配對過場（取代 v231 的人質照片圖示）。簡報卡背景大圖與棋盤 3D 模型不變。
+
 - v328：使用者三點。(1) 手機簡報標題被在線人數蓋住：pvRender257 在 renderWiz 提早 return，從沒呼叫 placeOnline，徽章一直是 .fixed；改為 #wiz.pv257 開著時 placeOnline 直接移除徽章，pvRender257 也呼叫一次，離開後 render 會放回。(2) .pvFace.icon315 圖示放大（原圖四周有透明留白，所以再 scale 1.16），格子與小隊槽都不顯示名字（使用者指定只留圖片），名字放在 aria-label／title。(3) 防守方重新佈置拆掉窗戶路障後 c.t='floor'、c.unbar=true，buildFrame 有畫窗框，但 wj 只認 wasBar，鄰牆不會伸過去，兩側各空半格；wj 加上 unbar 窗戶。門維持原樣。回歸：tests/briefing-window-v328.cjs。
 
 - v325：使用者三個要求。(1) 煙霧裡的同隊要看到半透明：update3D 的 seen 對 u.side===G.player 且在煙中改為 true，呼叫 smokeA325(f,on)；材質是共用的，所以先 clone（標 _own325，保留 _o0/_dw0/_at315），alphaTest 壓到 ≤.12 否則 .45 透明度會被紙牌 alphaTest 整張丟掉，離開煙霧還原 alphaTest 並 figAlpha(1)。2D 棋盤畫自己人 globalAlpha×.45。敵人在煙中照舊看不到。(2) 上金牌前不扣獎盃：RKGOLD=600，rkFloor(t<600)=t；trGame 在 o<600 且總和為負時加一列「黃金前不扣」+N 抵銷；段位頁說明文字更新（I18X）。(3) 手榴彈動畫同射擊：fragShow 新增 hit 回呼與 first 參數，有 hit 時用 begin308（info.nade=label、ctr）→ nade308（第一個目標畫 3D 手榴彈拋物線，之後的只爆炸；橘色球體擴散＋shake308）→ roll308(...,faces=GRENADE_DIE)（die308 用 dieFace(...,grenade=true) 畫手榴彈圖案）→ hit() 扣血 → stats308/−N 彈出 → end308。begin308 失敗（第一人稱模式、CINE 關）時退回舊 2D 畫面並仍呼叫 hit()。Fuze 集束炸彈沒傳 hit，維持舊畫面。測試 tests/smoke-gold-nade-v325.cjs。

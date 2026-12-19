@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v328**（2026-12-19）。下一版是 **v329**。
+- **目前版本：v330**（2026-12-19）。下一版是 **v331**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -30,6 +30,7 @@
 | `index.html` | **整個遊戲**：CSS、HTML、所有 JS、規則書 Markdown、幹員資料、多語系表、部分 base64 圖。唯一原始碼，直接改它。 |
 | `portrait.html` / `portrait.js` | 手機入口：偵測手機後進同源 `portrait.html`，用 iframe（id `r6PortraitFrame`）載入遊戲並反向旋轉，讓橫放仍是直式。 |
 | `pve257.js` / `pve257.css` | 電腦版（≥1000×620）對戰電腦七步「戰術簡報」選單（v259）。 |
+| `pick330.js` | 4v4 與線上對戰的揭曉、選角、裝備、確認畫面（v330），樣式共用 `pve257.css`／`desk311.css`（選擇器 `:is(#wiz,#pk330)`）。 |
 | `lobby-editor.html` | 「遊戲畫面編輯器」（v280–v282）：不從遊戲連結，直接開網址。預覽遊戲、調整大廳背景／每名幹員立繪位置、任意元件的位置／大小／文字／隱藏，按 Publish 透過 GitHub API（瀏覽器內輸入 token）直接 commit `data/lobby.json`、`data/ui.json` 到 main。**commit 訊息像 `lobby: publish from lobby editor` 的就是它產生的，不要回退。** |
 | `data/skills.csv` | 技能名稱／說明／數值表（`tblLoad('r6skills',[SKILL_SHEET,'data/skills.csv'],skApply)`，會覆蓋程式內預設）。`SKILL_SHEET` 可填 Google Sheet 發佈的 CSV 網址（目前空）。 |
 | `data/achievements.csv` | 成就表（id、圖示、成就名稱、達成條件），`achApply` 會蓋掉 `ACH`。 |
@@ -143,6 +144,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- **v330**：4v4 與線上對戰的選角改用對戰電腦的介面（`pick330.js`，元素 `#pk330`；狀態仍在 `MF`／`PT`）。流程：揭曉 `pkReveal330` → 幹員 → 裝備 → 確認 `pkDraw330`，確認前可來回。4v4 陣營／任務／地圖隨機（`cpHostGo`），可帶自訂幹員（每人一名、同性別全隊只能一名，`cpKey`）。761–999px 寬或矮視窗仍走舊版 `mfDraw`／`cpRender`。測試 `tests/pick-v330.cjs`。
+- **v329**：炸彈／人質任務圖示（對戰電腦、組隊、配對過場）換成使用者提供的圖（`WZI.bombIc`／`WZI.hostageIc`，`img/ui/mission-v329/`）。
 - **v328**：對戰電腦簡報頁不顯示在線人數（`placeOnline`）；選角格與小隊槽只留放大的 icon、不顯示名字（名字在 aria-label）；`wj` 把拆掉路障的窗戶（`unbar`）也算進牆的連接，窗框不再和兩旁牆斷開。測試 `tests/briefing-window-v328.cjs`。
 - **v327**：Jackal／Dokkaebi 標記到敵人時，鏡頭從臉部特寫改成飛到整張地圖上空俯視（`markCine286` 內 `topGoal326`），被標記的敵人都畫出人形，約 2.3 秒後飛回。
 - **v326**：Iana 的 Gemini 分身畫成 Iana 本人的人形（`gemini326`／`gemU`，仿 Alibi 投影 `prisma3D`：自己陣營 `figAlpha(.55)`、敵方實體；結束時 `prismaVanish` 閃爍消失；2D 用 `drawToken`）。分身仍是 `type:'drone',own:'iana'` 的 gadget（規則不變），只是 3D/2D 不再畫成無人機。測試 `tests/iana-gemini-v326.cjs`。

@@ -96,7 +96,7 @@ function pvDrawMap257(el,mk){
 
 const pvCanAdd257=(k,picks)=>owned(k)&&picks.length<5&&!picks.some(p=>mfBase(p)===mfBase(k));
 
-function pvDossier257(k,picks){
+function pvDossier257(k,picks,btn){ // btn {t,on}: the timed screens have their own squad limits
   const c=copCard(OPC[k]),slot=copSlot(k),custom=slot==null?null:copAll()[slot];
   const img=custom?opArt(k):opArtU(k)||opArt(k)||opFace(k);
   const equipped=custom?(classEquipped(custom)?custom.sk:copSkOn(custom,c.side)):k;
@@ -112,7 +112,7 @@ function pvDossier257(k,picks){
     </section>
     <div class="pvVitals"><div><small>血量</small><strong>${hp} <span>HP</span></strong></div><div><small>移動步數</small><strong>${steps} <span>步</span></strong></div></div>
     <div class="pvDice">${['近距離','中距離','遠距離'].map((r,i)=>`<div><b>${r}</b><small>${['1–3','4–6','7+'][i]}</small><span>${hexDice(c.w[i]||[])}</span></div>`).join('')}</div>
-    <button id="mfAdd" class="pvUtility${can?' on':''}" ${can?'':'disabled'}>${part?'移出小隊':!owned(k)?'尚未解鎖':picks.length>=5?'小隊已滿':!can?'已帶另一位':'加入小隊'}</button>
+    <button id="mfAdd" class="pvUtility${(btn?btn.on:can)?' on':''}" ${(btn?btn.on:can)?'':'disabled'}>${btn?btn.t:part?'移出小隊':!owned(k)?'尚未解鎖':picks.length>=5?'小隊已滿':!can?'已帶另一位':'加入小隊'}</button>
   </div><div class="pvHeroStage">${img?`<img class="pvHero" src="${esc(img)}" alt="">`:''}</div>`;
 }
 
@@ -198,6 +198,56 @@ function choiceFx311(el){
   }
 }
 
+const iconFace=k=>`<i class="ic315"><img src="${esc(opIcon(k))}" alt=""></i>`; // v328: icon only, the name is the button's label
+// v330: gear page markup and steppers, shared with the timed pick screens (pick330.js)
+function pvGearBody257(side,inv,cap,used,title='共用裝備'){
+  const fixed=side==='A'?'另有 3 架無人機。':'另有 3 捲鐵絲網與地圖上的攝影機。';
+  return `<div class="pvGear"><div class="pvGearRows">${Object.entries(INV[side]).map(([k,[label,max,desc]])=>`<article class="pvGearRow pvPlate"><i>${pvGear257(k)}</i><div><b>${label}</b><small>${desc}</small></div><div class="pvCount"><button data-iv="${k}" data-d="-1" aria-label="減少${label}" ${inv[k]<=0?'disabled':''}>−</button><strong>${inv[k]|0}</strong><button data-iv="${k}" data-d="1" aria-label="增加${label}" ${used>=cap||inv[k]>=max?'disabled':''}>＋</button></div></article>`).join('')}</div>
+      <aside class="pvBudget pvPlate"><header><b>${title}</b><strong>${used} / ${cap}</strong></header><div class="pvPips">${Array.from({length:cap},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('')}</div>
+      <div class="pvTray"><div class="pvCase" data-side="${side}"><img class="pvCasePhoto" src="${PV_GEAR265}case.webp" alt="">${side==='D'?`<img class="pvFoam314" src="${PV_DEF_ART314}insert.svg" alt="">`:''}<ul>${(side==='A'?PV_ATTACK_POCKETS:PV_DEFEND_POCKETS).map((k,i)=>k?`<li data-case-item="${k}" ${inv[k]>0?'':'hidden'} data-pocket="${i}" title="${INV[side][k][0]}"><span>${pvGear257(k)}</span><b aria-hidden="true">×${inv[k]|0}</b><small>${INV[side][k][0]} · ${inv[k]|0}</small></li>`:'').join('')}</ul></div></div>
+      <footer>${fixed}<button id="mfRnd" class="pvUtility">隨機</button></footer></aside></div>`;
+}
+function pvGearBind257(el,side,inv,cap,change){
+  el.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.iv,d=+b.dataset.d,n=(inv[k]|0)+d;
+    if(n<0||n>INV[side][k][1]||d>0&&invSum(inv)>=cap)return;
+    inv[k]=n;if(change)change();
+    const total=invSum(inv),item=el.querySelector(`[data-case-item="${k}"]`);
+    item.hidden=n===0;
+    item.querySelector('b').textContent=`×${n}`;
+    item.querySelector('small').textContent=`${INV[side][k][0]} · ${n}`;
+    b.parentElement.querySelector('strong').textContent=n;
+    el.querySelector('.pvBudget header strong').textContent=`${total} / ${cap}`;
+    el.querySelectorAll('.pvPips i').forEach((pip,i)=>pip.classList.toggle('on',i<total));
+    el.querySelectorAll('[data-iv]').forEach(btn=>{
+      const key=btn.dataset.iv;
+      btn.disabled=+btn.dataset.d<0?inv[key]<=0:total>=cap||inv[key]>=INV[side][key][1];
+    });
+    const art=item.querySelector('span');
+    if(!n||d>0)art.getAnimations().forEach(a=>a.cancel());
+    const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+    // The foam recording's main contact is ~170 ms into the clip.
+    if(d>0)SFX.play('gear-foam',1,0,motion?.028:0);
+    if(d>0&&motion){
+      const box=item.closest('.pvCase');
+      box.getAnimations().forEach(a=>a.cancel());
+      art.animate([
+        {transform:'translateY(-36%) rotate(-8deg) scale(1.22)',opacity:.35,easing:'cubic-bezier(.5,0,.85,.5)'},
+        {transform:'translateY(5%) rotate(2deg) scale(.95)',opacity:1,offset:.64},
+        {transform:'translateY(-3%) rotate(-1deg) scale(1.02)',offset:.83},
+        {transform:'none'}
+      ],{duration:310});
+      box.animate([
+        {transform:'translate(0,0)'},
+        {transform:'translate(1.5px,2px) rotate(.3deg)'},
+        {transform:'translate(-1.5px,-1px) rotate(-.22deg)'},
+        {transform:'translate(.6px,.7px)'},
+        {transform:'translate(0,0)'}
+      ],{duration:150,delay:198});
+    }
+  });
+}
+
 function pvRender257(el){
   const mobile=phone311&&pvSmall311.matches;
   el.classList.toggle('phone311',mobile);
@@ -210,7 +260,6 @@ function pvRender257(el){
   const selected=(x,attr)=>`class="pvPlate${x?' on':''}" aria-pressed="${x}" ${attr}`;
   const card=(key,attr,on,title,icon,desc)=>`<button ${selected(on,attr)}>${preview311?choiceArt311(key):`<img src="${PV_ART257+key}.jpg" alt="">`}<span class="pvChoiceLabel"><i>${icon}</i><span><b>${title}</b><small>${desc}</small></span>${on?'<em aria-hidden="true">✓</em>':''}</span></button>`;
   // v315: operator pick buttons show the operator icon instead of the portrait.
-  const iconFace=k=>`<i class="ic315"><img src="${esc(opIcon(k))}" alt=""></i>`; // v328: icon only, the name is the button's label
   const portrait=(k,icon=true)=>`<img src="${esc(pvFace257(k)||opIcon(k))}" alt="" loading="lazy">${icon?`<i><img src="${esc(opIcon(k))}" alt=""></i>`:''}<b>${esc(pvName257(k))}</b>`;
   const mapImg=(k,cls='')=>`<img class="${cls}" src="${esc(pvMapArt257(k))}" alt="">`;
   const heading=['選擇陣營','選擇任務','選擇地圖','組成你的小隊','分配戰術裝備','計時方式','確認任務'][st];
@@ -218,7 +267,7 @@ function pvRender257(el){
   if(st===0){
     body=`<div class="pvChoices">${card('defend','data-wz-side="D"',side==='D','防守方',emblem('D'),'佈下陷阱與攝影機，守住炸彈點或人質')}${card('attack','data-wz-side="A"',side==='A','進攻方',emblem('A'),'無人機偵查、破牆、安裝拆彈器或救出人質')}</div>`;
   }else if(st===1){
-    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bomb,preview311?'進攻方要安裝拆彈器，防守方要阻止拆彈。':'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,preview311?'進攻方要救出人質，防守方要阻止救援。':'救出或守住人質')}</div>`;
+    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bombIc,preview311?'進攻方要安裝拆彈器，防守方要阻止拆彈。':'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,preview311?'進攻方要救出人質，防守方要阻止救援。':'救出或守住人質')}</div>`;
   }else if(st===2){
     const maps=['bank','clubhouse','consulate','kafe',...Object.keys(MAPS).filter(k=>!['bank','clubhouse','consulate','kafe'].includes(k))];
     body=`<div class="pvMaps"><div class="pvMapList">${maps.map(k=>`<button ${selected(k===mk,`data-wz-map="${k}"`)}>${mapImg(k)}<b>${MAPS[k].name}</b></button>`).join('')}</div>
@@ -236,11 +285,7 @@ function pvRender257(el){
       }).join('')}${pickUI?'<div class="pvNoMatch" hidden>找不到符合的幹員</div>':''}</div></div>
     </div><article class="pvDossier pvPlate">${pvDossier257(k,picks)}</article></div>`;
   }else if(st===4){
-    const fixed=side==='A'?'另有 3 架無人機。':'另有 3 捲鐵絲網與地圖上的攝影機。';
-    body=`<div class="pvGear"><div class="pvGearRows">${Object.entries(INV[side]).map(([k,[label,max,desc]])=>`<article class="pvGearRow pvPlate"><i>${pvGear257(k)}</i><div><b>${label}</b><small>${desc}</small></div><div class="pvCount"><button data-iv="${k}" data-d="-1" aria-label="減少${label}" ${inv[k]<=0?'disabled':''}>−</button><strong>${inv[k]|0}</strong><button data-iv="${k}" data-d="1" aria-label="增加${label}" ${used>=cap||inv[k]>=max?'disabled':''}>＋</button></div></article>`).join('')}</div>
-      <aside class="pvBudget pvPlate"><header><b>共用裝備</b><strong>${used} / ${cap}</strong></header><div class="pvPips">${Array.from({length:cap},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('')}</div>
-      <div class="pvTray"><div class="pvCase" data-side="${side}"><img class="pvCasePhoto" src="${PV_GEAR265}case.webp" alt="">${side==='D'?`<img class="pvFoam314" src="${PV_DEF_ART314}insert.svg" alt="">`:''}<ul>${(side==='A'?PV_ATTACK_POCKETS:PV_DEFEND_POCKETS).map((k,i)=>k?`<li data-case-item="${k}" ${inv[k]>0?'':'hidden'} data-pocket="${i}" title="${INV[side][k][0]}"><span>${pvGear257(k)}</span><b aria-hidden="true">×${inv[k]|0}</b><small>${INV[side][k][0]} · ${inv[k]|0}</small></li>`:'').join('')}</ul></div></div>
-      <footer>${fixed}<button id="mfRnd" class="pvUtility">隨機</button></footer></aside></div>`;
+    body=pvGearBody257(side,inv,cap,used);
   }else if(st===5){
     if(preview311){
       const t=cfg.timer||0;
@@ -266,7 +311,7 @@ function pvRender257(el){
     const edit=(i,label,value,icon)=>`<button data-wz-edit="${i}" class="pvUtility"><i>${icon}</i><span><small>${label}</small><b>${value}</b></span><em>修改</em></button>`;
     const timer=PV_CLOCK257.find(([t])=>t===(cfg.timer||0))||PV_CLOCK257[0];
     body=`<div class="pvReview"><div class="pvReviewInfo">
-      <div class="pvRecap pvPlate">${edit(0,'陣營',side==='A'?'進攻方':'防守方',emblem(side))}${edit(1,'任務',mis==='hostage'?'人質':'炸彈',mis==='hostage'?WZI.hostageIc:WZI.bomb)}${edit(2,'地圖',MAPS[mk].name,`<img src="${mapThumb(mk)}" alt="">`)}${edit(5,'計時',timer[1]+(timer[0]?` ${timer[0]} 秒`:''),WZI.clock(timer[0]))}</div>
+      <div class="pvRecap pvPlate">${edit(0,'陣營',side==='A'?'進攻方':'防守方',emblem(side))}${edit(1,'任務',mis==='hostage'?'人質':'炸彈',mis==='hostage'?WZI.hostageIc:WZI.bombIc)}${edit(2,'地圖',MAPS[mk].name,`<img src="${mapThumb(mk)}" alt="">`)}${edit(5,'計時',timer[1]+(timer[0]?` ${timer[0]} 秒`:''),WZI.clock(timer[0]))}</div>
       <section class="pvPlate"><header><b>幹員</b><button data-wz-edit="3" class="pvUtility">修改</button></header><div class="pvReviewOps">${picks.map(k=>`<div class="pvFace">${portrait(k)}</div>`).join('')}</div></section>
       <section class="pvPlate"><header><b>裝備</b><button data-wz-edit="4" class="pvUtility">修改</button></header><div class="pvReviewGear">${Object.keys(INV[side]).filter(k=>inv[k]>0).map(k=>`<span title="${INV[side][k][0]}">${pvGear257(k)}<b>×${inv[k]}</b></span>`).join('')||'<small>未選</small>'}</div></section>
     </div><figure class="pvReviewArt pvPlate">${mapImg(mk)}<figcaption>${MAPS[mk].name}</figcaption></figure></div>`;
@@ -367,44 +412,7 @@ function pvRender257(el){
       info.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();info.click();}};
     });
   }
-  on('[data-iv]',b=>{
-    const k=b.dataset.iv,d=+b.dataset.d,n=(inv[k]|0)+d;
-    if(n<0||n>INV[side][k][1]||d>0&&invUsed(side)>=cap)return;
-    inv[k]=n;
-    const total=invUsed(side),item=el.querySelector(`[data-case-item="${k}"]`);
-    item.hidden=n===0;
-    item.querySelector('b').textContent=`×${n}`;
-    item.querySelector('small').textContent=`${INV[side][k][0]} · ${n}`;
-    b.parentElement.querySelector('strong').textContent=n;
-    el.querySelector('.pvBudget header strong').textContent=`${total} / ${cap}`;
-    el.querySelectorAll('.pvPips i').forEach((pip,i)=>pip.classList.toggle('on',i<total));
-    el.querySelectorAll('[data-iv]').forEach(btn=>{
-      const key=btn.dataset.iv;
-      btn.disabled=+btn.dataset.d<0?inv[key]<=0:total>=cap||inv[key]>=INV[side][key][1];
-    });
-    const art=item.querySelector('span');
-    if(!n||d>0)art.getAnimations().forEach(a=>a.cancel());
-    const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-    // The foam recording's main contact is ~170 ms into the clip.
-    if(d>0)SFX.play('gear-foam',1,0,motion?.028:0);
-    if(d>0&&motion){
-      const box=item.closest('.pvCase');
-      box.getAnimations().forEach(a=>a.cancel());
-      art.animate([
-        {transform:'translateY(-36%) rotate(-8deg) scale(1.22)',opacity:.35,easing:'cubic-bezier(.5,0,.85,.5)'},
-        {transform:'translateY(5%) rotate(2deg) scale(.95)',opacity:1,offset:.64},
-        {transform:'translateY(-3%) rotate(-1deg) scale(1.02)',offset:.83},
-        {transform:'none'}
-      ],{duration:310});
-      box.animate([
-        {transform:'translate(0,0)'},
-        {transform:'translate(1.5px,2px) rotate(.3deg)'},
-        {transform:'translate(-1.5px,-1px) rotate(-.22deg)'},
-        {transform:'translate(.6px,.7px)'},
-        {transform:'translate(0,0)'}
-      ],{duration:150,delay:198});
-    }
-  });
+  pvGearBind257(el,side,inv,cap);
   on('#mfRnd',b=>{
     const restoreFocus=document.activeElement===b;
     if(st===3){cfg.picks[side]=rndPicks(side,true);WZ.cur=cfg.picks[side][0];}
@@ -438,6 +446,7 @@ function pvEsc257(e){
     const b=top.querySelector(selectors[top.id]||'.tsX');
     fn=b?()=>b.click():top.id==='achp'?()=>top.remove():null;
   }
+  if(!fn&&visible($('#pk330')))fn=()=>$('#pk330 #wzBack')?.click();
   if(!fn&&G?.over){
     const b=['#anHome','#lvBack'].map(s=>$(s)).find(visible);
     if(b)fn=()=>b.click();
