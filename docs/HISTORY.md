@@ -1,3 +1,5 @@
+- v331：使用者要頂列以裝備／確認頁那套為準。desk311.css 原本讓 step 0/1/3/5 的 .pvHeader display:contents、步驟列擠在同一行；拿掉後沿用 pve257.css 的標題列與箭頭，`--pv-strip` 讓步驟列高度位置與其他步完全相同，主區與底列自己鋪深藍底。v321 的 #wzOnline 補丁隨之移除。手機本來就一致，沒改。回歸：tests/topbar-v331.cjs（四種尺寸、15 個畫面比對位置與字級）。
+
 - v330：使用者要 4v4、線上對戰都用對戰電腦的乾淨介面。`pick330.js` 只負責畫，狀態沿用 MF（線上）與 PT（4v4）。pve257.js 抽出 `iconFace`、`pvGearBody257`、`pvGearBind257`，`pvDossier257` 多第三參數 btn。兩份 CSS 的 `#wiz` 全改 `:is(#wiz,#pk330)`；#pk330 建立時移除 #wiz 避免 id 重複（renderWiz 會重建）。
   - 線上：`mfSlot` 在新版寬度改走 `pkReveal330`（5 秒），`mfPick` 計時不變。新增「離開」：寫 picks 文件 `{quit:1}`，對方收到就 `netAbort`。房主是防守方時以前要等部署有動作才推送，進攻方訪客會在倒數後 30 秒誤判斷線；`netStartGame` 現在立刻 `netPush()`。`mfStart` 的 inv 改複製，避免改到 INV_DEF。
   - 4v4：隊長按「對戰電腦」直接 `cpHostGo`，陣營／任務／`ONLINE_MAPS` 隨機；`PT.t0` = 揭曉結束時間，`PT.since` = 按下時間（過濾舊對局文件用）；隊員用 d.ts-d.t0 換算成自己的時鐘。裝備預設 `cpDefGear`。隊員中途離開＝退出小隊，隊長回大廳。

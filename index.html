@@ -3637,7 +3637,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=330">
+<link rel="stylesheet" href="pve257.css?v=331">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -15264,7 +15264,7 @@ const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:ne
 const preview311=new URLSearchParams(location.search).get('desk')!=='0';
 if(preview311){
   document.documentElement.classList.add('desk311');
-  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=330';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=331';
   css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
 }
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
@@ -15853,6 +15853,7 @@ NEWS.unshift({d:'2026-12-19',v:'v328',i:['選角格只留幹員圖示，並且�
 Object.assign(I18X,{'選角格只留幹員圖示，並且放大。':['The operator picker now shows bigger icons only, without names.',''],'對戰電腦的選擇頁不再顯示在線人數，標題不會被蓋住。':['The solo briefing no longer shows the online count, so the title is not covered.',''],'修正防守方拆掉窗戶路障後，窗框和兩旁牆壁斷開的問題。':['Fixed gaps between the window frame and the walls after defenders remove a window barricade.','']});
 NEWS.unshift({d:'2026-12-19',v:'v329',i:['炸彈和人質任務換上新圖示。']});I18X['炸彈和人質任務換上新圖示。']=['New icons for the bomb and hostage missions.',''];
 NEWS.unshift({d:'2026-12-19',v:'v330',i:['4v4 組隊和線上對戰換成和對戰電腦一樣的選角介面：揭曉、幹員、裝備、確認。','4v4 組隊的陣營、任務和地圖改成隨機，兩人一起看結果。','4v4 可以帶自己的自訂幹員。每人最多一名，兩人不能帶同性別的。','先選好的人會在確認頁等隊友，按下確認出戰之前都能回去修改。']});Object.assign(I18X,{'4v4 組隊和線上對戰換成和對戰電腦一樣的選角介面：揭曉、幹員、裝備、確認。':['4v4 and online now use the same pick screens as solo play: reveal, operators, gear, confirm.',''],'4v4 組隊的陣營、任務和地圖改成隨機，兩人一起看結果。':['4v4 side, mission and map are now random, revealed to both players.',''],'4v4 可以帶自己的自訂幹員。每人最多一名，兩人不能帶同性別的。':['Bring your own trained operator to 4v4: one each, and not both women or both men.',''],'先選好的人會在確認頁等隊友，按下確認出戰之前都能回去修改。':['Finish early and you wait on the confirm page; you can go back and change picks until you press Ready.','']});
+NEWS.unshift({d:'2026-12-19',v:'v331',i:['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']});I18X['電腦版選擇頁的頂列統一：對戰電腦、4v4、線上對戰每一步都用同一種標題和步驟列。']=['Desktop setup pages now share one title bar and step tabs across solo, 4v4 and online.',''];
 
 
 try{init3D();}catch(e){console.error(e);R3=null;}

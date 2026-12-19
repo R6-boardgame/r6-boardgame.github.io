@@ -237,7 +237,7 @@
 #pk330.phone311.coop .pvSlots{grid-template-columns:38px repeat(4,minmax(0,1fr))!important}
 #pk330.phone311.coop .pvReviewOps{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:1000px) and (min-height:620px){
-  #pk330 .pkT{position:absolute;right:30px;top:0;height:72px;display:grid;place-items:center end;z-index:4}
+  #pk330 .pkT{grid-column:4}
   #pk330 .pkNote{background:none;font-size:20px}
   #pk330 .pkRv{grid-template-columns:1.7fr 1fr}
   #pk330 .pkRows{grid-template-rows:repeat(3,1fr)}
