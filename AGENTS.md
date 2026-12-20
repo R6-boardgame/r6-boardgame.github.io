@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v358**（2026-12-21）。下一版是 **v359**。
+- **目前版本：v359**（2026-12-21）。下一版是 **v360**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v359：`artSrc289(k,m,ph)` 依頭像種類回傳名片大圖（icon→opIcon、art:→opArtU、pic:→img/face、__photo→帳號照片），`.pcArt` 加 `k-ic/k-ph` class；`cax295` 的 key 經 `axK358` 把長 data/blob 網址縮成雜湊；帳號照片的 img 加 `referrerpolicy=no-referrer`。
 - v358：`ecoTag()` 不再帶稱號（大廳左上）；`myProf()` 加 `t/tk`（主稱號與 ach 等級），`mfCard` 在名字下畫 `.mfTt358`（esc、截 24 字、atCls 驗證）。
 - v357：A2 名片頭像列：不再把已選的排第一、只取 5 個；改成全部依固定分組（cop→幹員 icon→art→pic→__photo）排序、`.avRow357` 橫向捲動。收藏 sheet 分頁改名「培養幹員／icon／半身像／攻擊姿態／自訂頭像」，點選直接 `pickAv`（原本呼叫被移除節點的 onclick，所以沒反應），不再附說明文字。大廳 `html.laOn #gnav` 高度 9dvh 覆蓋回跟其他頁一樣（`#nav357`）。
 - v356：名片三稱號。`ECO.title` 仍是主稱號（大廳、排行榜等只用它），新增 `ECO.title2`（第 2、3 個 key）。`ttlName356/ttlKind356/ttlList356/ttlPick356/ttlSync356`。`myCard289().tx=[[名稱,稀有度]…]`，`cardHTML289` 以 `.pcTts356` 一行顯示（好友收到的 tx 會檢查型別、截 24 字、只取 2 個）。設定頁與手機稱號 sheet 都能多選，角落 `data-n` 標順序，標題顯示「已選 n／3」；sheet 不再點一下就關。
