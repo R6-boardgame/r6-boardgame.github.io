@@ -16274,6 +16274,35 @@ function smoothWalls303(){if(!MINI302||!R3||!G)return;const M=R3.mats;if(!M)retu
     o.geometry=g;o.material=F;});}
 function softShadow303(){if(!MINI302||!R3||R3.soft303)return;R3.soft303=1;R3.renderer.shadowMap.type=THREE.PCFShadowMap;R3.sun.shadow.radius=7;R3.sun.shadow.blurSamples=16;if(R3.sun.shadow.map){R3.sun.shadow.map.dispose();R3.sun.shadow.map=null;}}
 if(MINI302){const _bs=buildStatic;buildStatic=function(){const r=_bs.apply(this,arguments);try{smoothWalls303();softShadow303();}catch(e){console.warn('mini303',e);}return r;};}
+// v338: daily login reward. The first time each day the player is idle in the lobby, a card pops up; "Claim" adds the renown.
+// It is separate from the three rolled daily tasks. ECO.dlDay remembers the day it was claimed, so it travels with the cloud save.
+const DL338=500,DL338_T0=Date.now();
+// automated test browsers (navigator.webdriver) skip it so older regression scripts can click the lobby; tests/daily-login-v338.cjs sets R6_DL338
+function dl338Ready(){if(navigator.webdriver&&!window.R6_DL338)return false;if(ECO.dlDay===dayKey()||$('#dl338')||LOBPV||TU||(typeof G!=='undefined'&&G&&!G.over))return false;
+  if(SCREEN!=='title'||document.body.dataset.scr!=='title'||!copMenusReady()||COPRC_UI)return false;
+  // a signed-in account waits for its cloud save, so a reward already claimed on another device is not offered again (give up after 20 s offline)
+  let link=null;try{link=localStorage.getItem('r6bg.glink');}catch(x){}if(link&&!(GA&&GA.ok)&&Date.now()-DL338_T0<20000)return false;
+  return ![...document.querySelectorAll('[role=dialog],.tsDlg,#psettings,#shop,#cop,#copAl,#achp,#taskModal250')].some(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden');}
+function dl338Show(){const el=document.createElement('div');el.id='dl338';el.setAttribute('role','dialog');el.setAttribute('aria-label',tt('每日上線獎勵'));
+  el.innerHTML=`<div class="dlBx"><small>DAILY LOGIN</small><h3>${tt('每日上線獎勵')}</h3><p>${tt('今天第一次進大廳')}</p><div class="dlRw">${RNI}${fmtN(DL338)}</div><button class="dlGo">${tt('領取')}</button></div>`;
+  document.body.appendChild(el);const b=el.querySelector('.dlGo');try{b.focus();}catch(e){}
+  b.onclick=()=>{if(ECO.dlDay!==dayKey()){ECO.dlDay=dayKey();ecoAdd(DL338);ecoSave();try{SFX.alert();}catch(e){}}el.classList.add('out');setTimeout(()=>el.remove(),200);try{renderPlayer();}catch(e){}};}
+setInterval(()=>{try{if(dl338Ready())dl338Show();}catch(e){console.warn('dl338',e);}},1000);
+{const st=document.createElement('style');st.textContent=`
+#dl338{position:fixed;inset:0;z-index:9000;background:rgba(3,6,9,.72);display:grid;place-items:center;backdrop-filter:blur(2px);animation:dl338in .2s ease-out}
+#dl338.out{opacity:0;transition:opacity .2s}
+@keyframes dl338in{from{opacity:0}}
+#dl338 .dlBx{width:min(320px,86vw);padding:22px 20px 18px;background:radial-gradient(circle at 50% 0,rgba(255,216,74,.2),transparent 65%),#0b1117;border:1px solid rgba(255,216,74,.55);box-shadow:0 0 40px rgba(255,200,60,.2);text-align:center;color:#e8eef2}
+#dl338 small{display:block;font:700 11px var(--mono);letter-spacing:.3em;color:#ffd84a}
+#dl338 h3{margin:6px 0 4px;font-size:22px;letter-spacing:.12em;color:#fff}
+#dl338 p{margin:0 0 10px;font-size:12.5px;color:#a9b8c4}
+#dl338 .dlRw{display:flex;align-items:center;justify-content:center;gap:6px;font:900 34px var(--mono);color:#ffd84a;margin:4px 0 16px}
+#dl338 .dlRw img,#dl338 .dlRw svg{width:30px;height:30px}
+#dl338 .dlGo{width:100%;padding:12px;font-size:16px;font-weight:800;text-align:center;letter-spacing:.2em;color:#111;background:#ffd84a;border:0;cursor:pointer;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+`;document.head.appendChild(st);}
+Object.assign(I18X,{'每日上線獎勵':['Daily login reward','デイリーログイン報酬'],'今天第一次進大廳':['Your first visit to the lobby today','今日はじめてのロビー'],
+ '每天第一次進大廳會跳出「每日上線獎勵」，按「領取」就拿 500 聲望，不佔每日任務的三條。':['The first time you enter the lobby each day, a daily login reward pops up: tap Claim for 500 renown. It does not take one of the three daily task slots.','']});
+NEWS.unshift({d:'2026-12-20',v:'v338',i:['每天第一次進大廳會跳出「每日上線獎勵」，按「領取」就拿 500 聲望，不佔每日任務的三條。']});
 </script>
 <script src="pve257.js?v=330"></script>
 <script src="pick330.js?v=330"></script>
