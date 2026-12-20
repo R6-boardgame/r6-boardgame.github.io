@@ -247,3 +247,5 @@
   #pk330 .pkStat b{font-size:22px}#pk330 .pkStat small{font-size:16px}
   #pk330.coop .pvReviewOps{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* v361b: operators that cannot be picked (locked, taken by a teammate, or clashing) are fully grayscale. */
+:is(#wiz,#pk330).pv257 .pvOpGrid .pvFace:is(.locked,.off,.mt) i.ic315,:is(#wiz,#pk330).pv257 .pvOpGrid .pvFace:is(.locked,.off,.mt)>img{filter:grayscale(1) brightness(.6)!important}
