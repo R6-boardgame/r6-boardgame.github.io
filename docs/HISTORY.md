@@ -1,3 +1,4 @@
+- v364：套用更新包 Glow（apply.py 先跑 base.py＝Slide，再 patch）。取消骰面平均值、裝甲下方「2 點」；裝甲半格 `CP.half`；待確認的格子發光（glow.css）。
 - v363：隊友已選（`.mt`）不再全灰階（使用者要求），維持原本 v330 的 opacity .35。
 - v362：不能選的幹員圖示全灰階（pve257.css 末尾 `:is(.locked,.off,.mt) i.ic315`）。舊規則 `pve257.css` `.icon315.locked i.ic315` 被 `desk311.css` 的 `& .pvOpGrid .pvFace i{filter:drop-shadow…}`（含 id，權重較高）蓋掉，所以加 !important。
 - v361：選地圖卡頓 → 地圖預覽改為預先渲染的 webp（`PV_SHOT361`／`pvShot361`／`pvPre361`，`img/ui/map-v361/`，手機 390×844 與電腦 1400×900@1.5 用 `pvDrawMap257` 拍下後裁成面板比例）。圖用 `<img class="pvMap3 shot361 ready">` 疊在照片上，object-fit:cover。點地圖從數百毫秒降到 ~5ms，`renderer.render` 呼叫 0 次（tests/setup314.cjs 改斷言 [0,0,0,0]）。拿掉 `#wzRules`（tests/pve-v257.cjs）與 `.pvFind` 搜尋框（tests/pick311.cjs）。坑：改 3D 地圖或吧台背景後要重拍圖，否則預覽與實際不同；牆高設定 `R3.wall` 不反映在預覽圖。tests/pve-v257.cjs 的 `portraitClear` 斷言在 v360 就已失敗，與本版無關。
