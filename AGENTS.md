@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v350**（2026-12-21）。下一版是 **v351**。
+- **目前版本：v351**（2026-12-21）。下一版是 **v352**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v351：使用者要「補滿不是裁切」：只取彩色方塊範圍，整塊縮到 178px（圓內接正方形）置中，圓的其餘部分用同色填滿。
 - v350：底座圖示 `token315(u,true)`：多數 SVG 圖示是「深色外框＋彩色方塊」，方形塞進圓形會露出四個黑角。改為統計最多的非深色、非白色量化色（佔 >12%），整圓先填該平均色，並把該色方塊的外框縮放到 250px 對齊圓（圓內切於方塊）；找不到時沿用舊畫法。
 - v349：iPhone 兩指會縮放整頁。viewport 加 `maximum-scale=1,user-scalable=no`、`html{touch-action:pan-x pan-y}`，`<head>` 內小腳本擋 `gesturestart/change/end`、非 canvas 上的多指 touchmove（雙擊放大由 touch-action 擋）。3D 地圖 canvas 自己的兩指縮放不受影響。
 - v348：使用者 Drive 包「角色高清版」（hd/apply.mjs）：`img/cop/*.webp` 16 張改 3072px 高、`img/av/cop_*.webp` 16 張改 512px、桌機女新兵改 `img/ui/lobby-operator-v249-hd.webp`（`lobKey280` 仍認得 v249）。比例與舊圖一致。開機預熱 `__warm` 改成只載自己的兩名幹員立繪，不再預載全部 32 張高清圖。
