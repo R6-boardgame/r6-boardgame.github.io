@@ -13753,7 +13753,7 @@ function trCalc(win,mine,pvp){const P=G.player,why=G._why||G.why||'',L=[];
   if(G._ffn)L.push(['誤殺隊友 '+G._ffn,-G._ffn]);return L;}
 function trGame(win,mine,pvp){if(!G||G._trd)return G&&G._trd;const L=trCalc(win,mine,pvp),o=trN(),sm=L.reduce((a,b)=>a+b[1],0);if(o<RKGOLD&&sm<0)L.push(['黃金前不扣',-sm]);const n=Math.max(rkFloor(o),o+L.reduce((a,b)=>a+b[1],0)),best=n>(ECO.trMax|0);
   ECO.tr=n;if(best)ECO.trMax=n;G._trd={o,n,d:n-o,best,L};return G._trd;}
-function trResHTML(t){return t?`${trIco(26)} 獎盃 ${fmtN(t.o)} → <b>${fmtN(t.n)}</b>（${t.d>=0?'+':''}${t.d}）${t.best&&t.d>0?' · <b>新紀錄</b>':''}${typeof rkOf==='function'&&rkOf(t.o)!==rkOf(t.n)?`<span class="trUp"><img src="${rkImg(rkOf(t.n)[0])}" alt="">${t.d>0?'升上':'降到'} <b>${rkOf(t.n)[1]}</b></span>`:''}${t.L?`<small class="trL">${t.L.map(x=>`<span><i>${x[0]}</i> ${x[1]>0?'+':''}${x[1]}</span>`).join(' · ')}</small>`:''}`:'';}
+function trResHTML(t){return t?`${trIco(26)} 獎盃 ${fmtN(t.o)} → <b>${fmtN(t.n)}</b>（${t.d>=0?'+':''}${t.d}）${t.best&&t.d>0?' · <b>新紀錄</b>':''}${typeof rkOf==='function'&&rkOf(t.o)!==rkOf(t.n)?`<span class="trUp"><img src="${rkImg(rkOf(t.n)[0])}" alt="">${t.d>0?'升上':'降到'} <b>${rkOf(t.n)[1]}</b></span>`:''}${t.L&&!t.L.some(x=>x[0]==='黃金前不扣')?`<small class="trL">${t.L.map(x=>`<span><i>${x[0]}</i> ${x[1]>0?'+':''}${x[1]}</span>`).join(' · ')}</small>`:''}`:'';}
 // v299: trophy ranks (20 badges from the owner's rank sheet, img/rank/<key>.webp). Each rank is a node on the trophy road with a one-time reward
 // (ECO.trClaim = claimed node indexes, claimable once ECO.trMax reached it). Floor: trophies never drop below the first rank of your current colour.
 const RKS=[['copper4','紅銅 IV',0],['copper3','紅銅 III',25],['copper2','紅銅 II',50],['coppers','紅銅 ★',75],
@@ -16555,6 +16555,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v352',i:["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]});I18X["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]=['Losing before Gold no longer shows the “loss / no loss before Gold” line on the results.',''];
 NEWS.unshift({d:'2026-12-21',v:'v351',i:["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]});I18X["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]=['Base icons now show the whole square icon in the middle, with the same colour filling the rest of the disc; nothing is cropped.',''];
 NEWS.unshift({d:'2026-12-21',v:'v350',i:["幹員底座圖示改成整圈填滿圖示底色，不再有四個黑角。"]});I18X["幹員底座圖示改成整圈填滿圖示底色，不再有四個黑角。"]=['Operator base icons now fill the whole disc with the icon colour; no more dark corners.',''];
 NEWS.unshift({d:'2026-12-20',v:'v349',i:["遊戲中兩指縮放不會再把整個網頁縮小（地圖的兩指縮放照常）。"]});I18X["遊戲中兩指縮放不會再把整個網頁縮小（地圖的兩指縮放照常）。"]=['Pinching with two fingers no longer shrinks the whole page (pinch-zoom on the map still works).',''];
