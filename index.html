@@ -1025,7 +1025,41 @@ html.laOn body #gnav button.on{color:var(--lg);box-shadow:inset 0 2px 0 var(--lg
 #login .lgLang .lsel{font-size:14px;padding:4px 8px}
 @media (max-aspect-ratio:1/1){#login .lgBg{background-image:url(img/ui/boot-v336/boot-tall.webp)!important;background-position:50% 0}#login .lgR6{width:min(170px,44vw)}}
 @media (min-aspect-ratio:1/1) and (min-width:700px){#login .lgBox{width:min(820px,100%)}#login .lgBtns:has(#lgGuest){flex-direction:row}#login .lgBtns:has(#lgGuest) .lgBtn{flex:1}#login .lgBtns{flex-wrap:wrap;justify-content:center}#login .lgErr{flex-basis:100%}}
-</style><script>/* v349: block iOS Safari page zoom (pinch / gesture); the board canvas keeps its own pinch */(function(){var n=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(k){document.addEventListener(k,n,{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target&&e.target.closest&&e.target.closest('canvas')))e.preventDefault();},{passive:false});})();</script></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
+</style><script>/* v349: block iOS Safari page zoom (pinch / gesture); the board canvas keeps its own pinch */(function(){var n=function(e){e.preventDefault();};['gesturestart','gesturechange','gestureend'].forEach(function(k){document.addEventListener(k,n,{passive:false});});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!(e.target&&e.target.closest&&e.target.closest('canvas')))e.preventDefault();},{passive:false});})();</script><style id="hudCompact3">html body .oc .ocG{align-items:center;gap:7px;cursor:default;--ico:70px}
+html body .oc .ocG :is(.ocGB, .cpGi),html body .oc .ocG>img{width:var(--ico);height:var(--ico);flex:none;display:grid;place-items:center;padding:0;object-fit:contain;border-radius:6px}
+html body .oc .ocG .ocGB{border:1px solid #f5be61;background:#080f17;box-shadow:inset 0 0 12px #f9a02c19}
+html body .oc .ocG .ocGB:disabled{opacity:.74;filter:saturate(.6);border-color:#495361}
+html body .oc .ocG .ocGB.on,html body .oc .ocG .ocGB.arm{background:#493216;outline:2px solid #ffc659}
+html body .oc .ocG .ocGB>* ,html body .oc .ocG .cpGi svg{width:100%;height:100%;object-fit:contain;padding:0}
+html body .oc .ocG .hudText{flex:1;gap:5px}
+html body .oc .ocG .hudText b{font-size:14px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+html body .oc .hudText strong{color:#ffcf77;font-size:12px;line-height:1.2;font-weight:700;white-space:nowrap}
+html body .oc .hudText strong.spent{color:#b2bdca}
+@media (orientation:portrait) and (max-width:760px){
+html body .oc:is(.a,.d){grid-template-columns:18% minmax(0,1fr) 51%;padding:7px;gap:7px;align-items:center;background:linear-gradient(105deg,#142535,#0c151f);border-color:#364c5e}
+html body .oc .ocL{width:100%;height:82px}
+html body .oc .ocP{border:0;border-radius:3px;border-bottom:2px solid var(--acc);object-position:50% 10%}
+html body .oc .ocM{height:80px;gap:4px}
+html body .oc .ocN{font-size:clamp(15px,4.8vw,21px);letter-spacing:0}
+html body .oc .ocR{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .oc .ocS{grid-column:auto;border:0;border-left:1px solid #344859;padding:0 0 0 7px;flex-direction:column;align-items:stretch;gap:4px}
+html body .oc .ocAp{flex-direction:row;align-items:center;height:15px;gap:5px}
+html body .oc .ocAp small{font-size:11px}
+html body .oc .ocAp span{gap:5px}
+html body .oc .ocAp i{width:9px;height:9px}
+html body .oc .ocMp{margin-left:auto}
+html body .oc .ocG{--ico:clamp(56px,17.6vw,74px)}
+@media(max-width:374px){
+html body .oc:is(.a,.d){padding:5px;gap:4px}
+html body .oc .ocG{gap:4px}
+html body .oc .hudText strong{font-size:10px}
+html body .oc .ocG .hudText b{font-size:12px}
+html body .oc .ocR{font-size:10px}
+}}
+html body .oc .hudText .noAP{color:#a2dcca;font-size:11px;line-height:1.2;white-space:nowrap}
+html body .oc .ocG .hudText:has(.noAP){gap:3px}
+@media(max-width:374px){html body .oc .hudText .noAP{font-size:10px}}
+</style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
 #boot.out{opacity:0;pointer-events:none}
@@ -10706,13 +10740,27 @@ function renderTracker(){
   `;
 }
 function hpBar(u){return `<span class="hp">${[...Array(u.max)].map((_,i)=>`<i class="${i<u.hp?'f':''}"></i>`).join('')}</span>`;}
+function hudReadout(u,o,own){
+ const id=u.sk||u.op,cls=hasClassSkill(u),name=cls?CSK[u.w].n:((o.g&&GSH[id])||o.g||o.passive||'');
+ let t='',low=false;
+ if(!u.alive)t='已陣亡';
+ else if(!own)t='';
+ else if(cls){low=u.w!=='hs'&&u.csk===G.round;t=u.w==='hs'?'本局 ∞':low?'本輪已用':'本輪剩 1 次';}
+ else if(!o.g||id==='caveira')t='被動';
+ else if(['amaru','oryx','montagne'].includes(id)){
+ low=u.rnd===G.round;t=low?'本輪已用':id==='amaru'&&G.hostage&&u.id!=null&&G.hostage.by===u.id?'護送中':'本輪剩 1 次';
+ }else if(u.ch>50||id==='sledge'||id==='maverick')t='本局 ∞';
+ else if(Number.isFinite(u.ch)){low=u.ch<=0;t=low?'本局已用完':'本局剩 '+u.ch+' 次';}
+ const free=own&&u.alive&&(cls?CSK[u.w].ap==='免費':id==='sledge'||t==='被動');
+ return '<div class="hudText"><b>'+String(name).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</b><strong class="'+(low?'spent':'')+'">'+(t==='本局 ∞'?'本局 <i style="font:700 19px/10px Arial;vertical-align:-1px">∞</i>':t)+'</strong>'+(free?'<small class="noAP">不消耗行動點</small>':'')+'</div>';
+}
 function opCard(u){
   const o=OPS[u.op];const own=u.side===G.player;
   const apN=own&&G.phase==='play'?(G.active===u?u.ap:u.activated?0:2):2,mpN=G.active===u?u.mp:escortMP317(u);
-  const oc=`<div class="oc ${u.side==='A'?'a':'d'}"><div class="ocL"><img class="ocP" src="${portraitURL(u.op)}" alt="${o.name} 頭像"><img class="ocI" src="${opIcon(u.op)}" alt=""></div>
+  const oc=`<div class="oc ${u.side==='A'?'a':'d'}"><div class="ocL"><img class="ocP" src="${portraitURL(u.op)}" alt="${o.name} 頭像"></div>
     <div class="ocM"><b class="ocN">${o.name}</b><span class="ocR">${u.side==='A'?'進攻':'防守'} · ${o.role}</span><span class="ocH"><small>HP ${u.hp} / ${u.max}</small>${hpBar(u)}</span></div>
     <div class="ocS"><div class="ocAp">${u.alive||G.phase!=='play'?`<small>行動點</small><span>${[0,1].map(i=>`<i class="${i<apN?'f':''}"></i>`).join('')}</span><small class="ocMp">移動 ${mpN}</small>`:`<small class="ocKia">已陣亡${dthTxt(u)?'<br>'+dthTxt(u).replace('死因：',''):''}</small>`}</div>
-    <div class="ocG">${own&&u.alive&&G.phase==='play'&&o.g&&(hasClassSkill(u)||!NOBTN.has(u.op))?`<button class="ocGB" aria-label="${(GSH[u.op]||o.g)}">${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}</button>`:`${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}`}<div><b>${(o.g&&GSH[u.op])||o.g||o.passive}${o.g&&own?` <em>${hasClassSkill(u)?(u.w==='hs'?'免費切換':u.csk===G.round?'本回合已用':'每回合 1 次'):'剩 '+(u.ch>50?'∞':u.ch)}</em>`:''}</b>${gdChips(o.g?o.gd:o.pd)}<span class="gdT">${o.g?o.gd:o.pd}</span></div></div></div></div>`;
+    <div class="ocG">${own&&u.alive&&G.phase==='play'&&o.g&&(hasClassSkill(u)||!NOBTN.has(u.op))?`<button class="ocGB" aria-label="${(GSH[u.op]||o.g)}">${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}</button>`:`${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}`}${hudReadout(u,o,own)}</div></div></div>`;
   return `<div class="card">${oc}<div class="nm"><img class="port" src="${portraitURL(u.op)}" alt="${o.name} 頭像"><b class="${u.side==='A'?'a':'d'}">${o.name}</b><span class="hint">${u.side==='A'?'進攻':'防守'} · ${o.role}</span></div>
   <dt>耐力</dt><dd>${hpBar(u)} ${u.hp}/${u.max}</dd>
   <dt>移動／奔跑</dt><dd>${escortMP317(u)} 點 · ${u.run?`奔跑 +${escortMP317(u,u.run)}`:'不能奔跑'} · 破壞力${PROF[u.op].dr}</dd>
@@ -10727,7 +10775,7 @@ const eqIc=k=>GIMG[k]?`<img class="bic" src="${GIMG[k]}" alt="">`:(WZI[k]&&typeo
 var PORTP=()=>matchMedia('(orientation:portrait) and (max-width:700px)').matches&&document.body.dataset.scr==='game';
 function portActs(){let r=document.getElementById('actsR');if(!r){r=document.createElement('div');r.id='actsR';document.body.appendChild(r);}
   const a=document.querySelector('#panel #acts'),on=!!(G&&G.phase==='play'&&PORTP()&&a);document.body.classList.toggle('actsR',on);
-  {const g=document.querySelector('#panel .ocG');if(g)g.classList.toggle('full',!!window.OCF);}
+
 
   if(on){r.replaceChildren(a);requestAnimationFrame(actsFit);}else if(!document.querySelector('#panel #acts')||!PORTP())r.replaceChildren();
   {let lp=document.getElementById('logPop');const mv=document.querySelector('#panel #moves'),show=!!(window.LOGPOP&&G&&G.phase==='play'&&PORTP()&&mv);
@@ -10741,7 +10789,7 @@ function actsFit(){const a=document.querySelector('#actsR #acts'),p=$('#panel');
   const top=hb+8+obH(),bot=p.getBoundingClientRect().top-6,H=Math.max(120,bot-top),n=Math.max(1,a.children.length),sz=Math.max(30,Math.min(56,Math.floor((H+4)/n)-4));
   a.style.top=top+'px';a.style.setProperty('--ab',sz+'px');a.style.gridTemplateRows=`repeat(${n},${sz}px)`;a.classList.toggle('tight',sz<46);a.classList.toggle('tiny',sz<38);}
 addEventListener('resize',()=>{try{if(G)render();}catch(e){}});
-document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('.ocG');if(!g||!g.querySelector('.gdC'))return;window.OCF=!window.OCF;g.classList.toggle('full',window.OCF);});
+
 function renderPanel(){{const r=document.getElementById('actsR');if(r)r.replaceChildren();}
   const p=$('#panel');
   if(!G){p.classList.remove('open');if(SCREEN==='setup'){p.innerHTML='';renderWiz();return;}p.innerHTML=menuHTML();bindMenu();return;}
@@ -10789,7 +10837,7 @@ var GB=null;
 function bindGB(){document.querySelectorAll('.ocGB').forEach(e=>{const g=GB;if(!g||!G||!G.sel||G.sel.side!==G.player){e.disabled=true;return;}
   e.disabled=!!g.dis||G.busy;e.classList.toggle('on',!!g.on);
   e.onclick=ev=>{ev.stopPropagation();if(G.mode==='gadget'){setMode('move');return;}
-    if(g.self&&!e.classList.contains('arm')){e.classList.add('arm');const c=e.closest('.ocG');if(c&&c.querySelector('.gdC')){window.OCF=true;c.classList.add('full');}return;}
+    if(g.self&&!e.classList.contains('arm')){e.classList.add('arm');return;}
     e.classList.remove('arm');g.fn();};});}
 function renderActs(){setTimeout(hudTop,0);GB=null;
   const u=G.sel,el=$('#acts'),L=[];
@@ -16560,6 +16608,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v355',i:["手機對戰底部幹員卡改版：技能圖示加大，右邊直接寫剩餘次數（本輪／本局、∞、已用完），免行動點另外標示；拿掉左下小圖示、技能說明和點開展開。"]});I18X["手機對戰底部幹員卡改版：技能圖示加大，右邊直接寫剩餘次數（本輪／本局、∞、已用完），免行動點另外標示；拿掉左下小圖示、技能說明和點開展開。"]=['Phone operator card redesigned: a bigger skill icon with the uses left beside it (this round / this match, ∞, used up), a separate no-action-point note; the small corner icon, skill text and tap-to-expand are gone.',''];if(!I18X["本輪剩 1 次"])I18X["本輪剩 1 次"]=["1 left this round",''];if(!I18X["本輪已用"])I18X["本輪已用"]=["Used this round",''];if(!I18X["本局已用完"])I18X["本局已用完"]=["All used",''];if(!I18X["被動"])I18X["被動"]=["Passive",''];if(!I18X["已陣亡"])I18X["已陣亡"]=["Down",''];if(!I18X["護送中"])I18X["護送中"]=["Escorting",''];if(!I18X["不消耗行動點"])I18X["不消耗行動點"]=["No action point",''];I18R.push([/^本局剩 (\d+) 次$/,['$1 left this match','']]);
 NEWS.unshift({d:'2026-12-21',v:'v354',i:["首頁和各畫面不會再整頁被拖動。"]});I18X["首頁和各畫面不會再整頁被拖動。"]=['The home screen and other screens can no longer be dragged around as a whole page.',''];
 NEWS.unshift({d:'2026-12-21',v:'v353',i:["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]});I18X["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]=['Base icons now use the exact icon colour, and art that sticks out past the square is kept.',''];
 NEWS.unshift({d:'2026-12-21',v:'v352',i:["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]});I18X["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]=['Losing before Gold no longer shows the “loss / no loss before Gold” line on the results.',''];
