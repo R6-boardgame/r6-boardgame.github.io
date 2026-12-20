@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v344**（2026-12-20）。下一版是 **v345**。
+- **目前版本：v345**（2026-12-20）。下一版是 **v346**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v345：`img.hd340` 加 `pointer-events:none`（v344 放大後的詳情立繪蓋住「骰子說明」按鈕，點不到）。
 - v344：`HEAD340` 重新量測，改成 [臉中心 x, 頭中心 y, 頭頂到下巴高度]，依頭高縮放（v340 用估計頭寬不準，使用者反映仍大小不一）。
 - v343：成就頁進度數字太大互撞：解鎖幹員彈窗的 `.bdP{font:800 22px}` 沒限定範圍，也套到成就卡的 `.bdP`；改成 `.bdBox .bdP`。
 - v342：陣營徽記定稿：`UIA.emblem_attack`（A1 橘色雙箭頭）／`emblem_defense`（A4 藍盾）改為 SVG（`uiImg` 對這兩個 key 用 image/svg+xml），全站經 `emblem()`。登入頁 `<style id="login342">` 改用讀取畫面主視覺 `img/ui/boot-v336/`，按鈕在下、語言選單在最下。
