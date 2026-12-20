@@ -1227,6 +1227,72 @@ html body #cop>.cpBox>.tuNote{top:188px!important;height:48px}
 #cop>.cpBox .cpRow.arm .cpC.half:after{content:"";position:absolute;inset:0 50% 0 0;background:#77efad;box-shadow:0 0 8px #42ed90,inset 0 0 3px #fff}
 #cop>.cpBox .cpRow.arm:has(.half){background:#12342e}
 #cop .tuNote:has(+.cpStats .half) span{color:#9af3bf}
+</style><style id="ixStyle2">#intelX{position:absolute;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom));pointer-events:auto;background:radial-gradient(ellipse at 80% 0,#322c24,transparent 44%),#101317;color:#f5f3ef;display:flex;flex-direction:column;padding:12px 14px 0;gap:11px;text-align:left;font:14px Arial,'Noto Sans CJK TC',sans-serif}
+#intelX *{box-sizing:border-box}
+#intelX button,#intelX input,#intelX select{font:inherit;color:inherit;background:#ffffff07;border:1px solid #ffffff20;border-radius:5px;padding:0 9px;min-height:36px;cursor:pointer;box-shadow:none;letter-spacing:0}
+#intelX header,.ixTitle,.ixTabs,.ixSearch,.ixSkill,.ixSheet footer,.ixSheet .d9head{display:flex;align-items:center;gap:7px}
+#intelX header{border-bottom:1px solid #ffffff20;padding-bottom:10px}
+#intelX header b{font-size:20px;margin-right:auto}
+#intelX header button:first-child{font:26px Arial;background:none;border:0;padding-left:0}
+#intelX small,.ixSheet footer span{color:#ecc886;font-size:12px}
+.ixTitle{font-size:17px;font-weight:700;margin-top:4px}
+.ixTitle small{font:10px monospace!important;letter-spacing:1px}
+.ixTitle span{margin-left:auto;color:#b1bac5;font:12px Arial}
+.ixTitle span b{color:#f4d39b;font-size:18px}
+.ixLine{height:3px;background:#ffffff15}.ixLine i{display:block;height:100%;background:#ebc182}
+#intelX .ixTabs button{display:flex;align-items:center;justify-content:center;gap:4px;flex:1;padding:0;font-weight:bold}
+#intelX img.emb{width:20px;height:20px;display:inline-block;vertical-align:middle}
+#intelX button[aria-pressed=true]{background:#f0ce95;color:#171717;border-color:#f0ce95}
+#intelX button[data-side=A][aria-pressed=true]{background:#472919;color:#ffb676;border-color:#fb994a}
+#intelX button[data-side=D][aria-pressed=true]{background:#15334a;color:#8acfff;border-color:#54afff}
+#intelX input{min-width:0;flex:1;cursor:text}
+#intelX select{background:#1c2026}
+.ixGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 5px;overflow:auto;align-content:start;scrollbar-width:thin;flex:1;padding-bottom:12px}
+.ixGrid p{grid-column:1/-1;text-align:center}
+#intelX .ixGrid button,.ixHero{--tone:#774529;--line:#ff9847;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--tone),#14171c 90%);border:0;border-top:2px solid var(--line);padding:0;aspect-ratio: .74;--scale:.51;--left:50%;--top:30%}
+#intelX .ixGrid .D,.ixHero.D{--tone:#254e71;--line:#66bcfa}
+#intelX .ixGrid .chosen{box-shadow:inset 0 0 0 2px #ffd188}
+#intelX .ixFace{position:absolute;width:calc(100% * var(--ratio) * var(--scale));max-width:none;height:auto;left:var(--left);top:var(--top);transform:translateX(calc(-100% * var(--x)));margin-top:calc(-100% * var(--ratio) * var(--scale) * var(--y))}
+.ixGrid span{position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#050709 65%);padding:17px 0 5px;font:bold clamp(9px,2.65vw,14px) Arial;text-align:center}
+.ixGrid i{position:absolute;top:6px;right:4px;width:9px;height:7px;background:#e2e1df;border:1px solid #111;border-radius:2px}
+.ixGrid i:after{content:'';position:absolute;left:1px;bottom:5px;width:3px;height:3px;border:1px solid white;border-bottom:none;border-radius:5px 5px 0 0}
+#intelX .ixSheet{background:#16191e;color:#eee;border:1px solid #47494d;border-radius:18px 18px 0 0;position:fixed;inset:auto 0 0;padding:0;margin:0 auto;width:min(100%,510px);max-width:100%;max-height:85dvh;text-align:left;overflow:auto;font-size:14px}
+.ixSheet::backdrop{background:#02060b91}
+.ixHero{aspect-ratio:auto;height:clamp(128px,21dvh,190px);--scale:.29;--left:73%;--top:39%;background:linear-gradient(115deg,#101216 20%,var(--tone))}
+.ixHero section{position:absolute;bottom:0;padding:18px;width:100%;background:linear-gradient(90deg,#101216bb,transparent 78%)}
+.ixHero b{display:block;font:italic 900 32px Arial;text-transform:uppercase;margin:5px 0;text-shadow:0 2px 5px #000}
+.ixHero span{font-size:12px;color:#c8cdd2}
+#intelX .ixClose{position:absolute;top:12px;right:12px;border-radius:50%;background:#0a0c10dc;width:36px;font-size:22px;z-index:2}
+.ixBody{padding:16px}
+.ixSkill{align-items:flex-start;gap:12px;margin:4px 0 14px}
+.ixSkill img{width:47px;height:47px}
+.ixSkill b{font-size:17px;margin-right:6px}
+.ixSkill p{white-space:pre-line;line-height:1.6;color:#cdd2d9;margin:5px 0 0}
+.ixStats{text-align:center;border-block:1px solid #ffffff20;padding:10px;color:#bfc6cb}
+.ixStats b{color:white}
+.ixSheet .d9head,.ixSheet footer{justify-content:space-between;font-weight:bold;padding:8px 0}
+#intelX .ixSheet .hexd{display:grid;place-items:center;width:min(5.45vw,24px);height:21px;margin:0;flex-shrink:1;color:#151719;font:bold 11px Arial;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.ixSheet .Y{background:#ffe14e}.ixSheet .O{background:#ff963a}.ixSheet .R{background:#ff5050}
+.ixSheet details{margin-top:13px;color:#b9c1ca;font-size:13px;line-height:1.7}
+.ixSheet summary{cursor:pointer}
+.ixSheet footer{position:sticky;bottom:0;background:#111418;border-top:1px solid #ffffff20;padding:7px 12px calc(8px + env(safe-area-inset-bottom))}
+#intelX .ixSheet footer button,#intelX #d9help{background:transparent;color:#edcb92;border:0}
+@media(max-width:359px){.ixTitle small{display:none}.ixSheet .d9Range.gold:after{content:'最佳'}#intelX{padding-inline:9px}}
+@media(min-width:761px){#intelX{padding:20px max(24px,10vw) 0;bottom:0}.ixGrid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:12px}#intelX .ixSheet{inset:0;margin:auto;border-radius:16px}}
+.ixGrid{grid-auto-rows:max-content}#intelX .ixGrid button{width:100%;height:auto;min-height:0;align-self:start}
+#intelX header small{letter-spacing:2px;font:11px monospace;color:#d7b77e}
+.ixLinks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#intelX .ixLinks button{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:3px;text-align:left;padding:10px 12px 35px;border-radius:9px;min-height:clamp(102px,13dvh,126px);background:linear-gradient(110deg,#142639 5%,#10203391 53%,#09131b15),url(img/ui/menus-v251/archive.jpg) center/cover;border:1px solid #54758c}
+#intelX .ixLinks #t-ach{background:radial-gradient(ellipse at 90% 30%,#82613a,#34291c 60%,#241e17);border-color:#947244}
+.ixLinks b{font-size:22px;line-height:1.25;color:white;letter-spacing:1px;text-shadow:0 1px 5px #000}
+.ixLinks span{font-size:12px;color:#e3ecf3}
+.ixLinks img{position:absolute;z-index:-1;right:3%;top:7%;width:39%;height:60%;object-fit:contain;filter:drop-shadow(0 4px 5px #0007)}
+.ixLinks em{position:absolute;bottom:0;left:0;right:0;background:#07121c9e;color:#b6dcf6;font:600 12px/30px sans-serif;padding:0 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #ffffff20}
+.ixLinks #t-ach em{color:#ffda97;background:#1d140ab0}
+#intelX .ixLinks button:active{filter:brightness(1.25)}
+@media(max-width:360px){#intelX .ixLinks button{padding-left:8px}.ixLinks span{font-size:11px}.ixLinks img{width:35%}}
+@media(max-height:720px){#intelX{gap:7px;padding-top:6px}#intelX header{padding-bottom:5px}}
+@media(min-width:761px){.ixLinks b{font-size:26px}.ixLinks span,.ixLinks em{font-size:14px}.ixLinks img{height:85%;right:0}#intelX .ixLinks button{padding-left:18px}}
 </style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
@@ -13174,17 +13240,51 @@ function lvFinish(w,why){if(G.over)return;const L=G.lv,ok=w===G.player;G.over=tr
   if(nx)$('#lvNext').onclick=()=>{leave();lvStart(nx);};$('#lvAgain').onclick=()=>{leave();lvStart(L);};
   $('#lvBack').onclick=()=>{leave();goTitle();SCREEN='train';TRS.v=L.set||'job';render();lobRender();};render();}
 
-function libHTML(){const M=lobMob(),all=OPBASE.filter(b=>!/^recruit_/.test(b)),own=all.filter(owned).length,L=all.filter(b=>LIBF==='all'||(LIBF==='not'?!owned(b):OPC[b].side===LIBF));
-  const got=Object.entries(AS.got||{}).filter(([k])=>ACHM[k]).sort((a,b)=>b[1]-a[1]),last=got[0]&&ACHM[got[0][0]],n=achCount(),pc=Math.round(n/ACH.length*100);
-  const tab=(k,l)=>`<button data-libf="${k}" class="${LIBF===k?'on':''}">${l}</button>`;
-  return `<div class="lib ${M?'m':'d'}"><div class="libHd">${M?'':'<button class="lobAr" id="t-home" aria-label="返回">‹</button>'}<div><small>INTEL ARCHIVE</small><b>作戰檔案</b></div></div>
-    <div class="libWrap">
-      <div class="libRos"><div class="h"><b class="ttl">幹員圖鑑</b><div class="pr"><b>${own} / ${all.length}</b><small>已擁有</small></div></div><div class="bar"><i style="width:${Math.round(own/all.length*100)}%"></i></div>
-        <div class="tabs">${tab('all','全部')}${tab('A','進攻')}${tab('D','防守')}${tab('not','未擁有')}</div>
-        <div class="faces">${L.length?'':`<p class="libNone">${tt('全部幹員都已擁有')}</p>`}${L.map(b=>`<div role="button" tabindex="0" data-libop="${b}" class="lop ${owned(b)?'':'lk'}" title="${esc(OPC[b].name)}"><img src="${libFace(b)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${opPic(b)}'"><span>${esc(OPC[b].name)}</span></div>`).join('')}</div></div>
-      <button class="libSd rule" id="t-man"><i class="im" style="background-image:url(img/map/bank_bg.webp)"></i><i class="sh"></i><b class="ttl">規則</b><small>本遊戲玩法 · 9 個章節</small></button>
-      <button class="libSd ach" id="t-ach"><span class="ring" style="--p:${pc}"><span><b>${n}</b><small>/ ${ACH.length}</small></span></span><span class="tx"><b class="ttl">成就</b><span class="last">${last?`<b>${esc(last.n)}</b>最近解鎖`:'還沒有解鎖成就'}</span></span></button>
-    </div></div>`;}
+function libHTML(){
+const all=OPBASE.filter(k=>!k.startsWith('recruit_')),n=all.filter(owned).length;
+const recent=Object.entries(AS.got||{}).filter(([k])=>ACHM[k]).sort((a,b)=>b[1]-a[1])[0],last=recent&&ACHM[recent[0]],done=achCount();
+return `<section id="intelX"><header><button id="t-home" aria-label="返回大廳">‹</button><b>作戰檔案</b><small>INTEL ARCHIVE</small></header>
+<div class="ixLinks">
+<button id="t-man"><b>規則</b><span>玩法指南 · 9 章</span><em>查閱規則　›</em></button>
+<button id="t-ach"><b>成就</b><span>已解鎖 ${done} / ${ACH.length}</span><img alt="" src="img/ach/first.webp"><em>${last?'最近 · '+esc(last.n):'查看成就　›'}</em></button>
+</div>
+<div class="ixTitle">幹員圖鑑 <small>OPERATOR INDEX</small><span>已擁有　<b>${n}</b> / ${all.length}</span></div><div class="ixLine"><i style="width:${100*n/all.length}%"></i></div>
+<div class="ixTabs"><button data-side="all">全部</button><button data-side="A">${emblem('A')} 進攻</button><button data-side="D">${emblem('D')} 防守</button><button data-lock>未擁有</button></div>
+<div class="ixSearch"><input type="search" placeholder="搜尋幹員、技能或定位" aria-label="搜尋幹員、技能或定位"><select aria-label="類型"><option value="">全部類型</option>${['破牆','情報','火力','支援','控制'].map((n,i)=>'<option value="'+['breach','intel','combat','support','control'][i]+'">'+n+'</option>').join('')}</select></div>
+<div class="ixGrid"></div></section>`;}
+function intelBind(el){
+ const root=el.querySelector('#intelX');if(!root)return;
+ const q=s=>root.querySelector(s),grid=q('.ixGrid'),input=q('input'),cat=q('select'),lock=q('[data-lock]');
+ let side='all',missing=false,list=[],selected;
+ const art=k=>{const f=HEAD340[artBase(k)]||[180,85,135];return `<img class="ixFace" alt="" src="${opArt(k)||libFace(k)}" style="--ratio:${360/f[2]};--x:${f[0]/360};--y:${f[1]/360}">`};
+ function draw(){
+ const term=input.value.trim().toLowerCase();
+ list=OPBASE.filter(k=>{const c=OPC[k];return !k.startsWith('recruit_')&&(side==='all'||side===c.side)&&(!missing||!owned(k))&&(!cat.value||opCat(c)===cat.value)&&[c.name,c.zh.g,c.zh.role,c.org,GSH[k]].join(' ').toLowerCase().includes(term)});
+ root.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));lock.setAttribute('aria-pressed',missing);
+ grid.innerHTML=list.map(k=>`<button data-key="${k}" class="${OPC[k].side}" aria-label="${esc(OPC[k].name)} ${owned(k)?'已擁有':'未擁有'}">${art(k)}${owned(k)?'':'<i aria-hidden="true"></i>'}<span>${esc(OPC[k].name)}</span></button>`).join('')||'<p>沒有符合條件的幹員</p>';grid.scrollTop=0;
+ }
+ root.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;draw()});lock.onclick=()=>{missing=!missing;draw()};input.oninput=cat.onchange=draw;draw();
+ grid.onclick=e=>{
+ const b=e.target.closest('[data-key]');if(!b)return;
+ const d=document.createElement('dialog');d.className='ixSheet';d.setAttribute('aria-label','幹員檔案');root.append(d);
+ function show(k,id=k){
+ selected=k;const c=OPC[id],i=list.indexOf(k),variants=OPCARDS.filter(x=>x.base===k);
+ const sk=skGet(id)||{},desc=sk.d||c.zh.x||'',cnt=GDX[id]?.[1];
+ const cost=id==='sledge'?'本局 ∞ · 不消耗行動點':['amaru','oryx','montagne'].includes(id)?'每輪 1 次':id==='maverick'?'本局 ∞':cnt>0&&cnt<90&&!/次數|可用/.test(desc)?'本局 '+cnt+' 次':'';
+ grid.querySelectorAll('[data-key]').forEach(t=>t.classList.toggle('chosen',t.dataset.key===k));
+ d.innerHTML=`<div class="ixHero ${c.side}">${art(id)}<button class="ixClose" aria-label="關閉">×</button><section><small>${emblem(c.side)} ${c.side==='A'?'進攻':'防守'} · ${esc(c.zh.role||'')}</small><b>${esc(c.name)}</b><span>${esc(c.org||'')}　${owned(k)?'已擁有':'未擁有'}</span></section></div>
+ <div class="ixBody">${variants.length>1?variants.map((v,j)=>`<button data-var="${v.id}" aria-pressed="${v.id===id}">版本 ${j+1}</button>`).join(''):''}
+ <div class="ixSkill"><img src="${opIcon(id)}" alt=""><div><b>${esc(c.zh.g||sk.g||'技能')}</b> <small>${cost}</small><p>${esc(desc)}</p>${opPlayable(k)?'':'<small>尚未開放</small>'}</div></div>
+ <div class="ixStats">耐力　<b>${c.st}</b>　　 奔跑　<b>${c.run?'+'+c.run:'不可奔跑'}</b>${c.shield?'　·　持盾':''}</div>${d9Range(c)}
+ <details><summary>小隊共用裝備</summary>${esc(Object.entries(INV[c.side]).filter(([j])=>cfg.inv[c.side][j]>0).map(([j,v])=>v[0]+' × '+cfg.inv[c.side][j]).concat(c.side==='A'?'無人機 × 3':'鐵絲網 × 3').join('、'))}</details></div>
+ <footer><button data-step="-1">‹ 上一位</button><span>${i+1}　/　${list.length}</span><button data-step="1">下一位 ›</button></footer>`;
+ d.querySelector('.ixClose').onclick=()=>d.close();d.querySelector('#d9help').onclick=d9Guide;
+ d.querySelectorAll('[data-step]').forEach(t=>{t.disabled=list.length===1;t.onclick=()=>show(list[(i+Number(t.dataset.step)+list.length)%list.length])});
+ d.querySelectorAll('[data-var]').forEach(t=>t.onclick=()=>show(k,t.dataset.var));d.scrollTop=0;
+ }
+ show(b.dataset.key);d.onclose=()=>{d.remove();b.focus({preventScroll:true})};d.onclick=ev=>{if(ev.target===d&&ev.clientY<d.getBoundingClientRect().top)d.close()};d.showModal();
+ };
+}
 // v248: cinematic desktop lobby; all controls keep their original handlers.
 function lobbyIcon248(k){const paths={monitor:'<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21h8M12 17v4"/>',helmet:'<path d="M4 13V10a8 8 0 0116 0v3M3 13h18v4h-5l-2 4h-4l-2-4H3zM8 13v3m8-3v3"/>',pulse:'<path d="M12 2l8 3v7c0 5-8 10-8 10S4 17 4 12V5zM6 12h3l2-5 2 10 2-5h3"/>',chevron:'<path d="M9 5l7 7-7 7"/>'};return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[k]||LOBI_SVG[k]||LOBI_SVG.train}</svg>`;}
 const LOBBY249={tab:'alive',next:0,visible:false,busy:false};
@@ -13245,8 +13345,7 @@ setInterval(gnavSync,250);
 function lobRender(){const t=$('#title');if(!t)return;let el=$('#tlob');if(!el){el=document.createElement('div');el.id='tlob';const bg=t.querySelector('.tbg');if(bg)bg.after(el);else t.prepend(el);}
   if(SCREEN!=='title'&&SCREEN!=='lib'&&SCREEN!=='train'){el.innerHTML='';el.dataset.m='';return;}
   el.dataset.m=lobMob()?'m':'d';if(SCREEN==='lib'){const sc=el.querySelector('.libRos .faces'),st=sc?sc.scrollTop:0;el.innerHTML=libHTML();const s2=el.querySelector('.libRos .faces');if(s2)s2.scrollTop=st;}else if(SCREEN==='train'){el.innerHTML=trnHTML();trnBind(el);}else{el.innerHTML=lobHTML();lbPush();}
-  el.querySelectorAll('[data-libf]').forEach(b=>b.onclick=()=>{LIBF=b.dataset.libf;lobRender();});
-  el.querySelectorAll('[data-libop]').forEach(b=>b.onclick=()=>{const k=b.dataset.libop;openOpSelect(OPC[k].side,null,true);OSEL.cur=k;renderOpSelect();});
+  if(SCREEN==='lib')intelBind(el);
   el.querySelectorAll('[data-lob]').forEach(b=>b.onclick=e=>{e.stopPropagation();LOBI=(LOBI+2+(+b.dataset.lob))%2;try{localStorage.setItem('r6bg.lobi',LOBI);}catch(x){}lobRender();});
   const h=$('#lobHero');if(h)lobHero280(h,lobMob());if(h&&!(LOBPV&&LOBPV.lock)){h.onclick=()=>{CP.i=LOBI;NETMSG='';openCop();};h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h.click();}};}
   const go=(id,fn)=>{const b=el.querySelector('#'+id);if(b){b.onclick=fn;if(b.tagName!=='BUTTON')b.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')fn();};}};
@@ -16838,6 +16937,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v365',i:['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']});I18X['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']=['Intel archive redesigned: rules and achievements as side-by-side cards; the operator index filters by side, not owned, type and search, and opens a detail sheet (gadget, dice, versions, previous/next).',''];
 NEWS.unshift({d:'2026-12-21',v:'v364',i:['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']});I18X['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']=['Operator training points redesigned: new layout (a bottom drawer on phones), armour can be half-filled first, + to fill or − to undo; unconfirmed points glow.',''];
 NEWS.unshift({d:'2026-12-21',v:'v360',i:['手機底部按鈕列下方的空白縮小，不再空一大格。']});I18X['手機底部按鈕列下方的空白縮小，不再空一大格。']=['Less empty space under the bottom button bar on phones.',''];
 NEWS.unshift({d:'2026-12-21',v:'v361',i:['選擇地圖時改用預先拍好的地圖圖片，點地圖不再卡頓。', '對戰電腦的選角畫面拿掉「規則」按鈕和幹員搜尋格。']});I18X['選擇地圖時改用預先拍好的地圖圖片，點地圖不再卡頓。']=['Picking a map now shows a ready-made picture, so it no longer stutters.',''];I18X['對戰電腦的選角畫面拿掉「規則」按鈕和幹員搜尋格。']=['The Rules button and operator search box were removed from the solo briefing.',''];

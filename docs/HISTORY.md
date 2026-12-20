@@ -1,3 +1,4 @@
+- v365：套用更新包 Archive2（作戰檔案）：libHTML 取代到 `// v248: cinematic desktop lobby` 之前，`[data-libf]` 綁定段換成 intelBind。
 - v364：套用更新包 Glow（apply.py 先跑 base.py＝Slide，再 patch）。取消骰面平均值、裝甲下方「2 點」；裝甲半格 `CP.half`；待確認的格子發光（glow.css）。
 - v363：隊友已選（`.mt`）不再全灰階（使用者要求），維持原本 v330 的 opacity .35。
 - v362：不能選的幹員圖示全灰階（pve257.css 末尾 `:is(.locked,.off,.mt) i.ic315`）。舊規則 `pve257.css` `.icon315.locked i.ic315` 被 `desk311.css` 的 `& .pvOpGrid .pvFace i{filter:drop-shadow…}`（含 id，權重較高）蓋掉，所以加 !important。
