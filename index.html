@@ -889,7 +889,19 @@ html,body{background:#06090d}
 #bootBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b9822a,#e3aa3e);box-shadow:0 0 10px rgba(227,170,62,.6);transition:width .25s linear}
 #bootTx{width:100%;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#a9b6c2;letter-spacing:.04em}#bootTx b{font-weight:400;transition:opacity .25s}#bootTx em{font-style:normal;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;color:#e3aa3e}
 @media (orientation:landscape) and (max-height:520px){#boot .lgBox{flex-direction:row;width:min(780px,100%);gap:32px}#boot .lgLogo,#boot .lgBtns{flex:1}}
-</style><div class="lgBg" style="background-image:url(img/ui/lg_bg.webp)"></div><div class="lgBox"><div class="lgLogo"><img class="lgR6" src="img/ui/lg_r6.webp" alt="Tom Clancy's Rainbow Six Siege"><div class="lgLg"><img class="lgSix" src="img/ui/lg_logo.webp" alt="6"><div><small>THE BOARDGAME</small><h1>虹彩六號<br>戰術桌遊</h1></div></div></div>
+/* v336: new key art for the loading screen (tall picture on phones, wide on computers); logo on top, bar at the bottom, the operator stays clear in the middle */
+#boot{place-items:stretch;padding:max(22px,env(safe-area-inset-top)) 20px max(26px,env(safe-area-inset-bottom))}
+#boot .lgBg{background-image:url(img/ui/boot-v336/boot-wide.webp);background-position:50% 50%;filter:none;transform:none}
+#boot::after{background:linear-gradient(180deg,rgba(6,9,13,.82) 0,rgba(6,9,13,.35) 20%,rgba(6,9,13,0) 36%,rgba(6,9,13,0) 68%,rgba(6,9,13,.55) 84%,rgba(6,9,13,.9) 100%)}
+#boot .lgBox,#boot .lgBox[class]{flex-direction:column;justify-content:space-between;align-items:center;width:min(460px,100%);height:100%;margin:0 auto;gap:0}
+#boot .lgLogo{flex:0 0 auto;gap:6px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.7))}
+#boot .lgR6{width:min(220px,56vw)}
+#boot .lgSix{width:48px}
+#boot .lgLg h1{font-size:26px}
+#boot .lgBtns{flex:0 0 auto;min-height:0;gap:8px}
+#bootTx{text-shadow:0 1px 4px rgba(0,0,0,.9);color:#d3dbe2}
+@media (max-aspect-ratio:1/1){#boot .lgBg{background-image:url(img/ui/boot-v336/boot-tall.webp);background-position:50% 0}#boot .lgR6{width:min(170px,44vw)}#boot .lgSix{width:36px}#boot .lgLg h1{font-size:21px}#boot .lgLg small{font-size:10px}}
+</style><div class="lgBg"></div><div class="lgBox"><div class="lgLogo"><img class="lgR6" src="img/ui/lg_r6.webp" alt="Tom Clancy's Rainbow Six Siege"><div class="lgLg"><img class="lgSix" src="img/ui/lg_logo.webp" alt="6"><div><small>THE BOARDGAME</small><h1>虹彩六號<br>戰術桌遊</h1></div></div></div>
 <div class="lgBtns"><div id="bootBar"><i></i></div><span id="bootTx"><b></b><em>0%</em></span></div></div></div>
 <script>
 // v148: loading screen shaped like the login page; it stays until every script, image and font has loaded, then fades into the real login page
