@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v338**（2026-12-20）。下一版是 **v339**。
+- **目前版本：v339**（2026-12-20）。下一版是 **v340**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v339：商店 D9 改版（使用者給的更新包 `Claude-Shop-D9.zip` 的 apply.py）：手機每排 3 張、詳情改底部抽屜、射程與骰子卡（`d9Range`）、骰子說明（`d9Guide`）、上一位／下一位、購買前 `confirm`。樣式在 `<style id="d9shop">`。回歸 `tests/shop-d9-v339.cjs`。
 - v338：每日上線獎勵：每天第一次在大廳閒置時跳出領取卡（`#dl338`），按「領取」+500 聲望，`ECO.dlDay` 記錄當天已領（隨雲端存檔）。不佔每日任務三條。自動化瀏覽器（`navigator.webdriver`）預設不跳，舊測試不受影響；`tests/daily-login-v338.cjs` 設 `R6_DL338` 開啟。
 - **v335**：大廳手機版稱號獨立一行；大螢幕圖示跟著 `--k` 放大；手機角色右移量扣掉後台已設定的 x。
 - **v334**：大廳改為「A 版黑金戰術」。結構在 `lobHTML`／`lobbyDesktop248`／`laOper`／`lobbyBoard249`，樣式全在 `<style id="lobbyA">`，只作用於 `.la` 與 `html.laOn`（`laSync` 判斷大廳在最前面才開）。電腦版大廳也有小隊框（`#lobSq`，沿用 `ptSq266`）。底部榜單人物以 `COPHEAD` 頭盔座標對齊（新立繪要補一列）。回歸 tests/lobby-a-v334.cjs。
