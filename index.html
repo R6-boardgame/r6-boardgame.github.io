@@ -16358,6 +16358,28 @@ Object.assign(I18X,{'射程與骰子':['Range & dice','射程とダイス'],'骰
  '商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。':['Shop update: three operator cards per row on phones; operator details slide up from the bottom with the full ability text; new range & dice cards with a dice guide and best range; previous / next buttons; purchases now ask for confirmation.','']});
 I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprint　$2','']],[/^可用 (\d+) 次$/,['$1 uses','']],[/^確定花費 (\S+) 聲望購買 (.+)？$/,['Spend $1 renown to buy $2?','']]);
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
+// v340: every shop portrait framed the same way. HEAD340[art]=[face centre x, eye line y, head width] in the 360-px-wide source art.
+// hd340 sizes each picture by its head (not by the picture's height) and puts the eyes on one line, using CSS vars set per image.
+const HEAD340={sledge:[162,54,96],thatcher:[126,54,96],ash:[188,70,100],thermite:[160,66,110],blitz:[180,84,120],iq:[177,120,125],glaz:[165,54,90],twitch:[192,82,96],fuze:[188,70,100],montagne:[122,48,100],buck:[174,90,100],blackbeard:[114,36,72],capitao:[198,36,84],hibana:[168,90,105],jackal:[192,60,96],ying:[192,60,96],zofia:[172,120,110],dokkaebi:[168,84,100],lion:[174,42,96],finka:[216,90,96],maverick:[213,48,100],nomad:[186,90,110],gridlock:[192,78,96],nokk:[162,78,125],amaru:[192,54,84],kali:[150,90,125],iana:[198,102,135],ace:[174,54,84],zero:[182,72,105],smoke:[216,54,84],mute:[190,48,96],castle:[174,78,108],pulse:[162,48,96],jager:[234,90,120],bandit:[168,108,120],doc:[214,90,120],kapkan:[170,48,90],tachanka:[130,60,90],rook:[178,36,120],frost:[178,96,110],valkyrie:[202,42,84],caveira:[174,132,110],echo:[174,90,108],mira:[182,78,108],lesion:[194,78,108],ela:[126,48,108],vigil:[192,48,84],maestro:[174,48,84],alibi:[140,66,120],clash:[170,90,90],kaid:[168,48,96],mozzie:[134,66,108],warden:[198,72,96],goyo:[165,84,96],wamai:[176,48,84],oryx:[136,78,130],melusi:[228,90,135],aruni:[204,78,84]};
+function hd340(img,b){const f=img&&HEAD340[artBase(b)];if(!f)return;const W=img.naturalWidth||360;img.classList.add('hd340');
+  img.style.setProperty('--k',(360/f[2]).toFixed(3));img.style.setProperty('--cx',(f[0]/360).toFixed(4));img.style.setProperty('--ey',(f[1]/360).toFixed(4));
+  // detail art: fade out exactly at the bottom of the art area, so the portrait never runs over the ability text
+  const art=img.closest('.shDArt');if(art)requestAnimationFrame(()=>{const a=art.getBoundingClientRect(),r=img.getBoundingClientRect();img.style.setProperty('--mb',Math.round(a.bottom-r.top)+'px');});}
+{const _sl=shopLayout;shopLayout=function(){const r=_sl.apply(this,arguments);try{document.querySelectorAll('#shGrid .shC[data-sb] img.shArt').forEach(i=>hd340(i,i.closest('.shC').dataset.sb));}catch(e){console.warn('hd340',e);}return r;};
+ const _sd=renderShopDet;renderShopDet=function(){const r=_sd.apply(this,arguments);try{if(SHOP.sel)hd340(document.querySelector('#shDet .shDArt>img'),SHOP.sel);}catch(e){console.warn('hd340',e);}return r;};}
+{const st=document.createElement('style');st.id='hd340';st.textContent=`
+#shop .shC{--tw:.40;--tx:50%;--ty:27%}
+#shop .shDArt{--tw:.21;--tx:68%;--ty:34%}
+@media(min-width:1000px) and (min-height:620px){#shop .shC{--tw:.42;--ty:24%}#shop .shDArt{--tw:.24;--tx:55%;--ty:33%}
+#shop .shDArt>img.hd340{-webkit-mask-image:linear-gradient(#000 calc(var(--mb,300px) - 90px),transparent var(--mb,300px))!important;mask-image:linear-gradient(#000 calc(var(--mb,300px) - 90px),transparent var(--mb,300px))!important}
+#shop:not([data-side=S]) .shDBox{display:flex;flex-direction:column}#shop:not([data-side=S]) .shDArt{flex:1 1 auto;height:auto;min-height:min(215px,28vh);--ty:110px}#shop:not([data-side=S]) .shDInfo{flex:0 1 auto;min-height:0;overflow:auto;padding-bottom:0}
+#shop:not([data-side=S]) .shDInfo>.shCta{position:sticky;bottom:0;z-index:3;margin-top:auto;padding-block:12px 16px;background:#12161b;box-shadow:0 -10px 14px #12161b}}
+#shop img.hd340{position:absolute!important;inset:auto!important;left:var(--tx)!important;top:var(--ty)!important;width:calc(var(--k)*var(--tw)*100%)!important;height:auto!important;min-width:0!important;max-width:none!important;max-height:none!important;transform:none!important;object-fit:fill!important;
+  margin:calc(var(--k)*var(--tw)*var(--ey)*-100%) 0 0 calc(var(--k)*var(--tw)*var(--cx)*-100%)!important}
+@media(max-width:999px) and (orientation:portrait){#shop:not([data-side=S]) .shDArt{clip-path:inset(0 0 -600px 0)}}
+`;document.head.appendChild(st);}
+NEWS.unshift({d:'2026-12-20',v:'v340',i:['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']});
+I18X['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']=['Shop portraits now line up: every face is the same size, eyes on one line, centred. On desktop the buy button stays pinned at the bottom of the details.',''];
 </script>
 <script src="pve257.js?v=330"></script>
 <script src="pick330.js?v=330"></script>

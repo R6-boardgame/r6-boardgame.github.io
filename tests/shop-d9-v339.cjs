@@ -10,6 +10,8 @@ await p.goto(URL,{waitUntil:'domcontentloaded'});await p.waitForFunction(()=>typ
 await p.evaluate(()=>{['#boot','#login','#lgate','#loading'].forEach(s=>document.querySelector(s)?.remove());ECO.rn=50000;ECO.own=ECO.own.filter(x=>x!=='hibana');ecoSave=()=>{};openShop('A');});
 await p.waitForTimeout(800);await p.screenshot({path:`${D}/d9-grid-${w}.png`});
 if(w<500)ok(await p.evaluate(()=>{const cs=[...document.querySelectorAll('#shGrid .shC')].slice(0,4).map(e=>Math.round(e.getBoundingClientRect().top));return cs[0]===cs[1]&&cs[1]===cs[2]&&cs[3]>cs[0]}),v+' three per row');
+// v340: every portrait with face data is framed the same way (eye line at the same height in every card)
+ok(await p.evaluate(()=>{const ys=[...document.querySelectorAll('#shGrid .shC img.hd340')].map(i=>{const c=i.closest('.shC').getBoundingClientRect(),r=i.getBoundingClientRect();return (r.top+r.width*parseFloat(i.style.getPropertyValue('--ey'))-c.top)/c.height});return ys.length>5&&Math.max(...ys)-Math.min(...ys)<.02}),v+' eye lines match');
 await p.evaluate(()=>{SHOP.sel='hibana';renderShopDet();});await p.waitForTimeout(400);
 ok(await p.evaluate(()=>document.querySelectorAll('#shDet .d9Range').length===3&&!!document.querySelector('#shDet .d9Range.gold')),v+' three range cards, one best');
 await p.screenshot({path:`${D}/d9-det-${w}.png`});
