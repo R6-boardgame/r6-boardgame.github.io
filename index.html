@@ -11818,7 +11818,11 @@ function token315(u,full){
     {const H=new Map();for(let i=0;i<px.length;i+=16){const R=px[i],G2=px[i+1],B=px[i+2];if(px[i+3]<200)continue;const mx=Math.max(R,G2,B),mn=Math.min(R,G2,B);if(mx<70||mn>200)continue;const q=(R>>5)<<6|(G2>>5)<<3|B>>5;H.set(q,(H.get(q)||0)+1);}
      let bq=-1,bn=0;H.forEach((n,q)=>{if(n>bn){bn=n;bq=q;}});
      if(bn>256*256/16*.12){let sr=0,sg=0,sb=0,n=0,l2=256,r2=-1,t2=256,b2=-1;for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=4*(y*256+x);if(px[i+3]<200)continue;const q=(px[i]>>5)<<6|(px[i+1]>>5)<<3|px[i+2]>>5;if(q!==bq)continue;sr+=px[i];sg+=px[i+1];sb+=px[i+2];n++;if(x<l2)l2=x;if(x>r2)r2=x;if(y<t2)t2=y;if(y>b2)b2=y;}
-       const sw=r2-l2+1,sh=b2-t2+1;if(n&&sw>60&&sh>60&&Math.abs(sw-sh)<sw*.25){g.fillStyle=`rgb(${sr/n|0},${sg/n|0},${sb/n|0})`;g.fillRect(0,0,256,256);const k2=178/Math.max(sw,sh);g.drawImage(t,l2,t2,sw,sh,128-sw*k2/2,128-sh*k2/2,sw*k2,sh*k2);l=-1;}}}
+       const sw=r2-l2+1,sh=b2-t2+1;if(n&&sw>60&&sh>60&&Math.abs(sw-sh)<sw*.25){
+         // v353: the exact square colour (most common pixel), and the art that sticks out past the square is kept; only the see-through dark frame is dropped
+         const E=new Map();let ec=0,en=0;for(let i=0;i<px.length;i+=4){if(px[i+3]<250)continue;const q=(px[i]>>5)<<6|(px[i+1]>>5)<<3|px[i+2]>>5;if(q!==bq)continue;const v=px[i]<<16|px[i+1]<<8|px[i+2],m=(E.get(v)||0)+1;E.set(v,m);if(m>en){en=m;ec=v;}}
+         const id=tg.getImageData(0,0,256,256),D=id.data;for(let i=0;i<D.length;i+=4)if(D[i+3]<235)D[i+3]=0;tg.putImageData(id,0,0);
+         g.fillStyle='#'+ec.toString(16).padStart(6,'0');g.fillRect(0,0,256,256);const k2=178/Math.max(sw,sh),cx=(l2+r2+1)/2,cy=(t2+b2+1)/2;g.drawImage(t,0,0,256,256,128-cx*k2,128-cy*k2,256*k2,256*k2);l=-1;}}}
     if(l>=0){const bw=r-l+1,bh=bot-top+1,k=240/Math.max(bw,bh);g.drawImage(t,l,top,bw,bh,128-bw*k/2,128-bh*k/2,bw*k,bh*k);}g.restore();g.lineWidth=6;g.strokeStyle=team;g.beginPath();g.arc(128,128,124,0,7);g.stroke();}else{base();g.drawImage(im,50,50,156,156);}tex.needsUpdate=true;};im.src=opIcon(u.op);
   return tex;
 }
@@ -16555,6 +16559,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v353',i:["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]});I18X["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]=['Base icons now use the exact icon colour, and art that sticks out past the square is kept.',''];
 NEWS.unshift({d:'2026-12-21',v:'v352',i:["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]});I18X["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]=['Losing before Gold no longer shows the “loss / no loss before Gold” line on the results.',''];
 NEWS.unshift({d:'2026-12-21',v:'v351',i:["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]});I18X["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]=['Base icons now show the whole square icon in the middle, with the same colour filling the rest of the disc; nothing is cropped.',''];
 NEWS.unshift({d:'2026-12-21',v:'v350',i:["幹員底座圖示改成整圈填滿圖示底色，不再有四個黑角。"]});I18X["幹員底座圖示改成整圈填滿圖示底色，不再有四個黑角。"]=['Operator base icons now fill the whole disc with the icon colour; no more dark corners.',''];
