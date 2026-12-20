@@ -1227,7 +1227,8 @@ html body #cop>.cpBox>.tuNote{top:188px!important;height:48px}
 #cop>.cpBox .cpRow.arm .cpC.half:after{content:"";position:absolute;inset:0 50% 0 0;background:#77efad;box-shadow:0 0 8px #42ed90,inset 0 0 3px #fff}
 #cop>.cpBox .cpRow.arm:has(.half){background:#12342e}
 #cop .tuNote:has(+.cpStats .half) span{color:#9af3bf}
-</style><style id="ixStyle2">#intelX{position:absolute;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom));pointer-events:auto;background:radial-gradient(ellipse at 80% 0,#322c24,transparent 44%),#101317;color:#f5f3ef;display:flex;flex-direction:column;padding:12px 14px 0;gap:11px;text-align:left;font:14px Arial,'Noto Sans CJK TC',sans-serif}
+</style><style id="ixStyle2">#title[data-s=lib] #tplayer,#title[data-s=lib] #tside,body.menuBack250:has(#title[data-s=lib]) #menuBack250,body:has(#title[data-s=lib]) #menuIdentity251{display:none!important}
+#intelX{position:absolute;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom));pointer-events:auto;background:radial-gradient(ellipse at 80% 0,#322c24,transparent 44%),#101317;color:#f5f3ef;display:flex;flex-direction:column;padding:12px 14px 0;gap:11px;text-align:left;font:14px Arial,'Noto Sans CJK TC',sans-serif}
 #intelX *{box-sizing:border-box}
 #intelX button,#intelX input,#intelX select{font:inherit;color:inherit;background:#ffffff07;border:1px solid #ffffff20;border-radius:5px;padding:0 9px;min-height:36px;cursor:pointer;box-shadow:none;letter-spacing:0}
 #intelX header,.ixTitle,.ixTabs,.ixSearch,.ixSkill,.ixSheet footer,.ixSheet .d9head{display:flex;align-items:center;gap:7px}
@@ -13269,7 +13270,7 @@ function intelBind(el){
  const d=document.createElement('dialog');d.className='ixSheet';d.setAttribute('aria-label','幹員檔案');root.append(d);
  function show(k,id=k){
  selected=k;const c=OPC[id],i=list.indexOf(k),variants=OPCARDS.filter(x=>x.base===k);
- const sk=skGet(id)||{},desc=sk.d||c.zh.x||'',cnt=GDX[id]?.[1];
+ const sk=skGet(id)||{},desc=String(sk.d||c.zh.x||'').replace(/<br\s*\/?>/gi,'\n'),cnt=GDX[id]?.[1];
  const cost=id==='sledge'?'本局 ∞ · 不消耗行動點':['amaru','oryx','montagne'].includes(id)?'每輪 1 次':id==='maverick'?'本局 ∞':cnt>0&&cnt<90&&!/次數|可用/.test(desc)?'本局 '+cnt+' 次':'';
  grid.querySelectorAll('[data-key]').forEach(t=>t.classList.toggle('chosen',t.dataset.key===k));
  d.innerHTML=`<div class="ixHero ${c.side}">${art(id)}<button class="ixClose" aria-label="關閉">×</button><section><small>${emblem(c.side)} ${c.side==='A'?'進攻':'防守'} · ${esc(c.zh.role||'')}</small><b>${esc(c.name)}</b><span>${esc(c.org||'')}　${owned(k)?'已擁有':'未擁有'}</span></section></div>
@@ -16937,6 +16938,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v366',i:['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']});I18X['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']=['Intel archive: the header is no longer covered by the player card and buttons; gadget text no longer shows <br>.',''];
 NEWS.unshift({d:'2026-12-21',v:'v365',i:['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']});I18X['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']=['Intel archive redesigned: rules and achievements as side-by-side cards; the operator index filters by side, not owned, type and search, and opens a detail sheet (gadget, dice, versions, previous/next).',''];
 NEWS.unshift({d:'2026-12-21',v:'v364',i:['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']});I18X['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']=['Operator training points redesigned: new layout (a bottom drawer on phones), armour can be half-filled first, + to fill or − to undo; unconfirmed points glow.',''];
 NEWS.unshift({d:'2026-12-21',v:'v360',i:['手機底部按鈕列下方的空白縮小，不再空一大格。']});I18X['手機底部按鈕列下方的空白縮小，不再空一大格。']=['Less empty space under the bottom button bar on phones.',''];

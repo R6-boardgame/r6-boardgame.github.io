@@ -1,3 +1,4 @@
+- v366：Archive2 上線後修正：頂列玩家卡／按鈕蓋住 #intelX 標題（用 `#title[data-s=lib]` 隱藏），skGet 的 d 含 `<br>` 被 esc 成字面。
 - v365：套用更新包 Archive2（作戰檔案）：libHTML 取代到 `// v248: cinematic desktop lobby` 之前，`[data-libf]` 綁定段換成 intelBind。
 - v364：套用更新包 Glow（apply.py 先跑 base.py＝Slide，再 patch）。取消骰面平均值、裝甲下方「2 點」；裝甲半格 `CP.half`；待確認的格子發光（glow.css）。
 - v363：隊友已選（`.mt`）不再全灰階（使用者要求），維持原本 v330 的 opacity .35。
