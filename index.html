@@ -10535,9 +10535,9 @@ echo:(u,x,y,s)=>droneLike(u,x,y,async room=>{const R=new Set(room.map(([a,b])=>b
  jackal:async(u,x,y,s)=>{const near=alive('D').filter(d=>d.x>=0&&d.spotted>0&&cheb(u.x,u.y,d.x,d.y)<=3&&!inSight(u,d))[0];
    if(near){log(`${nm(u)} 順著腳印隔牆開火`,s);SHOTP=2;try{await shootUnit(u,near);}finally{SHOTP=null;}return;}
    const t=alive('D').filter(d=>d.x>=0&&!d.spotted&&!NOLOC.has(d.op)).sort((a,b)=>cheb(u.x,u.y,a.x,a.y)-cheb(u.x,u.y,b.x,b.y))[0];
-   if(t){locU(t);log(`${nm(u)} 追蹤腳印，標記了 ${nm(t)}`,s);await fxEv({k:'mark286',uid:t.id,side:u.side});}else log(`${nm(u)} 沒有找到新的腳印`,s);},
+   if(t){locU(t);log(`${nm(u)} 追蹤腳印，標記了 ${nm(t)}`,s);await fxEv({k:'mark286',uid:t.id,src:u.id,side:u.side});}else log(`${nm(u)} 沒有找到新的腳印`,s);},
  dokkaebi:async(u,x,y,s)=>{const t=alive('D').filter(d=>d.x>=0&&!d.spotted&&!NOLOC.has(d.op)).sort((a,b)=>cheb(u.x,u.y,a.x,a.y)-cheb(u.x,u.y,b.x,b.y))[0];
-   if(t){locU(t);SFX.alert();log(`${nm(u)} 的邏輯炸彈讓 ${nm(t)} 的手機響了`,s);await fxEv({k:'mark286',uid:t.id,side:u.side});}else log(`${nm(u)} 的邏輯炸彈沒有找到新目標`,s);},
+   if(t){locU(t);SFX.alert();log(`${nm(u)} 的邏輯炸彈讓 ${nm(t)} 的手機響了`,s);await fxEv({k:'mark286',uid:t.id,src:u.id,side:u.side});}else log(`${nm(u)} 的邏輯炸彈沒有找到新目標`,s);},
  buck:async(u,x,y,s)=>{destroyCell(x,y);log(`${nm(u)} 用萬能鑰匙轟開了缺口`,s);},
  hibana:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 X-KAIROS 炸開了牆面`,s);},
  ace:async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 S.E.L.M.A. 炸開了牆面`,s);},
@@ -15789,10 +15789,17 @@ async function markCine286(e){try{if(!R3||!R3.figs||!R3.camera||!G||G.over||G.tu
   // (slight 4-5 degree tilt keeps the board's heading steady during the flight; a straight-down goal spins it)
   // v327: instead of a face close-up, lift the camera straight above the whole board so both sides' positions show at a glance (every marked enemy is drawn as a figure)
   for(const t of G.units)if(t.alive&&t.x>=0&&t.side!==G.player&&t.spotted>0)R3.cineShow.add(t.id);try{update3D();}catch(x){}
-  const gl=topGoal326(),p=gl.p,look=gl.t;
-  R3.cine=true;R3.cineGoal={p,t:look};flyTo(p,look);
+  // v346: close-up on the marked enemy, then up over the whole board, then in close on the operator who used the skill
+  const base=R3.cineSave||{p:cam.position.clone(),t:c.target.clone()};let hd=base.p.clone().sub(base.t);hd.y=0;if(hd.lengthSq()<.01)hd.set(-.5,0,.866);hd.normalize();
+  const near=(q,d,el)=>{const t=new V3(cwx(q.x,q.y),.5,cwz(q.x,q.y));return {p:t.clone().addScaledVector(hd,d*Math.cos(el)).add(new V3(0,d*Math.sin(el),0)),t};};
+  const ph=cam.aspect<1,src=e.src&&G.units.find(t=>t.id===e.src),g1=near(u,ph?7:6,.75);
+  R3.cine=true;R3.cineGoal=g1;flyTo(g1.p,g1.t);
   try{skillFX({k:'pulse245',x:u.x,y:u.y,side:e.side,color:0xff3b30,radius:1.4});}catch(x){}
-  await sleep(2300);if(own&&R3.cineGoal&&R3.cineGoal.p===p)shotCamEnd();return true;}catch(x){try{shotCamEnd();}catch(y){}return false;}}
+  await sleep(1500);if(R3.cineGoal!==g1)return true;
+  const gl=topGoal326(),p=gl.p,look=gl.t;R3.cineGoal={p,t:look};flyTo(p,look);
+  await sleep(2000);if(!(R3.cineGoal&&R3.cineGoal.p===p))return true;
+  if(own&&src&&src.alive&&src.x>=0){const g3=near(src,ph?15:13,48*Math.PI/180);R3.cineSave={p:g3.p,t:g3.t};if(R3.followId!==undefined){R3.followId=src.id;R3.followPos=src.x+','+src.y;}}
+  if(own)shotCamEnd();return true;}catch(x){try{shotCamEnd();}catch(y){}return false;}}
 {const base=fxPlay;fxPlay=function(e){if(e.k==='mark286')return markCine286(e);return base(e);};}
 async function timedBreach246(u,x,y,mode){const face=breachFace246(u,x,y);render();await fxEv({k:'breach246',mode,x,y,ux:u.x,uy:u.y,...face,ms:mode==='hibana'?1850:2100,side:u.side});}
 UG.hibana=async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;await timedBreach246(u,x,y,'hibana');destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 X-KAIROS 炸開了牆面`,s);};
@@ -16541,6 +16548,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-20',v:'v347',i:["追蹤／標記敵人的技能（Jackal、Dokkaebi）鏡頭改成：先特寫被標記的敵人，再拉遠看全地圖，最後拉近到施放技能的幹員。"]});I18X["追蹤／標記敵人的技能（Jackal、Dokkaebi）鏡頭改成：先特寫被標記的敵人，再拉遠看全地圖，最後拉近到施放技能的幹員。"]=["Tracking skills (Jackal, Dokkaebi) now show the marked enemy close up, pull back over the whole board, then end close on the operator who used the skill.",''];
 NEWS.unshift({d:'2026-12-20',v:'v346',i:["訓練任務開場跟其他模式一樣先旋轉拉遠，再拉近到你的幹員，從側面看得到人物；之後不會再自己轉走。", "所有模式拿掉幹員頭上的圓形圖示。", "訓練任務上方的目標文字移到出手順序列下面，不再壓到。", "銀行西側窗戶前的長樹籬拆短，不再看起來擋住路線。", "破片手榴彈打到人時只丟一次（在特寫裡），不再先在地圖上丟一次。", "手榴彈、閃光彈、煙霧彈可以從門口或轉角丟進前方房間（總距離仍是 6 格）。", "過關後領取訓練點數改成清楚的「選一名幹員領取點數」，按鈕有頭像和點數。", "手機訓練說明的任務資訊不再擠成直排。", "對戰設定確認頁拿掉「修改」字樣，用上方分頁回去改。"]});I18X["訓練任務開場跟其他模式一樣先旋轉拉遠，再拉近到你的幹員，從側面看得到人物；之後不會再自己轉走。"]=["Training missions open like the other modes: the camera spins out over the board, then flies in close to your operators from the side so you can see them; it no longer swings away afterwards.",''];I18X["所有模式拿掉幹員頭上的圓形圖示。"]=["The round icons over operators’ heads are gone in every mode.",''];I18X["訓練任務上方的目標文字移到出手順序列下面，不再壓到。"]=["The mission goal line in training now sits below the turn-order strip instead of covering it.",''];I18X["銀行西側窗戶前的長樹籬拆短，不再看起來擋住路線。"]=["The long hedge in front of the bank’s west windows is split up, so it no longer looks like it blocks the way.",''];I18X["破片手榴彈打到人時只丟一次（在特寫裡），不再先在地圖上丟一次。"]=["A frag that hits someone is thrown once, in the close-up, not first on the board as well.",''];I18X["手榴彈、閃光彈、煙霧彈可以從門口或轉角丟進前方房間（總距離仍是 6 格）。"]=["Grenades, flashbangs and smoke can be thrown through a doorway or round a corner into the room ahead (still 6 squares in total).",''];I18X["過關後領取訓練點數改成清楚的「選一名幹員領取點數」，按鈕有頭像和點數。"]=["Claiming training points after a win is now a clear “pick an operator” box, with portraits and the points on each button.",''];I18X["手機訓練說明的任務資訊不再擠成直排。"]=["On phones the mission info in the training briefing no longer wraps into vertical text.",''];I18X["對戰設定確認頁拿掉「修改」字樣，用上方分頁回去改。"]=["The “Edit” labels on the match review page are gone; use the step tabs at the top to go back.",''];if(!I18X["選一名幹員領取點數"])I18X["選一名幹員領取點數"]=["Pick an operator for your points",''];if(!I18X["訓練點數"])I18X["訓練點數"]=["Training points",''];if(!I18X["點會加到他的培養，可以升級能力"])I18X["點會加到他的培養，可以升級能力"]=["go to their training and can upgrade abilities",''];if(!I18X["已滿"])I18X["已滿"]=["Full",''];
 NEWS.unshift({d:'2026-12-20',v:'v344',i:['商店幹員頭像重新精確對齊：每位幹員從頭頂到下巴一樣高、位置相同。']});I18X['商店幹員頭像重新精確對齊：每位幹員從頭頂到下巴一樣高、位置相同。']=['Shop portraits re-aligned precisely: every head is the same height, crown to chin, in the same spot.',''];
 // v341: A2 player profile (profileA2) + D9 phone shop polish (d9-mobile-fix), from the user's A2-D9 package. English for the new profile labels.
