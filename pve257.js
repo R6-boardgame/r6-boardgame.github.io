@@ -308,12 +308,12 @@ function pvRender257(el){
       </div>`;
     }else body=`<div class="pvTimer"><p>每輪時間 = 在場幹員數 × 秒數，兩個啟動階段共用。第一次玩建議不計時。</p><div>${PV_CLOCK257.map(([t,n])=>`<button ${selected((cfg.timer||0)===t,`data-tm="${t}"`)}><b>${n}</b><strong>${t||'∞'}${t?'<small> 秒</small>':''}</strong>${t?'<span>每名幹員</span>':''}</button>`).join('')}</div></div>`;
   }else{
-    const edit=(i,label,value,icon)=>`<button data-wz-edit="${i}" class="pvUtility"><i>${icon}</i><span><small>${label}</small><b>${value}</b></span><em>修改</em></button>`;
+    const edit=(i,label,value,icon)=>`<button data-wz-edit="${i}" class="pvUtility"><i>${icon}</i><span><small>${label}</small><b>${value}</b></span></button>`;
     const timer=PV_CLOCK257.find(([t])=>t===(cfg.timer||0))||PV_CLOCK257[0];
     body=`<div class="pvReview"><div class="pvReviewInfo">
       <div class="pvRecap pvPlate">${edit(0,'陣營',side==='A'?'進攻方':'防守方',emblem(side))}${edit(1,'任務',mis==='hostage'?'人質':'炸彈',mis==='hostage'?WZI.hostageIc:WZI.bombIc)}${edit(2,'地圖',MAPS[mk].name,`<img src="${mapThumb(mk)}" alt="">`)}${edit(5,'計時',timer[1]+(timer[0]?` ${timer[0]} 秒`:''),WZI.clock(timer[0]))}</div>
-      <section class="pvPlate"><header><b>幹員</b><button data-wz-edit="3" class="pvUtility">修改</button></header><div class="pvReviewOps">${picks.map(k=>`<div class="pvFace">${portrait(k)}</div>`).join('')}</div></section>
-      <section class="pvPlate"><header><b>裝備</b><button data-wz-edit="4" class="pvUtility">修改</button></header><div class="pvReviewGear">${Object.keys(INV[side]).filter(k=>inv[k]>0).map(k=>`<span title="${INV[side][k][0]}">${pvGear257(k)}<b>×${inv[k]}</b></span>`).join('')||'<small>未選</small>'}</div></section>
+      <section class="pvPlate"><header><b>幹員</b></header><div class="pvReviewOps">${picks.map(k=>`<div class="pvFace">${portrait(k)}</div>`).join('')}</div></section>
+      <section class="pvPlate"><header><b>裝備</b></header><div class="pvReviewGear">${Object.keys(INV[side]).filter(k=>inv[k]>0).map(k=>`<span title="${INV[side][k][0]}">${pvGear257(k)}<b>×${inv[k]}</b></span>`).join('')||'<small>未選</small>'}</div></section>
     </div><figure class="pvReviewArt pvPlate">${mapImg(mk)}<figcaption>${MAPS[mk].name}</figcaption></figure></div>`;
   }
   el.dataset.pvStep=st;placeOnline();

@@ -361,6 +361,7 @@ html body #gnav button:hover,html body #gnav button:focus,html body #gnav button
 body:not([data-scr="game"]) #lvGoal{display:none}
 #banner .lvRw{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 10px}#banner .lvRw>b{font-size:20px;color:#ffcf6b}#banner .lvRw>span{font-size:13px;color:#c9d2da}
 #banner .lvPk{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#banner .lvPk button{min-height:36px;padding:6px 14px}#banner .lvPk em{font-style:normal;color:#5fc27a}
+#banner .lvAsk346{background:rgba(10,14,18,.82);border:1px solid #e3aa3e;padding:10px 12px;max-width:min(420px,92vw);margin:8px auto 12px}#banner .lvAsk346>b{font-size:17px}#banner .lvAsk346>span{font-size:12.5px;text-align:center}#banner .lvAsk346.done{border-color:#5fc27a}#banner .lvAsk346 .lvPk button{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;background:#1a2028;border:1px solid #e3aa3e;color:#fff;font-weight:700;animation:lvAsk346 1.6s ease-in-out infinite}#banner .lvAsk346 .lvPk button:disabled{animation:none;opacity:.5;border-color:#555}#banner .lvAsk346 .lvPk img{width:34px;height:34px;object-fit:cover;object-position:50% 12%;background:#0d1319}#banner .lvAsk346 .lvPk i{font-style:normal;color:#ffcf6b}@keyframes lvAsk346{50%{box-shadow:0 0 0 3px rgba(227,170,62,.35)}}
 #tlob .trn.m .libHd{left:14px;right:14px;top:calc(max(10px,env(safe-area-inset-top)) + 70px)}#tlob .trn.m .libHd b{font-size:24px}
 #tlob .trn.m .trnWrap{left:12px;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 128px);bottom:calc(66px + env(safe-area-inset-bottom));grid-template-columns:1fr;grid-template-rows:minmax(180px,215px) 1fr;gap:10px}
 #tlob .trn.m .trnBr{grid-row:1}#tlob .trn.m .trnLs{grid-row:2}
@@ -430,6 +431,7 @@ body:not([data-scr="game"]) #lvGoal{display:none}
 #tlob .trn.m .trnPop{padding:12px;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 #tlob .trn.m .trnPopIn{height:min(400px,100%)}
 #tlob .trn.m .trnPopIn .trnBr .bd{width:66%;padding:16px;gap:8px}#tlob .trn.m .trnPopIn .trnObj{display:flex;font-size:12px;gap:4px}#tlob .trn.m .trnPopIn h4{display:block;font-size:11px}#tlob .trn.m .trnPopIn .trnMeta{display:flex;font-size:11px;gap:12px}#tlob .trn.m .trnPopIn .trnMeta b{font-size:13px}
+#tlob .trn.m .trnPopIn .trnMeta{display:grid;grid-template-columns:max-content max-content;gap:8px 20px}#tlob .trn.m .trnPopIn .trnMeta div,#tlob .trn.m .trnPopIn .trnMeta b{white-space:nowrap;word-break:keep-all;text-align:left}
 @media (max-height:760px){#tlob .trn.d .trnBr .ttl{font-size:34px}#tlob .trn.d .trnBr .bd{gap:10px;padding:24px}}
 #tlob .lib{position:absolute;inset:0}
 #tlob .lib *{pointer-events:auto}
@@ -7502,7 +7504,7 @@ const MAPS={
     cams:[[3,6],[22,6],[15,3],[25,14]],
     labels:[['前廳',6,2.6,'bentry'],['大廳',4.5,7.6,'bmarble'],['櫃員室',12.9,10.5,'bconc'],['檔案室',16.9,9.5,'bwood'],['天窗大廳',21.5,7.5,'bbeige'],['後勤室',25,10.5,'bconc'],['行政辦公室',16.5,11.9,'bcarpet'],['餐廳',21,14.6,'bwhite'],['影印室',21.5,16.5,'bgrey'],['辦公走廊',10,13.6,'bbeige'],['開放辦公區',16.5,15.9,'bgrey'],['貸款辦公室',3.9,14.6,'bcarpet'],['電梯',8,16.5,'bconc'],['樓梯',11.5,16.5,'bbeige'],['櫃台',9.4,7.4,'bmarble']],
     matRects:[[7,6,10,11,'bcarpet'],[5,2,6,3,'bcarpet']],
-    props:[['plant',2.1,2.1,0.6,0.6],['plant',9.3,2.1,0.6,0.6],['atm',7.1,2.03,0.5,0.32],['atm',7.75,2.03,0.5,0.32],['atm',8.4,2.03,0.5,0.32],['rug',4.15,2.05,2.7,1.9],['hedge',2.04,5.2,0.3,6.6],['pillar',2.62,6.0,0.5,0.5],['pillar',2.62,8.4,0.5,0.5],['pillar',2.62,10.7,0.5,0.5],['chair',3.35,6.2,0.45,0.45],['chair',3.4,7.55,0.45,0.45],['ctable',4.0,6.7,0.6,0.45],['chair',3.3,9.85,0.45,0.45],['poster',9.2,5.05,0.6,0.18],['postarc',11.0,11.6,4.15,182,268],['stair',5,9,1,1,'up'],['arc',11.0,11.6,2.85,182,268],['pc',9.25,10.15,0.3,0.22],['pc',9.95,9.55,0.3,0.22],['desk',12.05,6.1,1.7,0.55],['desk',12.1,9.9,0.55,1.2],['printer',12.2,11.25,0.55,0.55],['shelf',16.1,7.4,0.85,0.36],['shelf',16.1,8.65,0.85,0.36],['cabinet',18.4,9.15,0.5,0.7],['stair',20,6,1,1,'up'],['stair',22,6,1,1,'dn'],['chair',20.25,8.4,0.45,0.45],['desk',21.85,8.0,0.6,1.3],['crate',25.2,9.15,0.6,0.6],['desk',15.15,11.15,1.5,0.55],['cabinet',18.35,11.1,0.5,0.42],['table',20.25,11.85,1.3,0.7],['table',20.25,13.35,1.3,0.7],['counter',22.48,11.9,0.45,3.0],['tv',21.0,11.04,0.9,0.12],['dishes',22.52,13.9,0.36,0.6],['printer',20.2,16.18,0.6,0.6],['printer',21.15,16.18,0.6,0.6],['cubicle',14.2,14.2,1.6,1.25],['cubicle',16.35,14.2,1.6,1.25],['desk',14.2,16.3,1.1,0.5],['plant',18.3,16.3,0.55,0.55],['plant',12.35,13.1,0.55,0.55],['plant',7.1,13.1,0.55,0.55],['sofa',2.05,13.1,0.5,1.75],['desk',3.9,13.3,1.4,0.55],['plant',5.35,14.35,0.5,0.5],['stair',10,16,1,1,'dn'],['tree',13.0,1.1,0.9,0.9],['tree',18.0,1.2,0.9,0.9],['tree',21.2,1.0,0.9,0.9],['bench',17.3,3.3,1.4,0.45],['bench',19.6,3.3,1.4,0.45],['planter',23.0,2.6,0.8,0.8],['car',0.1,1.4,1.1,2.3],['car',0.1,11.8,1.1,2.3],['car',25.0,16.1,2.4,1.2]],
+    props:[['plant',2.1,2.1,0.6,0.6],['plant',9.3,2.1,0.6,0.6],['atm',7.1,2.03,0.5,0.32],['atm',7.75,2.03,0.5,0.32],['atm',8.4,2.03,0.5,0.32],['rug',4.15,2.05,2.7,1.9],['hedge',2.04,6.08,0.3,0.84],['hedge',2.04,8.08,0.3,0.84],['hedge',2.04,10.08,0.3,0.84],['pillar',2.62,6.0,0.5,0.5],['pillar',2.62,8.4,0.5,0.5],['pillar',2.62,10.7,0.5,0.5],['chair',3.35,6.2,0.45,0.45],['chair',3.4,7.55,0.45,0.45],['ctable',4.0,6.7,0.6,0.45],['chair',3.3,9.85,0.45,0.45],['poster',9.2,5.05,0.6,0.18],['postarc',11.0,11.6,4.15,182,268],['stair',5,9,1,1,'up'],['arc',11.0,11.6,2.85,182,268],['pc',9.25,10.15,0.3,0.22],['pc',9.95,9.55,0.3,0.22],['desk',12.05,6.1,1.7,0.55],['desk',12.1,9.9,0.55,1.2],['printer',12.2,11.25,0.55,0.55],['shelf',16.1,7.4,0.85,0.36],['shelf',16.1,8.65,0.85,0.36],['cabinet',18.4,9.15,0.5,0.7],['stair',20,6,1,1,'up'],['stair',22,6,1,1,'dn'],['chair',20.25,8.4,0.45,0.45],['desk',21.85,8.0,0.6,1.3],['crate',25.2,9.15,0.6,0.6],['desk',15.15,11.15,1.5,0.55],['cabinet',18.35,11.1,0.5,0.42],['table',20.25,11.85,1.3,0.7],['table',20.25,13.35,1.3,0.7],['counter',22.48,11.9,0.45,3.0],['tv',21.0,11.04,0.9,0.12],['dishes',22.52,13.9,0.36,0.6],['printer',20.2,16.18,0.6,0.6],['printer',21.15,16.18,0.6,0.6],['cubicle',14.2,14.2,1.6,1.25],['cubicle',16.35,14.2,1.6,1.25],['desk',14.2,16.3,1.1,0.5],['plant',18.3,16.3,0.55,0.55],['plant',12.35,13.1,0.55,0.55],['plant',7.1,13.1,0.55,0.55],['sofa',2.05,13.1,0.5,1.75],['desk',3.9,13.3,1.4,0.55],['plant',5.35,14.35,0.5,0.5],['stair',10,16,1,1,'dn'],['tree',13.0,1.1,0.9,0.9],['tree',18.0,1.2,0.9,0.9],['tree',21.2,1.0,0.9,0.9],['bench',17.3,3.3,1.4,0.45],['bench',19.6,3.3,1.4,0.45],['planter',23.0,2.6,0.8,0.8],['car',0.1,1.4,1.1,2.3],['car',0.1,11.8,1.1,2.3],['car',25.0,16.1,2.4,1.2]],
     sitePool:['櫃員室','檔案室','天窗大廳','後勤室','行政辦公室','餐廳','影印室','開放辦公區','貸款辦公室'],
     spawns:[{name:'北側廣場',cells:[[13,3],[14,3],[15,3],[16,3],[14,4]]},{name:'西側停車場',cells:[[0,5],[0,6],[0,7],[0,8],[0,9]]},{name:'東側後巷',cells:[[25,13],[26,13],[26,14],[26,15],[26,16]]}]},
   kafe:{name:'咖啡館',sub:'',tl:1,rows:[
@@ -8534,7 +8536,9 @@ function droneScanNow(u,d){
   log(jammed(x,y)?`${nm(u)} 的無人機被訊號干擾器癱瘓`:`${nm(u)} 的無人機在 ${coord(x,y)} 掃描，標記了這個房間裡的 ${n} 名防守方`,'ka');
 }
 // throwables reach 6 spaces in line of sight
-const throwTargets=u=>within(u.x,u.y,6).filter(([x,y])=>!blocks(cell(x,y))&&los(u.x,u.y,x,y,false,true,smokeAt(x,y)));
+// v346: a throw may also bank through a doorway or round a corner: any open square within 2 that you can see, then a clear line from there (total reach still 6)
+const throwTargets=u=>{const L=(a,b,x,y)=>los(a,b,x,y,false,true,smokeAt(x,y)),mid=within(u.x,u.y,2).filter(([x,y])=>(x!==u.x||y!==u.y)&&!blocks(cell(x,y))&&L(u.x,u.y,x,y));
+  return within(u.x,u.y,6).filter(([x,y])=>!blocks(cell(x,y))&&(L(u.x,u.y,x,y)||mid.some(([a,b])=>cheb(u.x,u.y,a,b)+cheb(a,b,x,y)<=6&&L(a,b,x,y))));};
 const impactTargets=u=>within(u.x,u.y,6).filter(([x,y])=>{const c=cell(x,y);return c.t!=='hard'&&c.t!=='reinf'&&!(x===u.x&&y===u.y)&&los(u.x,u.y,x,y,false,true)&&(['soft','bar'].includes(c.t)||G.gadgets.some(g=>g.alive&&g.side!==u.side&&g.x===x&&g.y===y&&GSTR[g.type]));});
 // one victim of a frag: thrower's card bottom-left, victim's card top-right, the grenade arcs across and bursts, then the yellow dice
 const FGSVG='<svg viewBox="0 0 40 40"><rect x="17" y="3" width="9" height="7" rx="1.5" fill="#9aa3a8"/><path d="M25 6c6 0 9 4 9 9" stroke="#c9d0d4" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="8" r="3" fill="none" stroke="#c9d0d4" stroke-width="2"/><ellipse cx="21" cy="24" rx="12" ry="13" fill="#4d5a3a"/><path d="M10 20h22M9.5 26h23M14 13v22M21 11v26M28 13v22" stroke="#2f3824" stroke-width="1.6"/><ellipse cx="17" cy="19" rx="4" ry="5" fill="#fff" opacity=".18"/></svg>';
@@ -8568,8 +8572,9 @@ async function fragShow(u,a,pool,idx,r,ctr,faces=GRENADE_DIE,label='破片手榴
 async function throwGadget(u,kind,x,y){ST(u).gad++;if(u.side===G.player)(G._gt=G._gt||new Set()).add(kind);DMGBY=u;aimCam(u,[[x,y]]);
   useAct(u,'tactical');const side=u.side==='A'?'ka':'kd';
   if(await catchThrow(u,x,y)){gdec(u,kind);render();await afterAct(u);return;}
-  if(x!==u.x||y!==u.y)u.fd=[Math.sign(x-u.x),Math.sign(y-u.y)];render();try{await fxEv({k:'throw',g:kind,x0:u.x,y0:u.y,x1:x,y1:y,side:u.side,uid:u.id});}catch(e){}
-  const area=blastArea(x,y),inA=a=>a.alive&&a.x>=0&&area.some(([i,j])=>i===a.x&&j===a.y);
+  if(x!==u.x||y!==u.y)u.fd=[Math.sign(x-u.x),Math.sign(y-u.y)];render();const area=blastArea(x,y),inA=a=>a.alive&&a.x>=0&&area.some(([i,j])=>i===a.x&&j===a.y);
+  // v346: a frag that hits someone is thrown once, inside the close-up; the board throw before it is skipped
+  if(!(kind==='frag'&&G.units.some(a=>inA(a)&&a!==u))){try{await fxEv({k:'throw',g:kind,x0:u.x,y0:u.y,x1:x,y1:y,side:u.side,uid:u.id});}catch(e){}}
   const roll=(c,n)=>{let t=0;for(let i=0;i<n;i++)t+=DIE[c][Math.floor(Math.random()*6)];return t;};
   if(kind==='frag'||kind==='nitro'){const fr=kind==='frag';gdec(u,kind);if(fr){SFX.fx('nade_pin');await sleep(G.ai?250:420);}note(u,fr?'破片手榴彈':'C4 遙控炸藥');log(`${nm(u)} ${fr?'丟出破片手榴彈':'引爆 C4 遙控炸藥'}`,side);
     if(hostHarm(area,u.side,fr?'破片手榴彈':'C4')){SFX.boom();return;}
@@ -11071,11 +11076,22 @@ function setView(kind,snap){
 function introCam(){setView('top');const g=R3.camGoal;if(!g)return;R3.camGoal=null;const off=g.p.clone().sub(g.t),R=off.length(),az1=Math.atan2(off.x,off.z),el1=Math.asin(Math.min(1,off.y/R));
   const wait=document.querySelector('.mapintro')?1900:0;R3.intro={t0:performance.now()+wait,dur:3600,t:g.t.clone(),R,az0:az1-Math.PI*1.25,az1,el0:Math.min(el1,.8),el1};introStep(0);}
 function introStep(k){const I=R3.intro;if(!I)return;const e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,az=I.az0+(I.az1-I.az0)*e,el=I.el0+(I.el1-I.el0)*Math.pow(e,1.4),r=I.r0!=null?I.r0+(I.R-I.r0)*Math.pow(e,1.6):I.R*(.85+.15*e);// v104: starts high and wide enough that the board is always on screen
-  const T=I.ta?I.ta.clone().lerp(I.t,e):I.t;R3.camera.position.set(T.x+r*Math.cos(el)*Math.sin(az),T.y+r*Math.sin(el),T.z+r*Math.cos(el)*Math.cos(az));R3.controls.target.copy(T);if(k>=1)R3.intro=null;}
+  const T=I.ta?I.ta.clone().lerp(I.t,e):I.t;R3.camera.position.set(T.x+r*Math.cos(el)*Math.sin(az),T.y+r*Math.sin(el),T.z+r*Math.cos(el)*Math.cos(az));R3.controls.target.copy(T);if(k>=1){if(I.next){I.next.t0=performance.now();R3.intro=I.next;}else{if(I.keep)R3.turnPend=false;R3.intro=null;}}}
 // v174: training levels open on a close-up of the hero, then swing round and up to the top view
-function lvIntroCam(h){if(!R3||!h||h.x<0)return;setView('top');const g=R3.camGoal;if(!g)return;R3.camGoal=null;const off=g.p.clone().sub(g.t),R=off.length(),az1=Math.atan2(off.x,off.z),el1=Math.asin(Math.min(1,off.y/R));
-  const f=h.fd||[0,1],az0=Math.atan2(f[0],f[1]);let d=((az1-az0)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);if(d<Math.PI*.6)d+=2*Math.PI;
-  R3.intro={lock:1,t0:performance.now()+900,dur:3400,t:g.t.clone(),ta:new THREE.Vector3(cwx(h.x,h.y),.85,cwz(h.x,h.y)),R,r0:2.3,az0,az1:az0+d,el0:.16,el1};introStep(0);}
+// v346: training levels spin and pull back over the board like the other modes, then fly in close on your own operators, low and from the side so the standee art faces the camera; no swing away afterwards
+function lvIntroCam(h){if(!R3||!G)return;const us=h&&h.x>=0?[h]:G.units.filter(u=>u.side===G.player&&u.alive!==false&&u.x>=0);if(!us.length)return;
+  const C=new THREE.Vector3(us.reduce((a,u)=>a+cwx(u.x,u.y),0)/us.length,.55,us.reduce((a,u)=>a+cwz(u.x,u.y),0)/us.length);let span=0;us.forEach(u=>span=Math.max(span,Math.hypot(cwx(u.x,u.y)-C.x,cwz(u.x,u.y)-C.z)));
+  const f=us[0].fd||[0,1],face=Math.atan2(f[0],f[1]),ph=R3.camera.aspect<1,R=Math.max(ph?8.5:7,span*(ph?3:2.3)+(ph?6.5:5));
+  // the side with the fewest walls between the camera and the team (either face of the standee shows its art)
+  const walls=az=>{let n=0;for(let k=1;k<=24;k++){const q=R*.92*k/24,c=cell(Math.floor(C.x+q*Math.sin(az)),Math.floor(C.z+q*Math.cos(az)));if(c&&c.t!=='floor'&&c.t!=='out'&&!/^o/.test(c.t))n+=k<12?3:1;}return n;};
+  const az1=[face-Math.PI/2+.5,face-Math.PI/2-.5,face+Math.PI/2-.5,face+Math.PI/2+.5].reduce((m,a)=>walls(a)<walls(m)?a:m);
+  R3.turnPend=false;setView('top');const g=R3.camGoal;R3.camGoal=null;
+  const close={lock:1,keep:1,dur:2200,t:C.clone(),R,az1,el1:.4};
+  if(!g){const o=R3.camera.position.clone().sub(R3.controls.target),r=o.length();Object.assign(close,{t0:performance.now()+150,ta:R3.controls.target.clone(),r0:r,az0:Math.atan2(o.x,o.z),el0:Math.asin(Math.min(1,o.y/r))});}
+  else{const o=g.p.clone().sub(g.t),Rb=o.length(),azb=Math.atan2(o.x,o.z),elb=Math.asin(Math.min(1,o.y/Rb));Object.assign(close,{ta:g.t.clone(),r0:Rb,az0:azb,el0:elb});
+    // same spin-and-pull-back opening as the other modes, then in close on the team
+    R3.intro={lock:1,t0:performance.now()+150,dur:3200,t:g.t.clone(),R:Rb,az0:azb-Math.PI*1.25,az1:azb,el0:Math.min(elb,.8),el1:elb,next:close};introStep(0);}
+  let d=close.az1-close.az0;d=Math.atan2(Math.sin(d),Math.cos(d));close.az1=close.az0+d;if(!g){R3.intro=close;introStep(0);}}
 function flyTo(p,t,snap,ev){if(R3.intro&&R3.intro.lock)return;if(R3.evc&&!ev){if(snap)R3.evc=null;else{R3.evc.pend={p,t};return;}}R3.intro=null;const c=R3.controls,cam=R3.camera;if(snap){cam.position.copy(p);c.target.copy(t);c.update();R3.camGoal=null;}else R3.camGoal={p,t};}
 // after deployment: angled and close, on the unit that acts first (or the first of ours)
 function playCam(){if(!R3||!G)return;const u=(G.active&&G.active.side===G.player&&G.active)||G.sel||G.units.find(u=>u.alive&&u.x>=0&&u.side===G.player);if(!u||u.x<0)return setView('angle');
@@ -12537,7 +12553,8 @@ function tick3D(){
     if(duel308?.f===f&&duel308.angle!=null){f.face=duel308.angle;if(f.paper)f.paper.rotation.z=duel308.pitch||0;}
     let d=f.face-f.body.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.body.rotation.y+=d*.25;
     const lying=f.dead?-Math.PI/2:0;f.body.rotation.x+=(lying-f.body.rotation.x)*.15;f.body.position.y+=((f.dead?.1:f.vault?.42:0)-f.body.position.y)*.25;f.body.rotation.z+=((f.vault?.6:0)-f.body.rotation.z)*.25;
-    f.badge.visible=!f.dead&&!R3.cine;f.ring.visible=!f.dead;fade315(f);chip315(f);
+    f.badge.visible=false;// v346: no floating icon over the figures, in every mode
+    f.ring.visible=!f.dead;fade315(f);chip315(f);
     if(f.sel.visible)f.sel.material.opacity=.6+.4*Math.sin(t*5);}
   if(R3.hostCard315?.grp.parent)faceHost315();
   R3.dynG.children.forEach(o=>{if(o.userData.spawnGlow){o.userData.spawnGlow.opacity=(o.userData.hot?.42:.22)+.2*Math.sin(t*4);o.children.forEach(c=>{if(c.userData.bob)c.position.y=c.userData.bob+.12*Math.sin(t*3);});}
@@ -12905,9 +12922,11 @@ function lvStart(L){lvRestore();const b=$('#banner');if(b)b.hidden=true;{const a
   if(L.planted){const site=allCells().find(([x,y])=>{const c=cell(x,y);return c.site&&!blocks(c)&&!c.obst&&!unitAt(x,y);});if(site){G.defuser={x:site[0],y:site[1],timer:4};G.phaseIdx=1;const spots=roomOf(...site).filter(([x,y])=>!blocks(cell(x,y))&&!cell(x,y).obst&&!unitAt(x,y)&&cheb(x,y,...site)>=2).sort((a,b)=>cheb(...a,...site)-cheb(...b,...site));alive('A').slice(-2).forEach(u=>{const p=spots.shift();if(p){[u.x,u.y]=p;u.fd=bestFace(u);u.overwatch=true;}});}}
   setTimeout(()=>{try{preloadShots();}catch(e){}},400);
   log(`${lvLabel(L)}：${L.n}`,'ks');log(L.brief,'ks');log('過關條件：'+L.goals.join('、'),'ks');log('—— 第 1 輪開始 ——','ks');
-  try{if(R3)lvIntroCam(G.units.find(u=>u.lvHero));}catch(e){try{setView('angle');}catch(x){}}if(G.phase==='setup'){render();}else startPhase();setTimeout(()=>{if(G&&G.lv===L)bigNote(L.n,L.goals[0],'r',2200);},300);lvGoal();}
+  if(G.phase==='setup'){render();}else startPhase();try{if(R3)lvIntroCam(G.units.find(u=>u.lvHero));}catch(e){try{setView('angle');}catch(x){}}setTimeout(()=>{if(G&&G.lv===L)bigNote(L.n,L.goals[0],'r',2200);},300);lvGoal();}
 function lvGoal(){let d=$('#lvGoal');if(!G||!G.lv||G.over){if(d)d.remove();return;}if(!d){d=document.createElement('div');d.id='lvGoal';document.body.appendChild(d);}
-  const t=`<b>${G.lv.n}</b><span>${G.lv.goals.join(' · ')}</span>`;if(d.innerHTML!==t)d.innerHTML=t;}
+  const t=`<b>${G.lv.n}</b><span>${G.lv.goals.join(' · ')}</span>`;if(d.innerHTML!==t)d.innerHTML=t;
+  // v346: sits under the turn-order strip instead of on top of it
+  const ob=document.querySelector('#opsBar'),r=ob&&ob.getClientRects().length?ob.getBoundingClientRect():null,top=r&&r.height&&r.width>r.height&&r.top<160?Math.round(r.bottom+6)+'px':'';if(d.style.top!==top)d.style.top=top;}
 setInterval(()=>{try{lvGoal();if(!G||!G.lv||G.over)return;const L=G.lv,h=G.units.find(u=>u.lvHero);
   if(L.hero==='live'&&h&&!h.alive&&!G.busy)finish('D',`${WPN[L.cls].t}倒下了`);}catch(e){}},300);
 function lvGive(i){const cs=copAll(),c=cs[i];if(!c)return 0;const n=Math.min(ECO.lvPts|0,COP_CAP-copTot(c));if(n<=0)return 0;c.e=(c.e|0)+n;ECO.lvPts-=n;ecoSave();return n;}
@@ -12919,10 +12938,10 @@ function lvAward(L){if(lvDone(L.id))return null;ECO.lv=ECO.lv||{};ECO.lv[L.id]=D
   ecoSave();return {rn,pt,bonus};}
 function lvFinish(w,why){if(G.over)return;const L=G.lv,ok=w===G.player;G.over=true;G.busy=false;G.active=null;G.win=w;G.why=why;SFX.music(-1);SFX.win(ok);log((ok?'任務成功：':'任務失敗：')+why,'ks');lvGoal();
   const award=ok?lvAward(L):null;let rw=award?`<div class="lvRw"><b>${RNI}+${fmtN(award.rn)}</b>${award.bonus?`<span>${esc(award.bonus)}</span>`:''}${award.pt?`<span>${tt('培養點數')} +${award.pt}</span>`:''}</div>`:'';
-  if(ECO.lvPts)rw+=`<div class="lvRw"><span>${tt('待領取訓練點數')} ${ECO.lvPts}</span><div class="lvPk">${copAll().map((c,i)=>`<button data-lvp="${i}"${copTot(c)>=COP_CAP?' disabled':''}>${esc(lobNm(c,i))}${copTot(c)>=COP_CAP?'（已滿）':''}</button>`).join('')}</div></div>`;
+  if(ECO.lvPts)rw+=`<div class="lvRw lvAsk346"><b>${tt('選一名幹員領取點數')}</b><span>${tt('訓練點數')} ${ECO.lvPts} ${tt('點會加到他的培養，可以升級能力')}</span><div class="lvPk">${copAll().map((c,i)=>{const full=copTot(c)>=COP_CAP,n=Math.min(ECO.lvPts|0,COP_CAP-copTot(c));return `<button data-lvp="${i}"${full?' disabled':''}><img src="${copArt(c,i)}" alt=""><span>${esc(lobNm(c,i))}</span><i>${full?tt('已滿'):'+'+n}</i></button>`;}).join('')}</div></div>`;
   const nx=ok?lvSeries(L).find(x=>lvOrder(x)===lvOrder(L)+1):null,b=$('#banner');b.hidden=false;b.classList.toggle('bwin',ok);b.classList.toggle('blose',!ok);
   b.innerHTML=`<h2 class="a">${ok?'任務成功':'任務失敗'}</h2><p>${why}</p>${rw}<div class="row">${nx?'<button class="primary" id="lvNext">下一關</button>':''}<button${nx?'':' class="primary"'} id="lvAgain">${ok?'再玩一次':'再試一次'}</button><button id="lvBack">回訓練任務</button></div>`;
-  b.querySelectorAll('[data-lvp]').forEach(x=>x.onclick=()=>{const i=+x.dataset.lvp,n=lvGive(i);if(n){const r=b.querySelector('.lvPk');if(r)r.innerHTML=`<em>${tt('培養點數')} +${n} · ${esc(lobNm(copAll()[i],i))}${ECO.lvPts?' · '+tt('待領取訓練點數')+' '+ECO.lvPts:''}</em>`;}});
+  b.querySelectorAll('[data-lvp]').forEach(x=>x.onclick=()=>{const i=+x.dataset.lvp,n=lvGive(i);if(n){const r=b.querySelector('.lvPk');if(r)r.innerHTML=`<em>✓ ${esc(lobNm(copAll()[i],i))} ${tt('培養點數')} +${n}${ECO.lvPts?' · '+tt('待領取訓練點數')+' '+ECO.lvPts:''}</em>`;const h=b.querySelector('.lvAsk346');if(h)h.classList.add('done');}});
   const leave=()=>{if(ECO.lvPts){lvGive(LOBI%2);lvGive(1-LOBI%2);}b.hidden=true;lvRestore();};
   if(nx)$('#lvNext').onclick=()=>{leave();lvStart(nx);};$('#lvAgain').onclick=()=>{leave();lvStart(L);};
   $('#lvBack').onclick=()=>{leave();goTitle();SCREEN='train';TRS.v=L.set||'job';render();lobRender();};render();}
@@ -16522,6 +16541,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-20',v:'v346',i:["訓練任務開場跟其他模式一樣先旋轉拉遠，再拉近到你的幹員，從側面看得到人物；之後不會再自己轉走。", "所有模式拿掉幹員頭上的圓形圖示。", "訓練任務上方的目標文字移到出手順序列下面，不再壓到。", "銀行西側窗戶前的長樹籬拆短，不再看起來擋住路線。", "破片手榴彈打到人時只丟一次（在特寫裡），不再先在地圖上丟一次。", "手榴彈、閃光彈、煙霧彈可以從門口或轉角丟進前方房間（總距離仍是 6 格）。", "過關後領取訓練點數改成清楚的「選一名幹員領取點數」，按鈕有頭像和點數。", "手機訓練說明的任務資訊不再擠成直排。", "對戰設定確認頁拿掉「修改」字樣，用上方分頁回去改。"]});I18X["訓練任務開場跟其他模式一樣先旋轉拉遠，再拉近到你的幹員，從側面看得到人物；之後不會再自己轉走。"]=["Training missions open like the other modes: the camera spins out over the board, then flies in close to your operators from the side so you can see them; it no longer swings away afterwards.",''];I18X["所有模式拿掉幹員頭上的圓形圖示。"]=["The round icons over operators’ heads are gone in every mode.",''];I18X["訓練任務上方的目標文字移到出手順序列下面，不再壓到。"]=["The mission goal line in training now sits below the turn-order strip instead of covering it.",''];I18X["銀行西側窗戶前的長樹籬拆短，不再看起來擋住路線。"]=["The long hedge in front of the bank’s west windows is split up, so it no longer looks like it blocks the way.",''];I18X["破片手榴彈打到人時只丟一次（在特寫裡），不再先在地圖上丟一次。"]=["A frag that hits someone is thrown once, in the close-up, not first on the board as well.",''];I18X["手榴彈、閃光彈、煙霧彈可以從門口或轉角丟進前方房間（總距離仍是 6 格）。"]=["Grenades, flashbangs and smoke can be thrown through a doorway or round a corner into the room ahead (still 6 squares in total).",''];I18X["過關後領取訓練點數改成清楚的「選一名幹員領取點數」，按鈕有頭像和點數。"]=["Claiming training points after a win is now a clear “pick an operator” box, with portraits and the points on each button.",''];I18X["手機訓練說明的任務資訊不再擠成直排。"]=["On phones the mission info in the training briefing no longer wraps into vertical text.",''];I18X["對戰設定確認頁拿掉「修改」字樣，用上方分頁回去改。"]=["The “Edit” labels on the match review page are gone; use the step tabs at the top to go back.",''];if(!I18X["選一名幹員領取點數"])I18X["選一名幹員領取點數"]=["Pick an operator for your points",''];if(!I18X["訓練點數"])I18X["訓練點數"]=["Training points",''];if(!I18X["點會加到他的培養，可以升級能力"])I18X["點會加到他的培養，可以升級能力"]=["go to their training and can upgrade abilities",''];if(!I18X["已滿"])I18X["已滿"]=["Full",''];
 NEWS.unshift({d:'2026-12-20',v:'v344',i:['商店幹員頭像重新精確對齊：每位幹員從頭頂到下巴一樣高、位置相同。']});I18X['商店幹員頭像重新精確對齊：每位幹員從頭頂到下巴一樣高、位置相同。']=['Shop portraits re-aligned precisely: every head is the same height, crown to chin, in the same spot.',''];
 // v341: A2 player profile (profileA2) + D9 phone shop polish (d9-mobile-fix), from the user's A2-D9 package. English for the new profile labels.
 for(const [k,v] of Object.entries({'玩家資料':['Player profile',''],'完成':['Done',''],'黑曜需 30 項成就':['Obsidian needs 30 achievements',''],'選擇稱號':['Choose title',''],'稱號':['Title',''],
@@ -16553,6 +16573,6 @@ function hd340(img,b){const f=img&&HEAD340[artBase(b)];if(!f)return;const W=img.
 NEWS.unshift({d:'2026-12-20',v:'v340',i:['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']});
 I18X['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']=['Shop portraits now line up: every face is the same size, eyes on one line, centred. On desktop the buy button stays pinned at the bottom of the details.',''];
 </script>
-<script src="pve257.js?v=330"></script>
-<script src="pick330.js?v=330"></script>
+<script src="pve257.js?v=346"></script>
+<script src="pick330.js?v=346"></script>
 </body></html>

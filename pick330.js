@@ -118,7 +118,7 @@ function pkDraw330(){
     const ops=[...Array.from({length:c.max},(_,i)=>[c.picks[i],0]),...(c.coop?[0,1].map(i=>[c.mate[i],1]):[])];
     const gear=(inv,m)=>Object.keys(INV[c.side]).filter(k=>inv[k]>0).map(k=>`<span class="${m?'mt':''}" title="${INV[c.side][k][0]}">${pvGear257(k)}<b>×${inv[k]}</b></span>`).join('');
     const card=(n,ok,done,wait='選擇中…')=>`<div class="pvPlate${ok?' ok':''}"><b>${n}</b><small>${ok?done:wait}</small></div>`,done=c.coop?'✓ 已確認':'✓ 已鎖定',site=pkSites330(c);
-    const edit=i=>c.lock?'':`<button data-pk-go="${i}" class="pvUtility">修改</button>`;
+    const edit=i=>'';// v346: no edit buttons on the review; the step tabs go back
     body=`<div class="pvReview"><div class="pvReviewInfo">
       <div class="pkStat">${card('你',c.lock,done,c.coop?'還沒確認':'還沒鎖定')}${card(esc(c.oName),c.oLock,done)}</div>
       <section class="pvPlate"><header><b>幹員</b>${edit(0)}</header><div class="pvReviewOps">${ops.map(([k,m])=>k?`<div class="pvFace${m?' mt':''}"><img src="${esc(face(k,m))}" alt=""><i><img src="${esc(opIcon(k))}" alt=""></i><b>${esc(name(k,m))}</b></div>`:`<div class="pvFace empty${m?' mt':''}">${m?'選擇中…':'未選'}</div>`).join('')}</div></section>
