@@ -1255,6 +1255,7 @@ h3 .rqI{width:26px;height:26px;vertical-align:-6px}h3 .rqI svg{width:22px;height
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* ---- full-screen game shell (overrides the page layout above) ---- */
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+/* v354: iOS Safari still drags the whole page when something is a few px taller than the visible area (100vh vs the toolbar); pin the body so the page itself never moves */body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:pan-x pan-y}
 body{margin:0;padding:0;-webkit-tap-highlight-color:transparent;background:#0a0f14}
 body,button{-webkit-user-select:none;user-select:none}
 .wrap{max-width:none;height:100vh;height:100dvh;gap:0;position:relative;overflow:hidden}
@@ -16559,6 +16560,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v354',i:["首頁和各畫面不會再整頁被拖動。"]});I18X["首頁和各畫面不會再整頁被拖動。"]=['The home screen and other screens can no longer be dragged around as a whole page.',''];
 NEWS.unshift({d:'2026-12-21',v:'v353',i:["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]});I18X["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]=['Base icons now use the exact icon colour, and art that sticks out past the square is kept.',''];
 NEWS.unshift({d:'2026-12-21',v:'v352',i:["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]});I18X["升上黃金前輸了，結算不再顯示「落敗／黃金前不扣」那一排。"]=['Losing before Gold no longer shows the “loss / no loss before Gold” line on the results.',''];
 NEWS.unshift({d:'2026-12-21',v:'v351',i:["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]});I18X["底座圖示改成完整方形圖放在圓中間，外圍用同色補滿，不裁切。"]=['Base icons now show the whole square icon in the middle, with the same colour filling the rest of the disc; nothing is cropped.',''];
