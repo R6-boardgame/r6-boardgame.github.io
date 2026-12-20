@@ -871,6 +871,37 @@ html.laOn body #gnav button.on{color:var(--lg);box-shadow:inset 0 2px 0 var(--lg
 @media(max-width:760px){#tlob .la:lang(en) .laBd{font-size:2.72vw;letter-spacing:-.02em}#tlob .la:lang(en) .laMode b,#tlob .la:lang(en) .laMode.go b{letter-spacing:0}}
 @media(max-width:350px){html.laOn body #title[data-s="title"] .pinfo .ptag b{font-size:11px;letter-spacing:0}#tlob .la .laSq .lb{font-size:10px}#tlob .la .laSq .lb::before{width:5px;height:5px;margin-right:2px}#tlob .la .laSq .lb i{margin-left:1px;font-size:5px}#tlob .la:lang(en) .laMode>svg:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){#tlob .la *{transition:none}}
+</style><style id="d9shop">
+#shop:not([data-side=S]) .shDInfo{overflow:auto;gap:9px}
+#shop:not([data-side=S]) .shG{flex:none;overflow:visible}
+#shop:not([data-side=S]) .shG p{max-height:none;display:block;overflow:visible}
+#shop:not([data-side=S]) .shStats{display:none}
+.d9head,.d9stat{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700}
+.d9stat{justify-content:center;padding:9px;border-block:1px solid #ffffff24}
+.d9head button,#d9dialog button{background:none;color:#edcb92;border:none;padding:7px;font-size:13px}
+.d9grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.d9Range{position:relative;text-align:center;font:500 12px/18px sans-serif;padding:9px 0 26px;border:1px solid #ffffff24;border-radius:7px;background:linear-gradient(155deg,#303135,#1b1c20)}
+.d9Range.gold{border-color:#e9bc75;background:linear-gradient(155deg,#503c21,#25201b)}
+.d9Range span,.d9Range.gold:after{position:absolute;bottom:5px;right:6px;font:11px/14px Arial;color:#ccc}
+.d9Range.gold:after{content:'最佳射程';right:auto;left:5px;color:#ffd590;font-size:10px}
+.d9Range>div{margin-top:6px;display:flex;justify-content:center;gap:1px}
+#shop .d9Range .hexd{width:min(5.6vw,23px);height:min(5.4vw,22px);margin:0;font:700 11px Arial}
+#d9dialog{margin:auto;padding:20px;background:#201f20;color:white;border:1px solid #dfbd85;border-radius:14px;width:min(92vw,360px);font-size:14px;line-height:1.7}
+#d9dialog::backdrop{background:#000b}#d9dialog p{margin:12px 0}
+@media(max-width:999px) and (orientation:portrait){
+#shop:not([data-side=S]) .shBox{background:radial-gradient(ellipse at top,#342c25,#141414 65%)}
+#shop .shC:not(.shK){border:1px solid #94744b;background:linear-gradient(130deg,#655541,#191614);border-radius:6px}
+#shop .shC:not(.shK) .shNmRow,#shop .shTag{justify-content:center}#shop .shC:not(.shK) .shNmRow{inset:0!important;align-items:flex-end;padding-bottom:24px}#shop .shC:not(.shK) .shNm{flex:none;text-align:center}
+#shop .shC:not(.shK) .shNm{font:bold clamp(11px,3.5vw,16px) Arial}
+#shop .shC:not(.shK) .shIc{position:absolute;top:6px;bottom:auto;left:6px;width:20px;height:20px}
+#shop:not([data-side=S]) #shDet{align-items:end;padding:0}
+#shop:not([data-side=S]) .shDBox{display:flex;flex-direction:column;height:auto;max-height:94dvh;width:100%;border-radius:18px 18px 0 0;background:#19191a;border-top:1px solid #e5bb7e}
+#shop:not([data-side=S]) .shDArt{flex:none;height:min(21vh,185px);background:linear-gradient(115deg,#151516,#564733)}
+#shop:not([data-side=S]) .shDArt>img{width:65%;left:35%;height:175%;top:5px;object-position:center top;object-fit:contain}
+#shop:not([data-side=S]) .shDInfo{display:flex;flex:1 1 auto;padding:14px 13px max(16px,env(safe-area-inset-bottom))}
+#shop:not([data-side=S]) .shDInfo>*{flex:none}
+#shop:not([data-side=S]) .shBuy{background:#f0ce96;color:#181614}
+}
 </style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
@@ -14794,12 +14825,23 @@ function renderShop(){const el=$('#shop');if(!el||el.hidden)return;const s=SHOP.
 function shopLayout(){const stg=$('#shStage'),g=$('#shGrid');if(!stg||!g)return;const SK=SHOP.side==='S',L=SK?skList():shopList(),top=stg.scrollTop;
   // one long page that scrolls down; card width follows the screen
   const W=stg.clientWidth-(stg.offsetWidth-stg.clientWidth?0:0)-4,gap=W<500?10:14,target=W<500?108:stg.clientHeight<340?100:W<900?132:150;
-  const desk=matchMedia('(min-width:1000px) and (min-height:620px)').matches,cols=desk?4:Math.max(2,Math.floor((W+gap)/(target+gap))),w=Math.floor((W-(cols-1)*gap)/cols),h=desk?Math.max(170,Math.floor((stg.clientHeight-gap)/2)):Math.round(w*1.42);
+  const desk=matchMedia('(min-width:1000px) and (min-height:620px)').matches,cols=desk?4:!SK&&W<500?3:Math.max(2,Math.floor((W+gap)/(target+gap))),w=Math.floor((W-(cols-1)*gap)/cols),h=desk?Math.max(170,Math.floor((stg.clientHeight-gap)/2)):Math.round(w*1.42);
   g.style.gridTemplateColumns=`repeat(${cols},${w}px)`;g.style.gridAutoRows=`${h}px`;g.style.gap=gap+'px';
   g.innerHTML=L.length?L.map(SK?skCard:shopCard).join(''):`<div class="shEmpty"><b>${SK?'技能都買齊了':'這一方的幹員都買齊了'}</b><span>切到「全部」可以看所有幹員</span></div>`;
   g.classList.toggle('empty',!L.length);
   g.querySelectorAll('[data-sb]').forEach(b=>{b.classList.toggle('selected251',SHOP.sel===b.dataset.sb);b.onclick=()=>{SHOP.sel=b.dataset.sb;renderShopDet();g.querySelectorAll('[data-sb]').forEach(c=>c.classList.toggle('selected251',SHOP.sel===c.dataset.sb));};});
   const pg=$('#shPg');if(pg)pg.remove();stg.scrollTop=top;}
+function d9Range(c){
+ const rows=c.w.map(pool=>{let low=0,high=0,total=0;
+ const html=pool.map(key=>{const k=key[0],f=DIE[k],v=f.reduce((a,b)=>a+b,0)/f.length;low+=Math.min(...f);high+=Math.max(...f);total+=v;
+ return '<i class="hexd '+k+'">'+v+'</i>'}).join('');
+ return {html,low,high,total}});
+ const scores=rows.map(r=>r.total);
+ return '<div class="d9head">射程與骰子<button id="d9help">骰子說明 ⓘ</button></div><div class="d9grid">'+rows.map((r,i)=>`<div class="d9Range ${r.total===Math.max(...scores)&&Math.max(...scores)>Math.min(...scores)?'gold':''}">${['近距離 1–3 格','中距離 4–6 格','遠距離 7+ 格'][i]}<div>${r.html||'—'}</div><span aria-label="最低 ${r.low}，最高 ${r.high}">${r.html?r.low+' / '+r.high:'—'}</span></div>`).join('')+'</div>'}
+function d9Guide(){
+ const el=document.createElement('dialog');el.id='d9dialog';el.addEventListener('keydown',e=>e.stopPropagation());
+ el.innerHTML='<b>骰子說明</b><p>骰子內的數字為單顆平均命中。</p>'+['Y','O','R'].map((k,i)=>'<p>'+['黃','橙','紅'][i]+'骰　'+DIE[k].map(n=>'<i class="hexd '+k+'">'+n+'</i>').join('')+'</p>').join('')+'<p>右下角 2 / 11 表示最低命中 2、最高命中 11。最佳射程依整組平均命中判定，未計入掩護與技能。</p><form method="dialog"><button>知道了</button></form>';
+ document.body.append(el);el.onclose=()=>el.remove();el.showModal()}
 function renderShopDet(){const el=$('#shDet');if(!el)return;const b=SHOP.sel;if(!b){el.hidden=true;el.innerHTML='';return;}
   if(SHOP.side==='S')return skDet(el,b);
   const c=OPC[b],own=owned(b),play=opPlayable(b),ok=ECO.rn>=OPPRICE,fx=(typeof GDX!=='undefined'&&GDX[b])?GDX[b][0]:'',m=mxInfo(b);
@@ -14811,12 +14853,15 @@ function renderShopDet(){const el=$('#shDet');if(!el)return;const b=SHOP.sel;if(
     <div class="shDArt"><img src="${opArt(b)||opIcon(b)}" alt=""><button class="shX" id="shX" aria-label="關閉">✕</button>
       <div class="shDName"><div class="shDSide">${emblem(c.side)}<span>${c.side==='A'?'進攻方':'防守方'}${c.zh.role?` · ${esc(c.zh.role)}`:''}</span></div><h3>${esc(c.name)}</h3><span class="shDOrg">${esc(c.org||'')}${c.real?' · '+esc(c.real):''}</span></div></div>
     <div class="shDInfo">
-      <div class="shG"><img src="${opIcon(b)}" alt=""><div><b>${esc(c.zh.g||c.g.name||'')}</b>${c.g.charges?`<small>使用 ${c.g.charges} 次</small>`:''}<p>${fx||cardText(c)}</p>${fx&&c.zh.x?`<p class="shOrig"><small>原版卡片</small>${cardText(c)}</p>`:''}</div></div>
-      <div class="shStats"><div><b>${c.st??'—'}</b><small>耐力</small></div><div><b>${c.run?'+'+c.run:'—'}</b><small>奔跑</small></div><div><b><span class="dzb ${c.dz}"></span>${DZN[c.dz]||'—'}</b><small>破壞力</small></div><div><b>${c.g.charges??'—'}</b><small>裝置次數</small></div></div>
-      <div class="shDice">${['近 1–3','中 4–6','遠 7+'].map((r,i)=>`<div><small>${r}</small><span>${hexDice(c.w[i])}</span></div>`).join('')}</div>
-      ${cta}</div></div>`;
+      <div class="shG"><img src="${opIcon(b)}" alt=""><div><b>${esc(c.zh.g||c.g.name||'')}</b>${b==='sledge'?'<small>不限次數　｜　不消耗行動點</small>':b==='hibana'?'<small>可用 2 次　｜　射程 6 格</small>':OPS[b]?.ch>0&&OPS[b].ch<99&&!/次數|可用|使用.{0,4}次/.test(fx)?'<small>可用 '+OPS[b].ch+' 次</small>':''}<p>${b==='hibana'?'選擇軟牆、路障或加固牆。彈丸短暫燃燒後炸開。目標通電或受到干擾時無法使用。':fx||cardText(c)}</p></div></div>
+<div class="d9stat">耐力　${c.st??'—'}　　　奔跑　${c.run?'+'+c.run:'—'}</div>
+${d9Range(c)}
+<div class="d9head"><button id="d9prev">‹ 上一位</button><button id="d9next">下一位 ›</button></div>
+${cta}</div></div>`;
   el.onclick=e=>{if(e.target===el){SHOP.sel=null;renderShopDet();}};$('#shX').onclick=()=>{SHOP.sel=null;renderShopDet();};
-  const by=$('#shBuy');if(by)by.onclick=()=>shopBuy(b);}
+  const by=$('#shBuy');if(by)by.onclick=()=>{if(confirm(tt('確定花費 '+fmtN(OPPRICE)+' 聲望購買 '+c.name+'？')))shopBuy(b)};
+ $('#d9help').onclick=d9Guide;
+ for(const [id,step] of [['#d9prev',-1],['#d9next',1]])$(id).onclick=()=>{const a=shopList();if(!a.length)return;SHOP.sel=a[(a.indexOf(b)+step+a.length)%a.length];renderShopDet();if(matchMedia('(min-width:1000px)').matches){shopLayout();document.querySelector('#shGrid .selected251')?.scrollIntoView({block:'nearest'})}};}
 function shopBuy(b){if(owned(b)||!opPlayable(b)||ECO.rn<OPPRICE)return;const from=ECO.rn;ECO.rn-=OPPRICE;ECO.own.push(b);ecoSave();try{SFX.buy();}catch(e){}
   try{SFX.round&&SFX.round();}catch(e){}
   const box=document.querySelector('.shDBox');if(box){box.classList.add('got');}
@@ -16303,6 +16348,16 @@ setInterval(()=>{try{if(dl338Ready())dl338Show();}catch(e){console.warn('dl338',
 Object.assign(I18X,{'每日上線獎勵':['Daily login reward','デイリーログイン報酬'],'今天第一次進大廳':['Your first visit to the lobby today','今日はじめてのロビー'],
  '每天第一次進大廳會跳出「每日上線獎勵」，按「領取」就拿 500 聲望，不佔每日任務的三條。':['The first time you enter the lobby each day, a daily login reward pops up: tap Claim for 500 renown. It does not take one of the three daily task slots.','']});
 NEWS.unshift({d:'2026-12-20',v:'v338',i:['每天第一次進大廳會跳出「每日上線獎勵」，按「領取」就拿 500 聲望，不佔每日任務的三條。']});
+// v339: D9 shop (phone 3 columns, bottom-sheet detail, range & dice cards, dice guide, prev/next, purchase confirm). English for its new text.
+Object.assign(I18X,{'射程與骰子':['Range & dice','射程とダイス'],'骰子說明 ⓘ':['Dice guide ⓘ',''],'骰子說明':['Dice guide',''],'骰子內的數字為單顆平均命中。':['The number on each die is its average hits.',''],
+ '黃骰　':['Yellow　',''],'橙骰　':['Orange　',''],'紅骰　':['Red　',''],'知道了':['Got it',''],'近距離 1–3 格':['Close 1–3',''],'中距離 4–6 格':['Medium 4–6',''],'遠距離 7+ 格':['Long 7+',''],
+ '右下角 2 / 11 表示最低命中 2、最高命中 11。最佳射程依整組平均命中判定，未計入掩護與技能。':['Bottom right, 2 / 11 means at least 2 hits and at most 11. Best range uses the pool\'s average hits, ignoring cover and abilities.',''],
+ '不限次數　｜　不消耗行動點':['Unlimited　|　No action points',''],'可用 2 次　｜　射程 6 格':['2 uses　|　Range 6',''],
+ '選擇軟牆、路障或加固牆。彈丸短暫燃燒後炸開。目標通電或受到干擾時無法使用。':['Pick a soft wall, barricade or reinforced wall. The pellets burn briefly, then blow it open. Not usable on electrified or jammed targets.',''],
+ '‹ 上一位':['‹ Previous',''],'下一位 ›':['Next ›',''],
+ '商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。':['Shop update: three operator cards per row on phones; operator details slide up from the bottom with the full ability text; new range & dice cards with a dice guide and best range; previous / next buttons; purchases now ask for confirmation.','']});
+I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprint　$2','']],[/^可用 (\d+) 次$/,['$1 uses','']],[/^確定花費 (\S+) 聲望購買 (.+)？$/,['Spend $1 renown to buy $2?','']]);
+NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 </script>
 <script src="pve257.js?v=330"></script>
 <script src="pick330.js?v=330"></script>
