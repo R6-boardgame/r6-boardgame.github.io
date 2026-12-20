@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v341**（2026-12-20）。下一版是 **v342**。
+- **目前版本：v342**（2026-12-20）。下一版是 **v343**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v342：陣營徽記定稿：`UIA.emblem_attack`（A1 橘色雙箭頭）／`emblem_defense`（A4 藍盾）改為 SVG（`uiImg` 對這兩個 key 用 image/svg+xml），全站經 `emblem()`。登入頁 `<style id="login342">` 改用讀取畫面主視覺 `img/ui/boot-v336/`，按鈕在下、語言選單在最下。
 - v341：玩家資料 A2（`a2Profile` 重排 `openSettings` 的 DOM 成三頁籤＋底部 sheet，`a2Public` 包好友名片；樣式 `<style id="profileA2">`）＋手機商店微調 `<style id="d9-mobile-fix">`（使用者給的 A2-D9 包 apply.py）。手機玩家資料改滿版高度。
 - v340：商店立繪統一取景：`HEAD340`（每張 360 寬原圖的臉中心 x、眼睛 y、頭寬，人工標的）＋`hd340()`，依頭寬縮放、眼睛對齊同一高度；CSS 變數 `--tw/--tx/--ty` 在 `<style id="hd340">`。電腦版詳情購買列 sticky 在底部、立繪在立繪區底部淡出。新幹員立繪要補一列 `HEAD340`。
 - v339：商店 D9 改版（使用者給的更新包 `Claude-Shop-D9.zip` 的 apply.py）：手機每排 3 張、詳情改底部抽屜、射程與骰子卡（`d9Range`）、骰子說明（`d9Guide`）、上一位／下一位、購買前 `confirm`。樣式在 `<style id="d9shop">`。回歸 `tests/shop-d9-v339.cjs`。
