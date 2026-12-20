@@ -1059,6 +1059,14 @@ html body .oc .ocR{font-size:10px}
 html body .oc .hudText .noAP{color:#a2dcca;font-size:11px;line-height:1.2;white-space:nowrap}
 html body .oc .ocG .hudText:has(.noAP){gap:3px}
 @media(max-width:374px){html body .oc .hudText .noAP{font-size:10px}}
+</style><style id="ttl356">
+/* v356: up to three titles on the card; the main one first, the others a size smaller; one line, shrinks instead of wrapping */
+.pc289 .pcTts356{display:flex;align-items:center;gap:1cqw;width:max-content;max-width:86cqw;min-width:0;flex-wrap:nowrap;overflow:hidden;align-self:flex-start;position:relative;z-index:2}
+.pc289 .pcTts356 .pcTtl{font-size:2.7cqw}
+.pc289 .pcTts356 .pcTtl{flex:0 1 auto;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc289 .pcTts356 .pcTx356{font-size:2.3cqw;opacity:.9;flex-shrink:2}
+.tts [data-ttl][data-n]{position:relative}.tts [data-ttl][data-n]:after{content:attr(data-n);position:absolute;top:1px;right:1px;width:16px;height:16px;border-radius:50%;background:#ffcf6b;color:#120d04;font:800 10px/16px var(--mono,monospace);text-align:center}
+.ttCnt356{margin-left:8px;font-size:11px;color:#8b97a3;font-weight:600}
 </style></head><body><div id="boot" class="login" aria-busy="true" aria-label="讀取中"><style>
 html,body{background:#06090d}
 #boot{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:#06090d;color:#fff;font-family:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;transition:opacity .35s}
@@ -14000,7 +14008,7 @@ function a2Profile(root){
  q('#psClose').textContent='完成';
  const tip=bg.querySelector('.pshint');if(tip){tip.textContent='黑曜需 30 項成就';bg.querySelector('h4').append(tip)}
  const titleBtn=mk('button','',esc(ttl289()||'選擇稱號')+'　›');titles.querySelector('h4').append(titleBtn);
- titleBtn.onclick=()=>{const d=sheet('稱號');for(const e of [...titles.children].slice(1)){const copy=e.cloneNode(true);d.append(copy);for(const btn of copy.querySelectorAll('[data-ttl]'))btn.onclick=()=>{d.close();[...titles.querySelectorAll('[data-ttl]')].find(x=>x.dataset.ttl===btn.dataset.ttl)?.click()}}};
+ titleBtn.onclick=()=>{const d=sheet('稱號');for(const e of [...titles.children].slice(1)){const copy=e.cloneNode(true);d.append(copy);for(const btn of copy.querySelectorAll('[data-ttl]'))btn.onclick=()=>{ttlPick356(btn.dataset.ttl);ecoSave();renderPlayer();profPush();ttlSync356(d);const c=document.querySelector('#psettings .psCard .pc289');if(c){const t=document.createElement('div');t.innerHTML=cardHTML289(myCard289(),FRP.code);const n=t.querySelector('.pc289');if(n)c.replaceWith(n);}}}{const bar=d.querySelector('.a2bar');if(bar&&!bar.querySelector('.ttCnt356'))bar.firstChild.after(Object.assign(document.createElement('small'),{className:'ttCnt356'}));}ttlSync356(d);d.addEventListener('close',()=>{try{renderSettings();}catch(e){}});};
  titles.classList.add('a2title');
  
  const stats=q('.pcSt');if(stats)card.querySelector('.pc289').after(stats);
@@ -14063,10 +14071,16 @@ function axOk295(a){if(!a||typeof a!=='object')return null;const c=(v,lo,hi,d)=>
 function axCss295(a){a=axOk295(a);return a?` style="translate:${a.x.toFixed(2)}cqw ${a.y.toFixed(2)}cqw;scale:${a.s.toFixed(3)}"`:'';}
 function mains289(){const n=new Set();return OPBASE.filter(b=>(ECO.mx[b]||0)>0&&OPC[b]).sort((a,b)=>(ECO.mx[b]||0)-(ECO.mx[a]||0)).filter(b=>!n.has(OPC[b].name)&&n.add(OPC[b].name)).slice(0,3).map(b=>[b,mxLv(ECO.mx[b]||0)]);}
 function achTtl(k){const a=ACHM[String(k||'').slice(4)];return a&&AS.got[a.id]?a:null;}
+// v356: up to three titles: ECO.title is the main one, ECO.title2 holds the 2nd and 3rd keys
+function ttlName356(k){k=k||'';if(/^ach:/.test(k)){const a=achTtl(k);return a?a.n:'';}return /^rk:/.test(k)?rkTitle(k):k&&OPC[k]&&mxLv(ECO.mx[k]||0)>=3?mxTitle(k):'';}
+function ttlKind356(k){const a=/^ach:/.test(k||'')&&achTtl(k);return a?achTier(a):'';}
+function ttlList356(){const L=[ECO.title||'',...(Array.isArray(ECO.title2)?ECO.title2:[])].filter((k,i,a)=>k&&ttlName356(k)&&a.indexOf(k)===i);return L.slice(0,3);}
+function ttlPick356(k){let L=ttlList356();if(!k)L=[];else if(L.includes(k))L=L.filter(x=>x!==k);else if(L.length<3)L.push(k);else L[2]=k;ECO.title=L[0]||'';ECO.title2=L.slice(1);}
+function ttlSync356(root){const L=ttlList356();root.querySelectorAll('[data-ttl]').forEach(b=>{const k=b.dataset.ttl,i=k?L.indexOf(k):-1;b.classList.toggle('on',k?i>=0:!L.length);if(i>=0)b.dataset.n=i+1;else delete b.dataset.n;});root.querySelectorAll('.ttCnt356').forEach(e=>e.textContent=tt('已選')+' '+L.length+'／3');}
 function ttlK289(){const a=/^ach:/.test(ECO.title||'')&&achTtl(ECO.title);return a?achTier(a):'';}
 function ttl289(){if(/^ach:/.test(ECO.title||'')){const a=achTtl(ECO.title);return a?a.n:'';}return /^rk:/.test(ECO.title||'')?rkTitle(ECO.title):ECO.title&&OPC[ECO.title]&&mxLv(ECO.mx[ECO.title]||0)>=3?mxTitle(ECO.title):'';}
 function myCard289(){const ph=ME.usePhoto&&ME.acct&&ME.acct.photo?ME.acct.photo:'';const av=ph?'__photo':ME.avatar,ax=cax295(artSrc289(av,mains289()));
-  return {ax,n:meName(),t:ttl289(),tk:ttlK289(),av:ph?'__photo':ME.avatar,ph,th:cthOk289(ME.cth||'')?(ME.cth||''):'',rn:Math.round(ECO.rn||0),a:achCount(),r:trN(),w:ME.w|0,l:ME.l|0,m:mains289()};}
+  return {ax,n:meName(),t:ttl289(),tk:ttlK289(),tx:ttlList356().slice(1).map(k=>[ttlName356(k),ttlKind356(k)]),av:ph?'__photo':ME.avatar,ph,th:cthOk289(ME.cth||'')?(ME.cth||''):'',rn:Math.round(ECO.rn||0),a:achCount(),r:trN(),w:ME.w|0,l:ME.l|0,m:mains289()};}
 // someone on an older version only has a name and their best custom operator
 function oldCard289(d){const b=d&&d.best,i=b?b.i|0:0,w=b&&b.w?b.w:'';return {n:(d&&d.n)||'玩家',t:'',av:'cop:'+i+(w?':'+w:''),th:'',m:[],old:1};}
 // the card shows trophies (the ranked points), not a tier name
@@ -14076,7 +14090,7 @@ function cardHTML289(c,code){c=c||{};const th=['blue','orange','black'].includes
   const st=c.old?'':`<div class="pcSt"><div><b>${c.rn==null?'—':fmtN(c.rn)}</b><span>聲望</span></div><div>${c.r==null?'<b>—</b><span>獎盃</span>':`<b class="pcRk"><img src="${rkImg(rkOf(c.r)[0])}" alt="">${fmtN(c.r)}</b><span>獎盃</span>`}</div><div><b>${c.a==null?'—':c.a}</b><span>成就</span></div></div>`;
   return `<div class="pc289 ${th}"><div class="pcTex"></div><div class="pcBand"></div><div class="pcBand2"></div><img class="pcArt" src="${esc(artSrc289(c.av,c.m))}" alt=""${axCss295(c.ax)}><div class="pcShade"></div>
   <div class="pcIn"><div class="pcTop"><div class="pcKick">OPERATOR CARD<span>No. ${String(no).padStart(4,'0')}</span></div></div>
-  <div class="pcWho"><div class="pcAv"><img src="${esc(avSrc289(c.av,c.ph))}" alt=""></div><div class="pcNm">${c.t?`<span class="pcTtl${atCls(c.tk)}">${esc(c.t)}</span>`:''}<b>${esc(c.n||'玩家')}</b></div></div>${st}</div>
+  <div class="pcWho"><div class="pcAv"><img src="${esc(avSrc289(c.av,c.ph))}" alt=""></div><div class="pcNm">${c.t?`<span class="pcTts356"><span class="pcTtl${atCls(c.tk)}">${esc(c.t)}</span>${(Array.isArray(c.tx)?c.tx:[]).slice(0,2).filter(x=>Array.isArray(x)&&x[0]).map(x=>`<span class="pcTtl pcTx356${atCls(x[1])}">${esc(String(x[0]).slice(0,24))}</span>`).join('')}</span>`:''}<b>${esc(c.n||'玩家')}</b></div></div>${st}</div>
   ${code?`<div class="pcCode">FRIEND CODE<b>${esc(code)}</b><i>${'<u></u>'.repeat(16)}</i></div>`:''}<div class="pcHz"></div><div class="pcFoil"></div><div class="pcEdge"></div></div>`;}
 function mainsHTML289(m){m=(m||[]).filter(x=>OPC[x[0]]);if(!m.length)return '';
   return `<div class="pcMains"><h4>常用幹員</h4><div>${m.map(([b,lv])=>`<span><img src="${FACEM[artBase(b)]?opPic(b):opIcon(b)}" alt=""><b>${esc(OPC[b].name)}</b><small>${mxLvT(lv|0)}</small></span>`).join('')}</div></div>`;}
@@ -14102,7 +14116,7 @@ function renderSettings(){const el=$('#psettings');if(!el||el.hidden)return;cons
     ${PS289.adj?`<div class="psAdj295"><p class="pshint">在名片上拖曳立繪移動；滑桿或滾輪、兩指縮放。</p><div class="psrow"><span>大小</span><input type="range" id="psAxS" min="40" max="300" step="1" value="${Math.round(((cax295(artSrc289(myCard289().av,mains289()))||{}).s||1)*100)}"><output>${Math.round(((cax295(artSrc289(myCard289().av,mains289()))||{}).s||1)*100)}%</output><button id="psAxR">重設</button></div></div>`:''}
     ${PS289.edit?`<div class="psrow psNm"><input id="psNick" maxlength="16" value="${esc(ME.nick)}" placeholder="${esc(acct&&ME.acct.name?ME.acct.name:ME.guest)}"><button id="psNickOk">儲存</button></div>`:''}</section>`;
   const sBg=`<section><h4>名片背景</h4><div class="hs289 ths">${ths}</div>${cthOk289('black')?'':'<p class="pshint">黑曜：成就達 30 個解鎖</p>'}</section>`;
-  const sTt=`<section><h4>稱號</h4>${ttls.length||rkT.length||achT.length?`<div class="hs289 tts"><button class="ttl ${!curT?'on':''}" data-ttl="">不顯示</button>${achT.map(a=>`<button class="ttl${atCls(achTier(a))} ${ECO.title==='ach:'+a.id&&curT?'on':''}" data-ttl="ach:${a.id}" title="${ACHTN[achTier(a)]}成就稱號">${esc(a.n)}</button>`).join('')}${rkT.map(k=>`<button class="ttl ${curT===rkTitle(k)?'on':''}" data-ttl="${k}">${esc(rkTitle(k))}</button>`).join('')}${ttls.map(b=>`<button class="ttl ${curT===mxTitle(b)?'on':''}" data-ttl="${b}">${esc(mxTitle(b))}</button>`).join('')}</div><p class="pshint ttLeg"><i class="at at-c">普通</i><i class="at at-g">長期</i><i class="at at-x">刁鑽</i><i class="at at-l">傳說</i>成就稱號的框依稀有度分色</p>`:'<p class="pshint">解鎖成就、幹員熟練度 Lv3 或升上白銀以上段位都能拿到稱號。</p>'}</section>`;
+  const sTt=`<section><h4>稱號<small class="ttCnt356"></small></h4>${ttls.length||rkT.length||achT.length?`<div class="hs289 tts"><button class="ttl ${!curT?'on':''}" data-ttl="">不顯示</button>${achT.map(a=>`<button class="ttl${atCls(achTier(a))} ${ECO.title==='ach:'+a.id&&curT?'on':''}" data-ttl="ach:${a.id}" title="${ACHTN[achTier(a)]}成就稱號">${esc(a.n)}</button>`).join('')}${rkT.map(k=>`<button class="ttl ${curT===rkTitle(k)?'on':''}" data-ttl="${k}">${esc(rkTitle(k))}</button>`).join('')}${ttls.map(b=>`<button class="ttl ${curT===mxTitle(b)?'on':''}" data-ttl="${b}">${esc(mxTitle(b))}</button>`).join('')}</div><p class="pshint ttLeg"><i class="at at-c">普通</i><i class="at at-g">長期</i><i class="at at-x">刁鑽</i><i class="at at-l">傳說</i>成就稱號的框依稀有度分色</p>`:'<p class="pshint">解鎖成就、幹員熟練度 Lv3 或升上白銀以上段位都能拿到稱號。</p>'}</section>`;
   const sAv=`<section><h4>頭像</h4><div class="hs289 avs">${avs}</div><p class="pshint">名片右邊的立繪跟著頭像的幹員。擁有幹員就有圖示；熟練度 Lv2 解鎖頭像、Lv3 稱號、LvMax 角色技能（培養幹員可裝備）。培養幹員轉職過的職業也能當頭像。</p></section>`;
   const sSnd=`<section><h4>聲音</h4><div class="psMix">${volHTML289('psMv','🎵','音樂',SFX.mOn?SFX.mvol:0)}${volHTML289('psSv','🔊','音效',SFX.on?SFX.vol:0)}</div></section>`;
   const sGame=`<section><h4>遊戲</h4><div class="psOpts"><div><span>射擊特寫</span><button class="psTg ${CINE.on?'on':''}" id="psCine" aria-label="射擊特寫"></button></div><div><span>🌐</span>${langSelect('psLang')}</div></div></section>`;
@@ -14118,7 +14132,7 @@ function renderSettings(){const el=$('#psettings');if(!el||el.hidden)return;cons
   if(PS289.adj)adjBind295(el);
   $('#psCode').onclick=()=>{const b=$('#psCode');try{navigator.clipboard.writeText(FRP.code).then(()=>{b.innerHTML='<b>✓</b>已複製';},()=>{});}catch(e){}};
   el.querySelectorAll('[data-cth]').forEach(b=>b.onclick=()=>{ME.cth=b.dataset.cth;saveMe();renderSettings();profPush();});
-  el.querySelectorAll('[data-ttl]').forEach(b=>b.onclick=()=>{ECO.title=b.dataset.ttl;ecoSave();renderPlayer();renderSettings();profPush();});
+  el.querySelectorAll('[data-ttl]').forEach(b=>b.onclick=()=>{ttlPick356(b.dataset.ttl);ecoSave();renderPlayer();renderSettings();profPush();});ttlSync356(el);
   el.querySelectorAll('[data-av]').forEach(b=>b.onclick=()=>{if(b.dataset.av==='__photo')ME.usePhoto=true;else{ME.usePhoto=false;ME.avatar=b.dataset.av;}saveMe();renderPlayer();renderSettings();profPush();});
   const li=$('#psLogin');if(li)li.onclick=acctLogin;gaBind();const lo=$('#psLogout');if(lo)lo.onclick=acctLogout;
   bindLang('psLang');$('#psAch').onclick=()=>{closeSettings();openAch('ach');};$('#psFr').onclick=()=>{closeSettings();openAch('fr');};
@@ -16608,6 +16622,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v356',i:["名片最多可以配戴 3 個稱號：第 1 個是主稱號，其他地方只顯示主稱號；選稱號時角落會標 ①②③，再點一次取消，選滿後再選會換掉第 3 個。"]});I18X["名片最多可以配戴 3 個稱號：第 1 個是主稱號，其他地方只顯示主稱號；選稱號時角落會標 ①②③，再點一次取消，選滿後再選會換掉第 3 個。"]=['Your card can show up to 3 titles. The first is your main title, and only it shows elsewhere. Picked titles are numbered 1 to 3; tap again to remove; picking a fourth replaces the third.',''];if(!I18X['已選'])I18X['已選']=['Picked',''];
 NEWS.unshift({d:'2026-12-21',v:'v355',i:["手機對戰底部幹員卡改版：技能圖示加大，右邊直接寫剩餘次數（本輪／本局、∞、已用完），免行動點另外標示；拿掉左下小圖示、技能說明和點開展開。"]});I18X["手機對戰底部幹員卡改版：技能圖示加大，右邊直接寫剩餘次數（本輪／本局、∞、已用完），免行動點另外標示；拿掉左下小圖示、技能說明和點開展開。"]=['Phone operator card redesigned: a bigger skill icon with the uses left beside it (this round / this match, ∞, used up), a separate no-action-point note; the small corner icon, skill text and tap-to-expand are gone.',''];if(!I18X["本輪剩 1 次"])I18X["本輪剩 1 次"]=["1 left this round",''];if(!I18X["本輪已用"])I18X["本輪已用"]=["Used this round",''];if(!I18X["本局已用完"])I18X["本局已用完"]=["All used",''];if(!I18X["被動"])I18X["被動"]=["Passive",''];if(!I18X["已陣亡"])I18X["已陣亡"]=["Down",''];if(!I18X["護送中"])I18X["護送中"]=["Escorting",''];if(!I18X["不消耗行動點"])I18X["不消耗行動點"]=["No action point",''];I18R.push([/^本局剩 (\d+) 次$/,['$1 left this match','']]);
 NEWS.unshift({d:'2026-12-21',v:'v354',i:["首頁和各畫面不會再整頁被拖動。"]});I18X["首頁和各畫面不會再整頁被拖動。"]=['The home screen and other screens can no longer be dragged around as a whole page.',''];
 NEWS.unshift({d:'2026-12-21',v:'v353',i:["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]});I18X["底座圖示顏色改成跟原圖一樣，超出方塊的圖案也完整保留。"]=['Base icons now use the exact icon colour, and art that sticks out past the square is kept.',''];
