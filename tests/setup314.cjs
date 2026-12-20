@@ -1,5 +1,5 @@
 // R6_CHROME=/usr/bin/chromium R6_THREE=/path/to/three147 node tests/setup314.cjs
-// The solo briefing must not redraw the hidden board, and each map preview renders once.
+// The solo briefing must not redraw the hidden board; v361: map previews are pictures, so picking a map draws nothing.
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright'),fs=require('fs');
 (async()=>{
@@ -27,12 +27,12 @@ const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright'),fs=require('fs
  for(const k of ['clubhouse','kafe','clubhouse','kafe']){
   await p.evaluate(()=>{draws=0})
   await p.click(`[data-wz-map=${k}]`)
-  await p.waitForFunction(()=>document.querySelector('.pvMap3')?.classList.contains('ready'))
+  await p.waitForFunction(()=>document.querySelector('img.pvMap3')?.complete)
   await p.waitForTimeout(600)
   counts.push(await p.evaluate(()=>draws))
  }
  console.log('map draws',counts)
- assert.deepEqual(counts,[1,1,0,0])
+ assert.deepEqual(counts,[0,0,0,0])
  assert.deepEqual(errors,[])
  console.log('PASS')
  }finally{await b.close()}
