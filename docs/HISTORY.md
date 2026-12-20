@@ -1,3 +1,4 @@
+- v338：每日上線獎勵。`dl338Ready()` 每秒檢查：當天未領（`ECO.dlDay!==dayKey()`）、在大廳（`SCREEN==="title"`、`body[data-scr=title]`）、`copMenusReady()`（無讀取／登入／雲端讀取中）、無教學（`TU`）、無其他對話框；已綁 Google（`r6bg.glink`）時等 `GA.ok` 讀完雲端存檔才跳，最多等 20 秒，避免在別台已領又跳一次。`dl338Show()` 建立 `#dl338` 卡片，按「領取」`ecoAdd(500)`、`ecoSave()`。`navigator.webdriver` 時不跳（除非 `window.R6_DL338`），讓既有 Playwright 測試照常點大廳。回歸：`tests/daily-login-v338.cjs`。
 - v337：讀取畫面拿掉「6 + THE BOARDGAME 虹彩六號戰術桌遊」那塊（`#boot .lgLg{display:none}`），只留上方 RAINBOW SIX SIEGE 英文 Logo；進度條與趣味句維持在底部。登入頁沒動。
 - v336：讀取畫面（`#boot`）換成使用者給的新主視覺：手機直式用 `img/ui/boot-v336/boot-tall.webp`、電腦用 `boot-wide.webp`（`max-aspect-ratio:1/1` 切換），不再壓暗，Logo 在上、進度條在下。`portrait.js` 橫放時 iframe 保持直放時的尺寸（存在 localStorage `r6.portraitSize336`），只旋轉＋縮放，遊戲內不重排、3D 畫布不重設大小，轉向不再閃。iOS Safari 系統本身的轉向動畫網頁擋不掉。
 - v335：v334 正式站驗收時以真實帳號發現：配戴稱號在手機會蓋到段位徽章（測試帳號沒有稱號所以漏掉）。稱號改獨立一行；衝鋒兵槍被切到，角色右移量改為扣掉後台 x。測試已加入稱號。
