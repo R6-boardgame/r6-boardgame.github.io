@@ -28,8 +28,7 @@ const fs=require('node:fs');
   const check=async(i)=>{await step(i);const l=await layout();assert(l.clear&&l.inside&&l.main&&l.foot&&l.hit&&!l.scroll,JSON.stringify(l));assert.equal(await pv.locator('.pvSteps button').count(),7);await snap(i);};
   await page.locator('#t-pve').click();await step(0);
   await pv.locator('[data-wz-side=A]').click();await check(0);
-  await pv.locator('#wzRules').click();await page.locator('#rbook').waitFor();
-  await key();assert(!(await page.locator('#rbook').isVisible()));await step(0);
+  assert.equal(await pv.locator('#wzRules').count(),0); // v361: no rules button in the briefing
   await next();await pv.locator('[data-wz-mis=bomb]').click();await check(1);
   await next();
   for(const map of ['clubhouse','consulate','kafe','bank']){

@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v360**（2026-12-21）。下一版是 **v361**。
+- **目前版本：v361**（2026-12-21）。下一版是 **v362**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v361：使用者說選地圖還是卡頓、要改成圖片。對戰電腦簡報地圖步驟改用預先渲染圖 `img/ui/map-v361/<map>-p|d.webp`（`pvShot361`，手機 p／電腦 d，由舊 `pvDrawMap257` 的畫面裁成面板比例），進第 3 步時預載四張；沒有圖的新地圖仍走 `pvDrawMap257`。新增或改地圖 3D 要重拍這些圖。簡報頂列拿掉「規則」按鈕（`#wzRules`，舊原生精靈仍有），選角拿掉搜尋格（只留「只看已解鎖」）。`pve257.js?v=361`。
 - v360：`#gnav` 底部 safe-area 留白改成 `max(2px, env(safe-area-inset-bottom) - 20px)`（iPhone 主畫面 App 原本空 34px）。
 - v359：`artSrc289(k,m,ph)` 依頭像種類回傳名片大圖（icon→opIcon、art:→opArtU、pic:→img/face、__photo→帳號照片），`.pcArt` 加 `k-ic/k-ph` class；`cax295` 的 key 經 `axK358` 把長 data/blob 網址縮成雜湊；帳號照片的 img 加 `referrerpolicy=no-referrer`。
 - v358：`ecoTag()` 不再帶稱號（大廳左上）；`myProf()` 加 `t/tk`（主稱號與 ach 等級），`mfCard` 在名字下畫 `.mfTt358`（esc、截 24 字、atCls 驗證）。

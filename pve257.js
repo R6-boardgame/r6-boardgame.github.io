@@ -9,6 +9,9 @@ const PV_CLOCK257=[[0,'不計時'],[120,'入門'],[90,'冷靜'],[60,'標準'],[4
 const phone311=preview311&&new URLSearchParams(location.search).get('phone')!=='0';
 const pvSmall311=matchMedia('(max-width:760px)');
 const pvMode257=()=>(PV_DESK257.matches||phone311&&pvSmall311.matches)&&!WZ.coop&&!(typeof TU!=='undefined'&&TU&&TU.ph==='pre');
+// v361: the 3D map previews are pre-rendered pictures (phone / desktop framing); maps without one still render live.
+const PV_SHOT361=['bank','clubhouse','consulate','kafe'];
+const pvShot361=k=>PV_SHOT361.includes(k)?`img/ui/map-v361/${k}-${PV_DESK257.matches?'d':'p'}.webp`:'';
 const pvMapArt257=k=>k==='bank'?'img/ui/lobby-bank-v249.jpg':mapBig(k)||mapThumb(k);
 const pvName257=k=>copSlot(k)==null?mfName(k):copAll()[copSlot(k)].nm;
 const pvFace257=k=>copSlot(k)==null?opFace(k):opArt(k);
@@ -43,6 +46,7 @@ function pvPlan257(m){
 
 // v314: each map is rendered once per panel size; later visits paint the cached frame at once.
 const pvMapShots314=new Map();
+const pvPre361=new Map(),maps361=PV_SHOT361;
 let pvMapWait314=0;
 function pvDrawMap257(el,mk){
   const canvas=el.querySelector('.pvMap3');
@@ -271,7 +275,7 @@ function pvRender257(el){
   }else if(st===2){
     const maps=['bank','clubhouse','consulate','kafe',...Object.keys(MAPS).filter(k=>!['bank','clubhouse','consulate','kafe'].includes(k))];
     body=`<div class="pvMaps"><div class="pvMapList">${maps.map(k=>`<button ${selected(k===mk,`data-wz-map="${k}"`)}>${mapImg(k)}<b>${MAPS[k].name}</b></button>`).join('')}</div>
-    <figure class="pvMapScene pvPlate">${mapImg(mk)}<canvas class="pvMap3" aria-hidden="true"></canvas>${pvPlan257(MAPS[mk])}</figure></div>`;
+    <figure class="pvMapScene pvPlate">${mapImg(mk)}${pvShot361(mk)?`<img class="pvMap3 shot361 ready" src="${pvShot361(mk)}" alt="" decoding="async">`:'<canvas class="pvMap3" aria-hidden="true"></canvas>'}${pvPlan257(MAPS[mk])}</figure></div>`;
   }else if(st===3){
     const pool=mfPool(side,false);
     if(!pool.includes(WZ.cur)&&!picks.includes(WZ.cur))WZ.cur=picks[0]||pool[0];
@@ -320,11 +324,9 @@ function pvRender257(el){
   const canStep=i=>i<=WZ.seen&&WZSTEPS.slice(0,i).every(x=>x.ok());
   el.innerHTML=`<div class="pvFrame"><header class="pvHeader">
     <button id="wzBack" class="pvBack" aria-keyshortcuts="Escape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>返回</span><kbd>Esc</kbd></button>
-    <h2>對戰電腦</h2><span id="wzOnline"></span><button id="wzRules" class="pvUtility">規則</button>
+    <h2>對戰電腦</h2><span id="wzOnline"></span>
     </header><nav class="pvSteps" aria-label="對戰電腦設定">${WZSTEPS.map(({t},i)=>`<button data-wz-go="${i}" ${i===st?'aria-current="step"':canStep(i)?'':'disabled'}><span>${t}</span></button>`).join('')}</nav>
     <main class="pvMain">${pickUI?`<div class="pvFind" data-side="${side}"><h3>${heading}</h3>
-      <label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
-      <input type="search" autocomplete="off" placeholder="搜尋幹員、技能或定位" aria-label="搜尋幹員、技能或定位"></label>
       <button class="pvUtility" aria-pressed="false">只看已解鎖</button></div>`:`<h3>${heading}</h3>`}${body}</main>
     <footer class="pvFooter"><span>${String(st+1).padStart(2,'0')} / 07</span>
     ${preview311&&[0,1,5].includes(st)?`<div class="pvSummary311"><b>${side==='A'?'進攻方':'防守方'}</b>${st>0?`<b>${mis==='hostage'?'人質':'炸彈'}</b>`:''}${st===5?`<b>${esc(MAPS[mk].name)}</b>`:''}</div>`:''}
@@ -345,7 +347,6 @@ function pvRender257(el){
     go(dest);
     if(st===4&&dest===5)wzTimingFlash(el);
   });
-  on('#wzRules',()=>openRules());
   on('[data-wz-go]',b=>{const i=+b.dataset.wzGo;if(i!==st&&canStep(i))go(i);});
   on('[data-wz-edit]',b=>go(+b.dataset.wzEdit,6));
   on('[data-wz-side]',b=>{if(cfg.side===b.dataset.wzSide){if(preview311)choiceFx311(el);return;}cfg.side=b.dataset.wzSide;WZ.cur=null;WZ.seen=Math.min(WZ.seen,2);if(!WZSTEPS[3].ok())WZ.ret=null;re();if(preview311)choiceFx311(el);});
@@ -362,23 +363,18 @@ function pvRender257(el){
       const stage=el.querySelector('.pvMain');
       stage.dataset.side=side;
       stage.style.setProperty('--arena','url("'+pvMapArt257(mk)+'")');
-      const input=el.querySelector('.pvFind input'),toggle=el.querySelector('.pvFind button');
+      // v361: the search box was removed; only the unlocked filter remains.
+      const toggle=el.querySelector('.pvFind button');
       const empty=el.querySelector('.pvNoMatch');
-      const entries=Array.from(cards,b=>{
-        const k=b.dataset.k,c=copCard(OPC[k]);
-        b.title=pvName257(k);
-        return [b,[b.title,c.zh.role,c.zh.g,c.g?.ab,copSlot(k)==null?skGet(k)?.g:'',tt(c.zh.role||''),tt(c.zh.g||'')].join(' ').toLowerCase()];
-      });
+      cards.forEach(b=>b.title=pvName257(b.dataset.k));
       const filter=()=>{
-        const q=input.value.trim().toLowerCase(),only=toggle.getAttribute('aria-pressed')==='true';
-        for(const [b,str] of entries)b.hidden=(only&&b.classList.contains('locked'))||!str.includes(q);
-        empty.hidden=entries.some(([b])=>!b.hidden);
+        const only=toggle.getAttribute('aria-pressed')==='true';
+        cards.forEach(b=>b.hidden=only&&b.classList.contains('locked'));
+        empty.hidden=[...cards].some(b=>!b.hidden);
       };
       if(previous){
-        input.value=previous.querySelector('input').value;
         toggle.setAttribute('aria-pressed',previous.querySelector('button').getAttribute('aria-pressed'));
       }
-      input.oninput=filter;
       toggle.onclick=()=>{toggle.setAttribute('aria-pressed',toggle.getAttribute('aria-pressed')!=='true');filter();};
       filter();
     }
@@ -422,7 +418,10 @@ function pvRender257(el){
   });
   restore();
   if(fs){const b=[...el.querySelectorAll('button['+fs[0]+']')].find(e=>e.getAttribute(fs[0])===fs[1]&&e.getAttribute('data-d')===fs[2]);if(b&&!b.disabled)b.focus({preventScroll:true});}
-  if(st===2)pvDrawMap257(el,mk);
+  if(st===2){
+    if(pvShot361(mk))maps361.forEach(k=>{const src=pvShot361(k);if(src&&!pvPre361.has(src)){const i=new Image();i.src=src;pvPre361.set(src,i);}});
+    else pvDrawMap257(el,mk);
+  }
   placeOnline();
   menuSync250();
 }
