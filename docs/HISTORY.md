@@ -1,3 +1,4 @@
+- v374（2026-12-21）：使用者說「電腦行動不要把時間耗光，就正常行動」。對戰電腦（非 net／bot）的每輪碼錶 `G.clock[s]` 兩個啟動階段共用，電腦自己的階段也照扣，加上射擊特寫、鏡頭動畫，電腦常把整輪時間用光，`startPhase` 看到 `G.clock[s]<=0` 就直接跳過它的第二個階段。修法：碼錶 setInterval 在 `G.ai&&s!==G.player&&!G.coop` 時不扣（coop 走網路共用時間不動）。配對機器人 G.bot 每階段重置 90 秒，本來就不會被跳過。測試 `tests/ai-clock-v374.cjs`。
 - v373（2026-12-21）：名片玩家名字是斜體，最右邊的字被 overflow:hidden 切掉一角；名字右側補 .28em padding（負 margin 抵銷，版面不變）。
 - v372：好友代碼查不到：emqx 公共伺服器不再保存 retained 訊息，`BROKERS` 改 HiveMQ 優先（舊版開著的分頁仍連 emqx，重新整理後才會互通）。申請好友輸入框 15px→16px，避免 iOS 聚焦放大後被 v349 的防縮放卡住。
 - v371：使用者回報 v370 後手機與電腦名字仍不同。原因一：名字顯示 `ign()=ME.nick||ME.guest`，沒取名的玩家看到的是每台裝置隨機產生的「訪客NNNN」，v370 沒同步 guest。原因二：v370 舊存檔（無 nts）只在首次綁定或雲端 ECO.ts 較新才採用雲端名字，但已綁定裝置開機時常先存每日狀態，本機 ECO.ts 永遠較新，所以兩台互不採用。修法：`gaPack().prof.guest`、`profMerge370` 一律採用雲端 guest（第一台推上去的勝出），無 nts 時雲端非空 nick 直接勝出（雲端＝最後推的那台）。測試 `tests/name-sync-v370.cjs` 加 case 6、7。
