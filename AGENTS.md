@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v373**（2026-12-21）。下一版是 **v374**。
+- **目前版本：v374**（2026-12-21）。下一版是 **v375**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v374：4v4 同時部署（隊友 `PT.mate.sd` 才開，`G.simDep`）：各自只放自己的 2 名，差異（自己的單位、改過的格子、新放／改過的道具、用掉的裝備數）經 `dep/<code>/<h|g>`＋直連送出，`depPack374`/`depGot374` 疊在開局盤面 `NET.dbase` 上；`depLock374` 鎖定，隊長 `depTry374` 兩人都鎖就 `startPlay`；`DEPT374`=90 秒倒數，到時 `depAuto374` 自動放。面板 `renderDeploy374`。選角送 `cur`，隊友正在看的格 `.mc374` 藍框；4v4／線上選角列出全部幹員（未解鎖 `.locked` 不能選）。測試 `tests/coop-deploy-v374.cjs`。
 - v373：名片名字最右邊的字被切掉一角。`.a2 .pcNm b` 是斜體，又有 `overflow:hidden`（省略號用），斜體最後一個字的斜出部分超出盒子被裁掉（線上 Saira Condensed 才看得出來）。`.pc289 .pcNm b{padding-right:.28em;margin-right:-.28em}`。
 - v372：好友代碼永遠「找不到」。`broker.emqx.io` 已不再保存 retained 訊息（實測發佈後重新訂閱收不到；HiveMQ 正常），`prof/<代碼>`、排行榜等 MQTT 文件全部讀不到。`BROKERS` 改成 HiveMQ 優先。另外手機申請好友輸入框 `.frAddC input` 字級 15px 讓 iOS 聚焦時放大頁面、v349 又擋了縮放手勢所以縮不回來，改 16px。**手機上所有輸入框字級要 ≥16px。**
 - v371：v370 後使用者手機和電腦仍不同名字。`ign()=ME.nick||ME.guest`，沒取名時顯示每台隨機的 `ME.guest`；現在 `prof.guest` 也上雲，`profMerge370` 一律採用雲端 guest。兩邊都沒 nts 時改成雲端 nick（非空）直接勝出，不再看 ECO.ts。

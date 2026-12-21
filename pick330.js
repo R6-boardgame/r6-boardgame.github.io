@@ -9,7 +9,7 @@ function pkEnd330(){clearInterval(PK.iv);PK.iv=0;const e=$('#pk330');if(e){e.rem
 
 function pkCtx330(){
   if(MF)return {coop:false,title:'線上對戰',side:MF.side,mk:MF.mk,mis:MF.mis,picks:MF.picks,mate:[],inv:MF.inv,mateInv:{},max:5,cap:INV_CAP[MF.side],
-    lock:MF.lock,oLock:MF.oppLock,other:'對手',oName:MF.opp?.n||'對手',pool:()=>mfPool(MF.side,true),sites:null,
+    lock:MF.lock,oLock:MF.oppLock,other:'對手',oName:MF.opp?.n||'對手',pool:()=>mfPool(MF.side,false),sites:null,
     left:MFT-(Date.now()-MF.pick0)/1000,
     wait:MF.oppLock?(MF.bot||MF.side==='D'?'雙方已鎖定':'雙方已鎖定，等待防守方部署…'):'已鎖定，等待對手…'};
   if(!PT.cfg)return null;
@@ -17,8 +17,8 @@ function pkCtx330(){
   for(const k in INV[s])PT.gear[k]=PT.gear[k]|0;
   return {coop:true,title:'4v4 組隊',side:s,mk:PT.cfg.map,mis:PT.cfg.mis,picks:PT.picks,mate:PT.matePicks,inv:PT.gear,mateInv:PT.mateGear||{},max:2,cap:2,
     lock:PT.lock,oLock:PT.mateLock,other:'隊友',oName:PT.mate?.name||'隊友',sites:cpSites(),
-    pool:()=>{const p=cpPool(s);PT.matePicks.forEach(k=>{if(!p.some(x=>cpKey(x)===cpKey(k)))p.push(k);});return p;},
-    left:(PT.t0+CPT-Date.now())/1000,wait:PT.mateLock?'開始中…':'已確認，等待隊友…'};
+    pool:()=>{const p=mfPool(s,false).filter(k=>PT.mate&&PT.mate.pk||copSlot(k)==null&&!/^recruit/.test(k));PT.matePicks.forEach(k=>{if(!p.some(x=>cpKey(x)===cpKey(k)))p.push(k);});return p;},
+    mc:PT.mateLock?null:PT.mateCur,left:(PT.t0+CPT-Date.now())/1000,wait:PT.mateLock?'開始中…':'已確認，等待隊友…'};
 }
 const pkNeed330=c=>c.picks.length<c.max?`再選 ${c.max-c.picks.length} 名`:c.coop&&invSum(c.inv)<c.cap?`還差 ${c.cap-invSum(c.inv)} 個裝備`:'';
 
@@ -94,7 +94,7 @@ function pkDraw330(){
   const pool=c.pool();
   if(!PK.cur||!pool.includes(PK.cur))PK.cur=c.picks[0]||pool.find(k=>!theirs.has(key(k)))||pool[0];
   const clash=k=>!c.picks.includes(k)&&c.picks.some(p=>mfBase(p)===mfBase(k)); // two trained operators share one base: one per player
-  const btn=k=>theirs.has(key(k))?{t:copSlot(k)!=null?'隊友帶了同性別的自訂幹員':'隊友已選',on:false}:c.picks.includes(k)?{t:'移出小隊',on:!c.lock}:c.picks.length>=c.max?{t:'小隊已滿',on:false}:clash(k)?{t:'已帶另一位',on:false}:{t:'加入小隊',on:!c.lock};
+  const btn=k=>!owned(k)?{t:'尚未解鎖',on:false}:theirs.has(key(k))?{t:copSlot(k)!=null?'隊友帶了同性別的自訂幹員':'隊友已選',on:false}:c.picks.includes(k)?{t:'移出小隊',on:!c.lock}:c.picks.length>=c.max?{t:'小隊已滿',on:false}:clash(k)?{t:'已帶另一位',on:false}:{t:'加入小隊',on:!c.lock};
   const save=()=>{if(c.coop)ptSave();};
   const toggle=k=>{if(!btn(k).on)return;const i=c.picks.indexOf(k);if(i>=0)c.picks.splice(i,1);else c.picks.push(k);try{SFX.ui&&SFX.ui();}catch(e){}save();pkDraw330();};
   const tag=m=>`<span class="pkWho${m?' m':''}">${m?'隊友':'你'}</span>`;
@@ -108,8 +108,8 @@ function pkDraw330(){
     body=`<div class="pvSquad"><div class="pvRoster"><div class="pvRosterBox pvPlate">
       <div class="pvRosterHead"><span>${c.side==='A'?'進攻方':'防守方'}</span><small>左鍵雙擊加入小隊</small></div>
       <div class="pvOpGrid${pool.length<=16?' few':''}" style="--cols:${pool.length<=16?4:pool.length>36?7:6}">${pool.map(k=>{
-        const mt=theirs.has(key(k)),on=c.picks.includes(k),off=!mt&&clash(k);
-        return `<button class="pvFace icon315${on?' picked':''}${mt?' mt':''}${off?' off':''}${k===PK.cur?' current':''}" data-k="${esc(k)}" title="${esc(pvName257(k))}" aria-label="${esc(pvName257(k))}${mt?' · 隊友已選':''}" aria-pressed="${k===PK.cur}">${iconFace(k)}${mt?tag(1):on?'<em aria-hidden="true">✓</em>':''}</button>`;
+        const mt=theirs.has(key(k)),on=c.picks.includes(k),lk=!owned(k),off=!mt&&!lk&&clash(k),mc=c.mc&&key(k)===key(c.mc);
+        return `<button class="pvFace icon315${on?' picked':''}${mt?' mt':''}${off?' off':''}${lk?' locked':''}${mc?' mc374':''}${k===PK.cur?' current':''}" data-k="${esc(k)}" title="${esc(pvName257(k))}" aria-label="${esc(pvName257(k))}${mt?' · 隊友已選':lk?' · 尚未解鎖':''}${mc?' · 隊友正在看':''}" aria-pressed="${k===PK.cur}">${iconFace(k)}${mt?tag(1):lk?'<em aria-label="尚未解鎖">🔒</em>':on?'<em aria-hidden="true">✓</em>':''}${mc&&!mt?'<span class="pkEye374" aria-hidden="true">隊友</span>':''}</button>`;
       }).join('')}</div></div></div><article class="pvDossier pvPlate">${pvDossier257(PK.cur,c.picks,btn(PK.cur))}</article></div>`;
     foot=`<div class="pvSlots pvPlate">${slots.map(([k,m,i])=>k?`<button class="pvFace icon315${m?' mt':''}" ${m?'disabled':`data-pvslot="${i}"`} aria-label="${esc(name(k,m))}${m?' · 隊友':' · 移出'}">${iconFace(k)}${c.coop?tag(m):''}</button>`:`<div class="pvFace empty">${m?'隊友':i+1}</div>`).join('')}<strong>${c.picks.length}/${c.max}</strong></div>
       <button id="mfRnd" class="pvUtility pvRandom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-4-4 4 4-4 4M3 18h2c1.9 0 3.6-1.8 5-4m4-4c1.4-2.2 3.1-4 5-4h2m-4-4 4 4-4 4"/></svg><span>隨機選角</span></button>`;
@@ -150,7 +150,7 @@ function pkDraw330(){
       const k=b.dataset.k;
       b.onclick=()=>{
         if(PK.cur===k){if(mobile)toggle(k);return;}
-        PK.cur=k;
+        PK.cur=k;if(c.coop){PT.cur=k;ptSave();}
         cards.forEach(x=>{x.classList.toggle('current',x===b);x.setAttribute('aria-pressed',x===b);});
         dossier.innerHTML=pvDossier257(k,c.picks,btn(k));
       };
@@ -190,6 +190,6 @@ Object.assign(I18X,{
   '隊友已選':["Teammate's pick",''],'隊友帶了同性別的自訂幹員':['Teammate has the same trained operator',''],'剩餘秒數':['Seconds left',''],
   '離開這場對戰？這場配對會取消。':['Leave this match? The match will be cancelled.',''],'離開選角？你和隊友會一起回到大廳。':['Leave? You and your teammate will go back to the lobby.',''],'離開選角？你會退出小隊。':['Leave? You will leave the squad.',''],
   '對手離開了':['Opponent left',''],'這場配對取消了，可以重新配對':['The match was cancelled. You can queue again.',''],'隊長取消了選角':['The captain cancelled the pick',''],'已回到大廳':['Back in the lobby',''],
-  '每人只能帶一名自訂幹員':['One trained operator per player','']
+  '每人只能帶一名自訂幹員':['One trained operator per player',''],'隊友正在看':['Teammate is looking',''],'尚未解鎖':['Locked','']
 });
 I18T.push(['{0} 秒後開始選角','Picking starts in {0}s',''],['還差 {0} 個裝備','{0} more gear','']);
