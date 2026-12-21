@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v375**（2026-12-21）。下一版是 **v376**。
+- **目前版本：v376**（2026-12-21）。下一版是 **v377**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v376：移除領事館鋼琴室擋門的 `chair`，並刪掉所有地圖的直樓梯 `stairs` prop（領事館 2、俱樂部 4、咖啡館 7；螺旋 `cstairs` 保留）。
 - v375：4v4 同時部署（隊友 `PT.mate.sd` 才開，`G.simDep`）：各自只放自己的 2 名，差異（自己的單位、改過的格子、新放／改過的道具、用掉的裝備數）經 `dep/<code>/<h|g>`＋直連送出，`depPack374`/`depGot374` 疊在開局盤面 `NET.dbase` 上；`depLock374` 鎖定，隊長 `depTry374` 兩人都鎖就 `startPlay`；`DEPT374`=90 秒倒數，到時 `depAuto374` 自動放。面板 `renderDeploy374`。選角送 `cur`，隊友正在看的格 `.mc374` 藍框；4v4／線上選角列出全部幹員（未解鎖 `.locked` 不能選）。測試 `tests/coop-deploy-v375.cjs`。
 - v374：使用者說電腦行動不要把時間耗光。對戰電腦有計時時，每輪碼錶（`G.clock`，兩個啟動階段共用）在電腦自己的階段也在扣，動畫／鏡頭一多電腦就把時間用完，下個階段 `startPhase` 看到 0 直接跳過。碼錶 setInterval 在 `G.ai&&s!==G.player&&!G.coop` 時不扣。測試 `tests/ai-clock-v374.cjs`。
 - v373：名片名字最右邊的字被切掉一角。`.a2 .pcNm b` 是斜體，又有 `overflow:hidden`（省略號用），斜體最後一個字的斜出部分超出盒子被裁掉（線上 Saira Condensed 才看得出來）。`.pc289 .pcNm b{padding-right:.28em;margin-right:-.28em}`。
