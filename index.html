@@ -17278,6 +17278,14 @@ skillHack=async function(u){if(!canHack(u)||!canDo(u,'hack'))return;useAct(u,'ha
 {const base=skillButtons;skillButtons=function(){base.apply(this,arguments);if(!hackPre378&&document.getElementById('hack245'))hackPreload378();};}
 NEWS.unshift({d:'2026-12-21',v:'v378',i:['Dokkaebi 駭入攝影機時，所有玩家的畫面會跳出 Dokkaebi 全螢幕畫面 2 秒，用雜訊進場、雜訊退場。']});
 I18X['Dokkaebi 駭入攝影機時，所有玩家的畫面會跳出 Dokkaebi 全螢幕畫面 2 秒，用雜訊進場、雜訊退場。']=['When Dokkaebi hacks the cameras, every player\'s screen shows a full-screen Dokkaebi card for 2 seconds, glitching in and out with static.',''];
+// v379: every skill button that can be used right now gets a light streak sweeping across it every few seconds
+{const st=document.createElement('style');st.id='sheen379';st.textContent=`
+html body .ocG .ocGB{position:relative}
+:is(.ocGB,.skill245,#twBtn,#dsSkill247,#dsSpecial247 button:is([data-native247="twBtn"],[data-native247="hack245"],[data-native247="capMode245"],[data-native247="guRemove245"])):not(:disabled):not([aria-disabled="true"]):not(.on):not(.arm)::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:linear-gradient(105deg,transparent 42%,rgba(255,236,190,.18) 46%,rgba(255,255,255,.78) 50%,rgba(255,236,190,.18) 54%,transparent 58%) no-repeat;background-size:320% 100%;background-position:110% 0;animation:sheen379 3.6s ease-in-out infinite}
+@keyframes sheen379{0%{background-position:110% 0}28%{background-position:-10% 0}100%{background-position:-10% 0}}
+@media (prefers-reduced-motion:reduce){:is(.ocGB,.skill245,#twBtn,#dsSkill247,#dsSpecial247 button)::after{animation:none!important;display:none}}`;document.head.appendChild(st);}
+NEWS[0].v='v378–v379';NEWS[0].i.unshift('技能可以發動時，技能按鈕會時不時有一道閃光劃過，提醒你現在能用。');
+I18X['技能可以發動時，技能按鈕會時不時有一道閃光劃過，提醒你現在能用。']=['When a skill is ready, a flash of light now sweeps across its button every few seconds.'];
 </script>
 <script src="pve257.js?v=361"></script>
 <script src="pick330.js?v=374"></script>
