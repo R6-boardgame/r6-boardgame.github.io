@@ -37,17 +37,17 @@ try{
   await fresh();await start(page,'D');await page.waitForTimeout(1500); // let the setup intro camera finish first
   const s=await page.evaluate(async()=>{const u=alive('D')[0];const spot=allCells().find(([x,y])=>setupIndoor(x,y)&&!unitAt(x,y));u.x=spot[0];u.y=spot[1];G.sel=u;
    G.mode='shield';render();const t=curTargets()[0];const n0=G.gadgets.length,q0=gq(u,'shield');await onCell(t[0],t[1]);
-   const g=G.shdir;const out={mode:G.mode,placed:G.gadgets.length-n0,q:q0-gq(u,'shield'),rails:!!R3.dynG.children.find(o=>o.children&&o.children.length>=4&&o.children.some(c=>c.userData&&c.userData.cell)),btn:!!$('#acts .conf369'),cancel:!!$('#acts .dirX369'),tg:R3.tgtIM.count};
+   const g=G.shdir;const out={mode:G.mode,placed:G.gadgets.length-n0,q:q0-gq(u,'shield'),rails:!!R3.dynG.children.find(o=>o.children&&o.children.length>=4&&o.children.some(c=>c.userData&&c.userData.cell)),btn:!!$('.conf369'),cancel:!!$('.dirX369'),tg:R3.tgtIM.count};
    const adj=adj4(g.x,g.y).filter(([x,y])=>inB(x,y));const d0=g.dir.slice();const pick=adj.find(([x,y])=>x-g.x!==d0[0]||y-g.y!==d0[1]);await onCell(pick[0],pick[1]);
    out.turned=g.dir[0]===pick[0]-g.x&&g.dir[1]===pick[1]-g.y;out.still=G.mode==='shdir';
-   $('#acts .dirX369').click();out.afterCancel={mode:G.mode,left:G.gadgets.includes(g),q:q0-gq(u,'shield')};
+   $('.dirX369').click();out.afterCancel={mode:G.mode,left:G.gadgets.includes(g),q:q0-gq(u,'shield')};
    await onCell(t[0],t[1]);await onCell(pick[0],pick[1]);out.pre=G.mode;return out;});
   assert.equal(s.mode,'shdir');assert.equal(s.placed,1);assert.equal(s.rails,true);assert.equal(s.btn,true);assert.equal(s.cancel,true);assert.equal(s.tg,0,'no old target boxes on the rails');
   assert.equal(s.turned,true);assert.equal(s.still,true);assert.deepEqual(s.afterCancel,{mode:'shield',left:false,q:0});
   await page.evaluate(()=>{const g=G.shdir;if(R3)R3.camGoal={p:new THREE.Vector3(cwx(g.x,g.y)+2.2,4.2,cwz(g.x,g.y)+3.2),t:new THREE.Vector3(cwx(g.x,g.y),0,cwz(g.x,g.y))};});await page.waitForTimeout(1200);
   await shot.screenshot({path:`${SHOT}/v369-${name}-shield.png`});
   const dbg=await page.evaluate(()=>({mode:G.mode,sh:!!G.shdir,busy:G.busy,acts:!!$('#acts'),html:($('#acts')||{}).innerHTML?.slice(0,300),scr:SCREEN,sel:G.sel&&G.sel.side,pl:G.player,ph:G.phase,acts2:document.querySelectorAll('[id=acts]').length,cf:document.querySelectorAll('.conf369').length}));if(!dbg.acts||!/conf369/.test(dbg.html))console.log('dbg',dbg);
-  const c=await page.evaluate(()=>{const g=G.shdir;document.querySelector('#acts .conf369').click();return {mode:G.mode,dir:g.dir,alive:G.gadgets.includes(g),insp:INSP369&&INSP369.g===g};});
+  const c=await page.evaluate(()=>{const g=G.shdir;document.querySelector('.conf369').click();return {mode:G.mode,dir:g.dir,alive:G.gadgets.includes(g),insp:INSP369&&INSP369.g===g};});
   assert.notEqual(c.mode,'shdir');assert.equal(c.alive,true);assert.equal(c.insp,true,'set-up gadget shows its effect');
   // attacker claymore: lasers hidden normally, shown while aiming, confirm ends the action
   await fresh();await start(page,'A');await page.evaluate(()=>autoDeploy257());await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
@@ -58,8 +58,8 @@ try{
    const g=cdirG();const laser=()=>{let n=0;R3.dynG.traverse(o=>{if(o.userData&&o.userData.laser)n++;});return n;};
    const before={mode:G.mode,dx:g.dx,dy:g.dy};const adj=adj4(g.x,g.y).filter(([x,y])=>inB(x,y)&&(x-g.x!==g.dx||y-g.y!==g.dy));await onCell(adj[0][0],adj[0][1]);
    const mid={mode:G.mode,turned:g.dx===adj[0][0]-g.x&&g.dy===adj[0][1]-g.y,lm:GM.claylz369&&GM.claylz369.opacity};
-   if(!document.querySelector('#acts .conf369'))return {dbg:{mode:G.mode,busy:G.busy,acts:!!$('#acts'),sel:G.sel&&G.sel.op,act:G.active&&G.active.op,pl:G.player,cd:!!cdirG()}};
-   document.querySelector('#acts .conf369').click();await new Promise(f=>setTimeout(f,300));
+   if(!document.querySelector('.conf369'))return {dbg:{html:[...document.querySelectorAll('#acts button')].map(b=>b.dataset.actLabel+'|'+b.className).join(','),n:document.querySelectorAll('.conf369').length,cp:(()=>{const c=document.querySelector('.conf369');let o=[];for(let e=c;e&&o.length<5;e=e.parentElement)o.push(e.tagName+'#'+e.id+'.'+e.className);return o.join(' < ')+' vis:'+JSON.stringify(c.getBoundingClientRect());})(),par:$('#acts').parentElement.id+'.'+$('#acts').parentElement.className,mode:G.mode,busy:G.busy,acts:!!$('#acts'),sel:G.sel&&G.sel.op,act:G.active&&G.active.op,pl:G.player,cd:!!cdirG()}};
+   document.querySelector('.conf369').click();await new Promise(f=>setTimeout(f,300));
    return {before,mid,after:{mode:G.mode,cdir:!!cdirG()},g:{x:g.x,y:g.y}};});
   if(k.dbg)console.log('dbg',k.dbg);
   if(!k.skip){assert.equal(k.before.mode,'cdir');assert.equal(k.mid.mode,'cdir');assert.equal(k.mid.turned,true);assert.equal(k.after.cdir,false);
