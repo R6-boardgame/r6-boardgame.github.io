@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v377**（2026-12-21）。下一版是 **v378**。
+- **目前版本：v378**（2026-12-21）。下一版是 **v379**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v378：Dokkaebi 駭入攝影機時所有玩家跳出 2 秒全螢幕畫面（`hackFX378`，`fxEv` 事件 `hack378`；圖 `img/ui/dokkaebi-hack-v378.webp` 由使用者 GIF 去背），雜訊進出場。測試 `tests/dokkaebi-hack-v378.cjs`。
 - v377：使用者說的「椅子擋門」其實是領事館前廳的 `sofa`（9.15,17.x）擋住 x8,y18 的路障門；改成 0.9 長只佔 y17。v376 誤刪的鋼琴旁 `chair` 放回。
 - v376：移除領事館鋼琴室擋門的 `chair`，並刪掉所有地圖的直樓梯 `stairs` prop（領事館 2、俱樂部 4、咖啡館 7；螺旋 `cstairs` 保留）。
 - v375：4v4 同時部署（隊友 `PT.mate.sd` 才開，`G.simDep`）：各自只放自己的 2 名，差異（自己的單位、改過的格子、新放／改過的道具、用掉的裝備數）經 `dep/<code>/<h|g>`＋直連送出，`depPack374`/`depGot374` 疊在開局盤面 `NET.dbase` 上；`depLock374` 鎖定，隊長 `depTry374` 兩人都鎖就 `startPlay`；`DEPT374`=90 秒倒數，到時 `depAuto374` 自動放。面板 `renderDeploy374`。選角送 `cur`，隊友正在看的格 `.mc374` 藍框；4v4／線上選角列出全部幹員（未解鎖 `.locked` 不能選）。測試 `tests/coop-deploy-v375.cjs`。
