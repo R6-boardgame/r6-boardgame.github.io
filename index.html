@@ -8860,7 +8860,7 @@ async function throwGadget(u,kind,x,y){ST(u).gad++;if(u.side===G.player)(G._gt=G
 }
 const clayTargets=u=>gq(u,'clay')>0?adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return !blocks(c)&&!gadgetAt(x,y)&&!unitAt(x,y);}):[];
 function deployClay(u,x,y){useAct(u,'tactical');gdec(u,'clay');note(u,'闊刀地雷');const g={type:'clay',x,y,dx:x-u.x,dy:y-u.y,side:u.side,alive:true,cid:'cl'+(G.clN=(G.clN||0)+1)};G.gadgets.push(g);log(`${nm(u)} 在 ${coord(x,y)} 佈下闊刀地雷`,'ka');
-  if(u.side===G.player&&!G.ai){G.cdir=g.cid;bigNote('選闊劍地雷的面向','點地雷旁邊的箭頭','a',1400);render();return;}
+  if(u.side===G.player&&!G.ai){G.cdir=g.cid;bigNote('選闊劍地雷的面向','點四周光條換方向，再按確認朝向','a',1400);render();return;}
   render();return afterAct(u);}
 const deployTargets=(u,k)=>[[u.x,u.y],...adj8(u.x,u.y)].filter(([x,y])=>{const c=cell(x,y);return c.t==='floor'&&c.indoor&&stackOK(x,y,k||'shield')&&!(unitAt(x,y)&&!(x===u.x&&y===u.y));}).filter(([x,y])=>!(x===u.x&&y===u.y));
 async function deployGadget(u,kind,x,y,w){
@@ -8868,7 +8868,7 @@ async function deployGadget(u,kind,x,y,w){
   if(kind==='wire'){G.wire--;G.gadgets.push({type:'wire',x,y,side:'D',alive:true});if(pub(u)||G.player==='D')log(`${nm(u)} 拉起鐵絲網`,'kd');}
   else if(kind==='bpcam'){if(!w){const cs=bpCands(x,y);if(cs.length>1&&G.player==='D'&&!G.ai){G.bpPend=cs;G.mode='bpface';bigNote('選一面牆','點發光的牆，攝影機會貼在那一面','d',1600);return;}if(cs[0]){x=cs[0].x;y=cs[0].y;w=cs[0].w;}}gdec(u,'bpcam');G.gadgets.push({type:'cam',bp:true,x,y,side:u.side,alive:true,wall:w?[w[0]-x,w[1]-y]:null});if(G.player==='D')log(`${nm(u)} 裝上防彈攝影機`,'kd');}
   else{gdec(u,'shield');const sg={type:'shield',x,y,side:u.side,alive:true};sg.dir=shDef(x,y);G.gadgets.push(sg);if(pub(u)||G.player==='D')log(`${nm(u)} 架設防彈盾`,'kd');
-    if(u.side===G.player&&!G.ai){G.shdir=sg;G.mode='shdir';bigNote('選擇盾牌正面','點盾牌旁邊的格子，只擋那一側的半圓','d',1600);}}
+    if(u.side===G.player&&!G.ai){G.shdir=sg;G.mode='shdir';bigNote('選擇盾牌正面','點四周光條換方向，再按確認朝向','d',1600);}}
   render();if(G.phase==='play')await afterAct(u);
 }
 async function escort(u){useAct(u,'obj');G.hostage.known=true;note(u,'護送人質');G.hostage.by=u.id;u.mp=escortMP317(u,u.mp);follow316(u,G.hostage.x,G.hostage.y);G.hostage.x=u.x;G.hostage.y=u.y;SFX.alert();bigNote('人質已被帶走','送到任一出生區就能撤離','a',2200);log(`${nm(u)} 帶上人質，送到任一出生區就能撤離`,'ka');render();await afterAct(u);}
@@ -9631,13 +9631,11 @@ async function onCell(x,y){
   if(G&&G.mirPend){if(G._mirPick)G._mirPick(x,y);return;}
   if(G&&G.wfPend){const w=G.wfPend.find(([a,b])=>a===x&&b===y);if(w&&G._wfRes)G._wfRes(w);return;}
   if(G&&G.mode==='cdir'){const g=cdirG();if(!g){G.cdir=null;G.mode='move';return render();}
-    if(adj4(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.dx=x-g.x;g.dy=y-g.y;G.cdir=null;G.mode='move';log(`闊劍地雷朝${dirName([g.dx,g.dy])}，紅線照出前方三格`,'ka');
-      const a=G.active;if(a&&a.alive)return act(async()=>{await afterAct(a);});}return render();}
+    if(adj4(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.dx=x-g.x;g.dy=y-g.y;}return render();}
   if(!G||G.over||G.busy)return;if(TU&&TU.ph==='game'){const q=tuCellOK(x,y);if(!q)return;x=q[0];y=q[1];}
-  if(G.mode==='shdir'&&G.shdir){const g=G.shdir;if(adj4(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.dir=[x-g.x,y-g.y];log(`盾牌正面朝${dirName(g.dir)}，只擋這一側的半圓`,'kd');G.shdir=null;G.mode=G.phase==='setup'&&G.shield>0?'shield':'move';render();}return;}
+  if(G.mode==='shdir'&&G.shdir){const g=G.shdir;if(adj4(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.dir=[x-g.x,y-g.y];render();}return;}
   if(G.mode==='owq')return owqTap(x,y);
-  if(G.mode==='pdir'){const g=pdirG();if(g&&adj8all(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.fd=[x-g.x,y-g.y];G.pdir=null;const a=G.units.find(q=>q.id===g.owner);
-    G.mode=G.phase==='setup'&&a&&a.ch>0?'gadget':'move';if(G.phase==='play'&&a&&G.active===a&&a.ap<=0&&a.mp<=0&&!owAuto(a))playerAfterAct();}else if(!g){G.pdir=null;G.mode='move';}return render();}
+  if(G.mode==='pdir'){const g=pdirG();if(g&&adj8all(g.x,g.y).some(([a,b])=>a===x&&b===y)){g.fd=[x-g.x,y-g.y];}else if(!g){G.pdir=null;G.mode='move';}return render();}
   if(G.mode==='face'){const f=G.sel;G.mode='move';if(f&&adj8all(f.x,f.y).some(([a,b])=>a===x&&b===y)&&twChoose(f,'body')){f.fd=[x-f.x,y-f.y];if(f.overwatch){f.owd=dir8(f.fd);f.fd=f.owd.slice();}if(R3&&R3.figs&&R3.figs[f.id])R3.figs[f.id].face=Math.atan2(f.fd[0],f.fd[1]);revealCheck();camDiscover();if(f.cavActive){cavOff(f);await riposte(f);}}return render();}
   const u=G.sel,c=cell(x,y),k=`${x},${y}`;
   if(G.phase==='setup'&&G.mode==='bpface'&&G.bpEye){const h=(G.bpPend||[]).find(p=>p.w[0]===x&&p.w[1]===y),e=G.bpEye;G.bpPend=null;G.bpEye=null;G.mode='move';if(h){G._eyeW=h;try{await useGadget(e,h.x,h.y);}finally{G._eyeW=null;}}if(e.ch>0){G.sel=e;G.mode='gadget';}return render();}
@@ -10791,7 +10789,7 @@ var UG={
  iana:async(u,x,y,s)=>{await ianaClone(u,x,y,s);},
  ela:async(u,x,y,s)=>{await wfPlace(u,x,y,'grz','Grzmot 地雷');if(pub(u)||G.player==='D')log(`${nm(u)} 佈下了${OPS[u.op].g}`,s);},
  maestro:async(u,x,y,s)=>{await wfPlace(u,x,y,'eye','邪眼');if(pub(u)||G.player==='D')log(`${nm(u)} 佈下了${OPS[u.op].g}`,s);},
- alibi:async(u,x,y,s)=>{const g=PLACE.alibi(u,x,y);if(u.side===G.player&&!G.ai){G.pdir=g.pid;bigNote('選投影的面向','點投影旁邊的箭頭','d',1400);}if(u.side===G.player)log(`${nm(u)} 放出一個 Prisma 投影分身`,s);},
+ alibi:async(u,x,y,s)=>{const g=PLACE.alibi(u,x,y);if(u.side===G.player&&!G.ai){G.pdir=g.pid;bigNote('選投影的面向','點四周光條換方向，再按確認朝向','d',1400);}if(u.side===G.player)log(`${nm(u)} 放出一個 Prisma 投影分身`,s);},
  blitz:async(u,x,y,s)=>{SFX.flash();let n=0;for(const a of G.units)if(a.alive&&a!==u&&cheb(a.x,a.y,x,y)<=2&&roomCells(x,y).has(a.y*G.W+a.x)&&stunU(a)){if(a.hidden)reveal(a,'被閃光盾');n++;}log(`${nm(u)} 的閃光盾震暈了 ${n} 名幹員`,s);},
  ying:async(u,x,y,s)=>{SFX.flash();let n=0;for(const a of G.units)if(a.alive&&a!==u&&cheb(a.x,a.y,x,y)<=2&&roomCells(x,y).has(a.y*G.W+a.x)&&stunU(a)){if(a.hidden)reveal(a,'被坎德拉');n++;}log(`${nm(u)} 的坎德拉閃光彈震暈了 ${n} 名幹員`,s);},
  twitch:(u,x,y)=>twDeploy(u,x,y),
@@ -11279,6 +11277,7 @@ function init3D(){
   const hover=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,.06,1)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));hover.visible=false;scene.add(hover);const fxL=new THREE.PointLight(0xffa040,0,5);scene.add(fxL);// v203: one blast light lives in the scene for good (see fxLight)
 
   R3={fxL,env,renderer,scene,camera,controls,sun,staticG,unitG,dynG,fxG,fogIM,reachIM,reachEdge,tgtIM,hover,figs:{},sig:'',wall:'full',mats:null,clock:new THREE.Clock(),tracers:[],fxId:null,hoverCell:null,trailKey:''};
+  R3.tickFlow=installReachFlow(R3,THREE); // v369: one flowing frame per reachable square
   const ro=new ResizeObserver(()=>size3D());ro.observe(frame);size3D();
   setView('angle',true);
   // picking
@@ -12190,7 +12189,7 @@ function setInst(im,list,yy,scaleY){const m=new THREE.Matrix4();let i=0;for(cons
 function preview3D(){
   const mk=SCREEN==='setup'?cfg.map:'consulate',m=MAPS[mk];G={map:m,grid:parseMap(m),W:m.rows[0].length,H:m.rows.length,gadgets:[],units:[],player:'A',over:true};
   const sig='pv'+mk+R3.wall;if(R3.sig!==sig){R3.sig=sig;buildStatic(m);clearFigs();}
-  R3.fogIM.count=0;R3.reachIM.count=0;R3.reachEdge.count=0;R3.tgtIM.count=0;tgtGlow([]);
+  R3.fogIM.count=0;R3.reachIM.count=0;R3.reachEdge.count=0;R3.tgtIM.count=0;if(R3.insIM)R3.insIM.count=0;tgtGlow([]);
   const dg=R3.dynG;while(dg.children.length)dg.remove(dg.children[0]);
   setInst(R3.tgtIM,m.spawns.flatMap(z=>z.cells.map(([x,y])=>[x,y,.05,0xef7f3e])),.03);
   m.cams.forEach(([x,y])=>dg.add(gadget3D({type:'cam',x,y})));
@@ -12344,10 +12343,11 @@ function clay3D(gd,grp){const dx=gd.dx||0,dy=gd.dy||1,sg=new THREE.Group();grp.a
   const fr=mk(new THREE.PlaneGeometry(1,1),F,[.3,.14,1],0,.2,.035);fr.castShadow=false;
   mk(BOX3,C,[.09,.03,.035],0,.29,-.01);mk(BOX3,C,[.05,.02,.02],0,.31,-.01);
   for(const sx of [-1,1])for(const lz of [-1,1]){const l=mk(BOX3,L,[.012,.17,.012],sx*.12+sx*.03,.065,lz*.03-.01);l.rotation.set(lz*.35,0,sx*.25);}
+  if(!clayShow369(gd))return; // v369: the three lasers only show while aiming it or checking it
   const rays=clayRays(gd);if(!rays.length)return;
-  const LM=gm('claylz2',()=>new THREE.MeshBasicMaterial({color:0xff1a0a,transparent:true,opacity:.9}));
+  const LM=gm('claylz369',()=>new THREE.MeshBasicMaterial({color:0xff1a0a,transparent:true,opacity:.32,depthWrite:false}));
   const a=new THREE.Vector3(dx*.06,.05,dy*.06);
-  for(const r of rays){if(Math.hypot(r.ex,r.ey)<.12)continue;seg3(grp,a,new THREE.Vector3(r.ex,.025,r.ey),LM,.022);}
+  for(const r of rays){if(Math.hypot(r.ex,r.ey)<.12)continue;seg3(grp,a,new THREE.Vector3(r.ex,.025,r.ey),LM,.009);}
   grp.userData.laser=1;}
 // ---------- shot cinematics: over-the-shoulder close-up (first person when a wall is behind) ----------
 const CINE={on:true,mode:'tp'};
@@ -12809,6 +12809,125 @@ function camBadge(){if(GM.camBadge)return GM.camBadge;const im=gImg('cam'),c=doc
 function owArc(u){const phi=Math.atan2(-u.owd[1],u.owd[0]);const col=u.side==='A'?0xef7f3e:0x4aa8e2;
   const m=new THREE.Mesh(new THREE.RingGeometry(.5,1.1,24,1,phi-Math.PI/3,Math.PI*2/3),gm('ow'+col,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false})));
   m.rotation.x=-Math.PI/2;m.position.set(cwx(u.x,u.y),.03,cwz(u.x,u.y));return m;}
+// ---------- v369: board light language (update pack "R6-Board-UI") ----------
+// Walkable squares: each reachable cell gets its own thin cyan frame with a white-cyan light head running round its four sides (1.5 s a lap).
+// Gadget facing: short white light rails on the neighbouring squares, the chosen side glows cyan-green and fades forwards; tapping a side only
+// changes the local preview, "確認朝向" hands it to the existing flow. After the battle starts, tapping a gadget shows only that gadget's reach (read-only).
+const RMQ369=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+const RM369=()=>!!(RMQ369&&RMQ369.matches);
+function flowMat369(){return new THREE.ShaderMaterial({
+ transparent:true,depthWrite:false,uniforms:{phase:{value:0}},
+ vertexShader:`varying vec2 v;
+ void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}`,
+ fragmentShader:`varying vec2 v; uniform float phase;
+ void main(){
+ vec2 b=abs(v);float d=.5-max(b.x,b.y);
+ if(d>.115)discard;
+ float s=(b.x>b.y?(v.x>0.?1.5+v.y:3.5-v.y):(v.y>0.?2.5-v.x:.5+v.x))*.25;
+ float tail=fract(phase-s);
+ float glow=(1.-smoothstep(.0,.29,tail))*smoothstep(.0,.012,tail);
+ float edge=abs(d-.033);
+ float core=1.-smoothstep(.007,.019,edge);
+ float light=1.-smoothstep(.012,.041,edge);
+ vec3 color=mix(vec3(.015,.12,.18),vec3(.0,.79,1.),core);
+ color=mix(color,vec3(.05,1.,1.),light*glow);
+ color=mix(color,vec3(1.),core*smoothstep(.38,.91,glow));
+ gl_FragColor=vec4(color,max(.76*(1.-smoothstep(.017,.033,edge)),max(core,(1.-smoothstep(.02,.08,edge))*glow)));}`
+});}
+// installed once per scene from init3D; tick3D calls the returned function right before it draws (no second animation loop)
+function installReachFlow(R3,THREE){
+  const a=R3.reachIM,old=a.material;
+  R3.reachEdge.visible=false; // the v111 green glow tubes are retired
+  a.geometry=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2); // the old PLANE is shared with the fog layer, so it is swapped, not disposed
+  a.renderOrder=12;
+  a.material=flowMat369();
+  if(old&&old!==a.material)old.dispose(); // the old green fill material belonged to reachIM alone
+  const mat=a.material;
+  return function tickReachFlow(nowMs,reducedMotion=false){mat.uniforms.phase.value=reducedMotion?.25:(nowMs%1500)/1500;};
+}
+// canvas textures for the floor rails (FloorUI.html): thin white rail, chosen rail, forward beam, small chevron, shield front half-circle
+function cvTex369(k,w,h,draw){return gm('cv369'+k,()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;});}
+function railTex369(on){return cvTex369('rail'+(on?1:0),256,64,(g)=>{g.lineCap='round';
+  if(on){g.shadowColor='#5bffd9';g.shadowBlur=18;g.strokeStyle='rgba(91,255,217,.85)';g.lineWidth=20;g.beginPath();g.moveTo(40,32);g.lineTo(216,32);g.stroke();
+    g.shadowBlur=0;g.strokeStyle='#eefffa';g.lineWidth=9;g.beginPath();g.moveTo(40,32);g.lineTo(216,32);g.stroke();}
+  else{g.shadowColor='rgba(48,36,24,.6)';g.shadowBlur=12;g.strokeStyle='#fff';g.lineWidth=11;g.beginPath();g.moveTo(40,32);g.lineTo(216,32);g.stroke();}});}
+function beamTex369(){return cvTex369('beam',128,256,(g)=>{const gr=g.createLinearGradient(0,256,0,0);gr.addColorStop(0,'rgba(112,255,223,.85)');gr.addColorStop(1,'rgba(146,255,235,0)');
+  g.fillStyle=gr;g.beginPath();g.moveTo(0,256);g.lineTo(128,256);g.lineTo(106,0);g.lineTo(22,0);g.closePath();g.fill();});}
+function chevTex369(){return cvTex369('chev',64,64,(g)=>{g.lineCap='round';g.lineJoin='round';g.strokeStyle='#075349';g.lineWidth=7;g.beginPath();g.moveTo(14,42);g.lineTo(32,22);g.lineTo(50,42);g.stroke();});}
+function fanTex369(){return cvTex369('fan',512,256,(g)=>{const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(6,120,111,.52)');gr.addColorStop(.65,'rgba(0,109,96,0)');
+  g.fillStyle=gr;g.beginPath();g.moveTo(4,256);g.arc(256,256,252,Math.PI,0);g.closePath();g.fill();
+  g.strokeStyle='#d1fff1';g.lineWidth=3;g.beginPath();g.arc(256,256,250,Math.PI,0);g.stroke();});}
+function flat369(tex,w,d,op){const m=new THREE.Mesh(gm('pl369',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)),gm('mt369'+tex.uuid+(op||1),()=>new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:op||1,depthWrite:false})));
+  m.scale.set(w,1,d);m.renderOrder=13;return m;}
+// which gadget is waiting for a facing right now: {c:centre, dirs, sel:[dx,dy]|null, fan:true for the shield}
+function dirMode369(){if(!G)return null;
+  if(G.mode==='shdir'&&G.shdir&&G.shdir.alive)return {c:G.shdir,dirs:[[1,0],[-1,0],[0,1],[0,-1]],sel:G.shdir.dir,fan:true};
+  if(G.mode==='cdir'&&cdirG()){const g=cdirG();return {c:g,dirs:[[1,0],[-1,0],[0,1],[0,-1]],sel:[g.dx|0,g.dy|0]};}
+  if(G.mode==='pdir'&&pdirG()){const g=pdirG();return {c:g,dirs:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]],sel:g.fd||null};}
+  if(G.mirPend)return {c:G.mirPend,dirs:G.mirPend.dirs,sel:null};
+  return null;}
+// the half-circle only says which side the shield faces (where shots are stopped from); it is not a damage radius
+function shieldFan369(x,y,dir){const grp=new THREE.Group();grp.position.set(cwx(x,y),.07,cwz(x,y));grp.rotation.y=Math.atan2(dir[0],dir[1])+Math.PI;
+  const R=1.55,f=flat369(fanTex369(),2*R,R);f.position.z=-R/2;f.renderOrder=12;grp.add(f);return grp;}
+function dirRails369(){const m=dirMode369();if(!m)return null;const {c}=m,grp=new THREE.Group();grp.position.set(cwx(c.x,c.y),.075,cwz(c.x,c.y));
+  const same=(d,s)=>s&&d[0]===s[0]&&d[1]===s[1];
+  for(const d of m.dirs){if(!inB(c.x+d[0],c.y+d[1]))continue;const diag=d[0]&&d[1],on=same(d,m.sel),a=new THREE.Group();a.rotation.y=Math.atan2(d[0],d[1])+Math.PI;a.userData.cell=[c.x+d[0],c.y+d[1]];
+    const L=diag?.42:.62,z=diag?-.86:-.64,r=flat369(railTex369(on),L*256/176,L*64/176);r.position.z=z;a.add(r);
+    if(on){const bm=flat369(beamTex369(),L,.9);bm.position.z=z-.45;bm.renderOrder=12;a.add(bm);const ch=flat369(chevTex369(),.2,.2);ch.position.z=z-.36;ch.renderOrder=14;a.add(ch);}
+    grp.add(a);}
+  if(m.fan&&m.sel){const f=shieldFan369(c.x,c.y,m.sel);f.position.set(0,-.005,0);grp.add(f);}
+  return grp;}
+// ---- read-only gadget check (after the battle starts) and the auto preview of the gadget just set up ----
+let INSP369=null;
+function inspKey369(setup){return setup?'s|'+(G&&G.phase):[G.phase,G.round,G.phaseIdx,G.sel&&G.sel.id,G.mode,G.player].join('|');}
+function inspOK369(g){return !!(g&&g.alive&&G&&G.gadgets.includes(g)&&g.type!=='prisma'&&g.own!=='iana'&&(G.over||gadgetVisibleTo(g,G.player)));}
+// one camera's own view (same rules as sharedCells: facing, range, walls, jamming), never the whole team's
+function camCells369(g){const out=[];if(!g||jammed(g.x,g.y))return out;
+  const look=(r,ok)=>{for(let y=Math.max(0,g.y-r);y<=Math.min(G.H-1,g.y+r);y++)for(let x=Math.max(0,g.x-r);x<=Math.min(G.W-1,g.x+r);x++)if(ok(x,y)&&los(g.x,g.y,x,y,false,true))out.push([x,y]);};
+  if(g.wall)look(10,(x,y)=>(x-g.x)*g.wall[0]+(y-g.y)*g.wall[1]<=0);else if(outCam(g))look(8,()=>true);
+  else if(cell(g.x,g.y).indoor)for(const [x,y] of roomOf(g.x,g.y))if(los(g.x,g.y,x,y,false,true))out.push([x,y]);
+  return out.filter(([x,y])=>!isWallC(cell(x,y)));}
+function inspCells369(g){const mine=g.side===G.player||G.over;
+  if(g.type==='cam'&&mine)return camCells369(g).concat([[g.x,g.y]]);
+  if(g.type==='ced'){const cs=cedCells(g);return cs.length?cs:[[g.x,g.y]];}
+  if(g.type==='wire'){const c=G.gadgets.find(q=>q.alive&&q.type==='ced'&&q.x===g.x&&q.y===g.y&&(q.side===G.player||G.over));return c?cedCells(c).concat([[g.x,g.y]]):[[g.x,g.y]];}
+  if(g.type==='clay')return clayRays(g).filter(r=>r.ok).map(r=>[r.x,r.y]);
+  return [[g.x,g.y]];}
+const clayShow369=gd=>!!((G&&G.mode==='cdir'&&cdirG()===gd)||(INSP369&&INSP369.g===gd));
+function insp369(dg){
+  if(INSP369&&(!inspOK369(INSP369.g)||inspKey369(INSP369.setup)!==INSP369.key))INSP369=null;
+  let cells=[];const I=INSP369;
+  if(I){const g=I.g;cells=inspCells369(g).filter(([x,y])=>inB(x,y));
+    if(g.type==='shield'&&g.dir&&!(G.mode==='shdir'&&G.shdir===g))dg.add(shieldFan369(g.x,g.y,g.dir));}
+  if(!R3.insIM){const im=new THREE.InstancedMesh(gm('pl369',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)),flowMat369(),48*36);im.material.uniforms.phase.value=.25;im.count=0;im.renderOrder=12;im.frustumCulled=false;R3.scene.add(im);R3.insIM=im;}
+  setInst(R3.insIM,cells,.07);}
+function inspSet369(g,setup){INSP369=g?{g,setup:!!setup,key:inspKey369(!!setup)}:null;}
+// tapping: explicit targets (moves, shots, skills) always win; otherwise a visible gadget opens / switches / closes its check
+{const _oc=onCell;onCell=async function(x,y){
+  if(G&&!G.over&&!G.busy&&G.phase==='play'&&G.mode==='move'&&!dirMode369()&&!(TU&&TU.ph==='game')){
+    const hl=R3&&R3.hl,tgt=hl&&hl.has(x+','+y),un=unitAt(x,y);
+    if(!tgt&&!un){const gs=G.gadgets.filter(g=>g.x===x&&g.y===y&&inspOK369(g));
+      if(gs.length){const i=INSP369?gs.indexOf(INSP369.g):-1;inspSet369(i<0?gs[0]:gs[i+1]||null);return render();}
+      if(INSP369){INSP369=null;render();}}
+  }
+  return _oc.apply(this,arguments);};}
+// in setup the gadget just placed shows its effect until another one is picked
+{const wrap=f=>async function(){const n=G?G.gadgets.length:0;const r=await f.apply(this,arguments);
+  try{if(G&&G.phase==='setup'&&G.gadgets.length>n){const g=G.gadgets[G.gadgets.length-1];if(g.side===G.player&&inspOK369(g))inspSet369(g,true);render();}}catch(e){}return r;};
+  deployGadget=wrap(deployGadget);useGadget=wrap(useGadget);}
+// confirm / cancel the facing in the action bar (only shown while a facing is being chosen)
+function dirConfirm369(){const m=dirMode369();if(!m||G.mirPend)return;
+  if(G.mode==='shdir'){const g=G.shdir;log(`盾牌正面朝${dirName(g.dir)}，只擋這一側的半圓`,'kd');G.shdir=null;G.mode=G.phase==='setup'&&G.shield>0?'shield':'move';inspSet369(G.phase==='setup'?g:null,true);return render();}
+  if(G.mode==='cdir'){const g=cdirG();log(`闊劍地雷朝${dirName([g.dx,g.dy])}，紅線照出前方三格`,'ka');G.cdir=null;G.mode='move';const a=G.active;if(a&&a.alive)return act(async()=>{await afterAct(a);});return render();}
+  if(G.mode==='pdir'){const g=pdirG();G.pdir=null;const a=G.units.find(q=>q.id===g.owner);
+    G.mode=G.phase==='setup'&&a&&a.ch>0?'gadget':'move';if(G.phase==='play'&&a&&G.active===a&&a.ap<=0&&a.mp<=0&&!owAuto(a))playerAfterAct();return render();}}
+function dirCancel369(){if(G.mode!=='shdir'||G.phase!=='setup'||!G.shdir)return;const g=G.shdir,u=G.units.find(q=>q.alive&&q.side===g.side&&q===G.sel)||G.sel;
+  const i=G.gadgets.indexOf(g);if(i>=0)G.gadgets.splice(i,1);G.shield=(G.shield|0)+1;const o=u&&gOwn(u);if(o&&G.cinv&&G.cinv[o]&&'shield' in G.cinv[o])G.cinv[o].shield++;
+  G.shdir=null;G.mode='shield';INSP369=null;render();}
+{const _ra=renderActs;renderActs=function(){const r=_ra.apply(this,arguments);try{const el=$('#acts'),m=dirMode369();
+  if(el&&m&&!G.mirPend&&!G.busy){const mk=(t,s,cls,fn)=>{const b=document.createElement('button');b.className=cls;b.innerHTML=`${t}<span class="sub">${s}</span>`;b.dataset.actLabel=t;b.onclick=e=>{e.stopPropagation();fn();};return b;};
+    if(G.mode==='shdir'&&G.phase==='setup')el.prepend(mk('取消','不扣盾牌','dirX369',dirCancel369));
+    el.prepend(mk('確認朝向','點四周光條換方向','conf369',dirConfirm369));}}catch(e){console.warn(e);}return r;};}
 function tick3D(){
   if(R3&&R3.dynG)R3.dynG.traverse(o=>{if(o.userData.mirDrop)mirrorDropPose(o);});
   if(!R3)return;const t=R3.clock.getElapsedTime(),rdt=Math.min(.5,t-(R3.lastT||t)),dt=Math.min(.05,rdt);R3.lastT=t;
@@ -12861,6 +12980,7 @@ function tick3D(){
   if(R3.hoverCell&&G){const [x,y]=R3.hoverCell;const c=cell(x,y);const h=c&&isWallC(c)?WALLH[R3.wall]+.06:.06;R3.hover.scale.set(.98,h/.06,.98);R3.hover.position.set(cwx(x,y),h/2,cwz(x,y));R3.hover.visible=true;}else R3.hover.visible=false;
   if(document.body.dataset.scr==='title'&&!R3.intro){const tt=$('#title');if(tt&&!tt.hidden)return;}
   if(document.body.dataset.scr==='setup'&&!R3.intro){const wz=$('#wiz');if(wz&&!wz.hidden&&wz.classList.contains('pv257'))return;}{const p=$('#pk330');if(p&&p.dataset.stage==='pick')return;}// v314: the solo briefing is opaque, so skip drawing the board behind it// v164: the menus cover the 3D view completely, so skip drawing it
+  if(R3.tickFlow)R3.tickFlow(performance.now(),RM369());
   if(R3.comp&&R3.hq)R3.comp.render();else R3.renderer.render(R3.scene,R3.camera);
 }
 // ---------- v118: map effects shared by both players (online they ride in the game state as G.fxq) ----------
@@ -12977,18 +13097,18 @@ function update3D(){
   if(G.mode==='move'&&G.sel&&G.phase==='play')for(const [x,y] of camClicks(G.sel))tg.push([x,y,.08,0xe8574e]);
   else if(!(G.phase==='setup'&&G.mode==='move')){const col=(G.mode==='shoot'||G.mode==='twshoot')?0xe8574e:(G.mode==='dronemove'||G.mode==='twmove')?0x46d17c:0xe3aa3e;
     const rg=G.phase==='setup'&&G.mode==='rearr'&&!G.rearrCam;
-    for(const [x,y] of curTargets()){const c=cell(x,y);const wall=isWallC(c);if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
+    for(const [x,y] of (dirMode369()?[]:curTargets())){const c=cell(x,y);const wall=isWallC(c);if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
   if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>z.cells.forEach(([x,y])=>tg.push([x,y,.06,i===G.spawn?0xffa060:0xef7f3e])));
   if(G.scanFx&&performance.now()<G.scanFx.until){for(const [x,y] of G.scanFx.cells)if(!isWallC(cell(x,y)))tg.push([x,y,.05,G.scanFx.c||0x5ad0ff]);setTimeout(()=>{if(G&&G.scanFx&&performance.now()>=G.scanFx.until){G.scanFx=null;render();}},1450);}
-  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow].map(c=>c[0]+','+c[1]));
+  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
   // gadgets, defuser, trail
   const dg=R3.dynG;while(dg.children.length)dg.remove(dg.children[0]);
   for(const g of G.gadgets){if(!g.alive||g.type==='prisma'||g.own==='iana')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const gm3=gadget3D(g);if(CAMT.includes(g.type)||g.wall||g.type==='mirror'||g.own==='twitch')gm3.userData.cell=[g.x,g.y];dg.add(gm3);}
-  aruniGates246(dg);
+  aruniGates246(dg);try{insp369(dg);}catch(e){console.warn(e);}
   if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id)))dg.add(pin3D(u.x,u.y));
     if(G.player==='D')for(const k of G.decoys||[])if(k.alive)dg.add(token3D(k.x,k.y,true));
     for(const h of heatPins())dg.add(pin3D(h.x,h.y));}
-  if(G.mode==='twface'&&twSelected())dg.add(owArrows(twSelected(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if(G.mirPend)dg.add(owArrows(G.mirPend,G.mirPend.dirs));else if(G.mode==='cdir'&&cdirG())dg.add(owArrows(cdirG(),[[1,0],[-1,0],[0,1],[0,-1]]));else if(G.mode==='pdir'&&pdirG())dg.add(owArrows(pdirG(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if((G.mode==='owdir'||G.mode==='owq'||G.mode==='heat'||G.mode==='bash'||G.mode==='mgscan'||G.mode==='face')&&G.sel&&G.sel.x>=0&&G.phase==='play')dg.add(owArrows(G.mode==='owq'?owqActor(G.sel):G.sel,G.mode==='face'||G.mode==='owdir'||G.mode==='owq'?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:null));else R3.owA=null;
+  const dr369=dirRails369();if(dr369){dg.add(dr369);R3.owA=null;}else if(G.mode==='twface'&&twSelected())dg.add(owArrows(twSelected(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if(G.mirPend)dg.add(owArrows(G.mirPend,G.mirPend.dirs));else if(G.mode==='cdir'&&cdirG())dg.add(owArrows(cdirG(),[[1,0],[-1,0],[0,1],[0,-1]]));else if(G.mode==='pdir'&&pdirG())dg.add(owArrows(pdirG(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if((G.mode==='owdir'||G.mode==='owq'||G.mode==='heat'||G.mode==='bash'||G.mode==='mgscan'||G.mode==='face')&&G.sel&&G.sel.x>=0&&G.phase==='play')dg.add(owArrows(G.mode==='owq'?owqActor(G.sel):G.sel,G.mode==='face'||G.mode==='owdir'||G.mode==='owq'?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:null));else R3.owA=null;
   if(G.phase==='play'&&!G.over)for(const u of G.units)if(u.alive&&u.x>=0&&u.hitFrom&&u.side===G.player)dg.add(hitArrow(u));
   if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>dg.add(spawn3D(z,i,i===G.spawn||G.spawn==null)));
   if(G.hostage&&hostSeen())dg.add(hostage3D(G.hostage));
@@ -16952,6 +17072,9 @@ NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹�
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
 NEWS.unshift({d:'2026-12-21',v:'v368',i:['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']});I18X['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']=['Intel archive: the duplicate "uses" line is removed from gadget text (uses are shown beside the name).',''];
+NEWS.unshift({d:'2026-12-21',v:'v369',i:['棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。','盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。','開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。']});
+Object.assign(I18X,{'棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。':['New board lights: every square you can move to gets a thin cyan frame with a light running round it; squares you cannot reach stay dark.',''],'盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。':['Facing for shields, claymores and Alibi\'s Prisma now uses light rails on the floor: tapping a side only changes the preview, "Confirm facing" sets it. During setup a shield can be cancelled without using it up.',''],'開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。':['Once the battle starts, tap a gadget you can see to show its facing and reach (what a camera sees, what a battery powers, a claymore\'s three lasers); tap again or tap empty floor to hide it. Claymore lasers no longer stay on all the time.',''],'確認朝向':['Confirm facing',''],'點四周光條換方向':['Tap a rail to turn',''],'不扣盾牌':['Shield not used',''],'點四周光條換方向，再按確認朝向':['Tap a rail around it, then Confirm facing','']});
+{const st=document.createElement('style');st.id='board369';st.textContent=`html body #acts button.conf369,html body.actsR #actsR #acts button.conf369{background:#dcfff6!important;color:#112822!important;border-color:#dcfff6!important;font-weight:700}html body #acts button.conf369 .sub{color:#2f5d53!important}`;document.head.appendChild(st);}
 NEWS.unshift({d:'2026-12-21',v:'v367',i:['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']});I18X['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']=['Intel archive: Twitch\'s portrait is the same size as the others; no online count on this page; every gadget shows its uses (per game, per round, passive) beside its name.',''];
 NEWS.unshift({d:'2026-12-21',v:'v366',i:['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']});I18X['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']=['Intel archive: the header is no longer covered by the player card and buttons; gadget text no longer shows <br>.',''];
 NEWS.unshift({d:'2026-12-21',v:'v365',i:['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']});I18X['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']=['Intel archive redesigned: rules and achievements as side-by-side cards; the operator index filters by side, not owned, type and search, and opens a detail sheet (gadget, dice, versions, previous/next).',''];
