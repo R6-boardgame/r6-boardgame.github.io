@@ -1,3 +1,4 @@
+- v367：使用者回饋作戰檔案：Twitch 頭太大（HEAD340 twitch 尺寸 100 太緊，圖鑑用 IX_HEAD [180,74,128]）、拿掉在線人數、所有幹員技能旁都要有次數標籤（原本 /次數/ 判斷讓幾乎全部被略過）。
 - v366：Archive2 上線後修正：頂列玩家卡／按鈕蓋住 #intelX 標題（用 `#title[data-s=lib]` 隱藏），skGet 的 d 含 `<br>` 被 esc 成字面。
 - v365：套用更新包 Archive2（作戰檔案）：libHTML 取代到 `// v248: cinematic desktop lobby` 之前，`[data-libf]` 綁定段換成 intelBind。
 - v364：套用更新包 Glow（apply.py 先跑 base.py＝Slide，再 patch）。取消骰面平均值、裝甲下方「2 點」；裝甲半格 `CP.half`；待確認的格子發光（glow.css）。
