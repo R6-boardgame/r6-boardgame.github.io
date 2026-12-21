@@ -17224,6 +17224,61 @@ function hd340(img,b){const f=img&&HEAD340[artBase(b)];if(!f)return;const W=img.
 NEWS.unshift({d:'2026-12-20',v:'v340',i:['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']});
 I18X['商店幹員頭像統一對齊：每位幹員的臉一樣大、眼睛在同一高度、置中；電腦版詳情的購買鍵固定在下方，不再被切到。']=['Shop portraits now line up: every face is the same size, eyes on one line, centred. On desktop the buy button stays pinned at the bottom of the details.',''];
 </script>
+<script id="hack378">
+// v378: Dokkaebi "hack cameras" shows a full-screen card on every player's screen for 2 s: static noise in, the user's Dokkaebi emblem (img/ui/dokkaebi-hack-v378.webp, cut from their GIF) over blocky noise, static noise out.
+// Goes through fxEv so online opponents/teammates see it too (fxSync -> fxPlay 'hack378').
+const HACK378_IMG='img/ui/dokkaebi-hack-v378.webp';let hackPre378=null;
+function hackPreload378(){if(!hackPre378){hackPre378=new Image();hackPre378.src=HACK378_IMG;}}
+function hackFX378(e){
+  if(!G||(e&&e.ts&&Math.abs(Date.now()-e.ts)>15000)||document.getElementById('hackOv378'))return null;
+  hackPreload378();
+  return new Promise(res=>{
+    const ov=document.createElement('div');ov.id='hackOv378';ov.innerHTML='<canvas></canvas><img alt="">';
+    const cv=ov.firstChild,img=ov.lastChild,cx=cv.getContext('2d');img.src=HACK378_IMG;
+    document.body.appendChild(ov);
+    const IN=450,HOLD=2000,OUT=500;let t0=performance.now(),W=0,H=0,cols=0,rows=0,cell=[],last=-1,shown=false,done=false;
+    const size=()=>{const r=ov.getBoundingClientRect();const w=Math.max(80,Math.round(r.width/3)),h=Math.max(80,Math.round(r.height/3));if(w===W&&h===H)return;W=cv.width=w;H=cv.height=h;
+      const c=Math.max(10,Math.round(Math.min(W,H)/11));cols=Math.ceil(W/c);rows=Math.ceil(H/c);cell=[];for(let i=0;i<cols*rows;i++)cell.push({on:Math.random()<.35,life:Math.random()*8|0});ov._c=c;};
+    let id=null;
+    const draw=p=>{// p = share of grid cells showing static (1 = whole screen)
+      const c=ov._c,d=cx.createImageData(W,H),a=d.data;
+      for(const k of cell){if(--k.life<0){k.on=Math.random()<.38;k.life=2+(Math.random()*7|0);}}
+      for(let y=0;y<H;y++){const ry=(y/c)|0;for(let x=0;x<W;x++){const i=(y*W+x)*4,k=cell[ry*cols+((x/c)|0)],full=Math.random()<p;let v;
+        if(k.on||full){v=Math.random();v=v<.42?Math.random()*40:120+Math.random()*135;}else v=Math.random()*10;
+        a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}}
+      // faint red / cyan fringe on block edges, like the original GIF
+      for(let ry=0;ry<rows;ry++)for(let rx=0;rx<cols;rx++){const k=cell[ry*cols+rx];if(!k.on)continue;const y=Math.min(H-1,(ry+1)*c-1),y2=ry*c;
+        for(let x=rx*c;x<Math.min(W,(rx+1)*c);x++){let i=(y*W+x)*4;a[i]=230;a[i+1]=120;a[i+2]=40;i=(y2*W+x)*4;a[i]=60;a[i+1]=150;a[i+2]=255;}}
+      cx.putImageData(d,0,0);};
+    const fin=()=>{if(done)return;done=true;cancelAnimationFrame(id);ov.remove();res(true);};
+    const tick=now=>{if(done)return;size();const t=now-t0,T=IN+HOLD+OUT;let p,em=0,jit=0;
+      if(t<IN){const k=t/IN;p=k<.55?1:1-(k-.55)/.45*.85;em=k<.55?0:(k-.55)/.45;jit=1;ov.style.opacity=Math.min(1,t/90);}
+      else if(t<IN+HOLD){p=.0;em=1;jit=Math.random()<.04?1:0;ov.style.opacity=1;
+        // keep showing static until the emblem has loaded (first use on a slow connection)
+        if(!img.complete||!img.naturalWidth){p=1;em=0;if(t<IN+HOLD-200)t0+=16;}}
+      else if(t<T){const k=(t-IN-HOLD)/OUT;p=Math.min(1,k*2.2);em=Math.max(0,1-k*2.2);jit=1;ov.style.opacity=k<.7?1:1-(k-.7)/.3;
+        ov.style.transform=k<.6?'':'scaleY('+Math.max(.01,1-(k-.6)/.4)+')';}
+      else return fin();
+      const fr=(t/55)|0;if(fr!==last){last=fr;draw(p);
+        const on=em>0&&(!jit||Math.random()<.35+em*.6);img.style.opacity=on?Math.min(1,em*1.2):0;
+        const dx=jit&&on?(Math.random()*2-1)*14:0,sk=jit&&on&&Math.random()<.4;
+        img.style.transform='translate(-50%,-50%) translateX('+dx.toFixed(1)+'px)'+(sk?' skewX('+((Math.random()*2-1)*8).toFixed(1)+'deg)':'');
+        img.style.filter=jit&&on?'drop-shadow(-5px 0 rgba(255,30,70,.75)) drop-shadow(5px 0 rgba(0,220,255,.75))':'none';
+        img.style.clipPath=jit&&on&&Math.random()<.35?'inset('+(Math.random()*60|0)+'% 0 '+(Math.random()*30|0)+'% 0)':'none';}
+      id=requestAnimationFrame(tick);};
+    id=requestAnimationFrame(tick);setTimeout(fin,IN+HOLD+OUT+4000);});}
+{const st=document.createElement('style');st.id='hack378css';st.textContent=`
+#hackOv378{position:fixed;inset:0;z-index:2147483000;background:#000;opacity:0;pointer-events:auto;overflow:hidden;transform-origin:50% 50%}
+#hackOv378>canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+#hackOv378>img{position:absolute;left:50%;top:50%;height:min(72vh,128vw);width:auto;max-width:86vw;object-fit:contain;transform:translate(-50%,-50%);opacity:0;pointer-events:none;will-change:transform,opacity}`;document.head.appendChild(st);}
+skillHack=async function(u){if(!canHack(u)||!canDo(u,'hack'))return;useAct(u,'hack');(G.hackedCams||(G.hackedCams={}))[u.side]=true;G._wv=(G._wv||0)+1;note(u,'駭入攝影機');
+  try{fxEv({k:'hack378',side:u.side,uid:u.id});}catch(x){}await afterAct(u);};
+{const base=fxPlay;fxPlay=function(e){if(e&&e.k==='hack378')return hackFX378(e);return base(e);};}
+{const base=fxSync;fxSync=function(){try{if(!hackPre378&&G&&G.units&&G.units.some(u=>skillOp(u)==='dokkaebi'))hackPreload378();}catch(x){}return base.apply(this,arguments);};}
+{const base=skillButtons;skillButtons=function(){base.apply(this,arguments);if(!hackPre378&&document.getElementById('hack245'))hackPreload378();};}
+NEWS.unshift({d:'2026-12-21',v:'v378',i:['Dokkaebi 駭入攝影機時，所有玩家的畫面會跳出 Dokkaebi 全螢幕畫面 2 秒，用雜訊進場、雜訊退場。']});
+I18X['Dokkaebi 駭入攝影機時，所有玩家的畫面會跳出 Dokkaebi 全螢幕畫面 2 秒，用雜訊進場、雜訊退場。']=['When Dokkaebi hacks the cameras, every player\'s screen shows a full-screen Dokkaebi card for 2 seconds, glitching in and out with static.',''];
+</script>
 <script src="pve257.js?v=361"></script>
 <script src="pick330.js?v=374"></script>
 </body></html>
