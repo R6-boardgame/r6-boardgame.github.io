@@ -249,3 +249,7 @@
 }
 /* v361b: operators that cannot be picked (locked or clashing; teammate picks stay in colour, v363) are fully grayscale. */
 :is(#wiz,#pk330).pv257 .pvOpGrid .pvFace:is(.locked,.off) i.ic315,:is(#wiz,#pk330).pv257 .pvOpGrid .pvFace:is(.locked,.off)>img{filter:grayscale(1) brightness(.6)!important}
+/* v374: 4v4 — the operator the teammate is looking at gets a blue frame, before they lock it in */
+#pk330 .pvOpGrid .pvFace.mc374{border-color:#5bb6ff!important;box-shadow:0 0 0 2px #5bb6ff,0 0 14px #5bb6ffaa;z-index:2}
+#pk330 .pkEye374{position:absolute;top:2px;left:2px;z-index:3;background:#5bb6ff;color:#0a1622;font-size:10px;font-weight:700;line-height:14px;padding:0 4px;border-radius:2px;pointer-events:none}
+@media(min-width:1000px){#pk330 .pkEye374{font-size:12px;line-height:17px;padding:0 5px}}
