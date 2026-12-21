@@ -1227,7 +1227,7 @@ html body #cop>.cpBox>.tuNote{top:188px!important;height:48px}
 #cop>.cpBox .cpRow.arm .cpC.half:after{content:"";position:absolute;inset:0 50% 0 0;background:#77efad;box-shadow:0 0 8px #42ed90,inset 0 0 3px #fff}
 #cop>.cpBox .cpRow.arm:has(.half){background:#12342e}
 #cop .tuNote:has(+.cpStats .half) span{color:#9af3bf}
-</style><style id="ixStyle2">#title[data-s=lib] #tplayer,#title[data-s=lib] #tside,body.menuBack250:has(#title[data-s=lib]) #menuBack250,body:has(#title[data-s=lib]) #menuIdentity251{display:none!important}
+</style><style id="ixStyle2">#title[data-s=lib] #tplayer,#title[data-s=lib] #tside,body.menuBack250:has(#title[data-s=lib]) #menuBack250,body:has(#title[data-s=lib]) #online,body:has(#title[data-s=lib]) #menuIdentity251{display:none!important}
 #intelX{position:absolute;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom));pointer-events:auto;background:radial-gradient(ellipse at 80% 0,#322c24,transparent 44%),#101317;color:#f5f3ef;display:flex;flex-direction:column;padding:12px 14px 0;gap:11px;text-align:left;font:14px Arial,'Noto Sans CJK TC',sans-serif}
 #intelX *{box-sizing:border-box}
 #intelX button,#intelX input,#intelX select{font:inherit;color:inherit;background:#ffffff07;border:1px solid #ffffff20;border-radius:5px;padding:0 9px;min-height:36px;cursor:pointer;box-shadow:none;letter-spacing:0}
@@ -13253,11 +13253,24 @@ return `<section id="intelX"><header><button id="t-home" aria-label="返回大�
 <div class="ixTabs"><button data-side="all">全部</button><button data-side="A">${emblem('A')} 進攻</button><button data-side="D">${emblem('D')} 防守</button><button data-lock>未擁有</button></div>
 <div class="ixSearch"><input type="search" placeholder="搜尋幹員、技能或定位" aria-label="搜尋幹員、技能或定位"><select aria-label="類型"><option value="">全部類型</option>${['破牆','情報','火力','支援','控制'].map((n,i)=>'<option value="'+['breach','intel','combat','support','control'][i]+'">'+n+'</option>').join('')}</select></div>
 <div class="ixGrid"></div></section>`;}
+const IX_HEAD={twitch:[180,74,128]};// v367: archive-only crop, Twitch's HEAD340 crop was too tight
+// v367: tag beside the gadget name, read from the "次數：" line (本局 N 次 / 每輪 N 次 / 被動 / ∞)
+function ixCost(desc,cnt){
+ const m=/次數[:：]\s*([^\n]*)/.exec(desc),t=m?m[1].trim():'';
+ if(!t)return cnt>0&&cnt<90?'本局 '+cnt+' 次':'';
+ if(/被動/.test(t))return '被動';
+ const ap=/不花行動點/.test(t)?' · 不消耗行動點':/每次\s*1\s*行動點/.test(t)?' · 每次 1 行動點':'';
+ if(/不限|無限/.test(t))return '本局 ∞'+ap;
+ let r=/每輪\s*(\d+)\s*次/.exec(t);if(r&&!/開場|開局/.test(t))return '每輪 '+r[1]+' 次';
+ r=/(開場|開局)[^\d]*(\d+)\s*(個|台)/.exec(t);if(r){const e=/每輪補\s*(\d+)/.exec(t);return r[1]+' '+r[2]+' '+r[3]+(e?' · 每輪補 '+e[1]+' '+r[3]:/充能/.test(t)?' · 可充能':'');}
+ r=/(\d+)\s*(台|個)?/.exec(t);if(!r)return '';
+ return '本局 '+r[1]+' '+(r[2]||'次')+(/自動觸發/.test(t)?' · 自動觸發':'');
+}
 function intelBind(el){
  const root=el.querySelector('#intelX');if(!root)return;
  const q=s=>root.querySelector(s),grid=q('.ixGrid'),input=q('input'),cat=q('select'),lock=q('[data-lock]');
  let side='all',missing=false,list=[],selected;
- const art=k=>{const f=HEAD340[artBase(k)]||[180,85,135];return `<img class="ixFace" alt="" src="${opArt(k)||libFace(k)}" style="--ratio:${360/f[2]};--x:${f[0]/360};--y:${f[1]/360}">`};
+ const art=k=>{const f=IX_HEAD[artBase(k)]||HEAD340[artBase(k)]||[180,85,135];return `<img class="ixFace" alt="" src="${opArt(k)||libFace(k)}" style="--ratio:${360/f[2]};--x:${f[0]/360};--y:${f[1]/360}">`};
  function draw(){
  const term=input.value.trim().toLowerCase();
  list=OPBASE.filter(k=>{const c=OPC[k];return !k.startsWith('recruit_')&&(side==='all'||side===c.side)&&(!missing||!owned(k))&&(!cat.value||opCat(c)===cat.value)&&[c.name,c.zh.g,c.zh.role,c.org,GSH[k]].join(' ').toLowerCase().includes(term)});
@@ -13271,7 +13284,7 @@ function intelBind(el){
  function show(k,id=k){
  selected=k;const c=OPC[id],i=list.indexOf(k),variants=OPCARDS.filter(x=>x.base===k);
  const sk=skGet(id)||{},desc=String(sk.d||c.zh.x||'').replace(/<br\s*\/?>/gi,'\n'),cnt=GDX[id]?.[1];
- const cost=id==='sledge'?'本局 ∞ · 不消耗行動點':['amaru','oryx','montagne'].includes(id)?'每輪 1 次':id==='maverick'?'本局 ∞':cnt>0&&cnt<90&&!/次數|可用/.test(desc)?'本局 '+cnt+' 次':'';
+ const cost=ixCost(desc,cnt);
  grid.querySelectorAll('[data-key]').forEach(t=>t.classList.toggle('chosen',t.dataset.key===k));
  d.innerHTML=`<div class="ixHero ${c.side}">${art(id)}<button class="ixClose" aria-label="關閉">×</button><section><small>${emblem(c.side)} ${c.side==='A'?'進攻':'防守'} · ${esc(c.zh.role||'')}</small><b>${esc(c.name)}</b><span>${esc(c.org||'')}　${owned(k)?'已擁有':'未擁有'}</span></section></div>
  <div class="ixBody">${variants.length>1?variants.map((v,j)=>`<button data-var="${v.id}" aria-pressed="${v.id===id}">版本 ${j+1}</button>`).join(''):''}
@@ -16938,6 +16951,7 @@ I18R.push([/^耐力　(\S+)　　　奔跑　(\S+)$/,['Health　$1　　　Sprin
 NEWS.unshift({d:'2026-12-20',v:'v339',i:['商店改版：手機每排 3 張幹員卡；幹員詳情從底部滑出，技能說明完整顯示；新增「射程與骰子」與骰子說明，標出最佳射程；可直接切換上一位、下一位；購買前會再確認一次。']});
 NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。','登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。']});
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
+NEWS.unshift({d:'2026-12-21',v:'v367',i:['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']});I18X['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']=['Intel archive: Twitch\'s portrait is the same size as the others; no online count on this page; every gadget shows its uses (per game, per round, passive) beside its name.',''];
 NEWS.unshift({d:'2026-12-21',v:'v366',i:['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']});I18X['作戰檔案：頂端不再被玩家資訊和按鈕蓋住；幹員技能說明不再出現 <br> 字樣。']=['Intel archive: the header is no longer covered by the player card and buttons; gadget text no longer shows <br>.',''];
 NEWS.unshift({d:'2026-12-21',v:'v365',i:['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']});I18X['作戰檔案改版：規則、成就改成並排大卡；幹員圖鑑可依進攻／防守、未擁有、類型篩選和搜尋，點幹員開詳細檔案（技能、骰子、版本切換、上一位／下一位）。']=['Intel archive redesigned: rules and achievements as side-by-side cards; the operator index filters by side, not owned, type and search, and opens a detail sheet (gadget, dice, versions, previous/next).',''];
 NEWS.unshift({d:'2026-12-21',v:'v364',i:['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']});I18X['培養幹員配點改版：配點介面重做（手機改成下方抽屜），裝甲可先點半格預留，按＋補滿、按－退回；未確認的點數會發亮。']=['Operator training points redesigned: new layout (a bottom drawer on phones), armour can be half-filled first, + to fill or − to undo; unconfirmed points glow.',''];
