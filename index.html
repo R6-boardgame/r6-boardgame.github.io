@@ -14974,13 +14974,18 @@ function ecoSave(){ECO.ts=Date.now();try{localStorage.setItem(EKEY,JSON.stringif
 // ---- Google account (public site only): renown, operators, mastery, achievements and friends live in the cloud ----
 var GA={u:null,busy:false,ok:false,err:''};let gaT=0;
 // v106: Firestore refuses nested arrays (custom operator dice are arrays of arrays), so the economy travels as one JSON string
-function gaPack(){const {nick,avatar,usePhoto,nts}=ME;return JSON.parse(JSON.stringify({v:2,ts:Date.now(),ecoJ:JSON.stringify(ECO),got:AS.got,n:AS.n,fr:FR.list.slice(0,200),prof:{nick,avatar,usePhoto:!!usePhoto,nts:+nts||0}}));}
+function gaPack(){const {nick,avatar,usePhoto,nts,guest}=ME;return JSON.parse(JSON.stringify({v:2,ts:Date.now(),ecoJ:JSON.stringify(ECO),got:AS.got,n:AS.n,fr:FR.list.slice(0,200),prof:{nick,avatar,usePhoto:!!usePhoto,nts:+nts||0,guest}}));}
 // v370: the player name / avatar were pushed to the cloud but never read back, so every device kept its own name.
 // Now the cloud copy wins when it was changed later (nts), or, for saves made before v370, on first link / when the cloud save is newer.
-function profMerge370(p,first,newer){if(!p||typeof p!=='object')return false;const rn=+p.nts||0,ln=+ME.nts||0;
-  let take=(rn||ln)?rn>ln:(first||newer);if(!rn&&!p.nick)take=false;if(!take)return false;
-  ME.nick=String(p.nick||'').trim().slice(0,16);if(typeof p.avatar==='string'&&p.avatar)ME.avatar=avN294(p.avatar);ME.usePhoto=!!p.usePhoto;ME.nts=rn;
-  try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}')||{};Object.assign(o,{nick:ME.nick,avatar:ME.avatar,usePhoto:ME.usePhoto,nts:ME.nts});localStorage.setItem(PKEY,JSON.stringify(o));}catch(x){}return true;}
+// v371: with no nts on either side the cloud copy (the last one pushed) wins, so devices converge without a rename. The random
+// guest name (shown when no name was set: ign()=nick||guest) also travels with the account: the first device to push it wins.
+function profMerge370(p,first,newer){if(!p||typeof p!=='object')return false;const rn=+p.nts||0,ln=+ME.nts||0;let ch=false;
+  const g=typeof p.guest==='string'?p.guest.trim().slice(0,16):'';if(g&&g!==ME.guest){ME.guest=g;ch=true;}
+  let take=(rn||ln)?rn>ln:!!p.nick;if(!rn&&!p.nick)take=false;
+  if(take&&(String(p.nick||'')!==(ME.nick||'')||(p.avatar&&avN294(p.avatar)!==ME.avatar)||!!p.usePhoto!==!!ME.usePhoto||rn!==ln)){
+    ME.nick=String(p.nick||'').trim().slice(0,16);if(typeof p.avatar==='string'&&p.avatar)ME.avatar=avN294(p.avatar);ME.usePhoto=!!p.usePhoto;ME.nts=rn;ch=true;}
+  if(!ch)return false;
+  try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}')||{};Object.assign(o,{guest:ME.guest,nick:ME.nick,avatar:ME.avatar,usePhoto:ME.usePhoto,nts:ME.nts});localStorage.setItem(PKEY,JSON.stringify(o));}catch(x){}return true;}
 function gaPush(now){if(!GA||!GA.u||!GA.ok||!window.R6FB)return;clearTimeout(gaT);gaT=setTimeout(()=>{R6FB.save(gaPack()).then(()=>{if(GA.err){GA.err='';try{renderSettings();}catch(x){}}}).catch(e=>{console.warn('cloud save',e);GA.err='雲端存檔失敗，稍後會再試。';try{renderSettings();}catch(x){}clearTimeout(gaT);gaT=setTimeout(()=>gaPush(true),30000);});},now?0:1500);}
 // v285: the cloud is the source of truth for trained operators (cop) and fallen seniors (alum). A fresh install (deleted home-screen icon,
 // cleared Safari data) saves its blank daily-task state at boot, so its ECO.ts looked "newer" than the cloud and the blank operators
@@ -17083,6 +17088,7 @@ Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘�
 NEWS.unshift({d:'2026-12-21',v:'v368',i:['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']});I18X['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']=['Intel archive: the duplicate "uses" line is removed from gadget text (uses are shown beside the name).',''];
 NEWS.unshift({d:'2026-12-21',v:'v369',i:['棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。','盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。','開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。']});
 NEWS.unshift({d:'2026-12-21',v:'v370',i:['玩家名字和頭像會跟著 Google 帳號同步：換裝置登入後顯示同一個名字，最後改的那台為準。']});I18X['玩家名字和頭像會跟著 Google 帳號同步：換裝置登入後顯示同一個名字，最後改的那台為準。']=['Player name and avatar now sync with your Google account: sign in on another device and you see the same name; the latest change wins.',''];
+NEWS.unshift({d:'2026-12-21',v:'v371',i:['修正手機和電腦名字不一樣：沒取名字時的「訪客」編號也跟著帳號同步，舊存檔不用重新改名就會統一。']});I18X['修正手機和電腦名字不一樣：沒取名字時的「訪客」編號也跟著帳號同步，舊存檔不用重新改名就會統一。']=['Fixed different names on phone and computer: the guest number used when no name is set now syncs with your account too, no rename needed.',''];
 Object.assign(I18X,{'棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。':['New board lights: every square you can move to gets a thin cyan frame with a light running round it; squares you cannot reach stay dark.',''],'盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。':['Facing for shields, claymores and Alibi\'s Prisma now uses light rails on the floor: tapping a side only changes the preview, "Confirm facing" sets it. During setup a shield can be cancelled without using it up.',''],'開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。':['Once the battle starts, tap a gadget you can see to show its facing and reach (what a camera sees, what a battery powers, a claymore\'s three lasers); tap again or tap empty floor to hide it. Claymore lasers no longer stay on all the time.',''],'確認朝向':['Confirm facing',''],'點四周光條換方向':['Tap a rail to turn',''],'不扣盾牌':['Shield not used',''],'點四周光條換方向，再按確認朝向':['Tap a rail around it, then Confirm facing','']});
 {const st=document.createElement('style');st.id='board369';st.textContent=`html body #acts button.conf369,html body.actsR #actsR #acts button.conf369{background:#dcfff6!important;color:#112822!important;border-color:#dcfff6!important;font-weight:700}html body #acts button.conf369 .sub{color:#2f5d53!important}`;document.head.appendChild(st);}
 NEWS.unshift({d:'2026-12-21',v:'v367',i:['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']});I18X['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']=['Intel archive: Twitch\'s portrait is the same size as the others; no online count on this page; every gadget shows its uses (per game, per round, passive) beside its name.',''];
