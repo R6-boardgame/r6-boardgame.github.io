@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v367**（2026-12-21）。下一版是 **v368**。
+- **目前版本：v368**（2026-12-21）。下一版是 **v369**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v368：作戰檔案詳情的技能說明，有次數標籤時刪掉「次數：」那一行（只影響顯示）。
 - v367：作戰檔案：`IX_HEAD` 只在圖鑑覆寫 Twitch 裁切（HEAD340 不動）；`#online` 在 lib 頁隱藏；技能標籤改由 `ixCost(desc,cnt)` 從「次數：」行解析（本局 N 次／台、每輪 N 次、被動、∞＋行動點）。
 - v366：作戰檔案頁隱藏 `#tplayer`、`#tside`（手機）與 `#menuIdentity251`、`#menuBack250`（電腦），規則寫在 ixStyle2 開頭；詳情技能說明把 `<br>` 轉成換行。
 - v365：套用更新包「Archive2」作戰檔案改版：`libHTML()` 換成 `#intelX`，入口綁定改 `intelBind(el)`（不呼叫 openOpSelect、不寫 cfg.picks），樣式 `<style id="ixStyle2">`（舊 ixStyle 移除）。詳情為 `<dialog class="ixSheet">`。
