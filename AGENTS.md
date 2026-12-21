@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v370**（2026-12-21）。下一版是 **v371**。
+- **目前版本：v371**（2026-12-21）。下一版是 **v372**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v371：v370 後使用者手機和電腦仍不同名字。`ign()=ME.nick||ME.guest`，沒取名時顯示每台隨機的 `ME.guest`；現在 `prof.guest` 也上雲，`profMerge370` 一律採用雲端 guest。兩邊都沒 nts 時改成雲端 nick（非空）直接勝出，不再看 ECO.ts。
 - v370：玩家名字／頭像跨裝置同步。`gaPack().prof` 一直有推上雲端但 `gaMerge` 從不讀回。新增 `ME.nts`（`saveMe` 發現 nick/avatar/usePhoto 和 localStorage 不同時蓋時間戳）、`profMerge370(prof,first,newer)`：雲端 nts 較新就採用；兩邊都沒 nts（v370 前存檔）時首次綁定或雲端較新才採用，空名字不覆蓋本機。回到前景（visibilitychange）會重讀雲端名字。測試 `tests/name-sync-v370.cjs`。
 - v369：套用 Drive 更新包「R6-Board-UI」棋盤光條：`installReachFlow`（reachIM 換 ShaderMaterial 流光框，tick3D 繪製前 `R3.tickFlow`，舊 reachEdge 隱藏）；裝置選方向（shdir／cdir／pdir／Mira）改地面光條 `dirRails369`＋盾牌半圓 `shieldFan369`，點方向只改預覽，`#acts .conf369`「確認朝向」才交回原流程（`dirConfirm369`），佈防盾牌可「取消」退還（`dirCancel369`）；開戰後移動模式點可見裝置唯讀查看 `INSP369`／`insp369`（`R3.insIM`，攝影機用 `camCells369`），佈防剛放的裝置自動顯示；闊刀紅線只在瞄準／查看時畫（`clayShow369`，寬約四成、透明度 .32）。測試 `tests/board-lights-v369.cjs`。
 - v368：作戰檔案詳情的技能說明，有次數標籤時刪掉「次數：」那一行（只影響顯示）。
