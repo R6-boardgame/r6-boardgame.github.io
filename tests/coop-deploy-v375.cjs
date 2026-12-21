@@ -1,7 +1,7 @@
-// v374: 4v4 squad — teammate's cursor frame during the pick, every operator listed (locked ones grey),
+// v375: 4v4 squad — teammate's cursor frame during the pick, every operator listed (locked ones grey),
 // both players deploy at the same time, both locked → match starts, countdown → auto-place and start.
 // Needs a local MQTT-over-websocket broker on ws://127.0.0.1:8899 (aedes + websocket-stream), like tests/pick-v330.cjs.
-// python3 -m http.server 8016 & ; R6_THREE_DIR=<three@0.147.0 package> node tests/coop-deploy-v374.cjs
+// python3 -m http.server 8016 & ; R6_THREE_DIR=<three@0.147.0 package> node tests/coop-deploy-v375.cjs
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright');
 const dir=(process.env.R6_SHOT_DIR||'/tmp')+'/',W=process.env.R6_WS||'ws://127.0.0.1:8899';
