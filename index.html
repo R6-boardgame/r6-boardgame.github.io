@@ -10762,7 +10762,7 @@ function goyoOut(f){const hit=G.units.filter(a=>a.alive&&a.x>=0&&cheb(a.x,a.y,f.
   log('燃燒盾的火燒完了，還在火圈裡的人再被燒一次','kd');(async()=>{for(const a of hit){if(G.over)break;await damage(a,1,'火焰');}render();})();}
 async function ignite(x,y,by,life=2){G.gadgets.push({type:'fire',x,y,side:'D',alive:true,life});SFX.boom();setTimeout(()=>SFX.fx('fire'),250);log(`${coord(x,y)} 一帶起火了`,'ks');await droneHit(within(x,y,1),'火焰');if(hostHarm(within(x,y,1),by||'D','火焰'))return;
   for(const a of G.units.filter(a=>a.alive&&a.x>=0&&cheb(a.x,a.y,x,y)<=1)){a.burned=true;const r=die1('O');if(r)await damage(a,r,'火焰');}}
-var objRoom=(x,y)=>{if(!G._obj||G._obj.wv!==(G._wv||0)){const s=new Set();for(const [i,j] of allCells()){const c=cell(i,j);if(c.site)roomCells(i,j).forEach(k=>s.add(k));}
+var objRoom=(x,y)=>{if(!G._obj||G._obj.wv!==(G._wv||0)||!(G._obj.s instanceof Set)){const s=new Set();for(const [i,j] of allCells()){const c=cell(i,j);if(c.site)roomCells(i,j).forEach(k=>s.add(k));}
   if(G.hostage)roomCells(G.hostage.x,G.hostage.y).forEach(k=>s.add(k));G._obj={s,wv:G._wv||0};}return G._obj.s.has(y*G.W+x);};
 async function stepHooks(u,x,y,px,py){
   const hurt=async(n,why)=>{if(n>0)await damage(u,n,why);return u.alive&&!G.over;};
@@ -13695,7 +13695,7 @@ function netStartGame(gp){if(RQ.q)rankLeaveQueue();if(NET.started)return;NET.sta
 }
 function netSer(){
   const id=u=>u?u.id:null,o={};
-  for(const k in G){if(['map','_vis','fx','net','tut','_handoff','warm'].includes(k))continue;o[k]=G[k];}
+  for(const k in G){if(['map','_vis','fx','net','tut','_handoff','warm','_obj'].includes(k))continue;o[k]=G[k];}
   o.mapKey=Object.keys(MAPS).find(k=>MAPS[k]===G.map);o.sel=id(G.sel);o.active=id(G.active);
   o.units=G.units.map(u=>({...u,used:[...(u.used||[])]}));o.tEnd=0;
   o.cur=G.cur?{...G.cur,u:id(G.cur.u)}:null;o.moves=G.moves.map(m=>({...m,u:id(m.u)}));o.log=G.log.slice(0,40);
