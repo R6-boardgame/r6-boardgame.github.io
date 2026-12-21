@@ -1,4 +1,5 @@
 - v368：使用者要求作戰檔案技能說明刪掉「次數：」行（標籤已顯示）。
+- v369：Drive 包 R6-Board-UI（棋盤移動與裝置）。`installReachFlow(R3,THREE)` 依包內 reach-flow.js：reachIM 換獨立 PlaneGeometry（原 PLANE 與 fogIM 共用不釋放）＋ShaderMaterial（舊綠色材質 dispose），renderOrder 12、保留深度測試；`R3.tickFlow(performance.now(),RM369())` 在 tick3D 繪製前呼叫，低動態固定 phase .25。方向選擇：`dirMode369` 統一 shdir/cdir/pdir/mirPend，`dirRails369` 畫 canvas 貼圖光條（白條、選中青綠＋漸淡光束＋小折角），這些模式不再畫 tgtIM 方塊與黃箭頭 owArrows，方向格加入 R3.hl 讓整格可點。onCell 的 shdir/cdir/pdir 點方向只改 g.dir/dx,dy/fd，確認鈕 `dirConfirm369` 做原本的 log／afterAct／playerAfterAct。盾牌取消 `dirCancel369` 移除 gadget 並 G.shield++、cinv 退回。查看：包 onCell（只在 play＋move 模式、非 R3.hl 目標、格上無單位時），`inspOK369` 用 gadgetVisibleTo；key 含 sel/mode/phase/round/phaseIdx，任一改變就收起。坑：測試中前一局 AI 回合結束會把新局 G.mode 設回 move，所以測試每段開新頁。未做：佈置時『先預覽再確認』（目前仍點格即放）、雙端同步／重連實機、Kapkan 觸發入口另外標示。
 - v367：使用者回饋作戰檔案：Twitch 頭太大（HEAD340 twitch 尺寸 100 太緊，圖鑑用 IX_HEAD [180,74,128]）、拿掉在線人數、所有幹員技能旁都要有次數標籤（原本 /次數/ 判斷讓幾乎全部被略過）。
 - v366：Archive2 上線後修正：頂列玩家卡／按鈕蓋住 #intelX 標題（用 `#title[data-s=lib]` 隱藏），skGet 的 d 含 `<br>` 被 esc 成字面。
 - v365：套用更新包 Archive2（作戰檔案）：libHTML 取代到 `// v248: cinematic desktop lobby` 之前，`[data-libf]` 綁定段換成 intelBind。
