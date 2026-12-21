@@ -1,3 +1,4 @@
+- v372：好友代碼查不到：emqx 公共伺服器不再保存 retained 訊息，`BROKERS` 改 HiveMQ 優先（舊版開著的分頁仍連 emqx，重新整理後才會互通）。申請好友輸入框 15px→16px，避免 iOS 聚焦放大後被 v349 的防縮放卡住。
 - v371：使用者回報 v370 後手機與電腦名字仍不同。原因一：名字顯示 `ign()=ME.nick||ME.guest`，沒取名的玩家看到的是每台裝置隨機產生的「訪客NNNN」，v370 沒同步 guest。原因二：v370 舊存檔（無 nts）只在首次綁定或雲端 ECO.ts 較新才採用雲端名字，但已綁定裝置開機時常先存每日狀態，本機 ECO.ts 永遠較新，所以兩台互不採用。修法：`gaPack().prof.guest`、`profMerge370` 一律採用雲端 guest（第一台推上去的勝出），無 nts 時雲端非空 nick 直接勝出（雲端＝最後推的那台）。測試 `tests/name-sync-v370.cjs` 加 case 6、7。
 - v370：使用者說換設備玩家名字應該統一。原因：v106 起 `prof:{nick,avatar,usePhoto}` 寫進 Firestore `users/<uid>`，但載入時沒有任何地方讀 `d.prof`，各裝置名字只存在 localStorage `r6bg.profile`。修法：`ME.nts` 記最後一次本機改名／換頭像時間（在 `saveMe` 比對 localStorage 舊值，所以 `profMerge370` 拉下雲端名字時先寫回 localStorage，避免被當成本機修改重新蓋章）；`gaMerge` 開頭呼叫 `profMerge370`。坑：舊版客戶端推上來的 prof 沒有 nts，視為 0。回歸 `tests/name-sync-v370.cjs`。
 - v368：使用者要求作戰檔案技能說明刪掉「次數：」行（標籤已顯示）。
