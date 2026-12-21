@@ -14192,7 +14192,8 @@ function avN294(k){const m=/^(?:art:|pic:)?recruit_([ad])_/.exec(k||'');return m
 const ME=(()=>{let p=null;try{p=JSON.parse(localStorage.getItem(PKEY)||'null');}catch(e){}
   p=Object.assign({mode:'guest',guest:'訪客'+String(1000+Math.floor(Math.random()*9000)),nick:'',avatar:'cop:0',usePhoto:false,lang:'zh'},p||{});p.avatar=avN294(p.avatar);
   p.acct=null;p.w=0;p.l=0;return p;})();
-function saveMe(){gaPush();try{const {mode,guest,nick,avatar,usePhoto,lang,cth,cax}=ME;localStorage.setItem(PKEY,JSON.stringify({mode,guest,nick,avatar,usePhoto,lang,cth,cax}));}catch(e){}}
+function saveMe(){try{const o=JSON.parse(localStorage.getItem(PKEY)||'null');if(o&&((o.nick||'')!==(ME.nick||'')||(o.avatar||'')!==(ME.avatar||'')||!!o.usePhoto!==!!ME.usePhoto))ME.nts=Date.now();}catch(e){} // v370: profile change time, for cross-device sync
+  gaPush();try{const {mode,guest,nick,avatar,usePhoto,lang,cth,cax,nts}=ME;localStorage.setItem(PKEY,JSON.stringify({mode,guest,nick,avatar,usePhoto,lang,cth,cax,nts}));}catch(e){}}
 const meName=()=>ME.nick||(ME.mode==='account'&&ME.acct&&ME.acct.name)||ME.guest;
 const meAvatar=()=>ME.usePhoto&&ME.acct&&ME.acct.photo?ME.acct.photo:/^cop:/.test(ME.avatar||'')?(copAv(ME.avatar)||copAv('cop:0')).av:/^pic:/.test(ME.avatar||'')?opPic(ME.avatar.slice(4)):/^art:/.test(ME.avatar||'')?(opArt(ME.avatar.slice(4))||opIcon(ME.avatar.slice(4))):opIcon(ME.avatar);
 // v290: trophies replace the old ranked tiers; only online matches (the match queue, including the bot it falls back to) count. Kept in ECO.tr (best in ECO.trMax), synced like renown.
@@ -14973,7 +14974,13 @@ function ecoSave(){ECO.ts=Date.now();try{localStorage.setItem(EKEY,JSON.stringif
 // ---- Google account (public site only): renown, operators, mastery, achievements and friends live in the cloud ----
 var GA={u:null,busy:false,ok:false,err:''};let gaT=0;
 // v106: Firestore refuses nested arrays (custom operator dice are arrays of arrays), so the economy travels as one JSON string
-function gaPack(){const {nick,avatar,usePhoto}=ME;return JSON.parse(JSON.stringify({v:2,ts:Date.now(),ecoJ:JSON.stringify(ECO),got:AS.got,n:AS.n,fr:FR.list.slice(0,200),prof:{nick,avatar,usePhoto:!!usePhoto}}));}
+function gaPack(){const {nick,avatar,usePhoto,nts}=ME;return JSON.parse(JSON.stringify({v:2,ts:Date.now(),ecoJ:JSON.stringify(ECO),got:AS.got,n:AS.n,fr:FR.list.slice(0,200),prof:{nick,avatar,usePhoto:!!usePhoto,nts:+nts||0}}));}
+// v370: the player name / avatar were pushed to the cloud but never read back, so every device kept its own name.
+// Now the cloud copy wins when it was changed later (nts), or, for saves made before v370, on first link / when the cloud save is newer.
+function profMerge370(p,first,newer){if(!p||typeof p!=='object')return false;const rn=+p.nts||0,ln=+ME.nts||0;
+  let take=(rn||ln)?rn>ln:(first||newer);if(!rn&&!p.nick)take=false;if(!take)return false;
+  ME.nick=String(p.nick||'').trim().slice(0,16);if(typeof p.avatar==='string'&&p.avatar)ME.avatar=avN294(p.avatar);ME.usePhoto=!!p.usePhoto;ME.nts=rn;
+  try{const o=JSON.parse(localStorage.getItem(PKEY)||'{}')||{};Object.assign(o,{nick:ME.nick,avatar:ME.avatar,usePhoto:ME.usePhoto,nts:ME.nts});localStorage.setItem(PKEY,JSON.stringify(o));}catch(x){}return true;}
 function gaPush(now){if(!GA||!GA.u||!GA.ok||!window.R6FB)return;clearTimeout(gaT);gaT=setTimeout(()=>{R6FB.save(gaPack()).then(()=>{if(GA.err){GA.err='';try{renderSettings();}catch(x){}}}).catch(e=>{console.warn('cloud save',e);GA.err='雲端存檔失敗，稍後會再試。';try{renderSettings();}catch(x){}clearTimeout(gaT);gaT=setTimeout(()=>gaPush(true),30000);});},now?0:1500);}
 // v285: the cloud is the source of truth for trained operators (cop) and fallen seniors (alum). A fresh install (deleted home-screen icon,
 // cleared Safari data) saves its blank daily-task state at boot, so its ECO.ts looked "newer" than the cloud and the blank operators
@@ -14985,7 +14992,7 @@ function copPick285(a,b,preferA){if(!a)return b||null;if(!b)return a;const ga=a.
 function alumKey285(a){return (a&&a.ts||0)+'_'+(a&&a.i|0);}
 function alumMerge285(A,B){const m=new Map();[...(Array.isArray(A)?A:[]),...(Array.isArray(B)?B:[])].forEach(a=>{if(a&&a.nm&&!m.has(alumKey285(a)))m.set(alumKey285(a),a);});
   return [...m.values()].sort((x,y)=>(x.ts||0)-(y.ts||0)).slice(-100);}
-function gaMerge(d,first){let e=d.eco||{};if(d.ecoJ)try{e=JSON.parse(d.ecoJ)||{};}catch(x){}const newer=first||(e.ts||0)>(ECO.ts||0),lrn=ECO.rn|0,lsk=(ECO.sk||[]).slice(),lown=ECO.own.slice(),lmx=Object.assign({},ECO.mx),ltut=ECO.tut|0,lttl=ECO.title,
+function gaMerge(d,first){let e=d.eco||{};if(d.ecoJ)try{e=JSON.parse(d.ecoJ)||{};}catch(x){}const newer=first||(e.ts||0)>(ECO.ts||0);profMerge370(d.prof,first,newer);const lrn=ECO.rn|0,lsk=(ECO.sk||[]).slice(),lown=ECO.own.slice(),lmx=Object.assign({},ECO.mx),ltut=ECO.tut|0,lttl=ECO.title,
     lcop=Array.isArray(ECO.cop)?ECO.cop.slice():[],lalum=Array.isArray(ECO.alum)?ECO.alum.slice():[],llv={...ECO.lv},lls={...ECO.lvSets};
   if(newer)Object.assign(ECO,e);
   ECO.own=[...new Set([...(e.own||[]),...lown])];ECO.sk=[...new Set([...(e.sk||[]),...lsk])];ECO.mx=Object.assign({},e.mx||{});for(const k in lmx)ECO.mx[k]=Math.max(ECO.mx[k]|0,lmx[k]|0);
@@ -15028,6 +15035,8 @@ function gaBind(){const g=$('#psGoogle');if(g)g.onclick=()=>{GA.busy=true;GA.err
       GA.err=/popup-closed|cancelled-popup/.test(c)?'':/unauthorized-domain/.test(c)?'這個網址還沒加進 Firebase 的授權網域。':/network/.test(c)?'網路連不上 Google，請稍後再試。':'登入失敗（'+(c||'未知錯誤')+'）';renderSettings();});};
   const o=$('#psGout');if(o)o.onclick=()=>{clearTimeout(gaT);if(GA.ok)R6FB.save(gaPack()).catch(()=>{}).then(()=>R6FB.signOut());else R6FB.signOut();};}
 if(window.R6FB)R6FB.onUser(u=>{gaOn(u);});
+// v370: coming back to the game (phone app resumed, tab refocused) picks up a name changed on another device
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!GA.ok||!GA.u||!window.R6FB)return;R6FB.load().then(d=>{if(d&&GA.ok&&profMerge370(d.prof,false,false)){renderPlayer();renderSettings();if(SCREEN==='title')renderTitle();}}).catch(()=>{});});
 
 // ---------- v87: login screen, then a first-run scripted tutorial (Ash alone vs two AI defenders, Bank, hostage) ----------
 const TU2K='r6bg.tut2';let TU2MEM=false;
@@ -17073,6 +17082,7 @@ NEWS.unshift({d:'2026-12-20',v:'v342',i:['進攻方、防守方換上新的陣�
 Object.assign(I18X,{'進攻方、防守方換上新的陣營徽記（進攻橘色雙箭頭、防守藍色盾牌），全站統一。':['Attack and defence have new emblems (orange double chevron, blue shield), used everywhere.',''],'登入頁改用讀取畫面的新主視覺，讀完直接接上，按鈕在下方、語言選單在最下面。':['The sign-in page now uses the loading screen art and follows it seamlessly: buttons at the bottom, language picker below them.','']});
 NEWS.unshift({d:'2026-12-21',v:'v368',i:['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']});I18X['作戰檔案：技能說明拿掉重複的「次數」那行（次數已標在技能名稱旁）。']=['Intel archive: the duplicate "uses" line is removed from gadget text (uses are shown beside the name).',''];
 NEWS.unshift({d:'2026-12-21',v:'v369',i:['棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。','盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。','開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。']});
+NEWS.unshift({d:'2026-12-21',v:'v370',i:['玩家名字和頭像會跟著 Google 帳號同步：換裝置登入後顯示同一個名字，最後改的那台為準。']});I18X['玩家名字和頭像會跟著 Google 帳號同步：換裝置登入後顯示同一個名字，最後改的那台為準。']=['Player name and avatar now sync with your Google account: sign in on another device and you see the same name; the latest change wins.',''];
 Object.assign(I18X,{'棋盤新光條：可移動的每一格改成青藍細框，光點沿四邊繞行；不能走的格子不亮。':['New board lights: every square you can move to gets a thin cyan frame with a light running round it; squares you cannot reach stay dark.',''],'盾牌、闊刀地雷、Alibi 投影選方向改成地面光條：點四周光條只換預覽方向，按「確認朝向」才放好；佈防時放盾牌可按「取消」，不扣盾牌。':['Facing for shields, claymores and Alibi\'s Prisma now uses light rails on the floor: tapping a side only changes the preview, "Confirm facing" sets it. During setup a shield can be cancelled without using it up.',''],'開戰後點自己看得到的裝置，會顯示它的方向和作用範圍（攝影機看得到的格子、電瓶接通的牆或鐵絲網、地雷三條紅線）；再點一次或點空白就收起。闊刀地雷的紅線平時不再常駐。':['Once the battle starts, tap a gadget you can see to show its facing and reach (what a camera sees, what a battery powers, a claymore\'s three lasers); tap again or tap empty floor to hide it. Claymore lasers no longer stay on all the time.',''],'確認朝向':['Confirm facing',''],'點四周光條換方向':['Tap a rail to turn',''],'不扣盾牌':['Shield not used',''],'點四周光條換方向，再按確認朝向':['Tap a rail around it, then Confirm facing','']});
 {const st=document.createElement('style');st.id='board369';st.textContent=`html body #acts button.conf369,html body.actsR #actsR #acts button.conf369{background:#dcfff6!important;color:#112822!important;border-color:#dcfff6!important;font-weight:700}html body #acts button.conf369 .sub{color:#2f5d53!important}`;document.head.appendChild(st);}
 NEWS.unshift({d:'2026-12-21',v:'v367',i:['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']});I18X['作戰檔案：Twitch 頭像縮回跟其他人一樣大；這頁不再顯示在線人數；每位幹員技能名稱旁都標出次數（本局幾次、每輪幾次、被動）。']=['Intel archive: Twitch\'s portrait is the same size as the others; no online count on this page; every gadget shows its uses (per game, per round, passive) beside its name.',''];
