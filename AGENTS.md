@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v382：閃光彈與 Blitz 閃光盾發動時，作用範圍內每一格瞬間爆出白光（`flashFX382`，`fxEv` 事件 `flash382` 帶 `cells`，地板 InstancedMesh＋半透明光柱＋中心光球＋`fxLight`，約 0.95 秒），畫面 `.flash382` 白閃，自己幹員在範圍內時 `.hit` 更亮更久。閃光彈範圍 `blastArea` 去掉牆；Blitz 範圍 `flashCells382(u)`＝視野扇形內有視線的格（同 `UG.blitz` 的 `inSight` 判定）。測試 `tests/flash-burst-v382.cjs`。
 - v381：操作 Dokkaebi（`G.sel`、己方、尚未駭入）時，敵方屍體地上圖示 `grave315` 外圈加紫色光環＋繞行光點（`hackCue381`／`hackRing381`，包 `fade315`），對手看不到，回歸 `tests/dokkaebi-cue-v381.cjs`。
 - v380：幹員移動不再平移，每格用跳的（`hop380(f,dash)`，在 3D 迴圈取代原本 `grp.position.lerp`）：新格子排進 `f.hq380` 佇列，每格一個弧線跳（高 .2），連續步伐左右交替側移 .07＋身體側傾（`f.sway380` 疊在 `body.rotation.z`，vault 的基準改存 `f.rz380`）；佇列長時跳得較快；盾牌衝刺、死亡、距離 ≥4.5 的瞬移照舊。測試 `tests/hop-move-v380.cjs`。
 - v379：可發動的技能按鈕每 3.6 秒有一道閃光劃過（`<style id="sheen379">`，`::after` 漸層掃過，`.ocGB`、`.skill245`、`#twBtn`、電腦 `#dsSkill247`／`#dsSpecial247` 技能代理鍵；disabled、`aria-disabled`、`.on`、`.arm` 不閃），回歸 `tests/skill-sheen-v379.cjs`。
