@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v379**（2026-12-21）。下一版是 **v380**。
+- **目前版本：v380**（2026-12-23）。下一版是 **v381**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v380：操作 Dokkaebi（`G.sel`、己方、尚未駭入）時，敵方屍體地上圖示 `grave315` 外圈加紫色光環＋繞行光點（`hackCue380`／`hackRing380`，包 `fade315`），對手看不到，回歸 `tests/dokkaebi-cue-v380.cjs`。
 - v379：可發動的技能按鈕每 3.6 秒有一道閃光劃過（`<style id="sheen379">`，`::after` 漸層掃過，`.ocGB`、`.skill245`、`#twBtn`、電腦 `#dsSkill247`／`#dsSpecial247` 技能代理鍵；disabled、`aria-disabled`、`.on`、`.arm` 不閃），回歸 `tests/skill-sheen-v379.cjs`。
 - v378：Dokkaebi 駭入攝影機時所有玩家跳出 2 秒全螢幕畫面（`hackFX378`，`fxEv` 事件 `hack378`；圖 `img/ui/dokkaebi-hack-v378.webp` 由使用者 GIF 去背），雜訊進出場。測試 `tests/dokkaebi-hack-v378.cjs`。
 - v377：使用者說的「椅子擋門」其實是領事館前廳的 `sofa`（9.15,17.x）擋住 x8,y18 的路障門；改成 0.9 長只佔 y17。v376 誤刪的鋼琴旁 `chair` 放回。

@@ -17286,6 +17286,23 @@ html body .ocG .ocGB{position:relative}
 @media (prefers-reduced-motion:reduce){:is(.ocGB,.skill245,#twBtn,#dsSkill247,#dsSpecial247 button)::after{animation:none!important;display:none}}`;document.head.appendChild(st);}
 NEWS[0].v='v378–v379';NEWS[0].i.unshift('技能可以發動時，技能按鈕會時不時有一道閃光劃過，提醒你現在能用。');
 I18X['技能可以發動時，技能按鈕會時不時有一道閃光劃過，提醒你現在能用。']=['When a skill is ready, a flash of light now sweeps across its button every few seconds.'];
+// v380: while the local player has Dokkaebi selected and the hack is still unused, every enemy body's floor icon gets a purple glow ring with a light orbiting its rim (only that player sees it)
+function hackCue380(u){const s=G&&G.sel;return !!(s&&u&&!u.alive&&!u.proj&&u.x>=0&&s.alive&&s.x>=0&&s.side===G.player&&u.side!==s.side&&skillOp(s)==='dokkaebi'&&!G.hackedCams?.[s.side]&&G.phase==='play'&&!G.over);}
+function hackRingTex380(){if(hackRingTex380.t)return hackRingTex380.t;const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),m=N/2,R=m*.86;
+  g.lineWidth=N*.04;g.strokeStyle='rgba(168,138,255,.8)';g.shadowColor='#a88aff';g.shadowBlur=N*.04;g.beginPath();g.arc(m,m,R,0,7);g.stroke();
+  // comet: a bright head with a fading tail running a third of the way around
+  const n=48;for(let i=0;i<n;i++){const k=i/n,a0=-k*Math.PI*.7,a1=a0-Math.PI*.7/n-.01;g.lineWidth=N*(.06+.04*(1-k));g.strokeStyle=`rgba(${Math.round(255-60*k)},${Math.round(250-140*k)},255,${(1-k)**1.6})`;g.shadowBlur=N*.06*(1-k);g.beginPath();g.arc(m,m,R,a1,a0);g.stroke();}
+  g.shadowBlur=N*.1;g.fillStyle='#fff';g.beginPath();g.arc(m+R,m,N*.045,0,7);g.fill();g.fill();
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return hackRingTex380.t=t;}
+function hackRing380(f,u){const gv=f.grave315;let r=f.hack380;
+  const on=hackCue380(u)&&!!gv&&gv.visible!==false&&gv.material.opacity>.2;
+  if(!on){if(r)r.visible=false;return;}
+  if(!r){r=f.hack380=new THREE.Group();const mk=(op)=>new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:hackRingTex380(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,opacity:op}));
+    r.a=mk(1);r.b=mk(.75);r.add(r.a,r.b);r.position.z=.004;r.renderOrder=3;r.a.renderOrder=r.b.renderOrder=3;gv.add(r);}
+  r.visible=true;const t=performance.now()/1000;r.a.rotation.z=t*2.6;r.b.rotation.z=t*2.6+Math.PI;r.b.material.opacity=.45+.25*Math.sin(t*4);}
+{const base=fade315;fade315=function(f){base.apply(this,arguments);try{const u=G&&G.units.find(x=>x.id===f.grp.userData.unit);if(u||f.hack380)hackRing380(f,u);}catch(e){}};}
+NEWS.unshift({d:'2026-12-23',v:'v380',i:['操作 Dokkaebi 時，可以駭入的敵方屍體圖示外圈會有紫色光點繞行，提醒你可以去駭入攝影機（只有你看得到）。']});
+I18X['操作 Dokkaebi 時，可以駭入的敵方屍體圖示外圈會有紫色光點繞行，提醒你可以去駭入攝影機（只有你看得到）。']=['While you control Dokkaebi, a purple light circles the icon of every enemy body you can hack, so you know where to go to hack the cameras (only you can see it).',''];
 </script>
 <script src="pve257.js?v=361"></script>
 <script src="pick330.js?v=374"></script>
