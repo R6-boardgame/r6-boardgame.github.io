@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v380：閃光彈與 Blitz 閃光盾發動時，作用範圍內每一格瞬間爆出白光（`flashFX380`，`fxEv` 事件 `flash380` 帶 `cells`，地板 InstancedMesh＋半透明光柱＋中心光球＋`fxLight`，約 0.95 秒），畫面 `.flash380` 白閃，自己幹員在範圍內時 `.hit` 更亮更久。閃光彈範圍 `blastArea` 去掉牆；Blitz 範圍 `flashCells380(u)`＝視野扇形內有視線的格（同 `UG.blitz` 的 `inSight` 判定）。測試 `tests/flash-burst-v380.cjs`。
 - v379：可發動的技能按鈕每 3.6 秒有一道閃光劃過（`<style id="sheen379">`，`::after` 漸層掃過，`.ocGB`、`.skill245`、`#twBtn`、電腦 `#dsSkill247`／`#dsSpecial247` 技能代理鍵；disabled、`aria-disabled`、`.on`、`.arm` 不閃），回歸 `tests/skill-sheen-v379.cjs`。
 - v378：Dokkaebi 駭入攝影機時所有玩家跳出 2 秒全螢幕畫面（`hackFX378`，`fxEv` 事件 `hack378`；圖 `img/ui/dokkaebi-hack-v378.webp` 由使用者 GIF 去背），雜訊進出場。測試 `tests/dokkaebi-hack-v378.cjs`。
 - v377：使用者說的「椅子擋門」其實是領事館前廳的 `sofa`（9.15,17.x）擋住 x8,y18 的路障門；改成 0.9 長只佔 y17。v376 誤刪的鋼琴旁 `chair` 放回。
