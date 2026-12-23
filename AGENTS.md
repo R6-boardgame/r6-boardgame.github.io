@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v381**（2026-12-23）。下一版是 **v382**。
+- **目前版本：v383**（2026-12-23）。下一版是 **v384**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v383：防守方裝備頁改成軍火庫場景（`pvGearBody257` 的 `.pvArm383`，素材 `img/ui/pve-v257/gear-v383/`：空景 `bg`、各道具、凹槽前緣 `lip-*`、盾牌三節 `shield-0/1/2`＋影子）。進出場與音效在 `pvProp383`／`pvSound383`，隨機用 `pvRandom383`；4v4／線上選裝備共用。進攻方不變。測試 `tests/defender-armory-v383.cjs`（取代 `defender-case-v314`）。
 - v382：閃光彈與 Blitz 閃光盾發動時，作用範圍內每一格瞬間爆出白光（`flashFX382`，`fxEv` 事件 `flash382` 帶 `cells`，地板 InstancedMesh＋半透明光柱＋中心光球＋`fxLight`，約 0.95 秒），畫面 `.flash382` 白閃，自己幹員在範圍內時 `.hit` 更亮更久。閃光彈範圍 `blastArea` 去掉牆；Blitz 範圍 `flashCells382(u)`＝視野扇形內有視線的格（同 `UG.blitz` 的 `inSight` 判定）。測試 `tests/flash-burst-v382.cjs`。
 - v381：操作 Dokkaebi（`G.sel`、己方、尚未駭入）時，敵方屍體地上圖示 `grave315` 外圈加紫色光環＋繞行光點（`hackCue381`／`hackRing381`，包 `fade315`），對手看不到，回歸 `tests/dokkaebi-cue-v381.cjs`。
 - v380：幹員移動不再平移，每格用跳的（`hop380(f,dash)`，在 3D 迴圈取代原本 `grp.position.lerp`）：新格子排進 `f.hq380` 佇列，每格一個弧線跳（高 .2），連續步伐左右交替側移 .07＋身體側傾（`f.sway380` 疊在 `body.rotation.z`，vault 的基準改存 `f.rz380`）；佇列長時跳得較快；盾牌衝刺、死亡、距離 ≥4.5 的瞬移照舊。測試 `tests/hop-move-v380.cjs`。

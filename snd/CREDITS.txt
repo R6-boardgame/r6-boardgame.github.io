@@ -18,3 +18,5 @@ Desktop preview, choice effects v311 mix 4. Project owner's v178 Foley with gene
 reinforce311-v4: shield, deploy1, barricade, nade_hit, back, steel resonance and room reflections.
 panel311-v4: deploy3 with two equal-frequency electronic pulses.
 spot311-v4: back, deploy2, shield, fire, electrical hum, air burst and room reflections.
+
+Defender armory v383 (arm-shield-in, arm-shield-out): shield, deploy1 and gear-case, with a low floor thud, air noise and room reflections.
