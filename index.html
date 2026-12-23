@@ -12942,6 +12942,25 @@ function flowMat369(){return new THREE.ShaderMaterial({
  color=mix(color,vec3(1.),core*smoothstep(.38,.91,glow));
  gl_FragColor=vec4(color,max(.76*(1.-smoothstep(.017,.033,edge)),max(core,(1.-smoothstep(.02,.08,edge))*glow)));}`
 });}
+// v386: drone squares (placing and driving, Ash-style drone and Twitch shock drone) get their own glowing frame plus a
+// drone badge in the middle, green for the drone and purple with a bolt for the shock drone, instead of the pale yellow /
+// green boxes every other gadget uses.
+function droneMode386(){return !!(G&&G.phase==='play'&&['drone','dronemove','twdeploy','twmove'].includes(G.mode));}
+const DRC386={d:['#41ff8c',[.25,1,.55]],tw:['#c46bff',[.78,.42,1]]};
+function droneFrameMat386(k){return gm('drf386'+k,()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new THREE.Vector3(...DRC386[k][1])}},
+  vertexShader:`varying vec2 v;void main(){v=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 v;uniform vec3 c;void main(){vec2 b=abs(v);float d=.5-max(b.x,b.y);if(d>.13)discard;float edge=abs(d-.04);
+   float core=1.-smoothstep(.008,.022,edge);float halo=1.-smoothstep(.02,.09,edge);vec3 col=mix(c*.35,c,halo);col=mix(col,vec3(1.),core*.55);
+   gl_FragColor=vec4(col,max(core,halo*.8));}`}));}
+function droneIconTex386(k){return cvTex369('dri386'+k,128,128,(g)=>{const hex=DRC386[k][0];g.translate(64,64);
+  g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.arc(0,0,40,0,7);g.fill();g.strokeStyle=hex;g.lineWidth=5;g.beginPath();g.arc(0,0,40,0,7);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(-18,4,13,0,7);g.arc(18,4,13,0,7);g.fill();g.fillStyle=hex;g.fillRect(-12,-2,24,12);g.fillStyle='#fff';g.fillRect(-2,-22,4,16);
+  if(k==='tw'){g.fillStyle='#ffe14a';g.beginPath();g.moveTo(4,-34);g.lineTo(-8,-14);g.lineTo(2,-14);g.lineTo(-4,0);g.lineTo(10,-20);g.lineTo(0,-20);g.closePath();g.fill();}});}
+function droneCells386(dg,cells){const k=G.mode.startsWith('tw')?'tw':'d',place=G.mode==='drone'||G.mode==='twdeploy';
+  const geo=gm('pl369',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)),fm=droneFrameMat386(k),
+    im=gm('drim386'+k+(place?1:0),()=>new THREE.MeshBasicMaterial({map:droneIconTex386(k),transparent:true,opacity:place?1:.85,depthWrite:false})),s=place?.7:.5;
+  for(const [x,y] of cells){const f=new THREE.Mesh(geo,fm);f.position.set(cwx(x,y),.09,cwz(x,y));f.scale.set(.98,1,.98);f.renderOrder=14;f.userData.cell=[x,y];dg.add(f);
+    const i=new THREE.Mesh(geo,im);i.position.set(cwx(x,y),.1,cwz(x,y));i.scale.set(s,1,s);i.renderOrder=15;i.userData.cell=[x,y];dg.add(i);}}
 // installed once per scene from init3D; tick3D calls the returned function right before it draws (no second animation loop)
 function installReachFlow(R3,THREE){
   const a=R3.reachIM,old=a.material;
@@ -13216,20 +13235,22 @@ function update3D(){
   // fog
   setInst(R3.fogIM,[],.012);try{visFx3D();}catch(e){console.warn(e);}
   // reach + targets
-  const reach=[],tg=[],glow=[];const WH=WALLH[R3.wall];
+  const reach=[],tg=[],glow=[],dc386=[];const WH=WALLH[R3.wall];
   if(G.mode==='move'&&G.sel&&G.phase==='play'&&canAct(G.sel)&&!(G.active===G.sel&&G.sel.mp<=0)){
     const mp=G.active===G.sel?G.sel.mp:escortMP317(G.sel);const m=reach2(G.sel,mp);for(const [k,v] of m)if(v.d>0&&!v.pass)reach.push([k%G.W,(k/G.W)|0]);}
   if(G.mode==='move'&&G.sel&&G.phase==='play')for(const [x,y] of camClicks(G.sel))tg.push([x,y,.08,0xe8574e]);
   else if(!(G.phase==='setup'&&G.mode==='move')){const col=(G.mode==='shoot'||G.mode==='twshoot')?0xe8574e:(G.mode==='dronemove'||G.mode==='twmove')?0x46d17c:0xe3aa3e;
     const rg=G.phase==='setup'&&G.mode==='rearr'&&!G.rearrCam;
-    for(const [x,y] of (dirMode369()?[]:curTargets())){const c=cell(x,y);const wall=isWallC(c);if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
+    const dm386=droneMode386();
+    for(const [x,y] of (dirMode369()?[]:curTargets())){const c=cell(x,y);const wall=isWallC(c);if(dm386){dc386.push([x,y]);continue;}if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
   if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>z.cells.forEach(([x,y])=>tg.push([x,y,.06,i===G.spawn?0xffa060:0xef7f3e])));
   if(G.scanFx&&performance.now()<G.scanFx.until){for(const [x,y] of G.scanFx.cells)if(!isWallC(cell(x,y)))tg.push([x,y,.05,G.scanFx.c||0x5ad0ff]);setTimeout(()=>{if(G&&G.scanFx&&performance.now()>=G.scanFx.until){G.scanFx=null;render();}},1450);}
-  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
+  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow,...dc386].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
   // gadgets, defuser, trail
   const dg=R3.dynG;while(dg.children.length)dg.remove(dg.children[0]);
   for(const g of G.gadgets){if(!g.alive||g.type==='prisma'||g.own==='iana')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const gm3=gadget3D(g);if(CAMT.includes(g.type)||g.wall||g.type==='mirror'||g.own==='twitch')gm3.userData.cell=[g.x,g.y];dg.add(gm3);}
   aruniGates246(dg);try{insp369(dg);}catch(e){console.warn(e);}
+  if(dc386.length)try{droneCells386(dg,dc386);}catch(e){console.warn(e);}
   if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id)))dg.add(pin3D(u.x,u.y));
     if(G.player==='D')for(const k of G.decoys||[])if(k.alive)dg.add(token3D(k.x,k.y,true));
     for(const h of heatPins())dg.add(pin3D(h.x,h.y));}
@@ -17419,6 +17440,8 @@ NEWS[0].v='v380–v384';NEWS[0].i.unshift('Nomad 氣震錘：發射後黏在地�
 I18X['Nomad 氣震錘：發射後黏在地板上，只有我方看得見（半透明），但會被爆炸波及破壞；移動中被震飛會停在落地處，不再跳回原路，原定路線的步數作廢，其餘移動點數可以繼續用。']=['Nomad Airjab: it is fired onto the floor and only your side can see it (see-through), though explosions can still destroy it. Anyone thrown while moving stops where they land instead of snapping back: the planned steps are lost, any other movement points can still be used.'];
 NEWS[0].v='v380–v385';NEWS[0].i.unshift('爆炸會破壞範圍內所有道具，包括牆上的：C4、闊刀地雷、集束炸彈、破牆彈與放熱炸藥都算，不分敵我。可部署盾牌擋在中間時，後方的道具不會壞。火焰只燒地板，牆上的道具不受影響。');
 I18X['爆炸會破壞範圍內所有道具，包括牆上的：C4、闊刀地雷、集束炸彈、破牆彈與放熱炸藥都算，不分敵我。可部署盾牌擋在中間時，後方的道具不會壞。火焰只燒地板，牆上的道具不受影響。']=['Explosions now destroy every gadget in range, wall-mounted ones included: C4, claymores, cluster charges, breaching rounds and exothermic charges, whoever owns the gadget. A deployable shield in between protects what is behind it. Fire stays on the floor and does not touch wall gadgets.'];
+NEWS[0].v='v380–v386';NEWS[0].i.unshift('放無人機和開無人機時，可以去的格子改成發光框線，中間有無人機圖示：一般無人機是綠色，Twitch 電擊無人機是紫色加閃電，不再跟其他道具一樣是淡黃色。');
+I18X['放無人機和開無人機時，可以去的格子改成發光框線，中間有無人機圖示：一般無人機是綠色，Twitch 電擊無人機是紫色加閃電，不再跟其他道具一樣是淡黃色。']=['When you place or drive a drone, the squares it can reach now get a glowing frame with a drone badge in the middle: green for a regular drone, purple with a bolt for Twitch\'s shock drone, instead of the pale yellow other gadgets use.','ドローンを置く・操作するとき、行けるマスは光る枠とドローンアイコンで表示：通常は緑、Twitchのショックドローンは紫に稲妻。'];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
