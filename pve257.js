@@ -5,6 +5,7 @@ const PV_GEAR265=PV_ART257+'gear-v265/';
 const PV_ATTACK_POCKETS=['clay','frag','flash','smk','charges'];
 const PV_DEFEND_POCKETS=['bpcam','impact','nitro','shield'];
 const PV_DEF_ART314=PV_ART257+'gear-v314/';
+const PV_ARM383=PV_ART257+'gear-v383/'; // defender armory: empty plate + one transparent layer per prop
 const PV_CLOCK257=[[0,'不計時'],[120,'入門'],[90,'冷靜'],[60,'標準'],[45,'極限']];
 const phone311=preview311&&new URLSearchParams(location.search).get('phone')!=='0';
 const pvSmall311=matchMedia('(max-width:760px)');
@@ -206,19 +207,98 @@ const iconFace=k=>`<i class="ic315"><img src="${esc(opIcon(k))}" alt=""></i>`; /
 // v330: gear page markup and steppers, shared with the timed pick screens (pick330.js)
 function pvGearBody257(side,inv,cap,used,title='共用裝備'){
   const fixed=side==='A'?'另有 3 架無人機。':'另有 3 捲鐵絲網與地圖上的攝影機。';
-  return `<div class="pvGear"><div class="pvGearRows">${Object.entries(INV[side]).map(([k,[label,max,desc]])=>`<article class="pvGearRow pvPlate"><i>${pvGear257(k)}</i><div><b>${label}</b><small>${desc}</small></div><div class="pvCount"><button data-iv="${k}" data-d="-1" aria-label="減少${label}" ${inv[k]<=0?'disabled':''}>−</button><strong>${inv[k]|0}</strong><button data-iv="${k}" data-d="1" aria-label="增加${label}" ${used>=cap||inv[k]>=max?'disabled':''}>＋</button></div></article>`).join('')}</div>
+  const n383=k=>inv[k]|0;
+  const scene=side==='D'?`<div class="pvCase pvArm383" data-side="D"><img class="pvArmBg383" src="${PV_ARM383}bg.webp" alt="" decoding="sync"><div class="pvWire383" aria-hidden="true"><img src="${PV_ARM383}wire.webp" alt="" decoding="sync"><b>×3</b></div><ul>${PV_DEFEND_POCKETS.map((k,i)=>`<li data-case-item="${k}" data-pocket="${i}" ${n383(k)>0?'':'hidden'} title="${INV.D[k][0]}"><span>${(k==='shield'?['shield-shadow','shield-2','shield-1','shield-0']:[k]).map(x=>`<img src="${PV_ARM383+x}.webp" alt="" decoding="sync">`).join('')}</span>${k==='shield'?'':`<img class="pvLip383" src="${PV_ARM383}lip-${k}.webp" alt="" decoding="sync">`}<b aria-hidden="true">×${n383(k)}</b><small>${INV.D[k][0]} · ${n383(k)}</small></li>`).join('')}</ul></div>`:'';
+  return `<div class="pvGear${side==='D'?' pvGearD383':''}"><div class="pvGearRows">${Object.entries(INV[side]).map(([k,[label,max,desc]])=>`<article class="pvGearRow pvPlate"><i>${pvGear257(k)}</i><div><b>${label}</b><small>${desc}</small></div><div class="pvCount"><button data-iv="${k}" data-d="-1" aria-label="減少${label}" ${inv[k]<=0?'disabled':''}>−</button><strong>${inv[k]|0}</strong><button data-iv="${k}" data-d="1" aria-label="增加${label}" ${used>=cap||inv[k]>=max?'disabled':''}>＋</button></div></article>`).join('')}</div>
       <aside class="pvBudget pvPlate"><header><b>${title}</b><strong>${used} / ${cap}</strong></header><div class="pvPips">${Array.from({length:cap},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('')}</div>
-      <div class="pvTray"><div class="pvCase" data-side="${side}"><img class="pvCasePhoto" src="${PV_GEAR265}case.webp" alt="">${side==='D'?`<img class="pvFoam314" src="${PV_DEF_ART314}insert.svg" alt="">`:''}<ul>${(side==='A'?PV_ATTACK_POCKETS:PV_DEFEND_POCKETS).map((k,i)=>k?`<li data-case-item="${k}" ${inv[k]>0?'':'hidden'} data-pocket="${i}" title="${INV[side][k][0]}"><span>${pvGear257(k)}</span><b aria-hidden="true">×${inv[k]|0}</b><small>${INV[side][k][0]} · ${inv[k]|0}</small></li>`:'').join('')}</ul></div></div>
+      <div class="pvTray">${scene||`<div class="pvCase" data-side="${side}"><img class="pvCasePhoto" src="${PV_GEAR265}case.webp" alt=""><ul>${PV_ATTACK_POCKETS.map((k,i)=>k?`<li data-case-item="${k}" ${inv[k]>0?'':'hidden'} data-pocket="${i}" title="${INV[side][k][0]}"><span>${pvGear257(k)}</span><b aria-hidden="true">×${inv[k]|0}</b><small>${INV[side][k][0]} · ${inv[k]|0}</small></li>`:'').join('')}</ul></div>`}</div>
       <footer>${fixed}<button id="mfRnd" class="pvUtility">隨機</button></footer></aside></div>`;
+}
+// v383: a prop only enters on 0→n and leaves on n→0; between positive counts just the number changes.
+// Every call cancels the running animations, and the finish handler re-reads data-n, so fast tapping always ends on the real count.
+// Case props catch on the pocket mouth, get shoved below the foam rim (pvLip383 covers them from then on) and spring back.
+// The shield is lowered as one closed slab; once it is on the floor its middle and top sections slide up out of the bottom one.
+const PV_IN383=620,PV_SHIELD383=1080;
+// Case props use the attacker page's foam recording; its contact (~170 ms in) lands on the shove at 385 ms, or on the pull-out.
+// The two shield mixes start together with their animation. A new tap cuts the old sound.
+const pvSnd383={};
+function pvSound383(k,on){
+  try{pvSnd383[k]?.stop();}catch(e){}
+  const s=k==='shield'?SFX.play(on?'arm-shield-in383':'arm-shield-out383',1,0):SFX.play('gear-foam',on?1:.45,0,on?.215:.017);
+  if(s&&s.stop)pvSnd383[k]=s;
+}
+function pvProp383(item,n,prev,mute){
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches,art=item.querySelector('span'),scene=item.closest('.pvArm383');
+  item.dataset.n=n;
+  if(n>0&&prev>0)return;
+  if(!mute&&(n>0||prev>0))pvSound383(item.dataset.caseItem,n>0);
+  item.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  item.classList.toggle('out383',n<=0);
+  item.hidden=n<=0&&(still||prev<=0);
+  if(still||n<=0&&prev<=0)return;
+  const on=n>0,badge=item.querySelector('b'),run=(el,frames,duration,o={})=>el.animate(frames,{duration,fill:on?'backwards':'both',...o});
+  const jolt=(px,delay)=>{scene.getAnimations().forEach(a=>a.cancel());scene.animate([0,px,-px*.55,px*.25,0].map(y=>({transform:`translateY(${y}px)`})),{duration:170,delay});};
+  let last;
+  if(item.dataset.caseItem==='shield'){
+    const [shade,top,mid,low]=art.children,down='cubic-bezier(.55,0,.9,.6)',slide='cubic-bezier(.3,.7,.25,1)';
+    // The shield stands at an angle, so its near end travels further than the far end: hence the skew.
+    const midIn='translateY(20.7%) skewY(-1.9deg) scaleX(.953)',topIn='translateY(43.1%) skewY(-3.97deg) scaleX(.907)',topMid='translateY(22.5%) skewY(-2.18deg) scaleX(.952)',up='translateY(0) skewY(0deg) scaleX(1)';
+    if(on){
+      last=run(art,[{transform:'translateY(-37%) scale(1.02)',opacity:0,easing:'ease-out'},{transform:'translateY(-32%) scale(1.02)',opacity:1,offset:.12,easing:down},{transform:'translateY(1%)',opacity:1,offset:.32},{transform:'translateY(-.7%)',offset:.37},{transform:'none',offset:.42},{transform:'none',opacity:1}],PV_SHIELD383);
+      run(shade,[{opacity:0,transform:'translateY(24%) scale(.9)'},{opacity:0,transform:'translateY(20%) scale(.92)',offset:.14},{opacity:1,transform:'none',offset:.32},{opacity:1,transform:'none'}],PV_SHIELD383);
+      run(mid,[{transform:midIn},{transform:midIn,offset:.44,easing:slide},{transform:'translateY(-.6%) skewY(0deg) scaleX(1)',offset:.66},{transform:up,offset:.71},{transform:up}],PV_SHIELD383);
+      run(top,[{transform:topIn},{transform:topIn,offset:.44,easing:slide},{transform:topMid,offset:.66,easing:slide},{transform:'translateY(-.7%) skewY(0deg) scaleX(1)',offset:.92},{transform:up}],PV_SHIELD383);
+      run(badge,[{opacity:0},{opacity:0,offset:.9},{opacity:1}],PV_SHIELD383);
+      jolt(2.4,340);
+    }else{
+      run(top,[{transform:up},{transform:topMid,offset:.27},{transform:topIn,offset:.52},{transform:topIn}],620);
+      run(mid,[{transform:up},{transform:up,offset:.27},{transform:midIn,offset:.52},{transform:midIn}],620);
+      run(shade,[{opacity:1},{opacity:1,offset:.55},{opacity:0,offset:.85},{opacity:0}],620);
+      last=run(art,[{transform:'none',opacity:1},{transform:'none',opacity:1,offset:.55,easing:down},{transform:'translateY(-36%) scale(1.02)',opacity:0}],620);
+    }
+  }else{
+    const lip=item.querySelector('.pvLip383'),far='drop-shadow(0 22px 12px #000b)',near='drop-shadow(0 6px 4px #0009)',none='drop-shadow(0 0 0 #0000)';
+    if(on){
+      last=run(art,[
+        {transform:'translateY(-42%) scale(1.2) rotate(-5deg)',opacity:0,filter:far,easing:'cubic-bezier(.4,0,.8,.7)'},
+        {transform:'translateY(-30%) scale(1.16) rotate(-4deg)',opacity:1,filter:far,offset:.12,easing:'cubic-bezier(.5,0,.9,.6)'},
+        {transform:'translateY(-8%) scale(1.06) rotate(-2.4deg)',filter:near,offset:.33},
+        {transform:'translateY(-6.5%) scale(1.055) rotate(1.3deg)',filter:near,offset:.47,easing:'cubic-bezier(.7,0,.9,.5)'},
+        {transform:'translateY(6.5%) scale(.955)',filter:none,offset:.62,easing:'ease-out'},
+        {transform:'translateY(5%) scale(.965)',filter:none,offset:.72,easing:'ease-in-out'},
+        {transform:'translateY(-1%) scale(1.006)',filter:none,offset:.88},
+        {transform:'none',opacity:1,filter:none}],PV_IN383);
+      run(lip,[{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.54},{opacity:1,transform:'scale(1.035,1.05)',offset:.62},{transform:'scale(1.02,1.03)',offset:.72},{transform:'scale(.995)',offset:.88},{opacity:1,transform:'none'}],PV_IN383);
+      run(badge,[{opacity:0},{opacity:0,offset:.8},{opacity:1}],PV_IN383);
+      jolt(1.6,375);
+    }else{
+      last=run(art,[
+        {transform:'none',opacity:1,filter:none,easing:'ease-out'},
+        {transform:'translateY(3%) scale(.98)',filter:none,offset:.2,easing:'cubic-bezier(.6,0,.9,.5)'},
+        {transform:'translateY(-8%) scale(1.06) rotate(2deg)',opacity:1,filter:near,offset:.55},
+        {transform:'translateY(-36%) scale(1.17) rotate(4deg)',opacity:0,filter:far}],340);
+      run(lip,[{opacity:1,transform:'none'},{opacity:1,transform:'scale(1.02,1.03)',offset:.2},{opacity:1,transform:'scale(.985)',offset:.38},{opacity:0,offset:.46},{opacity:0}],340);
+    }
+  }
+  if(!on)last.onfinish=()=>{if(+item.dataset.n<=0){item.hidden=true;item.getAnimations({subtree:true}).forEach(a=>a.cancel());}};
+}
+// After 隨機 redraws the page: play only the props that appeared or disappeared.
+function pvRandom383(el,before,inv){
+  const heard={}; // several case props can move at once: one sound for those going in, one for those coming out
+  el.querySelectorAll('.pvArm383 li').forEach(li=>{
+    const k=li.dataset.caseItem,n=inv[k]|0,p=before[k]|0,way=k==='shield'?k:n>0?'in':'out',move=n>0!==p>0;
+    pvProp383(li,n,p,move&&heard[way]);
+    if(move)heard[way]=true;
+  });
 }
 function pvGearBind257(el,side,inv,cap,change){
   el.querySelectorAll('[data-iv]').forEach(b=>b.onclick=()=>{
-    const k=b.dataset.iv,d=+b.dataset.d,n=(inv[k]|0)+d;
+    const k=b.dataset.iv,d=+b.dataset.d,prev=inv[k]|0,n=prev+d;
     if(n<0||n>INV[side][k][1]||d>0&&invSum(inv)>=cap)return;
     inv[k]=n;if(change)change();
     const total=invSum(inv),item=el.querySelector(`[data-case-item="${k}"]`);
-    item.hidden=n===0;
-    item.querySelector('b').textContent=`×${n}`;
+    if(side==='D')pvProp383(item,n,prev);else item.hidden=n===0;
+    if(n||side!=='D')item.querySelector('b').textContent=`×${n}`;
     item.querySelector('small').textContent=`${INV[side][k][0]} · ${n}`;
     b.parentElement.querySelector('strong').textContent=n;
     el.querySelector('.pvBudget header strong').textContent=`${total} / ${cap}`;
@@ -228,11 +308,12 @@ function pvGearBind257(el,side,inv,cap,change){
       btn.disabled=+btn.dataset.d<0?inv[key]<=0:total>=cap||inv[key]>=INV[side][key][1];
     });
     const art=item.querySelector('span');
-    if(!n||d>0)art.getAnimations().forEach(a=>a.cancel());
+    if(side!=='D'&&(!n||d>0))art.getAnimations().forEach(a=>a.cancel());
     const motion=!matchMedia('(prefers-reduced-motion:reduce)').matches;
     // The foam recording's main contact is ~170 ms into the clip.
-    if(d>0)SFX.play('gear-foam',1,0,motion?.028:0);
-    if(d>0&&motion){
+    // The defender scene plays its own sounds (pvSound383); adding a second or third one keeps the plain foam tap.
+    if(d>0&&(side!=='D'||prev))SFX.play('gear-foam',1,0,motion&&side!=='D'?.028:0);
+    if(d>0&&motion&&side!=='D'){
       const box=item.closest('.pvCase');
       box.getAnimations().forEach(a=>a.cancel());
       art.animate([
@@ -410,10 +491,11 @@ function pvRender257(el){
   }
   pvGearBind257(el,side,inv,cap);
   on('#mfRnd',b=>{
-    const restoreFocus=document.activeElement===b;
+    const restoreFocus=document.activeElement===b,before={...cfg.inv[side]};
     if(st===3){cfg.picks[side]=rndPicks(side,true);WZ.cur=cfg.picks[side][0];}
     else if(st===4)cfg.inv[side]=rndInv(side);
     re();
+    if(st===4&&side==='D')pvRandom383(el,before,cfg.inv.D);
     if(restoreFocus)el.querySelector('#mfRnd')?.focus({preventScroll:true});
   });
   restore();

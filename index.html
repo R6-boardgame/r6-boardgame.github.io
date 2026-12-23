@@ -8100,15 +8100,15 @@ const SFX=(()=>{
   const SMP={tap:.32,tab:.5,back:.6,ok:.5,buy:.6,err:.45,tick:.35,open:.4,
     // v178: the owner's Foley set (snd/fx)
     battle:.8,deploy1:.5,deploy2:.5,deploy3:.7,sniper:.75,shield:.65,nade_pin:.9,nade_hit:.6,boom1:.7,boom2:.65,fire:.4,barricade:.5,camera:.7,wall:.5,'gear-foam':.92,'gear-case':.55,'briefing-roster':.7,'briefing-start':.6,
-    'camera-shot-1':.8,'camera-shot-3':.8,'gadget-short':.7},raw={},buf={};
-  const FXK=new Set(['back','battle','deploy1','deploy2','deploy3','sniper','shield','nade_pin','nade_hit','boom1','boom2','fire','barricade','camera','wall','gear-foam','gear-case','briefing-roster','briefing-start','camera-shot-1','camera-shot-3','gadget-short']);
+    'camera-shot-1':.8,'camera-shot-3':.8,'gadget-short':.7,'arm-shield-in383':.95,'arm-shield-out383':.95},raw={},buf={};
+  const FXK=new Set(['back','battle','deploy1','deploy2','deploy3','sniper','shield','nade_pin','nade_hit','boom1','boom2','fire','barricade','camera','wall','gear-foam','gear-case','briefing-roster','briefing-start','camera-shot-1','camera-shot-3','gadget-short','arm-shield-in383','arm-shield-out383']);
   if(new URLSearchParams(location.search).get('desk')!=='0'){
     for(const k of ['reinforce311','panel311','spot311']){SMP[k]=1;FXK.add(k);}
   }
   Object.keys(SMP).forEach(k=>{const ext=['reinforce311','panel311','spot311'].includes(k)?'-v4.mp3':k==='briefing-roster'||k==='gadget-short'?'.wav':'.mp3';raw[k]=fetch((FXK.has(k)?'snd/fx/':'snd/')+k+ext+'?v=178').then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);});
   function decodeAll(){Object.keys(SMP).forEach(k=>{if(buf[k])return;buf[k]=1;raw[k].then(a=>{if(!a)return delete buf[k];ac.decodeAudioData(a.slice(0),d=>{buf[k]=d;},()=>{delete buf[k];});});});}
   function play(k,vol,jit,delay=0){if(!ok())return false;const b=buf[k];if(!b||b===1)return false;const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=1+(jit==null?.04:jit)*(Math.random()*2-1);
-    const g=ac.createGain();g.gain.value=(vol==null?1:vol)*SMP[k];s.connect(g);g.connect(fxBus);s.start(ac.currentTime+delay);return true;}
+    const g=ac.createGain();g.gain.value=(vol==null?1:vol)*SMP[k];s.connect(g);g.connect(fxBus);s.start(ac.currentTime+delay);return s;}
   // throttle so a burst of identical events (e.g. a breach destroying several cells) plays once
   const gate=(k,ms)=>{const n=performance.now();if(last[k]&&n-last[k]<ms)return false;last[k]=n;return true;};
   function noise(t,dur,f,q,vol,type,f2){const s=ac.createBufferSource();s.buffer=noiseBuf;const fl=ac.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=q||1;
@@ -16447,7 +16447,7 @@ const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:ne
 const preview311=new URLSearchParams(location.search).get('desk')!=='0';
 if(preview311){
   document.documentElement.classList.add('desk311');
-  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=331';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=383';
   css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
 }
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
@@ -17345,7 +17345,9 @@ function flashFX382(e){if(!G||e.ts&&Math.abs(Date.now()-e.ts)>15000||document.hi
 {const st=document.createElement('style');st.id='flash382';st.textContent=`.flash382{position:fixed;inset:0;z-index:59;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(255,250,232,.45) 70%);opacity:0;animation:flash382 .75s ease-out forwards}.flash382.hit{background:#fff;animation:flash382h 1.4s ease-out forwards}@keyframes flash382{0%{opacity:0}8%{opacity:1}22%{opacity:.6}100%{opacity:0}}@keyframes flash382h{0%{opacity:0}6%{opacity:1}35%{opacity:.85}100%{opacity:0}}`;document.head.appendChild(st);}
 NEWS[0].v='v380–v382';NEWS[0].i.unshift('丟閃光彈或 Blitz 開啟閃光盾時，作用範圍內的每一格會瞬間爆出白光，畫面也會閃一下；自己的幹員被閃到時閃得更亮。');
 I18X['丟閃光彈或 Blitz 開啟閃光盾時，作用範圍內的每一格會瞬間爆出白光，畫面也會閃一下；自己的幹員被閃到時閃得更亮。']=['When a flashbang goes off or Blitz fires his flash shield, every square in its area bursts with white light and the screen flashes; it flashes brighter if one of your operators is caught.'];
+NEWS[0].v='v380–v383';NEWS[0].i.unshift('防守方選裝備的畫面換成軍火庫：道具會塞進裝備箱，可部署盾牌放到地上後分三節升起，旁邊擺著鐵絲網捲，都有音效。');
+I18X['防守方選裝備的畫面換成軍火庫：道具會塞進裝備箱，可部署盾牌放到地上後分三節升起，旁邊擺著鐵絲網捲，都有音效。']=['The defender gear page is now an armory: gadgets are pushed into the case, the deployable shield is set down and rises in three sections next to the barbed wire reel, all with sound.'];
 </script>
-<script src="pve257.js?v=361"></script>
-<script src="pick330.js?v=374"></script>
+<script src="pve257.js?v=383"></script>
+<script src="pick330.js?v=383"></script>
 </body></html>

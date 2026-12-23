@@ -166,10 +166,12 @@ function pkDraw330(){
     }
   }
   on('#mfRnd',()=>{
+    const before={...c.inv};
     if(st===0){if(c.coop){PT.picks=[];cpFill();}else MF.picks=rndPicks(c.side,true);PK.cur=(c.coop?PT:MF).picks[0];}
     else if(c.coop){const g=PT.gear={};while(invSum(g)<2){const k=shuffle(Object.keys(INV[c.side]))[0];if((g[k]|0)<INV[c.side][k][1])g[k]=(g[k]|0)+1;}}
     else MF.inv=rndInv(c.side);
     save();pkDraw330();
+    if(st===1&&c.side==='D')pvRandom383(el,before,c.coop?PT.gear:MF.inv);
   });
   on('.pkPlan',()=>{
     const o=document.createElement('div');o.className='cqZoom pkZoom';
