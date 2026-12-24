@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v398**（2026-12-24）。下一版是 **v399**。
+- **目前版本：v400**（2026-12-24）。下一版是 **v401**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v400：電腦的破片（`aiAttacker`）、Fuze 集束、防守方 nitro 選目標時加 `hostSafe400(x,y,r)`，爆炸範圍碰到人質就不丟；`aiAttacker`／`aiDefender`／`botDefender` 射擊目標排除 `crosses317`（射線經過人質），`riposte` 掩護射擊也不對經過人質的射線自動開火（雙方、含玩家）。之前電腦常自己炸死或誤擊人質，防守方白贏。對戰電腦難度 `diff400()`（localStorage `r6diff400`，easy/normal/hard），開局 `startPlay` 包一層存到 `G.diff400`（連線、教學、訓練不套用）：easy 時 `runAI` 每階段少動 1 名、`aiEasy400()` 不丟破片／nitro；hard 時電腦方每人 `max++`、`hp++`。確認頁 `.pvRecap` 用 MutationObserver 補一格 `.pvDiff400`（點一下循環），格子改 3 欄。測試 `tests/ai-difficulty-v400.cjs`。
+- v399：手機直式部署（`G.phase==='setup'`）時 `setView('top')` 改走 `depFit399()`：量出上方分頁（`#depTop394`）底和下方 `.panel` 頂之間的空間，比較橫放／轉 90°（相機稍偏 +x，畫面上方＝-x）哪個格子大，置中到那塊空間。`render` 包一層：面板高度變了（`depKey399`）就重新對位。地圖文字會跟著轉向。銀行格子 13.5→19 像素、俱樂部 9→11.6、領事館 10→13.4、咖啡館 10.3→12.8。測試 `tests/deploy-fit-v399.cjs`。
 - v398：掛機判定 `idle398()`＝本局自己啟動幹員（`beginAct` 計 `G._myAct398`）少於 `IDLE398`=3 次：`ecoGame` 包一層，基本獎勵 ×0.3、加成歸零、還原 `ECO.mx`、贏了先放一個 d=0 的 `G._trd` 讓 `trGame` 不加獎盃；`achGive` 在結算時只放行 `IDLEOK398`。結算時（`G.over`／`_eco`／`_achDone`）不再跳 `achToastMsg`，`showAnalysis` 的成就列下面加 `.anN398` 名稱。已拿到的不收回。測試 `tests/idle-reward-v398.cjs`。
 - v397：「結束階段」後選監視方向（`G.mode==='owq'`）時，手機面板 `.status` 寫「選監視方向：幹員名」，`#endphase` 變「照目前朝向結束」→ `owqAll397()` 用每人目前 `fd` 依序 `owqTap`。電腦版不動（已有完成鍵）。測試 `tests/owq-hint-v397.cjs`。
 - v396：部署某一步「從沒擺完變成擺完」的當下自動跳下一步（`depGoOn396`，在 `depSync388` 偵測）；切回已擺完的步驟不會被跳走。最後一步擺完 `#go` 顯示「完成部署」，按了就開始。

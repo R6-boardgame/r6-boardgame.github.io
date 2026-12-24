@@ -8511,7 +8511,7 @@ async function riposte(u,moving=false){
   trackMovement();moving=moving||u._moveReaction===movementPhase();delete u._moveReaction;
   for(const e of G.units){
     if(!u.alive||G.over)return false;
-    if(e.alive&&e.side!==u.side&&e.overwatch&&e.x>=0&&(e.mgOw||(u.x-e.x)*e.owd[0]+(u.y-e.y)*e.owd[1]>0)&&losAs(e,()=>inSight(e,u))&&(!u.hidden||u.spotted>0||los(e.x,e.y,u.x,u.y))&&!(e.owHit&&e.owHit.has(u.id))&&!(e.owShot&&!e.mgOw)&&!rayBlk(e,u))
+    if(e.alive&&e.side!==u.side&&e.overwatch&&e.x>=0&&(e.mgOw||(u.x-e.x)*e.owd[0]+(u.y-e.y)*e.owd[1]>0)&&losAs(e,()=>inSight(e,u))&&(!u.hidden||u.spotted>0||los(e.x,e.y,u.x,u.y))&&!(e.owHit&&e.owHit.has(u.id))&&!(e.owShot&&!e.mgOw)&&!rayBlk(e,u)&&!crosses317(e,u))
       {(e.owHit||(e.owHit=new Set())).add(u.id);e.owShot=1;await shootUnit(e,u,true,moving);}  // v112: overwatch fires once; the machine gun's 架槍 still sweeps everyone
   }
   return u.alive&&!G.over;
@@ -9228,15 +9228,15 @@ async function aiAttacker(u){
   if(u.op==='lion'&&u.ch>0&&G.round>=2&&!sees('A').size&&canDo(u,'special'))await BH(u,'useGadget'),await useGadget(u);
   while(u.alive&&!G.over&&(u.ap>0||u.mp>0)&&guard++<40){
     G._vis=sees('A');aiTurn(u);
-    const tg=shootables(u);const units=tg.filter(t=>t.kind==='unit');
+    const tg=shootables(u).filter(t=>!crosses317(u,t));const units=tg.filter(t=>t.kind==='unit');
     if(units.length&&canDo(u,'shoot')&&canDo(u,'tactical')&&G.flash>0){const t=units.find(t=>throwTargets(u).some(([x,y])=>x===t.x&&y===t.y));if(t&&!t.t.stun){await BH(u,'throwGadget'),await throwGadget(u,'flash',t.x,t.y);continue;}}
     if(units.length&&canDo(u,'shoot')){units.sort((a,b)=>a.t.hp-b.t.hp||cheb(u.x,u.y,a.x,a.y)-cheb(u.x,u.y,b.x,b.y));await BH(u,'shoot'),await doShoot(u,G.bot?botTarget(u,units):units[0]);if(u.hp<=2)await botCover(u);continue;}
     if(canDo(u,'tactical')&&G.drones>0){const toks=[...alive('D').filter(d=>d.hidden&&!d.spotted),...(G.decoys||[]).filter(k=>k.alive)].filter(k=>cheb(k.x,k.y,u.x,u.y)<=9);
       let plan=null;for(const k of toks){if(!cell(k.x,k.y).indoor)continue;const room=new Set(roomOf(k.x,k.y).map(([x,y])=>y*G.W+x));plan=dronePlan(u,room);if(plan)break;}
       if(plan){await BH(u,'aiDrone'),await aiDrone(u,plan);continue;}}
     if(canDo(u,'tactical')&&G.flash>0){const ow=alive('D').find(d=>pub(d)&&d.overwatch&&!d.stun&&cheb(d.x,d.y,u.x,u.y)<=6&&throwTargets(u).some(([x,y])=>x===d.x&&y===d.y));if(ow){await BH(u,'throwGadget'),await throwGadget(u,'flash',ow.x,ow.y);continue;}}
-    if(canDo(u,'tactical')&&G.frag>0){const d=alive('D').find(d=>pub(d)&&throwTargets(u).some(([x,y])=>x===d.x&&y===d.y));if(d){await BH(u,'throwGadget'),await throwGadget(u,'frag',d.x,d.y);continue;}}
-    if(canDo(u,'special')&&u.op==='fuze'&&u.ch>0){const d=alive('D').find(d=>G._vis.has(d.id)&&cheb(u.x,u.y,d.x,d.y)<=3);if(d){await BH(u,'useGadget'),await useGadget(u,d.x,d.y);continue;}}
+    if(canDo(u,'tactical')&&G.frag>0&&!aiEasy400()){const d=alive('D').find(d=>pub(d)&&hostSafe400(d.x,d.y)&&throwTargets(u).some(([x,y])=>x===d.x&&y===d.y));if(d){await BH(u,'throwGadget'),await throwGadget(u,'frag',d.x,d.y);continue;}}
+    if(canDo(u,'special')&&u.op==='fuze'&&u.ch>0){const d=alive('D').find(d=>G._vis.has(d.id)&&cheb(u.x,u.y,d.x,d.y)<=3&&hostSafe400(d.x,d.y,2));if(d){await BH(u,'useGadget'),await useGadget(u,d.x,d.y);continue;}}
     if(canDo(u,'special')&&u.op==='thatcher'&&u.ch>0){const g=G.gadgets.find(g=>g.alive&&g.side==='D'&&g.type!=='trap'&&g.type!=='gas'&&gadgetVisibleTo(g,'A')&&cheb(u.x,u.y,g.x,g.y)<=4);
       if(g){const t=within(u.x,u.y,3).sort((a,b)=>cheb(a[0],a[1],g.x,g.y)-cheb(b[0],b[1],g.x,g.y))[0];await BH(u,'useGadget'),await useGadget(u,t[0],t[1]);continue;}}
     if(canDo(u,'special')&&u.ch>0&&AIG[u.op]){const t=AIG[u.op](u);if(t){await BH(u,'useGadget'),await useGadget(u,...(t==='self'?[]:t));continue;}}
@@ -9326,10 +9326,10 @@ async function aiDefender(u){
     if(u.twControl&&twDrone(u)){await twAI(u);return;}
     G._vis=sees('D');aiTurn(u);
     if(u.ap>=2&&canDo(u,'mirror')&&canDo(u,'shoot')){const mg=mirOpenable(u)[0];if(mg){const mc=cell(mg.x,mg.y);mc.mOpen=true;const ok=shootables(u).some(t=>t.kind==='unit');mc.mOpen=false;if(ok){await BH(u,'mirOpen'),await mirOpen(u,mg);continue;}}}
-    const tg=shootables(u).filter(t=>t.kind==='unit'||t.kind==='drone');
+    const tg=shootables(u).filter(t=>(t.kind==='unit'||t.kind==='drone')&&!crosses317(u,t));
     if(tg.length&&canDo(u,'shoot')){tg.sort((a,b)=>a.t.hp-b.t.hp);await BH(u,'shoot'),await doShoot(u,G.bot?botTarget(u,tg):tg[0]);await botCover(u);continue;}
     if(canDo(u,'destroy')){const g=destroyTargets(u).find(([x,y])=>gadgetAt(x,y,'drone')||(gadgetAt(x,y,'clay')&&cheb(u.x,u.y,x,y)>1));if(g){await BH(u,'doDestroy'),await doDestroy(u,...g);continue;}}
-    if(!u.hidden&&canDo(u,'tactical')&&G.nitro>0){const t=throwTargets(u).find(([x,y])=>{const a=unitAt(x,y);return a&&a.side==='A'&&pub(a)&&blastArea(x,y).every(([i,j])=>{const b=unitAt(i,j);return !b||b.side==='A';});});if(t){await BH(u,'throwGadget'),await throwGadget(u,'nitro',...t);continue;}}
+    if(!u.hidden&&canDo(u,'tactical')&&G.nitro>0&&!aiEasy400()){const t=throwTargets(u).find(([x,y])=>{const a=unitAt(x,y);return a&&a.side==='A'&&pub(a)&&hostSafe400(x,y)&&blastArea(x,y).every(([i,j])=>{const b=unitAt(i,j);return !b||b.side==='A';});});if(t){await BH(u,'throwGadget'),await throwGadget(u,'nitro',...t);continue;}}
     if(G.defuser){
       if(canDo(u,'obj')&&defuseOK(u)){defuse(u);await afterAct(u);continue;}
       const r=findPath(u,(x,y)=>man(x,y,G.defuser.x,G.defuser.y)<=1);
@@ -9377,7 +9377,7 @@ async function aiDefender(u){
 async function runAI(){
   if(G.over)return;if(G.bot)return botRunAI();
   G.busy=true;const side=curSide();let n=0;
-  while(n<(G.coop?2:3)&&!G.over){
+  while(n<(G.coop?2:3)-(aiEasy400()?1:0)&&!G.over){
     const c=unspent(side);if(!c.length)break;
     G._vis=sees(side);
     const score=u=>{const sh=shootables(u).some(t=>t.kind==='unit');
@@ -9466,7 +9466,7 @@ async function botDefender(u){
   const job=u.botJob;beginAct(u);let guard=0;if(botCanBreach(u))BOTBR=u;
   try{while(u.alive&&!G.over&&(u.ap>0||u.mp>0)&&guard++<40){
     G._vis=sees('D');aiTurn(u);
-    const tg=shootables(u).filter(t=>t.kind==='unit');
+    const tg=shootables(u).filter(t=>t.kind==='unit'&&!crosses317(u,t));
     if(tg.length&&canDo(u,'shoot')){const t=botTarget(u,tg);if(botEV(u,t.t)>=.8||u.botTrade===t.t.id||!u.mp){await BH(u,'shoot');await doShoot(u,t);continue;}}
     if(!u.botJob)break;
     const w=botWhere(job.id,job.x,job.y);if(!w){u.botJob=null;break;}if(w.live){job.x=w.x;job.y=w.y;}
@@ -17864,6 +17864,42 @@ Object.assign(I18X,{'幾乎沒有行動：獎勵打折，不加熟練度與獎�
 NEWS[0].v='v380–v398';NEWS[0].i.unshift('整場幾乎沒有自己行動的對戰，獎勵只剩三成，不加熟練度，贏了也不加獎盃，大部分成就不會解鎖。對戰結束的成就不再一個個跳通知，改在結算畫面一次列出名稱。','按「結束階段」後要幫幹員選監視方向時，下方會寫出現在輪到誰；不想一個個選，按「照目前朝向結束」就全部照現在的方向結束。');
 I18X['按「結束階段」後要幫幹員選監視方向時，下方會寫出現在輪到誰；不想一個個選，按「照目前朝向結束」就全部照現在的方向結束。']=['After "End phase", when you pick overwatch directions the panel says whose turn it is; tap "End with current facing" to finish everyone at once.',''];
 I18X['整場幾乎沒有自己行動的對戰，獎勵只剩三成，不加熟練度，贏了也不加獎盃，大部分成就不會解鎖。對戰結束的成就不再一個個跳通知，改在結算畫面一次列出名稱。']=['A match where you barely act gives only 30% of the reward, no mastery XP, no trophies on a win, and most achievements stay locked. Match-end achievements no longer pop up one by one; the result screen lists them all.',''];
+// v399: on a portrait phone the deployment view turns the board on its side (long side up the screen) and fits it into the space
+// between the top tabs and the bottom panel, whichever of the two orientations gives bigger squares. Pinch and drag still work.
+function depFit399(){if(!R3||!G||G.phase!=='setup'||!R3.camera||R3.camera.aspect>=1||desktop247())return null;
+  const cv=R3.renderer.domElement.getBoundingClientRect(),cw=cv.width,ch=cv.height;if(!cw||!ch)return null;
+  let top=cv.top+48;for(const s of ['#depTop394','.hudTop','#tbar']){const e=document.querySelector(s);if(e&&e.offsetParent!==null){const r=e.getBoundingClientRect();if(r.height&&r.bottom<ch*.4)top=Math.max(top,r.bottom+6);}}
+  let bot=cv.bottom-8;const pn=[...document.querySelectorAll('.panel')].filter(e=>e.offsetParent!==null).map(e=>e.getBoundingClientRect()).filter(r=>r.height&&r.top>ch*.45);
+  if(pn.length)bot=Math.min(...pn.map(r=>r.top))-6;
+  top-=cv.top;bot-=cv.top;const fh=Math.max(120,bot-top),fw=cw-12,tv=Math.tan(R3.camera.fov*Math.PI/360),W=G.W+.6,H=G.H+.6;
+  const ppc=(a,b)=>Math.min(fw/a,fh/b);// pixels per cell with a across and b up the screen
+  const rot=ppc(H,W)>ppc(W,H)*1.05,across=rot?H:W,up=rot?W:H,px=ppc(across,up);
+  const d=ch/(2*tv*px),wpp=2*d*tv/ch,shift=(ch/2-(top+bot)/2)*wpp;
+  const tx=G.W/2,tz=G.H/2;
+  // screen-up is -x when the camera sits a hair east of straight above (rot), -z when it sits a hair south
+  const t=rot?new THREE.Vector3(tx+shift,0,tz):new THREE.Vector3(tx,0,tz+shift),p=t.clone().add(rot?new THREE.Vector3(.02,d,0):new THREE.Vector3(0,d,.02));
+  return {p,t,rot,px,d};}
+{const _sv399=setView;setView=function(kind,snap){if(kind==='top'){const f=depFit399();if(f){R3.scene.fog.near=f.d*2;R3.scene.fog.far=f.d*6;R3._dep399=depKey399();flyTo(f.p,f.t,snap);return;}}return _sv399.apply(this,arguments);};}
+function depKey399(){const p=[...document.querySelectorAll('.panel')].filter(e=>e.offsetParent!==null).map(e=>Math.round(e.getBoundingClientRect().top/24)).join(',');return [G&&G.W,G&&G.H,p,!!document.querySelector('#depTop394'),innerWidth,innerHeight].join('|');}
+{const _r399=render;render=function(){const r=_r399.apply(this,arguments);try{if(G&&G.phase==='setup'&&R3&&R3.camera&&R3.camera.aspect<1&&!desktop247()&&R3._dep399&&depKey399()!==R3._dep399&&!R3.intro)setTimeout(()=>{if(G&&G.phase==='setup'&&depKey399()!==R3._dep399)setView('top');},60);}catch(e){}return r;};}
+NEWS[0].v='v380–v399';NEWS[0].i.unshift('手機部署畫面把地圖轉成直的、塞滿上下按鈕之間的空間，格子大了三到四成，比較好點。兩指可以再放大、單指拖動。');I18X['手機部署畫面把地圖轉成直的、塞滿上下按鈕之間的空間，格子大了三到四成，比較好點。兩指可以再放大、單指拖動。']=['On phones the deployment map turns upright and fills the space between the top tabs and the bottom panel, so squares are 25–40% bigger. Pinch to zoom further, drag with one finger.',''];
+// v400: the computer no longer throws frags / nitro / Fuze clusters where the blast would reach the hostage (it used to lose on its own grenade),
+// and versus-AI matches have a difficulty: easy = the computer moves one operator fewer per phase and throws no frags or nitro cells; hard = its operators get +1 HP.
+const DIFF400=[['easy','簡單'],['normal','普通'],['hard','困難']];
+function diff400(){try{const v=localStorage.getItem('r6diff400');if(DIFF400.some(d=>d[0]===v))return v;}catch(e){}return 'normal';}
+const aiEasy400=()=>!!(G&&G.diff400==='easy');
+function hostSafe400(x,y,r=1){const h=G&&G.mission==='hostage'&&G.hostage;if(!h||h.x==null)return true;return cheb(x,y,h.x,h.y)>r;}
+{const _sp400=startPlay;startPlay=function(){try{if(G&&!G._diff400&&G.phase==='setup'&&!G.net&&!G.bot&&!G.tut&&!G.tut2&&!G.lv&&!TU){G._diff400=1;G.diff400=diff400();
+  if(G.diff400==='hard'){const en=G.player==='A'?'D':'A';G.units.filter(u=>u.side===en).forEach(u=>{u.max++;u.hp++;});}}}catch(e){}return _sp400.apply(this,arguments);};}
+function diffUI400(){const rc=document.querySelector('#wiz .pvRecap');if(!rc||rc.querySelector('.pvDiff400'))return;const cur=diff400(),d=DIFF400.find(x=>x[0]===cur);
+  const b=document.createElement('button');b.className='pvUtility pvDiff400';b.type='button';
+  b.innerHTML=`<i class="dIc400">${cur==='easy'?'◔':cur==='hard'?'●':'◑'}</i><span><small>${tt('電腦難度')}</small><b>${tt(d[1])}</b></span>`;
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();const i=DIFF400.findIndex(x=>x[0]===diff400()),n=DIFF400[(i+1)%3][0];try{localStorage.setItem('r6diff400',n);}catch(err){}try{SFX.ui&&SFX.ui();}catch(err){}b.remove();diffUI400();};
+  rc.appendChild(b);rc.classList.add('dif400');}
+new MutationObserver(()=>{try{diffUI400();}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
+{const s=document.createElement('style');s.textContent='.pvRecap.dif400{grid-template-columns:repeat(3,minmax(0,1fr))!important}.pvRecap.dif400>button{min-width:0}.pvRecap.dif400>button b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pvDiff400 .dIc400{font-style:normal;font-size:20px;color:#f0b43c;display:grid;place-items:center}';document.head.appendChild(s);}
+Object.assign(I18X,{'電腦難度':['AI level',''],'簡單':['Easy',''],'普通':['Normal',''],'困難':['Hard','']});
+NEWS[0].v='v380–v400';NEWS[0].i.unshift('對戰電腦可以選難度：在「確認任務」頁點「電腦難度」切換簡單、普通、困難。簡單：電腦每階段少動一名幹員、不丟破片手榴彈；困難：電腦幹員每人多 1 點血。電腦也不會再把手榴彈丟到人質旁邊、或隔著人質開槍害死人質；所有幹員的掩護射擊（自動開火）遇到射線經過人質時也會停手，不會替你擲硬幣。');I18X['對戰電腦可以選難度：在「確認任務」頁點「電腦難度」切換簡單、普通、困難。簡單：電腦每階段少動一名幹員、不丟破片手榴彈；困難：電腦幹員每人多 1 點血。電腦也不會再把手榴彈丟到人質旁邊、或隔著人質開槍害死人質；所有幹員的掩護射擊（自動開火）遇到射線經過人質時也會停手，不會替你擲硬幣。']=['Versus AI now has a difficulty: tap "AI level" on the review page to switch Easy, Normal, Hard. Easy: the computer moves one operator fewer per phase and throws no frag grenades; Hard: its operators get +1 HP. The computer also no longer throws grenades next to the hostage or shoots across it, and every operator’s overwatch (automatic fire) now holds fire when the shot would cross the hostage instead of risking the coin toss.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
