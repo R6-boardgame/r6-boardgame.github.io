@@ -9679,7 +9679,7 @@ function curTargets(){if(G&&G.sel&&(G.mode==='twdeploy'||twSelected()))return tw
   const u=G.sel;if(!u)return [];
   if(G.phase==='setup'){
     if(depWait())return [];
-    if(G.player==='A')return [];
+    if(G.player==='A')return step388()?G.map.spawns.flatMap(z=>z.cells).filter(([x,y])=>!unitAt(x,y)):[];
     if(G.mode==='move'&&step388()>1)return [];
     if(G.mode==='gadget')return gTargets(u);
     if(G.mode==='wire'||G.mode==='shield'||G.mode==='bpcam')return allCells().filter(([x,y])=>setupIndoor(x,y)&&(G.mode==='wire'?stackOK(x,y,'mat'):!gadgetAt(x,y))&&!unitAt(x,y));
@@ -11030,13 +11030,14 @@ function scanBtnUpd(){let b=document.getElementById('scanBtn');const d=dmOf(),u=
   b.onclick=ev=>{ev.stopPropagation();const a=G.active;if(!dmOf()||!a||G.busy)return;act(()=>droneFinish(a));};}
 // v388: which of the three defender deployment steps is open (0 = not deploying); the panel and map marks are in the v388 block at the end
 var DST388={k:null,step:1};
-function step388(){if(!G||G.phase!=='setup'||G.player!=='D'||G.over||G.tut||G.tut2||(typeof TU!=='undefined'&&TU&&TU.ph==='game')||depWait())return 0;
+function step388(){if(!G||G.phase!=='setup'||G.over||G.tut||G.tut2||(typeof TU!=='undefined'&&TU&&TU.ph==='game')||depWait())return 0;
   const k=G.net?'n'+(G.gid||''):G.units;if(DST388.k!==k)DST388={k,step:1};
+  if(G.player==='A')return 1; // v404: attackers only place operators
   if(G.mode==='rearr')DST388.step=3;else if(['gadget','wire','shield','bpcam','bpface','shdir','pdir'].includes(G.mode))DST388.step=2;
   return DST388.step;}
 // v395: gadget pictures for the deployment tiles (the owner's reference pictures, or a shot of the 3D model when there is none)
 const gadPic395=op=>op==='valkyrie'?GIMG.valk:`img/ui/gadget-v395/${op}.webp`;
-function depMine388(){return alive('D').filter(d=>!(G.coop&&d.own!==coopRole()));}
+function depMine388(){return alive(G.player).filter(d=>!(G.coop&&d.own!==coopRole()));}
 function depSync388(){const s=step388();if(!s)return;if(!G.sel||!depMine388().includes(G.sel))G.sel=unplaced()[0]||depMine388()[0]||null;if(s===3&&G.mode==='move')G.mode='rearr';depTrack391();}
 // v391: every deployment action can be taken back one at a time until the match starts. Each render compares the board with the last settled one
 // and files the difference as one action, so placing, turning, walls, cameras and the auto fill are all covered without hooks in each of them.
@@ -13319,7 +13320,7 @@ function update3D(){
     const rg=G.phase==='setup'&&G.mode==='rearr'&&!G.rearrCam;
     const dm386=droneMode386();
     for(const [x,y] of (dirMode369()?[]:curTargets())){const c=cell(x,y);const wall=isWallC(c);if(dm386){dc386.push([x,y]);continue;}if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
-  if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>z.cells.forEach(([x,y])=>tg.push([x,y,.06,i===G.spawn?0xffa060:0xef7f3e])));
+  if(G.phase==='setup'&&G.player==='A'&&!step388())G.map.spawns.forEach((z,i)=>z.cells.forEach(([x,y])=>tg.push([x,y,.06,i===G.spawn?0xffa060:0xef7f3e])));
   if(G.scanFx&&performance.now()<G.scanFx.until){for(const [x,y] of G.scanFx.cells)if(!isWallC(cell(x,y)))tg.push([x,y,.05,G.scanFx.c||0x5ad0ff]);setTimeout(()=>{if(G&&G.scanFx&&performance.now()>=G.scanFx.until){G.scanFx=null;render();}},1450);}
   setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow,...dc386,...(d388||[])].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
   // gadgets, defuser, trail
@@ -13333,7 +13334,7 @@ function update3D(){
     for(const h of heatPins())dg.add(pin3D(h.x,h.y));}
   const dr369=dirRails369();if(dr369){dg.add(dr369);R3.owA=null;}else if(G.mode==='twface'&&twSelected())dg.add(owArrows(twSelected(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if(G.mirPend)dg.add(owArrows(G.mirPend,G.mirPend.dirs));else if(G.mode==='cdir'&&cdirG())dg.add(owArrows(cdirG(),[[1,0],[-1,0],[0,1],[0,-1]]));else if(G.mode==='pdir'&&pdirG())dg.add(owArrows(pdirG(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if((G.mode==='owdir'||G.mode==='owq'||G.mode==='heat'||G.mode==='bash'||G.mode==='mgscan'||G.mode==='face')&&G.sel&&G.sel.x>=0&&G.phase==='play')dg.add(owArrows(G.mode==='owq'?owqActor(G.sel):G.sel,G.mode==='face'||G.mode==='owdir'||G.mode==='owq'?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:null));else R3.owA=null;
   if(G.phase==='play'&&!G.over)for(const u of G.units)if(u.alive&&u.x>=0&&u.hitFrom&&u.side===G.player)dg.add(hitArrow(u));
-  if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>dg.add(spawn3D(z,i,i===G.spawn||G.spawn==null)));
+  if(G.phase==='setup'&&G.player==='A'&&!step388())G.map.spawns.forEach((z,i)=>dg.add(spawn3D(z,i,i===G.spawn||G.spawn==null)));
   if(G.hostage&&hostSeen())dg.add(hostage3D(G.hostage));
   for(const u of G.units)if(u.alive&&u.overwatch&&u.x>=0&&pub(u))dg.add(owArc(u));
   if(G.phase==='play'||G.phase==='setup')dg.add(zones3D());
@@ -17570,7 +17571,7 @@ NEWS[0].v='v380–v387';NEWS[0].i.unshift('技能狀態看得更清楚：Montagn
 I18X['技能狀態看得更清楚：Montagne 展開磐石盾、Glaz 翻轉瞄具、中了蠱毒、Caveira 無聲步（顯示還能走幾格）、精準射擊準備好時，幹員頭上會有標籤、腳下有同色光圈。點一下訊號干擾器、震盪地雷、ADS、Mag-NET、Kóna 治療站、Banshee、邪眼、Argus，會照亮它影響的範圍。']=['Skill states are easier to read: while Montagne has his shield up, Glaz has flipped his sight, someone is poisoned by Gu, Caveira is in Silent Step (with steps left) or a marksman has steadied aim, a tag floats over the operator and a ring of the same colour circles the base. Tap a signal jammer, Grzmot mine, ADS, Mag-NET, Kóna station, Banshee, Evil Eye or Argus camera to light up the area it covers.',''];
 // v388: the defender deploys in three steps (operators, gadgets, walls) and the map lights up what the current step can use.
 // The step follows G.mode, so anything that switches mode by itself (auto-return to 'move', placing a facing) keeps working.
-function depStep388(n){if(!step388()||G.busy||dirMode369()||G.mirPend)return;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.mode='move';DST388.step=n;
+function depStep388(n){if(!step388()||G.player==='A'||G.busy||dirMode369()||G.mirPend)return;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.mode='move';DST388.step=n;
   if(n===1&&unplaced().length)G.sel=unplaced()[0];
   if(n===2){const d=depMine388().find(d=>setupGadget(d.sk||d.op)&&d.ch>0);if(d){G.sel=d;G.mode='gadget';}else{const k=['wire','shield','bpcam'].find(k=>gq(G.sel,k)>0);if(k)G.mode=k;}}
   if(n===3)G.mode='rearr';render();}
@@ -17666,20 +17667,32 @@ function depTop394(s,clk){let el=$('#depTop394');document.body.classList.toggle(
   if(!el){el=document.createElement('div');el.id='depTop394';document.querySelector('header.top').append(el);}el.hidden=false;const left=unplaced().length;
   el.innerHTML=`<div class="tabs394">${[['幹員',!left],['道具',s>2],['場地',false]].map(([t,ok],i)=>{const n=i+1;return `<button type="button" class="st388${n===s?' on':ok?' ok':''}" data-st="${n}" ${n===s?'aria-current="step"':''}><b>${ok&&n!==s?'✓':n}</b><span>${t}</span></button>`;}).join('')}</div><div class="cap394">${depCap394(s)}</div>`;
   if(clk)el.firstChild.append(clk);el.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>depStep388(+b.dataset.st));}
-{const base=depSync388;depSync388=function(){const r=base.apply(this,arguments);if(!step388())depTop394(0);return r;};}
+{const base=depSync388;depSync388=function(){const r=base.apply(this,arguments);if(!step388()||G.player==='A')depTop394(0);return r;};}
 {const base=renderDeploy;renderDeploy=function(p){base.apply(this,arguments);const s=step388(),box=p.querySelector('.depBox'),go=$('#go');if(!s||!box||!go)return depTop394(0);
-  box.classList.add('dep388','s'+s);const left=unplaced().length,hd=box.querySelector('.depHd'),auto=$('#autoDep257');depTop394(s,hd.querySelector('.depT374'));
+  box.classList.add('dep388','s'+s);const left=unplaced().length,hd=box.querySelector('.depHd'),auto=$('#autoDep257'),atk=G.player==='A',clk=hd.querySelector('.depT374');depTop394(atk?0:s,clk);
+  if(atk){const z=box.querySelector('.depZ');if(z)z.remove();if(clk)(box.querySelector('.depSt374')||box).append(clk);}
   if(s!==1)box.querySelector('.depSq').hidden=true;
   if(s===3){const l=document.createElement('div');l.className='lg388';l.innerHTML='<span class="w"><i></i>軟牆</span><span class="d"><i></i>門窗</span><span class="c"><i></i>攝影機</span>';hd.after(l);}
   // v395: undo + one main button. It sets up what is left on this step; v396: a finished step opens the next one by itself, and the finished last step starts the match
   const foot=document.createElement('div'),mk=(id,t,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.onclick=fn;return b;},undo=mk('undo391','返回',depUndo391);foot.className='ft388';go.before(foot);undo.disabled=!depCanUndo391();foot.append(undo);
   const todo=depTodo388(s),fill=!!auto&&todo&&DEPFILL395.stuck!==depSig395(s),start=go.onclick,label=go.innerHTML,calm=fn=>()=>{if(Date.now()-DEPFILL395.t>500)fn();};if(auto)auto.remove();
   if(s===3&&fill&&!left){const b=mk('start395','開始行動',()=>start());foot.append(b);}
-  foot.append(go);hd.remove();go.disabled=false;go.dataset.do=fill?'fill':s<3?'next':'start';
-  if(fill){go.textContent='幫我擺好';go.onclick=calm(()=>{depFill388(s);DEPFILL395.t=Date.now();if(depTodo388(s)){DEPFILL395.stuck=depSig395(s);render();depGoOn396(s);}});}
-  else if(s<3){go.disabled=s===1&&left>0;go.textContent='下一步';go.onclick=calm(()=>depStep388(s+1));}
+  foot.append(go);hd.remove();go.disabled=false;go.dataset.do=fill?'fill':s<3&&!atk?'next':'start';
+  if(fill){go.textContent='幫我擺好';go.onclick=calm(()=>{if(atk)atkFill404();else depFill388(s);DEPFILL395.t=Date.now();if(depTodo388(s)){DEPFILL395.stuck=depSig395(s);render();depGoOn396(s);}});}
+  else if(atk&&left)go.disabled=true;
+  else if(s<3&&!atk){go.disabled=s===1&&left>0;go.textContent='下一步';go.onclick=calm(()=>depStep388(s+1));}
   else if(left){go.dataset.do='back';go.textContent='還有幹員沒放';go.onclick=()=>depStep388(1);}
-  else{go.innerHTML=label;go.onclick=calm(()=>start());if(!G.net&&!G.coop)go.textContent='完成部署';}};}
+  else{go.innerHTML=label;go.onclick=calm(()=>start());if(!G.coop&&(atk||!G.net))go.textContent='完成部署';}};}
+// v404: "set up for me" for the attackers. It fills in only who is left, at the spawn of whoever is placed already (nearest squares first, then the closest other spawn),
+// or at a random spawn that is not the one just taken back
+function atkFill404(){if(step388()!==1||G.player!=='A'||G.coop||G.busy||!unplaced().length)return;const zs=G.map.spawns,on=alive('A').filter(u=>u.x>=0),zi=spawnOf404(on.find(u=>zs[G.spawn]&&zs[G.spawn].cells.some(([x,y])=>x===u.x&&y===u.y))||on[0]);
+  let z=zi;if(z<0){const l=zs.map((_,i)=>i).filter(i=>zs.length<2||i!==atkFill404.last);z=l[Math.floor(Math.random()*l.length)];}atkFill404.last=z;
+  const base=on.filter(u=>spawnOf404(u)===z).map(u=>[u.x,u.y]),near=base.length?base:zs[z].cells,far=(x,y)=>Math.min(...near.map(([a,b])=>cheb(a,b,x,y)));
+  const free=zs.flatMap((q,i)=>q.cells.map(([x,y])=>[x,y,(i===z?0:1000)+far(x,y)])).filter(([x,y])=>!unitAt(x,y)).sort((a,b)=>a[2]-b[2]);
+  for(const u of unplaced()){const c=free.shift();if(!c)break;u.x=c[0];u.y=c[1];}
+  G.spawn=z;G.mode='move';G.sel=on[0]||alive('A')[0];SFX.deploy();log(`進攻方自動部署到 ${zs[z].name}`,'ka');G._wv=(G._wv||0)+1;if(R3)R3.sig='';render();}
+const spawnOf404=u=>u?G.map.spawns.findIndex(z=>z.cells.some(([x,y])=>x===u.x&&y===u.y)):-1;
+{const base=depUndo391;depUndo391=function(){const r=base.apply(this,arguments);if(G&&G.phase==='setup'&&G.player==='A'){const i=spawnOf404(alive('A').filter(u=>u.x>=0).pop());G.spawn=i<0?null:i;if(R3)R3.sig='';render();}return r;};}
 // t: when the last set-up ran (a double tap must not go straight on or start the match); stuck: what is left has no legal spot
 var DEPFILL395={t:0,stuck:''};
 // v396: the moment the last operator or gadget of a step is placed, by hand or not, the next step opens. Only that moment counts:
@@ -17688,7 +17701,7 @@ const DEPDONE396={k:null,todo:{}};
 function depGoOn396(s,n=0){const k=DST388.k;setTimeout(()=>{if(!G||DST388.k!==k||step388()!==s||s>2||depTodo388(s)&&DEPFILL395.stuck!==depSig395(s))return;
   if(G.busy||depPending391()){if(n<20)depGoOn396(s,n+1);return;}DEPFILL395.t=Date.now();depStep388(s+1);},n?100:380);}
 {const base=depSync388;depSync388=function(){const r=base.apply(this,arguments),s=step388(),D=DEPDONE396;if(D.k!==DST388.k){D.k=DST388.k;D.todo={};}
-  if(s&&s<3&&!depPending391()){const now=depTodo388(s);if(D.todo[s]&&!now)depGoOn396(s);D.todo[s]=now;}return r;};}
+  if(s&&s<3&&G.player==='D'&&!depPending391()){const now=depTodo388(s);if(D.todo[s]&&!now)depGoOn396(s);D.todo[s]=now;}return r;};}
 const depSig395=s=>[s,unplaced().length,G.rearr??5,...['wire','shield','bpcam'].map(k=>gq(G.sel,k)),...depMine388().map(d=>d.id+d.ch)].join();
 // gadgets are picture tiles with the number left; the name shows in the caption once picked and is read out by screen readers
 {const base=renderActs;renderActs=function(){const r=base.apply(this,arguments),s=step388(),el=$('#acts');if(s&&el){if(s===2)for(const b of el.children){if(b.matches('.conf369,.dirX369'))continue;const ic=b.querySelector('.bic'),q=b.querySelector('.sub'),n=((q&&q.textContent||'').match(/\d+(?=\D*$)/)||['0'])[0];if(!ic)continue;b.classList.add('g394');b.title=tt(b.dataset.actLabel);b.setAttribute('aria-label',`${tt(b.dataset.actLabel)} ×${n}`);const i=document.createElement('i');i.textContent=n;b.replaceChildren(ic,i);}
@@ -17699,6 +17712,7 @@ function depTex388(k,col,a){return cvTex369('dep388'+k,128,128,g=>{
   g.fillStyle=col;g.globalAlpha=a;g.fillRect(4,4,120,120);g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=11;g.strokeRect(9,9,110,110);});}
 function depInst388(dg,k,make,list,y){if(!list.length)return;const im=gm('dim388'+k,()=>{const m=new THREE.InstancedMesh(gm('pl369',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)),make(),2600);m.frustumCulled=false;m.renderOrder=11;return m;});setInst(im,list,y);dg.add(im);}
 function depMap388(dg,cells){const flat=(k,col,a)=>()=>new THREE.MeshBasicMaterial({map:depTex388(k,col,a),transparent:true,depthWrite:false,toneMapped:false}),WH=WALLH[R3.wall]+.08,s=step388();
+  if(G.player==='A'){depInst388(dg,'a',flat('a','#ff6a00',.62),cells,.12);return;}
   if(s===3&&!G.rearrCam){const w=[],d=[],c=[],o=[];for(const [x,y] of cells){const q=cell(x,y);(q.rfR||q.unbar||q.unsoft?o:q.t==='soft'?w:q.t==='bar'?d:c).push([x,y]);}
     depInst388(dg,'w',flat('w','#35e27a',.3),w,WH);depInst388(dg,'d',flat('d','#3fa9ff',.45),d,WH);depInst388(dg,'c',flat('c','#ff9a3c',.35),c,.1);
     depInst388(dg,'o',flat('o','#ffffff',.25),o.filter(([x,y])=>isWallC(cell(x,y))),WH);depInst388(dg,'of',flat('o','#ffffff',.25),o.filter(([x,y])=>!isWallC(cell(x,y))),.1);return;}
@@ -17908,6 +17922,8 @@ NEWS[0].v='v380–v400';NEWS[0].i.unshift('對戰電腦可以選難度：在「�
 {const s=document.createElement('style');s.id='endc401';s.textContent='html body:not(.desktop247) #endphase{display:flex;align-items:center;justify-content:center;line-height:1.1;padding-left:34px!important;padding-right:34px!important;white-space:nowrap}html body:not(.desktop247) #endphase .chev{position:absolute;right:13px;top:50%;transform:translateY(-50%);margin:0;line-height:1}';document.head.appendChild(s);}
 // v402: map routes: props moved off door and window squares, outdoor lanes two squares wide (bank and consulate got an extra ring of ground; their coordinates moved by one)
 NEWS[0].v='v380–v402';NEWS[0].i.unshift('檢查四張地圖的路線：門窗內外不再被家具或汽車擋住（咖啡館車庫門口的木箱、VIP 室沙發和聖誕樹、冷凍庫的箱子和架子、銀行貸款辦公室沙發、俱樂部會所撞球桌和吧台架子、領事館大廳沙發）；建築外圍一律至少兩格寬，可以兩人並行：移走擋路的汽車和盆栽，銀行和領事館外圍加寬一圈。');
+NEWS[0].v='v380–v404';NEWS[0].i.unshift('進攻方部署變簡單了：能放的格子直接亮橘色，點一下就放。按「幫我擺好」會把剩下的人放到同一個出生點，放完變成「完成部署」，按了就開始；「返回」可以一步一步退。');
+I18X['進攻方部署變簡單了：能放的格子直接亮橘色，點一下就放。按「幫我擺好」會把剩下的人放到同一個出生點，放完變成「完成部署」，按了就開始；「返回」可以一步一步退。']=['Attacker deployment is simpler: the squares you can use light up in orange, tap one to place an operator. Set up for me puts whoever is left at the same spawn, then the button turns into Finish and start. Undo takes back one action at a time.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>

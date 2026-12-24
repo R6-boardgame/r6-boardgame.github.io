@@ -47,7 +47,7 @@ try{
   // attacker: one random spawn, every attacker on that spawn's cells
   await start(page,'A');assert.equal(await page.evaluate(()=>unplaced().length),5);
   await press();
-  const a=await page.evaluate(()=>{const z=G.map.spawns[G.spawn];return {left:unplaced().length,on:alive('A').every(u=>z.cells.some(([x,y])=>x===u.x&&y===u.y)),zone:$('#zones .on')?.textContent===z.name,go:$('#go').disabled};});
+  const a=await page.evaluate(()=>{const z=G.map.spawns[G.spawn];return {left:unplaced().length,on:alive('A').every(u=>z.cells.some(([x,y])=>x===u.x&&y===u.y)),zone:$('#go').dataset.do==='start',go:$('#go').disabled};});
   assert.deepEqual(a,{left:0,on:true,zone:true,go:false});
   await shot.screenshot({path:(process.env.R6_SHOT_DIR||'/tmp')+`/r6-v257-atk-${view.viewport.width}.png`});
   await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
