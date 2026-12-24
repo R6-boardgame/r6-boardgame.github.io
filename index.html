@@ -8856,7 +8856,7 @@ async function droneStep(u,x,y){const d=dmOf();if(!d)return;
   for(const [a,b] of path){d.mp-=droneCost(a,b);d.x=a;d.y=b;SFX.step();camDiscover();render();await sleep(a===x&&b===y?(G.ai?260:60):(G.ai?200:170));
     const hz=droneHazard(a,b);if(hz){d.alive=false;d.moving=false;if(hz==='電擊')try{SFX.zap();}catch(e){}SFX.boom();try{wallBlast3D(a,b,'floor');}catch(e){}log(`無人機經過${hz==='電擊'?'帶電格':hz==='火焰'?'火焰':'毒氣'}，爆炸了`,'ks');render();await afterAct(u);return;}}
   if(d.mp<=0||!droneNext(u,x,y).some(([a,b])=>droneCost(a,b)<=d.mp))await droneFinish(u);}
-async function droneFinish(u,na){const d=dmOf();if(!d)return;const tw=d.own==='twitch';droneScanNow(u,d);if(tw)twShock(u,d.x,d.y);render();if(!na)await afterAct(u);}
+async function droneFinish(u,na){const d=dmOf();if(!d)return;const tw=d.own==='twitch';await droneScanNow(u,d);if(tw)twShock(u,d.x,d.y);render();if(!na)await afterAct(u);}
 // shortest drone route (within 5 points) from a space next to the operator into the target room
 function dronePlan(u,room){const W=G.W,dist=new Map(),prev=new Map(),q=[];
   for(const [x,y] of droneTargets(u)){const i=y*W+x;dist.set(i,0);prev.set(i,-1);q.push([0,i]);}
@@ -8868,13 +8868,13 @@ async function aiDrone(u,p){await droneDeploy(u,...p[0]);for(const [x,y] of p.sl
 function droneScanNow(u,d){
   d.moving=false;camDiscover();d.alive=false;const x=d.x,y=d.y; // v156: only the scan reveals the room (gadgets, bomb); the drone marker goes back to the supply after it
   const room=cell(x,y).indoor?new Set(roomOf(x,y).map(([a,b])=>b*G.W+a)):new Set(within(x,y,2).map(([a,b])=>b*G.W+a));
-  let n=0;
-  for(const d of alive('D'))if(room.has(d.y*G.W+d.x)&&!jammed(x,y)){if(NOLOC.has(d.op)){hint393([d],'不會被標記',true);continue;}d.spotted=1;d.hidden=false;n++;}
+  let n=0;const pre=sees(u.side),nw=[];
+  for(const d of alive('D'))if(room.has(d.y*G.W+d.x)&&!jammed(x,y)){if(!NOLOC.has(d.op)&&!pre.has(d.id))nw.push(d.id);if(NOLOC.has(d.op)){hint393([d],'不會被標記',true);continue;}d.spotted=1;d.hidden=false;n++;}
   // Mozzie receives the charge at deployment, including scouts destroyed before scanning.
   for(const k of G.decoys||[])if(k.alive&&room.has(k.y*G.W+k.x)){k.alive=false;}
   if(G.hostage&&!G.hostage.by&&!jammed(x,y)&&room.has(G.hostage.y*G.W+G.hostage.x))hostFound();
-  G.scanFx={cells:[...room].map(i=>[i%G.W,(i/G.W)|0]),until:performance.now()+1400};
   log(jammed(x,y)?`${nm(u)} 的無人機被訊號干擾器癱瘓`:`${nm(u)} 的無人機在 ${coord(x,y)} 掃描，標記了這個房間裡的 ${n} 名防守方`,'ka');
+  return droneSweep406(u,d,room,jammed(x,y)?[]:nw);
 }
 // throwables reach 6 spaces in line of sight
 // v346: a throw may also bank through a doorway or round a corner: any open square within 2 that you can see, then a clear line from there (total reach still 6)
@@ -11121,7 +11121,7 @@ function render(){depSync388();trackMovement();try{syncElec();}catch(e){}try{con
   for(const g of G.gadgets)if(g.alive&&g.type==='prisma'){const mine=G.player==='D'||G.over;if(!mine&&!projSeen(g,G.player))continue;const p=projU(g),cx=g.x*S+S/2,cy=g.y*S+S/2;
     ctx.globalAlpha=mine?.45:1;drawToken(p,cx,cy,S*.38);ctx.fillStyle='rgba(10,14,18,.75)';ctx.fillRect(g.x*S+2,g.y*S+S-6,S-4,5);for(let i=0;i<p.max;i++){ctx.fillStyle=i<p.hp?COL.ok:'#3a2a2a';ctx.fillRect(g.x*S+3+i*(S-6)/p.max,g.y*S+S-5,(S-6)/p.max-1,3);}ctx.globalAlpha=1;}
   if(G.mode==='pdir'){const g=pdirG();if(g){ctx.fillStyle='#ffc84a';for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,cx=(g.x+.5+dx*.75)*S,cy=(g.y+.5+dy*.75)*S,px=-uy,py=ux;ctx.beginPath();ctx.moveTo(cx+ux*S*.22,cy+uy*S*.22);ctx.lineTo(cx-ux*S*.1+px*S*.2,cy-uy*S*.1+py*S*.2);ctx.lineTo(cx-ux*S*.1-px*S*.2,cy-uy*S*.1-py*S*.2);ctx.closePath();ctx.fill();}}}
-  if(!G.over)for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)){const cx=u.x*S+S/2,cy=u.y*S+S/2;ctx.fillStyle=COL.danger;ctx.beginPath();ctx.arc(cx,cy-S*.08,S*.2,Math.PI*.8,Math.PI*2.2);ctx.lineTo(cx,cy+S*.32);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy-S*.08,S*.07,0,7);ctx.fill();}
+  if(!G.over)for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3&&R3.swH&&R3.swH.has(u.id))){const cx=u.x*S+S/2,cy=u.y*S+S/2;ctx.fillStyle=COL.danger;ctx.beginPath();ctx.arc(cx,cy-S*.08,S*.2,Math.PI*.8,Math.PI*2.2);ctx.lineTo(cx,cy+S*.32);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy-S*.08,S*.07,0,7);ctx.fill();}
   if(!G.over)for(const h of heatPins()){const cx=h.x*S+S/2,cy=h.y*S+S/2;ctx.fillStyle='#ff7a2e';ctx.beginPath();ctx.arc(cx,cy-S*.08,S*.2,Math.PI*.8,Math.PI*2.2);ctx.lineTo(cx,cy+S*.32);ctx.closePath();ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 ${S*.24|0}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',cx,cy-S*.08);}
   if((G.mode==='owdir'||G.mode==='owq'||G.mode==='heat'||G.mode==='bash'||G.mode==='mgscan')&&G.sel&&G.sel.x>=0){const u=G.mode==='owq'?owqActor(G.sel):G.sel;ctx.fillStyle='#ffc84a';for(const [dx,dy] of (G.mode==='owdir'||G.mode==='owq'?DIR8:[[1,0],[-1,0],[0,1],[0,-1]])){const L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,cx=(u.x+.5+dx*.75)*S,cy=(u.y+.5+dy*.75)*S,px=-uy,py=ux;ctx.beginPath();ctx.moveTo(cx+ux*S*.22,cy+uy*S*.22);ctx.lineTo(cx-ux*S*.1+px*S*.2,cy-uy*S*.1+py*S*.2);ctx.lineTo(cx-ux*S*.1-px*S*.2,cy-uy*S*.1-py*S*.2);ctx.closePath();ctx.fill();}}
   if(G.fx&&performance.now()<G.fx.until){ctx.strokeStyle=G.fx.c;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(G.fx.x0*S+S/2,G.fx.y0*S+S/2);ctx.lineTo(G.fx.x1*S+S/2,G.fx.y1*S+S/2);ctx.stroke();setTimeout(()=>G&&G.fx&&performance.now()>=G.fx.until&&(G.fx=null,render()),520);}
@@ -13300,7 +13300,7 @@ function update3D(){
     if(u.alive&&seen)f.seenDead=true;
     const show=u.alive?seen:(f.seenDead||G.over);
     if(!f.grp.visible&&show)f.placed=false;
-    f.grp.visible=show&&!(R3.cardHide&&R3.cardHide.has(u.id))&&R3.cineSelf!==u.id;
+    f.grp.visible=show&&!(R3.cardHide&&R3.cardHide.has(u.id))&&R3.cineSelf!==u.id&&!(R3.swH&&R3.swH.has(u.id));
     f.target.set(cwx(u.x,u.y),u.alive?standY(u.x,u.y):0,cwz(u.x,u.y));if(u.nudge){f.target.x+=u.nudge[0];f.target.z+=u.nudge[1];}
     if(u.fd&&(u.fd[0]||u.fd[1]))f.face=Math.atan2(u.fd[0],u.fd[1]);else if(f.last&&(f.last[0]!==u.x||f.last[1]!==u.y))f.face=Math.atan2(u.x-f.last[0],u.y-f.last[1]);
     f.last=[u.x,u.y];f.dead=!u.alive;f.vault=u.alive&&vaultAt(u.x,u.y);dead315(f,u);
@@ -13333,7 +13333,7 @@ function update3D(){
   aruniGates246(dg);try{insp369(dg);}catch(e){console.warn(e);}
   if(dc386.length)try{droneCells386(dg,dc386);}catch(e){console.warn(e);}
   if(d388)try{depMap388(dg,d388);}catch(e){console.warn(e);}
-  if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id)))dg.add(pin3D(u.x,u.y));
+  if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id))&&!(R3.swH&&R3.swH.has(u.id)))dg.add(pin3D(u.x,u.y));
     if(G.player==='D')for(const k of G.decoys||[])if(k.alive)dg.add(token3D(k.x,k.y,true));
     for(const h of heatPins())dg.add(pin3D(h.x,h.y));}
   const dr369=dirRails369();if(dr369){dg.add(dr369);R3.owA=null;}else if(G.mode==='twface'&&twSelected())dg.add(owArrows(twSelected(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if(G.mirPend)dg.add(owArrows(G.mirPend,G.mirPend.dirs));else if(G.mode==='cdir'&&cdirG())dg.add(owArrows(cdirG(),[[1,0],[-1,0],[0,1],[0,-1]]));else if(G.mode==='pdir'&&pdirG())dg.add(owArrows(pdirG(),[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]));else if((G.mode==='owdir'||G.mode==='owq'||G.mode==='heat'||G.mode==='bash'||G.mode==='mgscan'||G.mode==='face')&&G.sel&&G.sel.x>=0&&G.phase==='play')dg.add(owArrows(G.mode==='owq'?owqActor(G.sel):G.sel,G.mode==='face'||G.mode==='owdir'||G.mode==='owq'?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:null));else R3.owA=null;
@@ -17956,6 +17956,57 @@ I18X['再點一下移動']=['Tap again to move',''];
 I18X['綠色格子代表這次可以走到的位置，點一下先畫出路線，再點同一格才會走過去，也可以斜走。']=['Green squares show where you can reach this turn. Tap once to see the route, then tap the same square again to walk there. Diagonal steps are allowed.',''];
 NEWS[0].v='v380–v405';NEWS[0].i.unshift('移動先看路線：選好幹員後，點綠色格子會先畫出要走的路線，再點同一格才真的走過去；點別的格子就換成新路線，點錯不會直接走出去。');
 I18X['移動先看路線：選好幹員後，點綠色格子會先畫出要走的路線，再點同一格才真的走過去；點別的格子就換成新路線，點錯不會直接走出去。']=['Preview before moving: after picking an operator, tapping a green square first draws the route; tap the same square again to actually walk. Tap another square to get a new route instead, so a mis-tap no longer walks you out.',''];
+// v406: a drone scan is a red radar line turning clockwise around the drone, reaching to the edge of what the drone sees (its room,
+// or 2 squares outdoors). Defenders it marks stay hidden until the line first touches them, then pop up and stay (normal spotting rules).
+// The camera holds on the drone's room until the sweep is over, then goes back to wherever it was heading.
+function droneSweep406(u,d,room,ids){const x=d.x,y=d.y,cx=cwx(x,y),cz=cwz(x,y);
+  const ang=ids.map(id=>G.units.find(q=>q.id===id)).filter(Boolean).map(e=>[e.id,Math.atan2(cwz(e.x,e.y)-cz,cwx(e.x,e.y)-cx)]);
+  return Promise.resolve(fxEv({k:'sweep406',x,y,side:u.side,cells:[...room],ids:ang,fast:!!G.ai})).catch(()=>{});}
+function sweepCam406(wx,wz,r,ms){try{if(!R3||!R3.camera||!G||G.over||G.tut2||R3.cine||R3.cineSave||R3.intro)return;const c=R3.controls,cam=R3.camera,V=THREE.Vector3;
+  if(!R3.evc)R3.evc={save:{p:(R3.camGoal?R3.camGoal.p:cam.position).clone(),t:(R3.camGoal?R3.camGoal.t:c.target).clone()}};else clearTimeout(R3.evc.tm);
+  let h=cam.position.clone().sub(c.target);h.y=0;if(h.lengthSq()<1e-4)h.set(0,0,1);h.normalize();
+  const t=new V(wx,.4,wz),e=54*Math.PI/180,ph=cam.aspect<1,dd=Math.min(26,Math.max(ph?11:9,r*(ph?2.9:2.1)+3)),tV=Math.tan(cam.fov*Math.PI/360),tH=tV*cam.aspect,right=new V(h.z,0,-h.x);
+  const [fx,fy]=camFree();t.addScaledVector(right,-fx*tH*dd);t.addScaledVector(h,fy*tV*dd/Math.sin(e));
+  flyTo(t.clone().addScaledVector(h,dd*Math.cos(e)).add(new V(0,dd*Math.sin(e),0)),t,false,1);
+  R3.evc.tm=setTimeout(()=>{const v=R3.evc;if(!v)return;R3.evc=null;if(R3.cine||R3.cineSave)return;const b=v.pend||v.save;flyTo(b.p,b.t);},ms);}catch(x){}}
+function sweepFX406(e){return new Promise(res=>{const mine=e.side===G.player,ids=mine?(e.ids||[]):[];let done=false;
+  const show=id=>{if(R3&&R3.swH&&R3.swH.delete(id)){try{render();}catch(x){}}};
+  const fin=()=>{if(done)return;done=true;ids.forEach(([id])=>show(id));res();};
+  const old=()=>{G.scanFx={cells:e.cells.map(i=>[i%G.W,(i/G.W)|0]),until:performance.now()+1400};try{render();}catch(x){}fin();};
+  if(!R3||!R3.fxG||!window.THREE||document.hidden||!G||e.ts&&Math.abs(Date.now()-e.ts)>15000)return old();
+  const T=THREE,g=new T.Group(),mats=[],geos=[],room=new Set(e.cells),cx=cwx(e.x,e.y),cz=cwz(e.x,e.y),y0=standY(e.x,e.y)+.1,TURN=e.fast?1.1:1.9,HOLD=.45,A0=-Math.PI/2;
+  R3.fxG.add(g);if(ids.length){R3.swH=R3.swH||new Set();ids.forEach(([id])=>R3.swH.add(id));try{render();}catch(x){}}
+  const mat=(c,o=0)=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide});mats.push(m);return m;};
+  const RED=0xff2b2b;
+  // how far the line reaches at angle a: walk out from the drone until the square is no longer one the drone sees
+  const reach=a=>{const dx=Math.cos(a),dz=Math.sin(a);let L=.35;for(;L<16;L+=.1){const [i,j]=w2c(cx+dx*L,cz+dz*L);if(i<0||j<0||i>=G.W||j>=G.H||!room.has(j*G.W+i))break;}return L;};
+  let R=1;for(let k=0;k<48;k++)R=Math.max(R,reach(k/48*Math.PI*2));
+  // squares light up as the line passes and slowly fade: the shape of what the drone sees
+  const pg=new T.PlaneGeometry(.92,.92);geos.push(pg);
+  const tiles=e.cells.map(i=>{const a=i%G.W,b=(i/G.W)|0,c=cell(a,b);if(!c||isWallC(c))return null;const wx=cwx(a,b),wz=cwz(a,b),m=new T.Mesh(pg,mat(RED));m.rotation.x=-Math.PI/2;m.position.set(wx,standY(a,b)+.045,wz);m.renderOrder=8;g.add(m);
+    let q=Math.atan2(wz-cz,wx-cx)-A0;q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return {m,q:a===e.x&&b===e.y?0:q/(2*Math.PI)};}).filter(Boolean);
+  const glow=new T.Mesh(BOX3,mat(RED)),core=new T.Mesh(BOX3,mat(0xffd2c8));glow.renderOrder=core.renderOrder=10;g.add(glow,core);
+  const rg=new T.RingGeometry(.72,1,40);geos.push(rg);const hub=new T.Mesh(rg,mat(RED));hub.rotation.x=-Math.PI/2;hub.position.set(cx,y0-.04,cz);hub.renderOrder=10;g.add(hub);
+  const pend=ids.map(([id,a])=>{let q=a-A0;q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return {id,q:q/(2*Math.PI)};});
+  const pings=[];
+  const ping=id=>{const u=G.units.find(q=>q.id===id);if(!u||u.x<0)return;const m=new T.Mesh(rg,mat(RED,1));m.rotation.x=-Math.PI/2;m.position.set(cwx(u.x,u.y),standY(u.x,u.y)+.06,cwz(u.x,u.y));m.renderOrder=11;g.add(m);pings.push({m,t:0});};
+  const mine3=mine||(()=>{try{return visCells(G.player).has(e.y*G.W+e.x);}catch(x){return false;}})();
+  if(mine3)sweepCam406(cx,cz,R,(TURN+HOLD)*1000+250);
+  try{SFX.tick();}catch(x){}
+  setTimeout(fin,(TURN+HOLD)*1000+1500);
+  const t0=performance.now();let t=0;(R3.fx2||(R3.fx2=[])).push(dt=>{t=(performance.now()-t0)/1000;
+    try{const p=Math.min(1,t/TURN),a=A0+p*Math.PI*2,L=reach(a),fade=t<TURN?1:Math.max(0,1-(t-TURN)/HOLD),c=Math.cos(a),s=Math.sin(a);
+      for(const L0 of [glow,core]){L0.position.set(cx+c*L/2,y0,cz+s*L/2);L0.rotation.set(0,-a,0);}
+      glow.scale.set(L,.05,.24);core.scale.set(L,.05,.06);glow.material.opacity=.45*fade;core.material.opacity=fade;
+      hub.material.opacity=.85*fade;hub.scale.setScalar(.18+.06*Math.sin(t*14));
+      for(const k of tiles){const since=p-k.q;const v=since<0?0:since<.05?since/.05*.6:Math.max(.2,.6-(since-.05)*1.4);k.m.material.opacity=v*fade;}
+      for(const q of pend)if(!q.done&&p>=q.q){q.done=1;show(q.id);ping(q.id);try{SFX.alert();}catch(x){}}
+      for(const o of pings){o.t+=Math.min(dt,.1);const k=Math.min(1,o.t/.6);o.m.scale.setScalar(.15+.75*k);o.m.material.opacity=1-k;}
+    }catch(x){t=1e9;}
+    if(t>=TURN+HOLD){fin();R3.fxG.remove(g);mats.forEach(m=>m.dispose());geos.forEach(o=>o.dispose());return false;}return true;});});}
+{const base=fxPlay;fxPlay=function(e){return e&&e.k==='sweep406'?sweepFX406(e):base.apply(this,arguments);};}
+NEWS[0].v='v380–v406';NEWS[0].i.unshift('無人機掃描改成紅線雷達：紅線以無人機為中心順時針轉一圈，掃到哪裡亮到哪裡，敵人在紅線碰到的那一刻才跳出來，之後照常顯示；掃描時鏡頭會停在無人機的房間，掃完才回去。');
+I18X['無人機掃描改成紅線雷達：紅線以無人機為中心順時針轉一圈，掃到哪裡亮到哪裡，敵人在紅線碰到的那一刻才跳出來，之後照常顯示；掃描時鏡頭會停在無人機的房間，掃完才回去。']=['Drone scans are now a red radar line: it turns clockwise around the drone, lighting up what it sees, and enemies pop up the moment the line first touches them, then stay shown as usual. The camera stays on the drone\'s room until the sweep ends.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
