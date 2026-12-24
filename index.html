@@ -17667,17 +17667,24 @@ function depTop394(s,clk){let el=$('#depTop394');document.body.classList.toggle(
   box.classList.add('dep388','s'+s);const left=unplaced().length,hd=box.querySelector('.depHd'),auto=$('#autoDep257');depTop394(s,hd.querySelector('.depT374'));
   if(s!==1)box.querySelector('.depSq').hidden=true;
   if(s===3){const l=document.createElement('div');l.className='lg388';l.innerHTML='<span class="w"><i></i>軟牆</span><span class="d"><i></i>門窗</span><span class="c"><i></i>攝影機</span>';hd.after(l);}
-  // v395: undo + one main button. It sets up what is left on this step; once nothing is left it goes on (on the last step it starts the match)
+  // v395: undo + one main button. It sets up what is left on this step; v396: a finished step opens the next one by itself, and the finished last step starts the match
   const foot=document.createElement('div'),mk=(id,t,fn)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=t;b.onclick=fn;return b;},undo=mk('undo391','返回',depUndo391);foot.className='ft388';go.before(foot);undo.disabled=!depCanUndo391();foot.append(undo);
   const todo=depTodo388(s),fill=!!auto&&todo&&DEPFILL395.stuck!==depSig395(s),start=go.onclick,label=go.innerHTML,calm=fn=>()=>{if(Date.now()-DEPFILL395.t>500)fn();};if(auto)auto.remove();
   if(s===3&&fill&&!left){const b=mk('start395','開始行動',()=>start());foot.append(b);}
   foot.append(go);hd.remove();go.disabled=false;go.dataset.do=fill?'fill':s<3?'next':'start';
-  if(fill){go.textContent='幫我擺好';go.onclick=()=>{depFill388(s);DEPFILL395.t=Date.now();if(depTodo388(s)){DEPFILL395.stuck=depSig395(s);render();}};}
-  else if(s<3){go.disabled=s===1&&left>0;go.textContent=todo?'下一步':'完成部署';go.onclick=calm(()=>depStep388(s+1));}
+  if(fill){go.textContent='幫我擺好';go.onclick=calm(()=>{depFill388(s);DEPFILL395.t=Date.now();if(depTodo388(s)){DEPFILL395.stuck=depSig395(s);render();depGoOn396(s);}});}
+  else if(s<3){go.disabled=s===1&&left>0;go.textContent='下一步';go.onclick=calm(()=>depStep388(s+1));}
   else if(left){go.dataset.do='back';go.textContent='還有幹員沒放';go.onclick=()=>depStep388(1);}
-  else{go.innerHTML=label;go.onclick=calm(()=>start());if(!G.net&&!G.coop){const q=go.querySelector('.sub');if(q)q.remove();}}};}
+  else{go.innerHTML=label;go.onclick=calm(()=>start());if(!G.net&&!G.coop)go.textContent='完成部署';}};}
 // t: when the last set-up ran (a double tap must not go straight on or start the match); stuck: what is left has no legal spot
 var DEPFILL395={t:0,stuck:''};
+// v396: the moment the last operator or gadget of a step is placed, by hand or not, the next step opens. Only that moment counts:
+// going back to a finished step (or taking something back) never throws the player out of it
+const DEPDONE396={k:null,todo:{}};
+function depGoOn396(s,n=0){const k=DST388.k;setTimeout(()=>{if(!G||DST388.k!==k||step388()!==s||s>2||depTodo388(s)&&DEPFILL395.stuck!==depSig395(s))return;
+  if(G.busy||depPending391()){if(n<20)depGoOn396(s,n+1);return;}DEPFILL395.t=Date.now();depStep388(s+1);},n?100:380);}
+{const base=depSync388;depSync388=function(){const r=base.apply(this,arguments),s=step388(),D=DEPDONE396;if(D.k!==DST388.k){D.k=DST388.k;D.todo={};}
+  if(s&&s<3&&!depPending391()){const now=depTodo388(s);if(D.todo[s]&&!now)depGoOn396(s);D.todo[s]=now;}return r;};}
 const depSig395=s=>[s,unplaced().length,G.rearr??5,...['wire','shield','bpcam'].map(k=>gq(G.sel,k)),...depMine388().map(d=>d.id+d.ch)].join();
 // gadgets are picture tiles with the number left; the name shows in the caption once picked and is read out by screen readers
 {const base=renderActs;renderActs=function(){const r=base.apply(this,arguments),s=step388(),el=$('#acts');if(s&&el){if(s===2)for(const b of el.children){if(b.matches('.conf369,.dirX369'))continue;const ic=b.querySelector('.bic'),q=b.querySelector('.sub'),n=((q&&q.textContent||'').match(/\d+(?=\D*$)/)||['0'])[0];if(!ic)continue;b.classList.add('g394');b.title=tt(b.dataset.actLabel);b.setAttribute('aria-label',`${tt(b.dataset.actLabel)} ×${n}`);const i=document.createElement('i');i.textContent=n;b.replaceChildren(ic,i);}
@@ -17816,6 +17823,8 @@ Object.assign(I18X,{'場地':['Site','']});NEWS[0].v='v380–v394';NEWS[0].i.uns
 I18X['防守方部署畫面變清爽：幹員、道具、場地三個分類移到畫面最上方，下方只留要點的東西。道具改成圖示加數量，點了才在上方顯示名稱，多餘的說明文字都拿掉了。']=['Defender setup is tidier: Operators, Gadgets and Site now sit at the top of the screen and the panel below keeps only what you tap. Gadgets are pictures with the number left, their name shows at the top once picked, and the extra explanations are gone.',''];
 Object.assign(I18X,{'完成部署':['Done, next',''],'還有幹員沒放':['Operators left to place','']});NEWS[0].v='v380–v395';NEWS[0].i.unshift('部署只剩一顆主按鈕：先按「幫我擺好」，全部擺好後會變成「完成部署」，按下去就到下一步。幹員專屬道具改成顯示道具本身的圖片。');
 I18X['部署只剩一顆主按鈕：先按「幫我擺好」，全部擺好後會變成「完成部署」，按下去就到下一步。幹員專屬道具改成顯示道具本身的圖片。']=['Deployment has one main button: tap Set up for me, and once everything is placed it turns into Done, which takes you to the next step. Operator gadgets now show a picture of the gadget itself.',''];
+I18X['完成部署']=['Finish and start',''];NEWS[0].v='v380–v396';NEWS[0].i.unshift('部署更快：幹員或道具全部擺好，不管自動或手動，都會自動跳到下一頁。場地也擺好後按鈕變成「完成部署」，按下去就開始。想改隨時點上方分類切回去。');
+I18X['部署更快：幹員或道具全部擺好，不管自動或手動，都會自動跳到下一頁。場地也擺好後按鈕變成「完成部署」，按下去就開始。想改隨時點上方分類切回去。']=['Faster deployment: once every operator or gadget is placed, by you or by Set up for me, the next page opens by itself. When the site is done too, the button turns into Finish and start. Tap the tabs at the top to go back and change anything.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>

@@ -13,7 +13,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  await g.waitForFunction(()=>typeof step388==='function'&&!!R3,null,{timeout:60000});await g.addStyleTag({content:'#boot{display:none!important}'});
  const start=(side,extra)=>g.evaluate(([side,extra])=>{CINE.on=false;document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338').forEach(e=>e.remove());
   mkBoard('bank','bomb',side,extra);addTeams(['ash','twitch','sledge','thermite','iq'],['mute','kapkan','bandit','smoke','valkyrie'],INV_DEF.A,INV_DEF.D,side==='A',side==='D');
-  G.sel=G.units.find(u=>u.side===side);G.mode='move';SCREEN='game';R3.hq=false;render();R3.intro=null;setView('top',true);},[side,extra||null]);
+  depGoOn396=()=>{};/* going on by itself is covered by deploy-auto-v396 */G.sel=G.units.find(u=>u.side===side);G.mode='move';SCREEN='game';R3.hq=false;render();R3.intro=null;setView('top',true);},[side,extra||null]);
  const st=()=>g.evaluate(()=>({step:step388(),mode:G.mode,left:unplaced().length,go:$('#go').textContent,dis:$('#go').disabled,over:$('#panel').scrollHeight-$('#panel').clientHeight,
    cut:[...document.querySelectorAll('#acts button')].filter(b=>[...b.querySelectorAll('span')].some(e=>e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).display!=='inline')).map(b=>b.textContent)}));
  const click=q=>g.evaluate(q=>{DEPFILL395.t=0;document.querySelector(q).click();},q);
@@ -46,7 +46,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
   const mine=await g.evaluate(async()=>{const c=curTargets()[3],u=G.sel;await onCell(...c);return [u.id,...c];});
   await fill();s=await st();assert.deepEqual([s.step,s.left,s.dis],[1,0,false]);
   assert.deepEqual(await g.evaluate(id=>{const u=G.units.find(u=>u.id===id);return [u.id,u.x,u.y];},mine[0]),mine);
-  assert(await g.evaluate(id=>{const R=depRooms388(),p=alive('D').map(u=>u.x+','+u.y);return new Set(p).size===5&&alive('D').every(u=>setupIndoor(u.x,u.y)&&(u.id===id||R.has(u.y*G.W+u.x)))&&$('#go').dataset.do==='next'&&$('#go').textContent==='完成部署'&&!$('#undo391').disabled;},mine[0]));
+  assert(await g.evaluate(id=>{const R=depRooms388(),p=alive('D').map(u=>u.x+','+u.y);return new Set(p).size===5&&alive('D').every(u=>setupIndoor(u.x,u.y)&&(u.id===id||R.has(u.y*G.W+u.x)))&&$('#go').dataset.do==='next'&&$('#go').textContent==='下一步'&&!$('#undo391').disabled;},mine[0]));
   await click('#go');
   const kept=await g.evaluate(async()=>{G.mode='wire';render();const n=G.gadgets.length;await onCell(...curTargets()[5]);const w=G.gadgets[n];window.__w=[w,JSON.stringify([w.x,w.y,w.type])];window.__u=JSON.stringify(alive('D').map(u=>[u.id,u.x,u.y]));return w.type;});assert.equal(kept,'wire');
   await fill();
@@ -64,7 +64,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  assert.deepEqual(await g.evaluate(()=>{depStep388(2);const L=alive('D').filter(d=>setupGadget(d.op));return [...document.querySelectorAll('#acts button')].slice(0,L.length).filter((b,i)=>b.querySelector('img').getAttribute('src')!==gadPic395(L[i].op)).length;}),0);
  // every defender with a gadget to deploy has a picture that loads
  assert.deepEqual(await g.evaluate(async()=>{const bad=[];for(const o of ['mute','bandit','kapkan','valkyrie',...SETUPOPS])await new Promise(r=>{const i=new Image();i.onload=()=>{if(i.naturalWidth<60)bad.push(o);r();};i.onerror=()=>{bad.push(o);r();};i.src=gadPic395(o);});return bad;}),[]);
- await start('D');await g.evaluate(()=>{$('#go').click();$('#go').click();});assert.equal((await st()).step,1,'a double tap only sets up');await click('#go');await fill();await click('#go');await fill();s=await st();assert.deepEqual([s.step,s.over],[3,0]);assert(/開始行動/.test(s.go));
+ await start('D');await g.evaluate(()=>{$('#go').click();$('#go').click();});assert.equal((await st()).step,1,'a double tap only sets up');await click('#go');await fill();await click('#go');await fill();s=await st();assert.deepEqual([s.step,s.over],[3,0]);assert(/完成部署/.test(s.go));
  await click('#go');await g.waitForFunction(()=>G.phase==='play'&&step388()===0,null,{timeout:15000});
  // hostage room, attackers and turn-based co-op
  assert(await g.evaluate(()=>{mkBoard('bank','hostage','D');return !!G.hostage&&depRooms388().size>2;}));
