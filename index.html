@@ -17978,39 +17978,69 @@ function sweepFX406(e){return new Promise(res=>{const mine=e.side===G.player,ids
   const fin=()=>{if(done)return;done=true;ids.forEach(([id])=>show(id));res();};
   const old=()=>{G.scanFx={cells:e.cells.map(i=>[i%G.W,(i/G.W)|0]),until:performance.now()+1400};try{render();}catch(x){}fin();};
   if(!R3||!R3.fxG||!window.THREE||document.hidden||!G||e.ts&&Math.abs(Date.now()-e.ts)>15000)return old();
-  const T=THREE,g=new T.Group(),mats=[],geos=[],room=new Set(e.cells),cx=cwx(e.x,e.y),cz=cwz(e.x,e.y),y0=standY(e.x,e.y)+.1,TURN=e.fast?1.1:1.9,HOLD=.45,A0=-Math.PI/2;
+  const T=THREE,g=new T.Group(),mats=[],geos=[],room=new Set(e.cells),cx=cwx(e.x,e.y),cz=cwz(e.x,e.y),y0=standY(e.x,e.y)+.06,TURN=e.fast?1.1:1.9,OPEN=.22,HOLD=.5,A0=-Math.PI/2;
   R3.fxG.add(g);if(ids.length){R3.swH=R3.swH||new Set();ids.forEach(([id])=>R3.swH.add(id));try{render();}catch(x){}}
-  const mat=(c,o=0)=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide});mats.push(m);return m;};
-  const RED=0xff2b2b;
-  // how far the line reaches at angle a: walk out from the drone until the square is no longer one the drone sees
+  // v408: a round radar face (Dragon Ball radar style): green screen, square grid, range rings; a red sweep line with a fading wedge behind it.
+  // The face is full strength over the squares the drone sees and only faint beyond them (mask texture), so the real range stays readable.
   const reach=a=>{const dx=Math.cos(a),dz=Math.sin(a);let L=.35;for(;L<16;L+=.1){const [i,j]=w2c(cx+dx*L,cz+dz*L);if(i<0||j<0||i>=G.W||j>=G.H||!room.has(j*G.W+i))break;}return L;};
-  let R=1;for(let k=0;k<48;k++)R=Math.max(R,reach(k/48*Math.PI*2));
-  // squares light up as the line passes and slowly fade: the shape of what the drone sees
-  const pg=new T.PlaneGeometry(.92,.92);geos.push(pg);
-  const tiles=e.cells.map(i=>{const a=i%G.W,b=(i/G.W)|0,c=cell(a,b);if(!c||isWallC(c))return null;const wx=cwx(a,b),wz=cwz(a,b),m=new T.Mesh(pg,mat(RED));m.rotation.x=-Math.PI/2;m.position.set(wx,standY(a,b)+.045,wz);m.renderOrder=8;g.add(m);
-    let q=Math.atan2(wz-cz,wx-cx)-A0;q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return {m,q:a===e.x&&b===e.y?0:q/(2*Math.PI)};}).filter(Boolean);
-  const glow=new T.Mesh(BOX3,mat(RED)),core=new T.Mesh(BOX3,mat(0xffd2c8));glow.renderOrder=core.renderOrder=10;g.add(glow,core);
-  const rg=new T.RingGeometry(.72,1,40);geos.push(rg);const hub=new T.Mesh(rg,mat(RED));hub.rotation.x=-Math.PI/2;hub.position.set(cx,y0-.04,cz);hub.renderOrder=10;g.add(hub);
+  let R=1.4;for(let k=0;k<64;k++)R=Math.max(R,reach(k/64*Math.PI*2));R=Math.min(R+.15,15);
+  // one shared radar material and mask texture: built (and compiled, radarWarm408) once, so a scan never stalls on a shader compile
+  const RM=radarMat408(),U=RM.uniforms,mask=U.uM.value,md=mask.image.data;md.fill(0);for(const i of room){md[i*4]=md[i*4+1]=md[i*4+2]=md[i*4+3]=255;}mask.needsUpdate=true;
+  U.uO.value.set(cx,cz);U.uR.value=R;U.uK.value=0;U.uA.value=A0;U.uP.value=0;U.uF.value=1;U.uS.value.set(G.W,G.H);const sm=RM;
+  const face=new T.Mesh(R3.radarPG||(R3.radarPG=new T.PlaneGeometry(1,1)),sm);face.scale.set(2*R+.4,2*R+.4,1);face.rotation.x=-Math.PI/2;face.position.set(cx,y0,cz);face.renderOrder=9;g.add(face);
+  const mat=(c,o=0)=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide});mats.push(m);return m;};
+  const dg=new T.CircleGeometry(1,24);geos.push(dg);const hub=new T.Mesh(dg,mat(0x9dffc0,1));hub.rotation.x=-Math.PI/2;hub.position.set(cx,y0+.01,cz);hub.renderOrder=10;g.add(hub);
+  const rg=new T.RingGeometry(.84,1,40);geos.push(rg);
   const pend=ids.map(([id,a])=>{let q=a-A0;q=((q%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return {id,q:q/(2*Math.PI)};});
-  const pings=[];
-  const ping=id=>{const u=G.units.find(q=>q.id===id);if(!u||u.x<0)return;const m=new T.Mesh(rg,mat(RED,1));m.rotation.x=-Math.PI/2;m.position.set(cwx(u.x,u.y),standY(u.x,u.y)+.06,cwz(u.x,u.y));m.renderOrder=11;g.add(m);pings.push({m,t:0});};
+  const blips=[];
+  // a radar blip: solid dot that blinks, with a ring opening out once
+  const blip=id=>{const u=G.units.find(q=>q.id===id);if(!u||u.x<0)return;const P=[cwx(u.x,u.y),standY(u.x,u.y)+.075,cwz(u.x,u.y)];
+    const dot=new T.Mesh(dg,mat(0xffd84a,1)),ring=new T.Mesh(rg,mat(0xffd84a,1));for(const o of [dot,ring]){o.rotation.x=-Math.PI/2;o.position.set(...P);o.renderOrder=11;g.add(o);}blips.push({dot,ring,t:0});};
   const mine3=mine||(()=>{try{return visCells(G.player).has(e.y*G.W+e.x);}catch(x){return false;}})();
-  if(mine3)sweepCam406(cx,cz,R,(TURN+HOLD)*1000+250);
+  if(mine3)sweepCam406(cx,cz,R,(OPEN+TURN+HOLD)*1000+250);
   try{SFX.tick();}catch(x){}
-  setTimeout(fin,(TURN+HOLD)*1000+1500);
-  const t0=performance.now();let t=0;(R3.fx2||(R3.fx2=[])).push(dt=>{t=(performance.now()-t0)/1000;
-    try{const p=Math.min(1,t/TURN),a=A0+p*Math.PI*2,L=reach(a),fade=t<TURN?1:Math.max(0,1-(t-TURN)/HOLD),c=Math.cos(a),s=Math.sin(a);
-      for(const L0 of [glow,core]){L0.position.set(cx+c*L/2,y0,cz+s*L/2);L0.rotation.set(0,-a,0);}
-      glow.scale.set(L,.05,.24);core.scale.set(L,.05,.06);glow.material.opacity=.45*fade;core.material.opacity=fade;
-      hub.material.opacity=.85*fade;hub.scale.setScalar(.18+.06*Math.sin(t*14));
-      for(const k of tiles){const since=p-k.q;const v=since<0?0:since<.05?since/.05*.6:Math.max(.2,.6-(since-.05)*1.4);k.m.material.opacity=v*fade;}
-      for(const q of pend)if(!q.done&&p>=q.q){q.done=1;show(q.id);ping(q.id);try{SFX.alert();}catch(x){}}
-      for(const o of pings){o.t+=Math.min(dt,.1);const k=Math.min(1,o.t/.6);o.m.scale.setScalar(.15+.75*k);o.m.material.opacity=1-k;}
+  setTimeout(fin,(OPEN+TURN+HOLD)*1000+1500);
+  const t0=performance.now();let t=0,last=t0;(R3.fx2||(R3.fx2=[])).push(()=>{const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;t=(now-t0)/1000;
+    try{const k=Math.min(1,t/OPEN),ts=Math.max(0,t-OPEN),p=Math.min(1,ts/TURN),fade=ts<TURN?1:Math.max(0,1-(ts-TURN)/HOLD);
+      U.uK.value=1-Math.pow(1-k,3);U.uP.value=p;U.uA.value=A0+p*Math.PI*2;U.uF.value=fade;
+      hub.scale.setScalar(.09+.03*Math.sin(t*16));hub.material.opacity=fade;
+      if(t>=OPEN)for(const q of pend)if(!q.done&&p>=q.q){q.done=1;show(q.id);blip(q.id);try{SFX.alert();}catch(x){}}
+      for(const b of blips){b.t+=dt;const r=Math.min(1,b.t/.7);b.ring.scale.setScalar(.12+.5*r);b.ring.material.opacity=(1-r)*fade;b.dot.scale.setScalar(.13);b.dot.material.opacity=(Math.sin(b.t*18)>-.3?1:.25)*fade;}
     }catch(x){t=1e9;}
-    if(t>=TURN+HOLD){fin();R3.fxG.remove(g);mats.forEach(m=>m.dispose());geos.forEach(o=>o.dispose());return false;}return true;});});}
+    if(t>=OPEN+TURN+HOLD){fin();R3.fxG.remove(g);mats.forEach(m=>m.dispose());geos.forEach(o=>o.dispose());return false;}return true;});});}
 {const base=fxPlay;fxPlay=function(e){return e&&e.k==='sweep406'?sweepFX406(e):base.apply(this,arguments);};}
 NEWS[0].v='v380–v406';NEWS[0].i.unshift('無人機掃描改成紅線雷達：紅線以無人機為中心順時針轉一圈，掃到哪裡亮到哪裡，敵人在紅線碰到的那一刻才跳出來，之後照常顯示；掃描時鏡頭會停在無人機的房間，掃完才回去。');
 I18X['無人機掃描改成紅線雷達：紅線以無人機為中心順時針轉一圈，掃到哪裡亮到哪裡，敵人在紅線碰到的那一刻才跳出來，之後照常顯示；掃描時鏡頭會停在無人機的房間，掃完才回去。']=['Drone scans are now a red radar line: it turns clockwise around the drone, lighting up what it sees, and enemies pop up the moment the line first touches them, then stay shown as usual. The camera stays on the drone\'s room until the sweep ends.',''];
+function radarMat408(){const T=THREE,W=G.W,H=G.H;let m=R3.radarM;
+  if(m&&m.uniforms.uM.value.image.width===W&&m.uniforms.uM.value.image.height===H)return m;
+  const mask=new T.DataTexture(new Uint8Array(W*H*4),W,H,T.RGBAFormat);mask.magFilter=mask.minFilter=T.LinearFilter;mask.needsUpdate=true;
+  if(m){m.uniforms.uM.value.dispose();m.uniforms.uM.value=mask;return m;}
+  const U={uO:{value:new T.Vector2()},uR:{value:1},uK:{value:0},uA:{value:0},uP:{value:0},uF:{value:0},uM:{value:mask},uS:{value:new T.Vector2(W,H)}};
+  m=R3.radarM=new T.ShaderMaterial({uniforms:U,extensions:{derivatives:true},transparent:true,depthWrite:false,side:T.DoubleSide,
+    vertexShader:'varying vec2 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xz;gl_Position=projectionMatrix*viewMatrix*w;}',
+    fragmentShader:`uniform vec2 uO,uS;uniform float uR,uK,uA,uP,uF;uniform sampler2D uM;varying vec2 vW;
+      void main(){vec2 p=vW-uO;float d=length(p),r=uR*uK;if(d>r)discard;
+        float m=texture2D(uM,vW/uS).r,inr=mix(.2,1.,m);
+        float px=fwidth(d)*1.2;
+        vec2 gc=abs(fract(vW)-.0);vec2 gq=min(gc,1.-gc);vec2 fw=fwidth(vW)*1.1;float grid=1.-min(smoothstep(0.,fw.x,gq.x),smoothstep(0.,fw.y,gq.y));
+        float ring=0.;for(int i=1;i<3;i++){float rr=uR*float(i)/3.;ring=max(ring,1.-smoothstep(0.,px*1.3,abs(d-rr)));}
+        float rim=1.-smoothstep(0.,px*2.2,abs(d-r+.05));
+        float cross=max(1.-smoothstep(0.,fwidth(p.x)*1.2,abs(p.x)),1.-smoothstep(0.,fwidth(p.y)*1.2,abs(p.y)));
+        float a=atan(p.y,p.x),dl=mod(uA-a,6.2831853),sw=uP*6.2831853;
+        float trail=dl<=sw?exp(-dl*1.4):0.;
+        float lw=max(.07,px)/max(d,.2);float line=(1.-smoothstep(lw*.6,lw*1.6,min(dl,6.2831853-dl)))*step(d,r);
+        vec3 face=vec3(.0,.07,.025),gl=vec3(.12,.75,.32),red=vec3(.9,.02,.01);
+        vec3 col=mix(face+gl*(grid*.45+ring*.6+cross*.35),red,min(1.,trail*1.6));col*=mix(.6,1.,inr);
+        float al=min(.95,(.72+grid*.2+ring*.25+cross*.15+trail*.6)*inr);line*=mix(.35,1.,m);
+        col=mix(col,gl,rim);al=max(al,rim*.95);
+        col=mix(col,mix(vec3(1.,.08,.05),vec3(1.,.7,.6),line*line),line);al=max(al,line);
+        gl_FragColor=vec4(col,al*uF);}`});return m;}
+// compile the radar shader while the drone is still driving, not at the moment it scans
+function radarWarm408(){try{if(!R3||!R3.renderer||!window.THREE||!G||R3.radarWarm)return;const T=THREE,sc=new T.Scene(),o=new T.Mesh(R3.radarPG||(R3.radarPG=new T.PlaneGeometry(1,1)),radarMat408());sc.add(o);R3.renderer.compile(sc,R3.camera);R3.radarWarm=1;}catch(x){}}
+{const base=droneDeploy;droneDeploy=async function(){radarWarm408();return base.apply(this,arguments);};}
+// v408: the drone sweep (v406) is drawn as a round radar face; see sweepFX406
+NEWS[0].v='v380–v408';NEWS[0].i.unshift('無人機掃描改成雷達畫面：以無人機為中心的圓形雷達，有格線和距離圈，紅色掃描線轉一圈並拖著漸淡的殘影，掃到的敵人變成閃爍的光點再現身。');
+I18X['無人機掃描改成雷達畫面：以無人機為中心的圓形雷達，有格線和距離圈，紅色掃描線轉一圈並拖著漸淡的殘影，掃到的敵人變成閃爍的光點再現身。']=['Drone scans now look like a radar: a round screen around the drone with a grid and range rings, a red sweep line with a fading trail, and enemies light up as blinking blips as it passes.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
