@@ -4468,7 +4468,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
         <p class="rqP"><b>專屬道具</b>：技能與剩餘使用次數，以 Ash 為例：</p><div id="rqOpCard"></div>
         <h4 class="rqStep"><span>2</span>移動、轉向、使用行動</h4>
         <ul class="rqAct">
-          <li><span class="rqSw g"></span><b>移動</b><span>綠色格子代表這次可以走到的位置，點一下即可移動，也可以斜走。一般移動消耗移動格數，不花行動點。窗戶可以翻過去，但不能停在窗戶格上；窗戶格不算一步，翻越只多花 1 點。</span></li>
+          <li><span class="rqSw g"></span><b>移動</b><span>綠色格子代表這次可以走到的位置，點一下先畫出路線，再點同一格才會走過去，也可以斜走。一般移動消耗移動格數，不花行動點。窗戶可以翻過去，但不能停在窗戶格上；窗戶格不算一步，翻越只多花 1 點。</span></li>
           <li><img data-ua="run" alt=""><b>奔跑</b><span>想多走幾格，可以花 1 行動點「奔跑」。</span></li>
           <li><span class="rqFan"><svg viewBox="0 0 40 30" aria-hidden="true"><path d="M20 28 L3.4 6.5 A27 27 0 0 1 36.6 6.5 Z" fill="rgba(255,196,80,.35)" stroke="#ffc450" stroke-width="1.5"/><circle cx="20" cy="27" r="3" fill="#ef7f3e"/></svg></span><b>轉向</b><span>不花行動點，會改變幹員自身的視野方向。</span></li>
           <li><img data-ua="shoot" alt=""><b>行動</b><span>射擊、破壞、使用一般道具，各花 1 行動點。用掉的行動點會在幹員卡上變暗。每次啟動只能射擊一次。</span></li></ul>
@@ -9748,6 +9748,7 @@ async function act(fn){G.busy=true;render();try{await fn();}finally{G.busy=false
   revealCheck();
 }
 async function onCell(x,y){
+  const pv405=G&&G.mvPv;if(G)G.mvPv=null; // v405: a move preview lasts one tap
   if(G&&G.mode==='owq'){if(!G.over&&!G.busy)return owqTap(x,y);return;}
   if(G&&G.sel&&(G.mode==='twdeploy'||twSelected())){const o=unitAt(x,y);if(!(o&&o.side===G.player&&o!==G.sel))return twCell(G.sel,x,y);}
   if(G&&G.sel&&twUser(G.sel)&&twLock(G.sel)==='drone'&&!twSelected()&&G.mode!=='move')return;
@@ -9830,7 +9831,10 @@ async function onCell(x,y){
     if(G.active!==u&&u.activated)return;
     const mp=G.active===u?u.mp:escortMP317(u);const tmp={...u,mp};const m=reach(tmp);const node=m.get(y*G.W+x);
     if(node&&node.d>0&&!unitAt(x,y)&&!node.pass){
-      commit(u);const p=pathFrom(m,x,y);
+      const p=pathFrom(m,x,y);
+      // v405: first tap draws the route, a second tap on the same square walks it
+      if(!(pv405&&pv405.id===u.id&&pv405.x===x&&pv405.y===y&&pv405.mp===mp)){G.mvPv={id:u.id,x,y,mp,p,d:node.d,t:performance.now()};try{SFX.tick();}catch(e){}return render();}
+      commit(u);
       return act(()=>walk384(u,p));
     }
   }
@@ -17924,6 +17928,34 @@ NEWS[0].v='v380–v400';NEWS[0].i.unshift('對戰電腦可以選難度：在「�
 NEWS[0].v='v380–v402';NEWS[0].i.unshift('檢查四張地圖的路線：門窗內外不再被家具或汽車擋住（咖啡館車庫門口的木箱、VIP 室沙發和聖誕樹、冷凍庫的箱子和架子、銀行貸款辦公室沙發、俱樂部會所撞球桌和吧台架子、領事館大廳沙發）；建築外圍一律至少兩格寬，可以兩人並行：移走擋路的汽車和盆栽，銀行和領事館外圍加寬一圈。');
 NEWS[0].v='v380–v404';NEWS[0].i.unshift('進攻方部署變簡單了：能放的格子直接亮橘色，點一下就放。按「幫我擺好」會把剩下的人放到同一個出生點，放完變成「完成部署」，按了就開始；「返回」可以一步一步退。');
 I18X['進攻方部署變簡單了：能放的格子直接亮橘色，點一下就放。按「幫我擺好」會把剩下的人放到同一個出生點，放完變成「完成部署」，按了就開始；「返回」可以一步一步退。']=['Attacker deployment is simpler: the squares you can use light up in orange, tap one to place an operator. Set up for me puts whoever is left at the same spawn, then the button turns into Finish and start. Undo takes back one action at a time.',''];
+// v405: move preview: the first tap on a green square draws the route, a second tap on the same square walks it; any other tap drops it
+function mvPv405(){const v=G&&G.mvPv;if(!v)return null;const u=G.sel;
+  const ok=u&&u.id===v.id&&G.mode==='move'&&G.phase==='play'&&!G.busy&&!G.over&&u.alive&&canAct(u)&&(G.active===u?u.mp:escortMP317(u))===v.mp&&!unitAt(v.x,v.y);
+  if(!ok){G.mvPv=null;return null;}return {v,u,pts:[[u.x,u.y],...v.p.map(q=>[q[0],q[1]])]};}
+let MVTX405=null;
+function mvTex405(){const txt=tt('再點一下移動');if(MVTX405&&MVTX405.k===txt)return MVTX405.t;
+  const c=document.createElement('canvas');c.width=384;c.height=112;const g=c.getContext('2d');g.font="700 46px 'Noto Sans TC',system-ui,sans-serif";
+  const w=Math.min(372,g.measureText(txt).width+64),x0=(384-w)/2;g.fillStyle='rgba(10,22,16,.86)';g.strokeStyle='#5cf09a';g.lineWidth=5;
+  g.beginPath();g.roundRect?g.roundRect(x0,10,w,84,22):g.rect(x0,10,w,84);g.fill();g.stroke();
+  g.fillStyle='#5cf09a';g.beginPath();g.moveTo(180,94);g.lineTo(204,94);g.lineTo(192,108);g.fill();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,192,54,w-30);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;MVTX405={k:txt,t};return t;}
+{const _u3=update3D;update3D=function(){const r=_u3.apply(this,arguments);try{const P=mvPv405();if(P&&R3&&R3.dynG){const dg=R3.dynG,col=0x22ff77,H=.11;
+  const mat=gm('mv405',()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,depthTest:false,depthWrite:false,toneMapped:false}));
+  const dot=gm('mv405d',()=>new THREE.MeshBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false}));
+  const pts=P.pts.map(([x,y])=>new THREE.Vector3(cwx(x,y),H,cwz(x,y)));
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],L=a.distanceTo(b);const m=new THREE.Mesh(BOX3,mat);m.scale.set(.16,.02,L);m.position.set((a.x+b.x)/2,H,(a.z+b.z)/2);m.rotation.y=Math.atan2(b.x-a.x,b.z-a.z);m.renderOrder=14;dg.add(m);
+    if(i<pts.length-1){const d=new THREE.Mesh(SPH3,dot);d.scale.setScalar(.075);d.position.copy(b);d.renderOrder=15;dg.add(d);}}
+  const e=pts[pts.length-1];const ring=new THREE.Mesh(gm('mv405r',()=>new THREE.RingGeometry(.3,.44,32).rotateX(-Math.PI/2)),gm('mv405rm',()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,side:THREE.DoubleSide,depthTest:false,depthWrite:false,toneMapped:false})));
+  ring.position.set(e.x,H+.01,e.z);ring.renderOrder=15;dg.add(ring);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:mvTex405(),depthTest:false,transparent:true}));sp.scale.set(1.9,.55,1);sp.position.set(e.x,1.35,e.z);sp.renderOrder=16;dg.add(sp);}}catch(err){console.warn(err);}return r;};}
+{const _r405=render;render=function(){const r=_r405.apply(this,arguments);try{if(!R3&&G&&cv&&ctx){const P=mvPv405();if(P){const pts=P.pts;
+  ctx.strokeStyle='#2fd476';ctx.lineWidth=Math.max(3,S*.16);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x*S+S/2,y*S+S/2):ctx.moveTo(x*S+S/2,y*S+S/2));ctx.stroke();
+  const [ex,ey]=pts[pts.length-1];ctx.lineWidth=Math.max(2,S*.1);ctx.beginPath();ctx.arc(ex*S+S/2,ey*S+S/2,S*.36,0,7);ctx.stroke();}}}catch(err){}return r;};}
+I18X['再點一下移動']=['Tap again to move',''];
+I18X['綠色格子代表這次可以走到的位置，點一下先畫出路線，再點同一格才會走過去，也可以斜走。']=['Green squares show where you can reach this turn. Tap once to see the route, then tap the same square again to walk there. Diagonal steps are allowed.',''];
+NEWS[0].v='v380–v405';NEWS[0].i.unshift('移動先看路線：選好幹員後，點綠色格子會先畫出要走的路線，再點同一格才真的走過去；點別的格子就換成新路線，點錯不會直接走出去。');
+I18X['移動先看路線：選好幹員後，點綠色格子會先畫出要走的路線，再點同一格才真的走過去；點別的格子就換成新路線，點錯不會直接走出去。']=['Preview before moving: after picking an operator, tapping a green square first draws the route; tap the same square again to actually walk. Tap another square to get a new route instead, so a mis-tap no longer walks you out.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
