@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v408**（2026-12-25）。下一版是 **v409**。
+- **目前版本：v409**（2026-12-25）。下一版是 **v410**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -60,7 +60,7 @@
 ## 4. 架構
 
 - **純前端**、全域變數＋全域函式（非模組）。`"use strict"`。
-- **3D**：three.js r147（`cdn.jsdelivr.net/npm/three@0.147.0`，含 OrbitControls、GLTFLoader、EffectComposer 後製）。狀態在 `R3`（`R3.mats`、`R3.hq` 畫質、`R3.bar` 場景）。`init3D` → `buildStatic`（牆、地板、門窗）→ `update3D`／`unit3D`（每幀單位）。`size3D`、`setView`、`followCam`、`setupPost`。背景是吧台場景（`barInit`／`barBuild`）。
+- **3D**：three.js r147（v409 起放在本站 `vendor/three-0.147.0/`，從 npm 原封不動複製，不再走 CDN；含 OrbitControls、GLTFLoader、EffectComposer 後製）。狀態在 `R3`（`R3.mats`、`R3.hq` 畫質、`R3.bar` 場景）。`init3D` → `buildStatic`（牆、地板、門窗）→ `update3D`／`unit3D`（每幀單位）。`size3D`、`setView`、`followCam`、`setupPost`。背景是吧台場景（`barInit`／`barBuild`）。
 - **2D UI**：`render()` 是總渲染；`renderPanel`、`renderOpsBar`（上方頭像列）、`renderActs`（動作按鈕）。`SCREEN` 決定選單頁（`title` 大廳、`train`、`lib` 作戰檔案、`board` 排行榜…），大廳畫在 `#tlob`（`lobRender()`；`lobMob()` = 寬 ≤760px 手機版型）。手機底部分頁列 `#gnav`（`lobNav`、`gnavGo`）。電腦工作區 `desktop247`（≥1000×620），選單返回鍵 `menuRoute250`。
 - **線上**：
   - 即時資料：`claude.use("db"/"room")` shim → **MQTT**（`BROKERS`：`broker.emqx.io`，備援 `broker.hivemq.com`，可用 `window.R6_BROKERS` 覆寫）。對外介面仿 Firestore（`db.doc(path).onSnapshot/set/get`）。
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v409：資安。所有從別的玩家來的資料（MQTT `parse`、WebRTC `dc.onmessage`）先過 `r6Clean409`：一般字串把 `< > " ' `` 換成長得像的字，`msg`（對戰紀錄）只留 b/i/span 等簡單標籤和 class；`nm()` 會跳脫自訂幹員名字。three.js 改成本站 `vendor/`。編輯器改教 fine-grained 金鑰（只限本 repo、Contents 寫入、90 天）。**新增顯示其他玩家文字的地方，一律用 `esc()`；不要繞過 `parse` 直接 `JSON.parse` 網路資料。** 測試 `tests/net-safety-v409.cjs`。
 - v408：無人機掃描（v406 `sweepFX406`）改成龍珠雷達樣式：圓形雷達面（深綠底、每格格線、十字線、1/3 與 2/3 距離圈、外圈），紅色掃描線後面拖著漸淡的紅色扇形殘影；掃描範圍內全亮，範圍外只剩兩成（遮罩 DataTexture，W×H 每格一個像素）。掃到的敵人跳黃色雷達光點（閃爍圓點＋擴散圈）。著色器和遮罩共用一份 `radarMat408`，`droneDeploy` 時 `radarWarm408` 先用 `renderer.compile` 編譯好，掃描當下不會因為編譯著色器卡一下。
 - v407：路線預覽改細：0.03 寬細線、每步一個小箭頭（`mvChev407`）、終點細圓圈＋小點、字卡縮小。使用者嫌 v405 的線太粗太醜。
 - v406：無人機掃描改成紅線雷達 `sweepFX406`（fxEv `sweep406`，連線雙方都播）：紅線從北邊開始順時針轉一圈（玩家 1.9 秒、電腦 1.1 秒），長度用 `w2c` 一步步往外走到不屬於掃描範圍（`roomOf`／室外 2 格）為止，掃過的格子亮紅再淡掉。`droneScanNow` 先記下掃描前看不到的防守方，規則照舊立刻標記，但 `R3.swH` 裡的人在 3D 人物、標記圖釘 `pin3D`、2D 圖上都先藏起來，紅線掃到那一刻才跳出（紅圈＋`SFX.alert`）。`droneFinish` 等動畫播完才 `afterAct`；`sweepCam406` 用 evCam 同一套 `R3.evc` 把鏡頭留在無人機房間，掃完回原本要去的地方。動畫計時用 `performance.now()`，不要改回累加 dt（無頭瀏覽器 4 fps 會慢一倍）。測試 `tests/drone-sweep-v406.cjs`。
