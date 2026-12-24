@@ -31,6 +31,8 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  assert.equal((await tap('()=>true'))[1],1);
  await g.evaluate(()=>setMode('shield'));await tap('()=>true');assert.equal(await g.evaluate(()=>G.mode),'shdir');
  await click('[data-st="3"]');assert.equal(await g.evaluate(()=>G.mode),'shdir','a facing must be confirmed first');await click('.conf369');
+ // v394: categories at the top, picture tiles that are big enough to tap, the picked gadget named once
+ assert.deepEqual(await g.evaluate(()=>{setMode('wire');const q=[...document.querySelectorAll('#depTop394 .st388')],b=[...document.querySelectorAll('#acts button')];return [q.length,q.every(e=>{const r=e.getBoundingClientRect();return r.height>=44&&r.top<110&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),b.every(e=>e.offsetHeight>=60&&e.offsetWidth>=60&&e.getAttribute('aria-label')),$('.cap394').textContent];}),[3,true,true,'鐵絲網']);
  // no gadget picked: tapping the floor must not move an operator
  assert.deepEqual(await g.evaluate(()=>{G.mode='move';render();return [step388(),curTargets().length];}),[2,0]);
  // step 3: barricade off and back on, stays usable at zero changes
@@ -38,7 +40,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  const bars=await g.evaluate(async()=>{const b=allCells().filter(([x,y])=>cell(x,y).t==='bar').slice(0,5);for(const c of b)await onCell(...c);const z=[G.rearr,G.mode,step388()];await onCell(...b[0]);return [...z,G.rearr,cell(...b[0]).t];});
  assert.deepEqual(bars,[0,'rearr',3,1,'bar']);
  // v389: set up for me, on every step: fills in what is left, keeps what the player placed
- for(const map of ['bank','consulate','clubhouse','kafe']){await start('D');if(map!=='bank')await g.evaluate(m=>{mkBoard(m,'hostage','D');addTeams(['ash','twitch','sledge','thermite','iq'],['jager','goyo','frost','maestro','valkyrie'],INV_DEF.A,INV_DEF.D,false,true);G.sel=G.units.find(u=>u.side==='D');G.mode='move';render();},map);
+ for(const map of (process.env.R6_MAPS||'bank,consulate,clubhouse,kafe').split(',')){await start('D');if(map!=='bank')await g.evaluate(m=>{mkBoard(m,'hostage','D');addTeams(['ash','twitch','sledge','thermite','iq'],['jager','goyo','frost','maestro','valkyrie'],INV_DEF.A,INV_DEF.D,false,true);G.sel=G.units.find(u=>u.side==='D');G.mode='move';render();},map);
   const mine=await g.evaluate(async()=>{const c=curTargets()[3],u=G.sel;await onCell(...c);return [u.id,...c];});
   await click('#autoDep257');s=await st();assert.deepEqual([s.step,s.left,s.dis],[1,0,false]);
   assert.deepEqual(await g.evaluate(id=>{const u=G.units.find(u=>u.id===id);return [u.id,u.x,u.y];},mine[0]),mine);
@@ -62,7 +64,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  await click('#go');await g.waitForFunction(()=>G.phase==='play'&&step388()===0,null,{timeout:15000});
  // hostage room, attackers and turn-based co-op
  assert(await g.evaluate(()=>{mkBoard('bank','hostage','D');return !!G.hostage&&depRooms388().size>2;}));
- await start('A');assert.equal(await g.evaluate(()=>step388()),0);assert.equal(await g.locator('.dep388').count(),0);assert.equal(await g.locator('#zones').count(),1);
+ await start('A');assert.equal(await g.evaluate(()=>step388()),0);assert.equal(await g.locator('.dep388').count(),0);assert.equal(await g.locator('#depTop394').isVisible(),false);assert.equal(await g.locator('#zones').count(),1);
  assert.deepEqual(errors,[]);await ctx.close();}
  console.log('PASS: three-step defender deployment');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
