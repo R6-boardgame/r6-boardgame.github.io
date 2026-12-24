@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v389**（2026-12-24）。下一版是 **v390**。
+- **目前版本：v390**（2026-12-24）。下一版是 **v391**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v390：「幫我擺好」的攝影機沒有新區域可看時也會放完，不再留一台。
 - v389：部署三步驟每一步都有「幫我擺好」（`depFill388(s)`），只補該步剩下的，已放的不動。選位在 `depPlan389`（進攻路線熱度、入口權重）＋`depScore389`（各道具評分）＋`depUndo389`（整批復原，復原後再按換一種擺法）；全部讀現場棋盤，不存候選表。電腦防守方仍用 `autoDefSetup`。幹員專屬道具按鈕一律用幹員圖示。
 - v388：防守方部署改三步驟（放幹員／放道具／加固牆面）：`step388()` 由 `G.mode` 推出目前步驟（進攻方、教學、等待對方時回 0，維持舊版），面板在 `renderDeploy` 外包一層重排，地圖亮格 `depMap388`（金色建議房間 `depRooms388`、藍框道具、綠／藍／橘框牆／門窗／攝影機）。測試 `tests/deploy-steps-v388.cjs`。
 - v387：技能狀態看不出來的補上：`status387(u)` 列出持續中的狀態（Montagne 磐石盾 `u.rnd===G.round`、Glaz `u.flip`、蠱毒 `guPoison` 雙方都看得到；Caveira `cavActive` 剩幾步、精準射擊 `u.aim` 只有己方看得到），`statusFx387` 在 3D 迴圈（stunFx 旁）畫頭上標籤 sprite＋腳下同色光圈。點區域道具時 `area387(g)` 包 `inspCells369`：干擾器／Ela 震盪地雷半徑 2、ADS 半徑 3、Mag-NET／Kóna／Banshee／邪眼／Argus 用 `inRoomOf` 算房間。測試 `tests/skill-status-v387.cjs`。
