@@ -26,13 +26,13 @@ try{
   // defender: everything placed around the objective, start button unlocks, match starts
   await start(page,'D');assert.equal(await page.evaluate(()=>unplaced().length),5);
   const btn=page.locator('#autoDep257');await btn.waitFor();const box=await btn.boundingBox();assert(box.height>=44,JSON.stringify(box));
-  assert(await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect(),h=$('.depHd').getBoundingClientRect();return r.right<=h.right+1&&r.left>=h.left-1;}));
+  assert(await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect(),h=$('.depBox').getBoundingClientRect();return r.right<=h.right+1&&r.left>=h.left-1;}));
   await press();
   const d=await page.evaluate(()=>{const sites=allCells().filter(([x,y])=>cell(x,y).site);const rooms=new Set([...new Set(sites.map(([x,y])=>cell(x,y).site))].flatMap(s=>roomOf(...sites.find(([x,y])=>cell(x,y).site===s))).map(([x,y])=>x+','+y));
    return {left:unplaced().length,inRoom:alive('D').filter(u=>rooms.has(u.x+','+u.y)).length,gad:G.gadgets.filter(g=>g.side==='D'&&!g.fixed).length,wire:G.wire,rearr:G.rearr,ch:alive('D').map(u=>u.ch),anchor:alive('D').some(u=>'anchor' in u||'roam' in u),go:$('#go').disabled,cells:new Set(alive('D').map(u=>u.x+','+u.y)).size};});
   assert.equal(d.left,0);assert(d.inRoom>=4,JSON.stringify(d));assert(d.gad>=8,JSON.stringify(d));assert.equal(d.rearr,0);assert.equal(d.anchor,false);assert.equal(d.go,false);assert.equal(d.cells,5);
   // pressing again only re-seats the squad; spent charges are not refunded or overspent
-  await press();const d2=await page.evaluate(()=>({gad:G.gadgets.filter(g=>g.side==='D'&&!g.fixed).length,ch:alive('D').map(u=>u.ch),left:unplaced().length}));
+  await page.evaluate(()=>depStep388(1));await press();const d2=await page.evaluate(()=>({gad:G.gadgets.filter(g=>g.side==='D'&&!g.fixed).length,ch:alive('D').map(u=>u.ch),left:unplaced().length}));
   assert.equal(d2.gad,d.gad);assert.deepEqual(d2.ch,d.ch);assert.equal(d2.left,0);
   await shot.screenshot({path:(process.env.R6_SHOT_DIR||'/tmp')+`/r6-v257-def-${view.viewport.width}.png`});
   await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
