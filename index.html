@@ -488,7 +488,8 @@ html body .dep388 .st388.on{border-color:#e3aa3e;color:#fff;background:#2a2312}.
 .dep388 .depHd span{color:inherit;font-size:inherit}
 .dep388 .hint388{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.4}.hint388 b{font-size:17px;color:#fff}.hint388 i{font-style:normal;font-size:14px;color:#cfdae4}.hint388 em{flex-basis:100%;font-style:normal;font-size:13px;color:#ffcf6b}
 .dep388 .depSq[hidden],.dep388 #acts[hidden]{display:none!important}
-html body .dep388 #autoDep257{margin:0;width:100%;flex-direction:row;gap:10px}html body .dep388 #autoDep257 small{font-size:13px}html body .dep388 #autoDep257:disabled{opacity:.5;cursor:default}
+.dep388 .ur391{display:flex;gap:8px}html body .dep388 #undo391{flex:0 0 28%;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 6px;background:#16212d;border:1px solid #4a6075;color:#fff;text-align:center}html body .dep388 #undo391:only-child{flex:1}.dep388 #undo391 b{font-size:15px;line-height:1.2}.dep388 #undo391 small{font-size:12px;line-height:1.2;color:#cfdae4}html body .dep388 #undo391:disabled{opacity:.45;cursor:default}
+html body .dep388 #autoDep257{margin:0;flex:1;width:auto;min-width:0;flex-direction:row;gap:10px}html body .dep388 #autoDep257 small{font-size:13px}html body .dep388 #autoDep257:disabled{opacity:.5;cursor:default}
 html body .panel .dep388 #acts{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:6px}
 .dep388 .sec388{grid-column:1/-1;font-size:12px;font-weight:700;color:#93a5b6;line-height:1}
 html body .dep388 #acts button{grid-column:span 3;min-height:46px;padding:4px 8px;font-size:14px;line-height:1.25;white-space:nowrap}html body .dep388 #acts button.sh388{grid-column:span 2;padding:4px 6px}html body .dep388 #acts button.sh388 .bwrap{gap:6px}html body .dep388 #acts button.sh388 .bic{width:24px;height:24px;flex-basis:24px}
@@ -8538,7 +8539,7 @@ function bpCam3D(gd,grp){const [dx,dy]=gd.wall,wc=cell(gd.x+dx,gd.y+dy),th={hard
 function wfAsk(x,y,label,ws,floor=true){ws=ws||adj4(x,y).filter(w=>bpWall(...w));return new Promise(res=>{const old=document.getElementById('wfAsk');if(old)old.remove();
   const el=document.createElement('div');el.id='wfAsk';const many=ws.length>1;
   el.innerHTML=`<b>${label}放在哪裡？</b><div class="wfB">${floor?'<button data-k="f"><i class="wfF"></i>地板</button>':''}${ws.length?ws.map((w,i)=>`<button data-k="${i}"><i class="wfW"></i>${many?dirName([w[0]-x,w[1]-y])+'側牆上':'牆上'}</button>`).join(''):'<button disabled><i class="wfW"></i>牆上<small>旁邊沒有牆</small></button>'}</div>${ws.length?'<small class="wfH">發光的是可以裝的牆</small>':''}`;
-  const done=r=>{el.remove();G.wfPend=null;G._wfRes=null;render();res(r);};G.wfPend=ws.slice();G._wfRes=w=>done({w});
+  const done=r=>{el.remove();G.wfPend=null;G._wfRes=null;G._wfHold=1;render();G._wfHold=0;res(r);};G.wfPend=ws.slice();G._wfRes=w=>done({w});
   el.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;done(k==='f'?{floor:1}:{w:ws[+k]});};document.body.appendChild(el);render();});}
 async function wfPlace(u,x,y,type,label){let w=null;
   if(u.side===G.player&&!G.ai&&!G._eyeW){const r=await wfAsk(x,y,label);if(r&&r.w)w=r.w;}
@@ -9619,7 +9620,8 @@ function depPack374(){const me=coopRole(),B=NET.dbase,o={dep:1,code:NET.code,gid
 function depSend374(force){if(!G||!G.simDep||G.phase!=='setup'||!NET||!NET.dbase||NET.dgid!==G.gid)return;const o=depPack374(),s=JSON.stringify(o);if(!force&&s===NET.dlast)return;NET.dlast=s;
   o.seq=++NET.dseq;o.ts=Date.now();const t=JSON.stringify(o);if(NET.dc&&NET.dc.readyState==='open')try{NET.dc.send(t);}catch(e){}netWrite('dep/'+NET.code+'/'+o.by,o,false);}
 function depDirty374(){clearTimeout(NET.dt);NET.dt=setTimeout(()=>depSend374(),NET.dc?60:180);}
-function depGot374(d){if(!G||!G.coop||!G.simDep||G.phase!=='setup'||!NET||!NET.dbase||d.gid!==G.gid||d.by===coopRole()||d.by!==depMate374()||!(d.seq>(NET.drx||0)))return;NET.drx=d.seq;
+function depGot374(d){if(!G||!G.coop||!G.simDep||G.phase!=='setup'||!NET||!NET.dbase||d.gid!==G.gid||d.by===coopRole()||d.by!==depMate374()||!(d.seq>(NET.drx||0)))return;NET.drx=d.seq;depTrack391(true);DEPH391.skip=true;try{depMerge391(d);}finally{DEPH391.skip=false;}}
+function depMerge391(d){
   const m=d.by,B=NET.dbase;
   for(const x of d.units||[]){const u=G.units.find(v=>v.id===x.id);if(!u||u.own!==m||u.side!==G.player)continue;Object.assign(u,x,{used:new Set(x.used||[])});}
   const nc=new Set();for(const [x,y,c] of d.cells||[]){if(!G.grid[y]||!G.grid[y][x]||!c)continue;nc.add(y*G.W+x);G.grid[y][x]=c;}
@@ -11028,7 +11030,42 @@ function step388(){if(!G||G.phase!=='setup'||G.player!=='D'||G.over||G.tut||G.tu
   if(G.mode==='rearr')DST388.step=3;else if(['gadget','wire','shield','bpcam','bpface','shdir','pdir'].includes(G.mode))DST388.step=2;
   return DST388.step;}
 function depMine388(){return alive('D').filter(d=>!(G.coop&&d.own!==coopRole()));}
-function depSync388(){const s=step388();if(!s)return;if(!G.sel||!depMine388().includes(G.sel))G.sel=unplaced()[0]||depMine388()[0]||null;if(s===3&&G.mode==='move')G.mode='rearr';}
+function depSync388(){const s=step388();if(!s)return;if(!G.sel||!depMine388().includes(G.sel))G.sel=unplaced()[0]||depMine388()[0]||null;if(s===3&&G.mode==='move')G.mode='rearr';depTrack391();}
+// v391: every deployment action can be taken back one at a time until the match starts. Each render compares the board with the last settled one
+// and files the difference as one action, so placing, turning, walls, cameras and the auto fill are all covered without hooks in each of them.
+// Differences (not whole snapshots) keep a co-op partner's changes intact.
+var DEPH391={g:null,base:null,log:[],fill:false,skip:false};
+const DEPN391=['wire','shield','bpcam','impact','nitro','rearr'],depNum391=k=>k==='rearr'?(G.rearr??5):(G[k]|0);
+const depCellKey391=c=>[c.t,c.mirror,c.panel,c.rfR,c.unbar,c.unsoft,c.opened,c.breach].map(v=>v===true?1:v||0).join();
+const depGadKey391=g=>JSON.stringify([g.type,g.x,g.y,g.wall||0,g.dir||0,g.fd||0,g.mi||0,g.alive?1:0,g.moved||0]);
+const depUnitKey391=u=>[u.x,u.y,u.ch].join();
+// waiting for a facing, a wall or a new camera square: not an action yet
+function depPending391(){return !!(G.mirPend||G.wfPend||G._wfHold||G.bpPend||G.rearrCam||dirMode369());}
+function depSnap391(){for(const g of G.gadgets)if(g.type==='shield'&&!g.dir)g.dir=shDef(g.x,g.y);
+  const o=G.coop&&G.cinv?coopRole():null;return {cells:G.grid.map(r=>r.map(c=>[depCellKey391(c),{...c}])),gad:G.gadgets.map(g=>[g,depGadKey391(g),{...g}]),units:depMine388().map(u=>[u.id,depUnitKey391(u),{x:u.x,y:u.y,ch:u.ch,fd:u.fd&&u.fd.slice(),lesionInit:u.lesionInit}]),num:DEPN391.map(depNum391),cinv:o?{...G.cinv[o]}:null,step:step388(),mode:G.mode,sel:G.sel&&G.sel.id};}
+const depSame391=(a,b)=>a===b||(a._b!=null&&a._b===b._b);
+function depDiff391(B){const d={cells:[],add:[],set:[],del:[],units:[],num:DEPN391.map((k,i)=>B.num[i]-depNum391(k)),cinv:{},step:B.step,mode:B.mode,sel:B.sel};
+  B.cells.forEach((r,y)=>r.forEach(([k,o],x)=>{if(depCellKey391(cell(x,y))!==k)d.cells.push([x,y,o]);}));
+  const old=new Set(B.gad.map(q=>q[0])),now=new Set(G.gadgets);for(const g of G.gadgets)if(!old.has(g))d.add.push(g);for(const [g,k,o] of B.gad)if(!now.has(g))d.del.push([g,o]);else if(depGadKey391(g)!==k)d.set.push([g,o]);
+  for(const [id,k,o] of B.units){const u=G.units.find(u=>u.id===id);if(u&&depUnitKey391(u)!==k)d.units.push([id,o]);}
+  const c=G.coop&&G.cinv&&G.cinv[coopRole()];if(B.cinv&&c)for(const k in B.cinv)if(B.cinv[k]!==c[k])d.cinv[k]=B.cinv[k]-c[k];
+  return d.cells.length||d.add.length||d.set.length||d.del.length||d.units.length||d.num.some(n=>n)?d:null;}
+function depTrack391(force){const H=DEPH391;if(!G||!step388())return;if(H.g!==G){H.g=G;H.base=null;H.log=[];}
+  if(H.base&&!H.skip){if(depPending391()&&!force)return;const d=depDiff391(H.base);if(d){d.fill=H.fill;H.log.push(d);}}
+  H.fill=false;H.base=depSnap391();}
+function depCanUndo391(){return DEPH391.g===G&&!G.busy&&(DEPH391.log.length>0||depPending391());}
+function depUndo391(){const H=DEPH391;if(!step388()||!depCanUndo391())return;let d=null;
+  if(depPending391()){const turn=dirMode369()&&!G.mirPend;d=H.base&&depDiff391(H.base);document.querySelectorAll('#wfAsk,#mirAsk').forEach(e=>e.remove());
+    G.wfPend=null;G._wfRes=null;G.mirPend=null;G._mirPick=null;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.shdir=null;G.pdir=null;if(!d&&turn)d=H.log.pop();if(!d){G.mode=H.base.mode;SFX.deploy();return render();}}
+  else d=H.log.pop();
+  if(!d)return;const put=(t,o)=>{for(const k in t)if(!(k in o))delete t[k];Object.assign(t,o);},live=g=>G.gadgets.find(q=>depSame391(q,g));
+  for(const [x,y,o] of d.cells)put(cell(x,y),o);
+  G.gadgets=G.gadgets.filter(g=>!d.add.some(q=>depSame391(q,g)));for(const [g,o] of d.set){const q=live(g);if(q)put(q,o);}for(const [g,o] of d.del){put(g,o);if(!live(g))G.gadgets.push(g);}
+  for(const [id,o] of d.units){const u=G.units.find(u=>u.id===id);if(u)for(const k in o)if(o[k]===undefined)delete u[k];else u[k]=o[k];}
+  d.num.forEach((n,i)=>{if(n)G[DEPN391[i]]=depNum391(DEPN391[i])+n;});if(G.coop&&G.cinv&&G.cinv[coopRole()])for(const k in d.cinv)G.cinv[coopRole()][k]+=d.cinv[k];
+  if(d.fill){DEPALT389.g=G;DEPALT389.n++;}
+  DST388.step=d.step;G.mode=d.mode;G.sel=G.units.find(u=>u.id===(d.step===1&&d.units[0]?d.units[0][0]:d.sel))||G.sel;SFX.deploy();G._wv=(G._wv||0)+1;if(R3)R3.sig='';
+  H.skip=true;try{render();}finally{H.skip=false;}}
 function render(){depSync388();trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.active;if(a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0&&!a.heavyGuard&&!G._owF){G._owF=1;setTimeout(()=>{G._owF=0;if(G.active===a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0)owFinish(a);},200);}}catch(e){}setTimeout(()=>{try{noApTag();}catch(e){}},0);setTimeout(()=>{try{barBtnUpd();}catch(e){}try{escBtnUpd();}catch(e){}try{scanBtnUpd();}catch(e){}try{twBtnUpd();}catch(e){}try{evacBtnUpd();}catch(e){}try{flowBtnUpd();}catch(e){}},0);try{renderClocks();}catch(e){}try{musicLevel();}catch(e){}try{renderTension();}catch(e){}
   const scr=G?'game':(SCREEN==='setup'?'setup':'title');document.body.dataset.scr=scr;{const wz=$('#wiz');if(wz&&(G||SCREEN!=='setup'))wz.hidden=true;}
   const tt=$('#title');if(tt){const show=scr==='title';if(tt.hidden===show)tt.hidden=!show;if(show&&tt.dataset.s!==SCREEN){tt.dataset.s=SCREEN;renderTitle();}}
@@ -17584,13 +17621,7 @@ function depScore389(P,op,u){const {inG,h,far}=P,G0=G.gadgets.filter(g=>g.alive)
 // best square; ties go to the lower square number, and "another way" after an undo shifts the ranking a little
 function depBest389(P,op,l){const j=k=>{if(!DEPALT389.n)return 1;let z=Math.imul(k+1,2654435761)^Math.imul(DEPALT389.n*131+op.charCodeAt(0),1597334677);z^=z>>>15;z=Math.imul(z,2246822519);return .55+((z>>>8)%1000)/1111;};
   let b=null,bv=0;for(const p of l){const v=p[2]>0?p[2]*j(P.key(p[0],p[1])):0;if(v>bv+1e-9){b=p;bv=v;}}return b;}
-const DEPALT389={n:0,g:null};let DEPUNDO389=null;
-const DEPNUM389=['wire','shield','bpcam','rearr'];
-function depSig389(){return JSON.stringify([alive('D').map(u=>[u.id,u.x,u.y,u.ch]),G.gadgets.map(g=>[g.type,g.x,g.y,g.wall||0,g.dir||0,g.fd||0,g.alive?1:0]),DEPNUM389.map(k=>G[k]??5),allCells().reduce((n,[x,y])=>{const c=cell(x,y);return (n*31+(c.t.charCodeAt(0)*2+(c.mirror?1:0)))|0;},7)]);}
-function depUndoOK389(s){const d=DEPUNDO389;return !!(d&&d.g===G&&d.s===s&&G.phase==='setup'&&d.sig===depSig389());}
-function depUndo389(){const d=DEPUNDO389;if(!d||!depUndoOK389(d.s))return;DEPUNDO389=null;for(const [u,o] of d.units){for(const k in o)if(o[k]===undefined)delete u[k];else u[k]=o[k];}G.gadgets=d.gad;for(const k in d.num)if(d.num[k]===undefined)delete G[k];else G[k]=d.num[k];
-  d.grid.forEach((r,y)=>r.forEach((o,x)=>{const c=cell(x,y);for(const k in c)if(!(k in o))delete c[k];Object.assign(c,o);}));DEPALT389.g=G;DEPALT389.n++;
-  G.sel=(d.s===1?unplaced()[0]:null)||G.sel;G.mode=d.s===3?'rearr':'move';syncElec();SFX.deploy();G._wv=(G._wv||0)+1;if(R3)R3.sig='';render();}
+const DEPALT389={n:0,g:null};
 // put one gadget down exactly the way tapping does, without the "which wall" and "which way" questions
 function depPut389(P,op,u,p){const [x,y,,w]=p,n=G.gadgets.length,add=g=>G.gadgets.push({side:'D',alive:true,...g});
   if(op==='wire')add({type:'wire',x,y});
@@ -17603,8 +17634,7 @@ function depPut389(P,op,u,p){const [x,y,,w]=p,n=G.gadgets.length,add=g=>G.gadget
   if(['wire','shield','bpcam'].includes(op))gdec(u,op);else u.ch--;}
 const DEPWHY389={bandit:'要有鐵絲網或旁邊有鐵牆',kaid:'附近沒有可通電的牆',alibi:'幹員身邊三格內沒有空位',kapkan:'門窗都用掉了',castle:'剩下的門封了會斷路',mira:'沒有適合的牆',bpcam:'附近沒有能裝的牆',maestro:'附近沒有能裝的牆'};
 function depFill388(s){if(step388()!==s||G.coop||G.busy||dirMode369()||G.mirPend||!depTodo388(s))return;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.mode='move';if(DEPALT389.g!==G){DEPALT389.g=G;DEPALT389.n=0;}
-  const P=depPlan389(),{inG,h,far}=P,left=[],before=depSig389(),D=alive('D');D.forEach(u=>{if('anchor' in u)delete u.anchor;if('roam' in u)delete u.roam;});
-  const snap={g:G,s,units:D.map(u=>[u,{x:u.x,y:u.y,ch:u.ch,fd:u.fd&&u.fd.slice(),lesionInit:u.lesionInit}]),gad:G.gadgets.slice(),num:Object.fromEntries(DEPNUM389.map(k=>[k,G[k]])),grid:G.grid.map(r=>r.map(c=>({...c})))};
+  const P=depPlan389(),{inG,h,far}=P,left=[],D=alive('D');D.forEach(u=>{if('anchor' in u)delete u.anchor;if('roam' in u)delete u.roam;});
   // operators: watch the ways in, near cover, spread over both rooms, never standing in a doorway
   if(s===1)for(const u of unplaced()){const on=D.filter(d=>d.x>=0),side=(x,y)=>P.goals.map(g=>Math.min(...g.map(([a,b])=>man(a,b,x,y)))).reduce((b,d,i,l)=>d<l[b]?i:b,0),cnt=P.goals.map((_,i)=>on.filter(d=>side(d.x,d.y)===i).length),watch=P.ents.map(e=>on.filter(d=>cheb(d.x,d.y,e.x,e.y)<=8&&los(d.x,d.y,e.x,e.y,false,true)).length);
     const open=allCells().filter(([x,y])=>setupIndoor(x,y)&&!unitAt(x,y)),rate=l=>l.map(([x,y])=>{let v=6,f=null,fw=0;P.ents.forEach((e,i)=>{const d=cheb(e.x,e.y,x,y);if(d<2){v-=3;return;}if(d<=8&&los(x,y,e.x,e.y,false,true)){const g=e.w/(1+watch[i]);v+=Math.min(4,g*.45);if(g>fw){fw=g;f=[e.x-x,e.y-y];}}});
@@ -17618,7 +17648,7 @@ function depFill388(s){if(step388()!==s||G.coop||G.busy||dirMode369()||G.mirPend
   if(s===3){G.rearr=G.rearr??5;while(G.rearr>0){const l=[];for(const [x,y] of allCells()){const c=cell(x,y);if(c.t!=='soft'||c.mirror)continue;let v=.2/(1+far(x,y)/8);for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=cell(x+i,y+j),b=cell(x-i,y-j);if(!a||blocks(a)||!inG(x+i,y+j)||!b||blocks(b))continue;v=Math.max(v,inG(x-i,y-j)?.5:3+Math.min(4,h(x,y))*.4+(b.indoor?0:1)+adj4(x,y).filter(([m,n])=>['reinf','hard'].includes(cell(m,n).t)).length*.5-far(x,y)*.12);}l.push([x,y,Math.max(.01,v)]);}
       const p=depBest389(P,'wall',l);if(!p)break;const c=cell(p[0],p[1]);c.t='reinf';c.rfR=true;G.rearr--;}if(G.rearr>0)left.push(['wall',G.rearr]);}
   syncElec();SFX.deploy();if(!D.includes(G.sel))G.sel=depMine388()[0]||null;if(s===3)G.mode='rearr';
-  const sig=depSig389();if(sig!==before)DEPUNDO389={...snap,sig};
+  DEPH391.fill=true;
   if(left.length)whyTip(`還有 ${left.reduce((n,[,k])=>n+k,0)} 個沒放`,left.map(([o])=>(({wire:'鐵絲網',shield:'可部署盾牌',bpcam:'防彈攝影機',wall:'加固'})[o]||GSH[o]||OPS[o].g)+'：'+(DEPWHY389[o]||'沒有適合的空位')).join('；'));
   G._wv=(G._wv||0)+1;if(R3)R3.sig='';render();}
 function depHint388(s){
@@ -17639,7 +17669,8 @@ function depHint388(s){
   const foot=document.createElement('div');foot.className='ft388';go.before(foot);
   if(s>1){const b=document.createElement('button');b.type='button';b.className='bk388';b.textContent='上一步';b.onclick=()=>depStep388(s-1);foot.append(b);}
   foot.append(go);
-  if(auto){const todo=depTodo388(s),un=depUndoOK389(s);auto.disabled=!todo&&!un;auto.innerHTML=un?'<b>復原</b><small>再按一次會換別的擺法</small>':`<b>幫我擺好</b><small>${todo?['幫剩下的幹員找位置','只放剩下的道具','剩下的次數拿來加固牆'][s-1]:'都擺好了'}</small>`;auto.onclick=()=>un?depUndo389():depFill388(s);foot.before(auto);}
+  if(auto){const todo=depTodo388(s);auto.disabled=!todo;auto.innerHTML=`<b>幫我擺好</b><small>${todo?['幫剩下的幹員找位置','只放剩下的道具','剩下的次數拿來加固牆'][s-1]:'都擺好了'}</small>`;auto.onclick=()=>depFill388(s);}
+  {const row=document.createElement('div'),b=document.createElement('button');row.className='ur391';b.type='button';b.id='undo391';b.disabled=!depCanUndo391();b.innerHTML='<b>返回</b><small>上一個動作</small>';b.onclick=depUndo391;row.append(b);if(auto)row.append(auto);foot.before(row);}
   if(s<3){go.disabled=s===1&&left>0;go.innerHTML=s===1?`下一步${left?`<span class="sub">還有 ${left} 名幹員沒放</span>`:''}`:'下一步';go.onclick=()=>depStep388(s+1);}};}
 {const base=renderActs;renderActs=function(){const r=base.apply(this,arguments),s=step388(),el=$('#acts');if(s&&el){if(s===2){const bs=[...el.children].filter(b=>!b.matches('.conf369,.dirX369')),n=depMine388().filter(d=>setupGadget(d.sk||d.op)).length;
       const sec=(t,b)=>{if(!b)return;const d=document.createElement('div');d.className='sec388';d.textContent=t;b.before(d);};if(n)sec('幹員專屬',bs[0]);sec('小隊共用',bs[n]);bs.slice(n).forEach(b=>b.classList.add('sh388'));}
@@ -17660,13 +17691,13 @@ function depMap388(dg,cells){const flat=(k,col,a)=>()=>new THREE.MeshBasicMateri
 Object.assign(I18X,{'放幹員':['Operators',''],'放道具':['Gadgets',''],'加固牆面':['Walls',''],'點地圖上的格子放下':['Tap a square on the map',''],'金色房間是炸彈房，建議守這裡':['Gold rooms hold the bombs: a good place to defend',''],'金色房間是人質房，建議守這裡':['The gold room holds the hostage: a good place to defend',''],
   '全部就位':['Everyone is placed',''],'想換位置，點幹員再點新格子':['To move someone, tap them, then a new square',''],'選方向':['Choose a facing',''],'點四周光條，再按確認朝向':['Tap a light bar, then confirm',''],'選一面牆':['Choose a wall',''],'點發光的牆，把裝置裝上去':['Tap a lit wall to mount it',''],
   '選一個道具':['Pick a gadget',''],'沒放完也可以下一步':['You can go on with some left over',''],'點地圖上發光的位置放下':['Tap a lit spot on the map',''],'移動攝影機':['Move the camera',''],'點發光的格子放到新位置':['Tap a lit square',''],'點地圖上發光的地方':['Tap anything lit on the map',''],
-  '次數用完了':['No changes left',''],'點白框可以復原，或直接開始':['Tap a white frame to undo, or start',''],'要有鐵絲網或旁邊有鐵牆':['needs barbed wire or steel beside it',''],'附近沒有可通電的牆':['no wall nearby to electrify',''],'幹員身邊三格內沒有空位':['no free square within 3 of the operator',''],'門窗都用掉了':['every door and window is used',''],'剩下的門封了會斷路':['the doors left would cut off your own way',''],'沒有適合的牆':['no suitable wall',''],'附近沒有能裝的牆':['no wall nearby to mount it',''],'沒有適合的空位':['no suitable square',''],'復原':['Undo',''],'再按一次會換別的擺法':['Press again for another layout',''],'幫我擺好':['Set up for me',''],'幫剩下的幹員找位置':['Places the operators left',''],'只放剩下的道具':['Places the gadgets left',''],'剩下的次數拿來加固牆':['Reinforces walls with the changes left',''],'都擺好了':['All set',''],'找不到適合的位置':['No good spot found',''],'剩下的可以自己放，或直接下一步':['Place the rest yourself, or go on',''],'軟牆':['Soft wall',''],'加固或打掉':['Reinforce or open',''],'門窗':['Doors, windows',''],'拆掉路障':['Remove barricade',''],'攝影機':['Camera',''],'換位置':['Move it',''],
+  '次數用完了':['No changes left',''],'點白框可以復原，或直接開始':['Tap a white frame to undo, or start',''],'要有鐵絲網或旁邊有鐵牆':['needs barbed wire or steel beside it',''],'附近沒有可通電的牆':['no wall nearby to electrify',''],'幹員身邊三格內沒有空位':['no free square within 3 of the operator',''],'門窗都用掉了':['every door and window is used',''],'剩下的門封了會斷路':['the doors left would cut off your own way',''],'沒有適合的牆':['no suitable wall',''],'附近沒有能裝的牆':['no wall nearby to mount it',''],'沒有適合的空位':['no suitable square',''],'返回':['Undo',''],'上一個動作':['Last action',''],'幫我擺好':['Set up for me',''],'幫剩下的幹員找位置':['Places the operators left',''],'只放剩下的道具':['Places the gadgets left',''],'剩下的次數拿來加固牆':['Reinforces walls with the changes left',''],'都擺好了':['All set',''],'找不到適合的位置':['No good spot found',''],'剩下的可以自己放，或直接下一步':['Place the rest yourself, or go on',''],'軟牆':['Soft wall',''],'加固或打掉':['Reinforce or open',''],'門窗':['Doors, windows',''],'拆掉路障':['Remove barricade',''],'攝影機':['Camera',''],'換位置':['Move it',''],
   '上一步':['Back',''],'下一步':['Next',''],'盾牌':['Shield',''],'防彈鏡頭':['BP camera',''],'幹員專屬':['Operator gadgets',''],'小隊共用':['Squad gear','']});
 I18T.push(['還能改 {0} 次','{0} changes left','']);
 NEWS[0].v='v380–v388';NEWS[0].i.unshift('防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。');
 I18X['防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。']=['Defender setup is now three steps: operators, gadgets, walls. The map lights up what you can tap: gold rooms are a good place to defend, blue frames take a gadget, and green, blue and orange frames are soft walls, doors and windows, and cameras you can change. New players can tap Set up for me.',''];
-NEWS[0].v='v380–v390';NEWS[0].i.unshift('部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，不滿意可以整批復原，再按會換別的擺法。幹員專屬道具的按鈕都改用幹員圖示。');
-I18X['部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，不滿意可以整批復原，再按會換別的擺法。幹員專屬道具的按鈕都改用幹員圖示。']=['Set up for me is now on every deployment step: it fills in the operators, gadgets or walls you have left and never moves what you already placed. Spots follow the routes attackers are likely to take; undo the whole fill and press again for another layout. Operator gadget buttons all use the operator icon.',''];
+NEWS[0].v='v380–v391';NEWS[0].i.unshift('部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，開始行動之前，每個動作都能按「返回」一步一步退回。幹員專屬道具的按鈕都改用幹員圖示。');
+I18X['部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，開始行動之前，每個動作都能按「返回」一步一步退回。幹員專屬道具的按鈕都改用幹員圖示。']=['Set up for me is now on every deployment step: it fills in the operators, gadgets or walls you have left and never moves what you already placed. Spots follow the routes attackers are likely to take; until the match starts, Undo takes back every action one at a time. Operator gadget buttons all use the operator icon.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>

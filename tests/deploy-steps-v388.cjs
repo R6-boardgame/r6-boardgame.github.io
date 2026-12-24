@@ -42,7 +42,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
   const mine=await g.evaluate(async()=>{const c=curTargets()[3],u=G.sel;await onCell(...c);return [u.id,...c];});
   await click('#autoDep257');s=await st();assert.deepEqual([s.step,s.left,s.dis],[1,0,false]);
   assert.deepEqual(await g.evaluate(id=>{const u=G.units.find(u=>u.id===id);return [u.id,u.x,u.y];},mine[0]),mine);
-  assert(await g.evaluate(id=>{const R=depRooms388(),p=alive('D').map(u=>u.x+','+u.y);return new Set(p).size===5&&alive('D').every(u=>setupIndoor(u.x,u.y)&&(u.id===id||R.has(u.y*G.W+u.x)))&&/復原/.test($('#autoDep257').textContent);},mine[0]));
+  assert(await g.evaluate(id=>{const R=depRooms388(),p=alive('D').map(u=>u.x+','+u.y);return new Set(p).size===5&&alive('D').every(u=>setupIndoor(u.x,u.y)&&(u.id===id||R.has(u.y*G.W+u.x)))&&$('#autoDep257').disabled&&!$('#undo391').disabled;},mine[0]));
   await click('#go');
   const kept=await g.evaluate(async()=>{G.mode='wire';render();const n=G.gadgets.length;await onCell(...curTargets()[5]);const w=G.gadgets[n];window.__w=[w,JSON.stringify([w.x,w.y,w.type])];window.__u=JSON.stringify(alive('D').map(u=>[u.id,u.x,u.y]));return w.type;});assert.equal(kept,'wire');
   await click('#autoDep257');
@@ -50,9 +50,12 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
   assert.deepEqual([z.same,z.units,z.wire,z.shield,z.cam,z.step,z.rearr,z.bad],[true,true,0,0,0,2,5,0],map+JSON.stringify(z));console.log(v,map,z.ch.join(' '));assert(z.ch.every(c=>/0$/.test(c)),map+z.ch);
   if(map==='bank')await shot('2-auto');await click('#go');
   const bar=await g.evaluate(async()=>{const b=allCells().find(([x,y])=>cell(x,y).t==='bar'&&!gadgetAt(x,y));await onCell(...b);return b;});
-  await click('#autoDep257');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,step388(),/復原/.test($('#autoDep257').textContent)],bar),[0,true,4,3,true]);
-  // undo takes back exactly this fill, pressing again gives another layout
-  if(map!=='bank'){await click('#autoDep257');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,/幫我擺好/.test($('#autoDep257').textContent)],bar),[4,true,0,true]);await click('#autoDep257');assert.equal(await g.evaluate(()=>G.rearr),0);}
+  await click('#autoDep257');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,step388(),$('#autoDep257').disabled],bar),[0,true,4,3,true]);
+  // v391: every press of 返回 takes back one action, across steps, down to an empty board
+  if(map!=='bank'){await click('#undo391');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,step388()],bar),[4,true,0,3]);
+   await click('#undo391');assert.equal(await g.evaluate(b=>cell(...b).t,bar),'bar');await click('#undo391');assert.deepEqual(await g.evaluate(()=>[step388(),G.gadgets.includes(__w[0]),G.gadgets.filter(q=>!q.fixed).length,G.wire]),[2,true,1,2]);
+   await click('#undo391');await click('#undo391');assert.deepEqual(await g.evaluate(()=>[step388(),G.gadgets.filter(q=>!q.fixed).length,unplaced().length]),[1,0,4]);await click('#undo391');assert.deepEqual(await g.evaluate(()=>[unplaced().length,$('#undo391').disabled]),[5,true]);
+   await click('#autoDep257');await click('#go');await click('#autoDep257');await click('#go');await click('#autoDep257');}
  if(map==='bank')await shot('3-auto');}
  assert(await g.evaluate(()=>{depStep388(2);const L=alive('D').filter(d=>setupGadget(d.op));return [...document.querySelectorAll('#acts button')].slice(0,L.length).every((b,i)=>b.querySelector('img').src===opIcon(L[i].op));}));
  await start('D');await click('#autoDep257');for(let i=0;i<2;i++)await click('#go');s=await st();assert.deepEqual([s.step,s.over],[3,0]);assert(/開始行動/.test(s.go));
