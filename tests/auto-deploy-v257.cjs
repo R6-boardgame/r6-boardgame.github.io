@@ -27,7 +27,8 @@ try{
   await start(page,'D');assert.equal(await page.evaluate(()=>unplaced().length),5);
   const btn=page.locator('#autoDep257');await btn.waitFor();const box=await btn.boundingBox();assert(box.height>=44,JSON.stringify(box));
   assert(await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect(),h=$('.depBox').getBoundingClientRect();return r.right<=h.right+1&&r.left>=h.left-1;}));
-  await press();
+  // v389: the defender's button fills in one step at a time
+  for(const n of [1,2,3]){await page.evaluate(n=>depStep388(n),n);await press();}
   const d=await page.evaluate(()=>{const sites=allCells().filter(([x,y])=>cell(x,y).site);const rooms=new Set([...new Set(sites.map(([x,y])=>cell(x,y).site))].flatMap(s=>roomOf(...sites.find(([x,y])=>cell(x,y).site===s))).map(([x,y])=>x+','+y));
    return {left:unplaced().length,inRoom:alive('D').filter(u=>rooms.has(u.x+','+u.y)).length,gad:G.gadgets.filter(g=>g.side==='D'&&!g.fixed).length,wire:G.wire,rearr:G.rearr,ch:alive('D').map(u=>u.ch),anchor:alive('D').some(u=>'anchor' in u||'roam' in u),go:$('#go').disabled,cells:new Set(alive('D').map(u=>u.x+','+u.y)).size};});
   assert.equal(d.left,0);assert(d.inRoom>=4,JSON.stringify(d));assert(d.gad>=8,JSON.stringify(d));assert.equal(d.rearr,0);assert.equal(d.anchor,false);assert.equal(d.go,false);assert.equal(d.cells,5);
@@ -38,7 +39,7 @@ try{
   await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
   // rearrangement budget already used by hand is respected
   await start(page,'D');await page.evaluate(()=>{G.rearr=2;});
-  const before=await page.evaluate(()=>allCells().filter(([x,y])=>cell(x,y).t==='reinf').length);
+  await page.evaluate(()=>depStep388(3));const before=await page.evaluate(()=>allCells().filter(([x,y])=>cell(x,y).t==='reinf').length);
   await press();
   const after=await page.evaluate(()=>allCells().filter(([x,y])=>cell(x,y).t==='reinf').length);assert(after-before<=2,`${before}->${after}`);
   // attacker: one random spawn, every attacker on that spawn's cells

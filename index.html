@@ -488,7 +488,7 @@ html body .dep388 .st388.on{border-color:#e3aa3e;color:#fff;background:#2a2312}.
 .dep388 .depHd span{color:inherit;font-size:inherit}
 .dep388 .hint388{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.4}.hint388 b{font-size:17px;color:#fff}.hint388 i{font-style:normal;font-size:14px;color:#cfdae4}.hint388 em{flex-basis:100%;font-style:normal;font-size:13px;color:#ffcf6b}
 .dep388 .depSq[hidden],.dep388 #acts[hidden]{display:none!important}
-html body .dep388 #autoDep257{margin:0;width:100%;flex-direction:row;gap:10px}html body .dep388 #autoDep257 small{font-size:13px}
+html body .dep388 #autoDep257{margin:0;width:100%;flex-direction:row;gap:10px}html body .dep388 #autoDep257 small{font-size:13px}html body .dep388 #autoDep257:disabled{opacity:.5;cursor:default}
 html body .panel .dep388 #acts{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:6px}
 .dep388 .sec388{grid-column:1/-1;font-size:12px;font-weight:700;color:#93a5b6;line-height:1}
 html body .dep388 #acts button{grid-column:span 3;min-height:46px;padding:4px 8px;font-size:14px;line-height:1.25;white-space:nowrap}html body .dep388 #acts button.sh388{grid-column:span 2;padding:4px 6px}html body .dep388 #acts button.sh388 .bwrap{gap:6px}html body .dep388 #acts button.sh388 .bic{width:24px;height:24px;flex-basis:24px}
@@ -11217,7 +11217,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
     const st8=step388();
     if(!st8)L.push(btn('移動幹員','點建築內空格',G.mode==='move',false,()=>setMode('move')));
     if(!st8)L.push(btn('調整場景',`攝影機、門窗、鐵牆 · 剩 ${G.rearr??5} 次`,G.mode==='rearr',(G.rearr??5)<=0&&!G.rearrCam,()=>{G.rearrCam=null;setMode('rearr');}));
-    if(!st8||st8===2){for(const d of alive('D').filter(d=>setupGadget(d.sk||d.op)&&!(G.coop&&d.own!==coopRole())))L.push(btn(GSH[d.op]||OPS[d.op].g,`${OPS[d.op].name} · 剩 ${d.ch}`,G.mode==='gadget'&&u===d,d.ch<=0,()=>{if(G.mode==='gadget'&&G.sel===d)return setMode('move');G.sel=d;G.mode='move';setMode('gadget');},'',d.op==='valkyrie'?eqIc('valk'):`<img class="bic" src="${opIcon(d.op)}" alt="">`));
+    if(!st8||st8===2){for(const d of alive('D').filter(d=>setupGadget(d.sk||d.op)&&!(G.coop&&d.own!==coopRole())))L.push(btn(GSH[d.op]||OPS[d.op].g,`${OPS[d.op].name} · 剩 ${d.ch}`,G.mode==='gadget'&&u===d,d.ch<=0,()=>{if(G.mode==='gadget'&&G.sel===d)return setMode('move');G.sel=d;G.mode='move';setMode('gadget');},'',`<img class="bic" src="${opIcon(d.sk||d.op)}" alt="">`));
     L.push(btn('鐵絲網',`剩 ${G.wire}`,G.mode==='wire',G.wire<=0,()=>setMode('wire'),'',eqIc('wire')));L.push(btn(st8?'盾牌':'可部署盾牌',`剩 ${gq(u,'shield')}`,G.mode==='shield',gq(u,'shield')<=0,()=>setMode('shield'),'',eqIc('shield')));L.push(btn(st8?'防彈鏡頭':'防彈攝影機',`剩 ${gq(u,'bpcam')}`,G.mode==='bpcam'||G.mode==='bpface',gq(u,'bpcam')<=0,()=>{G.bpPend=null;if(G.mode==='bpface')G.mode='bpcam';setMode('bpcam');},'',eqIc('bpcam')));}
   } else if(u.side===G.player&&u.alive){
     const ok=canAct(u),isA=G.active===u,can=k=>ok&&(!isA||canDo(u,k)),sub=(k,t)=>isA&&k!=='destroy'&&u.used.has(k)?'已用過':t;
@@ -14843,7 +14843,7 @@ I18T.push(['{0} 秒後改配 AI 對手','AI opponent in {0} s','{0} 秒後に AI
 I18T.push(['存活 {0}','Survived {0}','生存 {0}'],['誤殺隊友 {0}','Teammates killed {0}','味方誤射 {0}']);
 I18T.push(['紅銅 {0}','Copper {0}','カッパー {0}'],['青銅 {0}','Bronze {0}','ブロンズ {0}'],['白銀 {0}','Silver {0}','シルバー {0}'],['黃金 {0}','Gold {0}','ゴールド {0}'],['白金 {0}','Platinum {0}','プラチナ {0}'],['距離 {0} 還差 {1} 獎盃','{1} trophies to {0}','{0} まであと {1} トロフィー'],['保底（{0}）','Floor ({0})','保証（{0}）'],['稱號「{0}」','Title: {0}','称号「{0}」'],['獎盃段位 {0}，{1} 獎盃','Trophy rank {0}, {1} trophies','']);
 I18T.push(['PVP · 獎盃 {0}','PVP · {0} trophies','PVP · トロフィー {0}'],['獎盃 {0} →','Trophies {0} →','トロフィー {0} →'],['最高 {0}','Best {0}','最高 {0}']);
-I18T.push(['{0} 部署完成','{0} is deployed',''],['等待 {0} 鎖定，倒數結束會自動開始','Waiting for {0} to lock in. Starts automatically when time runs out',''],['時間到，自動放好 {0} 的幹員',"Time's up. {0}'s operators were placed automatically",''],['組隊 4v4：你和 {0} 各控 2 名幹員、各帶 2 個裝備。兩人同時部署自己的幹員，都鎖定就開始（{1} 秒內）；回合順序是 隊長 → 電腦 → 隊員 → 電腦。','4v4 squad: you and {0} each run 2 operators and 2 gear. Both deploy at the same time; the match starts when both lock in (within {1}s). Turn order: captain → computer → teammate → computer.','']);
+I18T.push(['{0} 部署完成','{0} is deployed',''],['還有 {0} 個沒放','{0} left over',''],['等待 {0} 鎖定，倒數結束會自動開始','Waiting for {0} to lock in. Starts automatically when time runs out',''],['時間到，自動放好 {0} 的幹員',"Time's up. {0}'s operators were placed automatically",''],['組隊 4v4：你和 {0} 各控 2 名幹員、各帶 2 個裝備。兩人同時部署自己的幹員，都鎖定就開始（{1} 秒內）；回合順序是 隊長 → 電腦 → 隊員 → 電腦。','4v4 squad: you and {0} each run 2 operators and 2 gear. Both deploy at the same time; the match starts when both lock in (within {1}s). Turn order: captain → computer → teammate → computer.','']);
 const I18TC=I18T.map(([k,en,ja])=>{const parts=k.split(/\{\d\}/),ids=(k.match(/\{\d\}/g)||[]).map(x=>+x[1]);
   const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const lit=parts.reduce((a,b)=>b.length>a.length?b:a,'');
   return {re:new RegExp('^'+parts.map(esc).join('([\\s\\S]*?)')+'$'),ids,en,ja,lit:lit.trim()};});
@@ -17534,6 +17534,93 @@ function depStep388(n){if(!step388()||G.busy||dirMode369()||G.mirPend)return;G.b
 function depRooms388(){const seen=new Set();let q=G.hostage&&G.hostage.x>=0?[[G.hostage.x,G.hostage.y]]:allCells().filter(([x,y])=>cell(x,y).site);q.forEach(([x,y])=>seen.add(y*G.W+x));
   for(let d=0;d<5;d++){const n=[];for(const [x,y] of q)for(const [a,b] of adj4(x,y)){const k=b*G.W+a,c=cell(a,b);if(seen.has(k)||!c||blocks(c)||!c.indoor)continue;seen.add(k);n.push([a,b]);}q=n;}
   return seen;}
+// v389: "set up for me" on every step fills in only that step and never moves or undoes what the player already placed
+function depTodo388(s){if(s===1)return unplaced().length>0;
+  if(s===2)return depMine388().some(d=>setupGadget(d.sk||d.op)&&d.ch>0)||['wire','shield','bpcam'].some(k=>gq(G.sel,k)>0);
+  return (G.rearr??5)>0;}
+// The plan reads the live board only: routes from every attacker spawn to the objective give each square its "heat" and each way into the gold area its weight.
+function depPlan389(){const W=G.W,H=G.H,gold=depRooms388(),key=(x,y)=>y*W+x,goals=G.hostage&&G.hostage.x>=0?[[[G.hostage.x,G.hostage.y]]]:['A','B'].map(s=>allCells().filter(([x,y])=>cell(x,y).site===s)).filter(l=>l.length);
+  const cost=c=>!c||c.t==='hard'||c.t==='reinf'||(c.obst&&!c.stand&&!c.site)?0:c.t==='bar'?4:c.t==='soft'?9:1,frame=c=>c.t==='bar'||!!c.kind||!!c.gap;
+  const flood=(from,extra)=>{const D=new Float64Array(W*H).fill(1e9),P=new Int32Array(W*H).fill(-1),B=[];const put=(k,d)=>{(B[d]=B[d]||[]).push(k);};for(const [x,y] of from){D[key(x,y)]=0;put(key(x,y),0);}
+    for(let d=0;d<B.length;d++)for(const k of B[d]||[]){if(D[k]!==d)continue;for(const [a,b] of adj4(k%W,(k/W)|0)){const n=cost(cell(a,b)),q=key(a,b);if(!n)continue;const e=d+n+(extra.get(q)||0);if(e<D[q]){D[q]=e;P[q]=k;put(q,e);}}}return {D,P};};
+  const heat=new Float64Array(W*H),dist=flood(goals.flat(),new Map()).D;
+  for(const g of goals){const extra=new Map();for(const w of [3,2,1]){const {D,P}=flood(g,extra),used=new Set();
+    for(const z of G.map.spawns||[]){const [x,y]=z.cells[z.cells.length>>1];let k=key(x,y),n=0;if(D[k]>=1e9)continue;while(k>=0&&n++<400){heat[k]+=w;const c=cell(k%W,(k/W)|0);if(frame(c)||c.t==='soft')used.add(k);k=P[k];}}
+    used.forEach(k=>extra.set(k,(extra.get(k)||0)+10));}}
+  const ents=allCells().filter(([x,y])=>frame(cell(x,y))&&(gold.has(key(x,y))||adj4(x,y).some(([a,b])=>gold.has(key(a,b))))).map(([x,y])=>({x,y,w:1+heat[key(x,y)]/2}));
+  return {W,gold,heat,dist,goals,ents,key,inG:(x,y)=>gold.has(key(x,y)),h:(x,y)=>heat[key(x,y)],far:(x,y)=>Math.min(60,dist[key(x,y)])};}
+// can the defenders still walk between the two bomb rooms (doors can be opened, shields and steel can't)
+function depLink389(P,shut){if(P.goals.length<2)return true;const no=new Set(G.gadgets.filter(g=>g.alive&&g.type==='shield').map(g=>P.key(g.x,g.y)));if(shut)shut.forEach(([x,y])=>no.add(P.key(x,y)));
+  const goal=new Set(P.goals[1].map(([x,y])=>P.key(x,y))),q=[P.goals[0][0]],seen=new Set([P.key(...q[0])]);
+  while(q.length){const [x,y]=q.shift();for(const [a,b] of adj4(x,y)){const k=P.key(a,b),c=cell(a,b);if(goal.has(k))return true;if(seen.has(k)||!c||!c.indoor&&c.t!=='bar'||['hard','soft','reinf'].includes(c.t)||c.obst&&!c.stand&&!c.site||no.has(k))continue;seen.add(k);q.push([a,b]);}}return false;}
+const DEPTRAP389=new Set(['trap','mat','gu','grz','wire','shield','prisma','ced']);
+// scores for one kind of gadget: legal squares come from the same rules as tapping by hand, 0 or less means "not worth it"
+function depScore389(P,op,u){const {inG,h,far}=P,G0=G.gadgets.filter(g=>g.alive),mine=G0.filter(g=>g.side==='D'),near=(x,y,r,t)=>mine.some(g=>g.type===t&&cheb(g.x,g.y,x,y)<=r),free=([x,y])=>setupIndoor(x,y)&&!unitAt(x,y);
+  const load=e=>e.w/(1+mine.filter(g=>DEPTRAP389.has(g.type)&&cheb(g.x,g.y,e.x,e.y)<=1).length*1.5),E=P.ents.map(e=>({...e,v:load(e)})),inner=(e,x,y)=>P.inG(x,y)&&far(x,y)<=far(e.x,e.y);
+  const door=(x,y,r0,r1)=>{let b=0;for(const e of E){const d=cheb(e.x,e.y,x,y);if(d>=r0&&d<=r1&&inner(e,x,y)&&(d<2||los(e.x,e.y,x,y,false,true)))b=Math.max(b,e.v);}return b;};
+  const back=(x,y)=>(inG(x,y)?.3:.12)/(1+far(x,y)/8);// fallback so a legal square close to the objective is always better than nothing
+  const legal=GT[op]&&SETUPOPS.includes(op)?GT[op](op==='alibi'?u:{...u,op},true):['wire','shield','bpcam'].includes(op)?allCells().filter(p=>free(p)&&!gadgetAt(...p)):gTargets({...u,op});
+  if(op==='kapkan'||op==='castle'){const by=new Map(E.map(e=>[P.key(e.x,e.y),e]));return legal.filter(([x,y])=>!gadgetAt(x,y)).map(([x,y])=>{const e=by.get(P.key(x,y)),c=cell(x,y);if(op==='castle'&&(!e||!depLink389(P,[[x,y],...(c.pair?[c.pair]:[])])))return [x,y,0];
+    return [x,y,e?1+e.v+(c.t==='bar'?.5:0):(.05+h(x,y)*.05)/(1+far(x,y)/8)];});}
+  if(op==='mira')return legal.map(([x,y])=>{let b=0,dir=null;for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const o=cell(x-i,y-j);if(!setupIndoor(x+i,y+j)||!inG(x+i,y+j)||!o||blocks(o))continue;let v=.4+(inG(x-i,y-j)?0:.6);for(let n=1;n<5;n++)for(let k=-2;k<=2;k++){const a=x-i*n+j*k,c=y-j*n+i*k;if(cell(a,c)&&!blocks(cell(a,c)))v+=h(a,c)*.05;}if(near(x,y,3,'mirror'))v*=.2;if(v>b){b=v;dir=[i,j];}}return [x,y,b,dir];});
+  if(['valkyrie','bpcam','maestro'].includes(op)){const see=(x,y)=>{const m=P.seen=P.seen||new Map(),z=P.key(x,y);let r=m.get(z);if(r)return r;r=[];for(const [a,b,v] of hot)if(cheb(a,b,x,y)<=10&&los(x,y,a,b,false,true))r.push([P.key(a,b),v]);m.set(z,r);return r;};
+    const hot=allCells().filter(([x,y])=>{const c=cell(x,y);return c.indoor&&!blocks(c)&&far(x,y)<=22;}).map(([x,y])=>[x,y,.15+Math.min(6,h(x,y))*.5+(inG(x,y)?.2:0)]),had=new Set();for(const g of G0)if(CAMT.includes(g.type)&&!jammed(g.x,g.y))see(g.x,g.y).forEach(([k])=>had.add(k));
+    return legal.filter(([x,y])=>!jammed(x,y)&&!unitAt(x,y)&&!gadgetAt(x,y)&&far(x,y)<=22).map(([x,y])=>{let w=null;if(op!=='valkyrie'){w=adj4(x,y).filter(q=>bpWall(...q)&&!G0.some(g=>g.wall&&g.x===x&&g.y===y&&g.x+g.wall[0]===q[0]&&g.y+g.wall[1]===q[1])).sort((a,b)=>(cell(...a).t==='soft')-(cell(...b).t==='soft'))[0];if(!w)return [x,y,0];}
+      return [x,y,see(x,y).reduce((n,[k,v])=>n+(had.has(k)?0:v),0),w];}).filter(p=>p[2]>.5);}
+  return legal.filter(([x,y])=>!unitAt(x,y)).map(([x,y])=>{let v=0,w=null;const c=cell(x,y),b=back(x,y);
+    if(op==='wire')v=b+door(x,y,1,1)+(near(x,y,1,'wire')?-2:0);
+    else if(op==='frost')v=b+door(x,y,1,1)+(adj4(x,y).some(([i,j])=>cell(i,j).kind==='window')?.6:0);
+    else if(op==='ela'||op==='lesion')v=b+door(x,y,1,op==='ela'?1:2)-(near(x,y,1,op==='ela'?'grz':'gu')?2:0);
+    else if(op==='goyo'||op==='shield'){v=b+door(x,y,op==='goyo'?1:2,3)*(alive('D').some(d=>cheb(d.x,d.y,x,y)===1)?(op==='goyo'?.4:1.4):1)-(near(x,y,3,'shield')?2:0);if(v>0&&!depLink389(P,[[x,y]]))v=0;}
+    else if(op==='alibi')v=b+door(x,y,1,4);
+    else if(op==='bandit'){const wire=gadgetAt(x,y,'wire'),d=door(x,y,1,1);w=wire?null:cedWalls(x,y).sort((p,q)=>h(...q)-h(...p))[0]||null;v=b+(wire?1+d+h(x,y)*.2:inG(x,y)?.8:0);}
+    else if(op==='mute'){for(const e of E)if(cheb(e.x,e.y,x,y)<=2&&!jammed(e.x,e.y))v+=e.w;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const q=cell(x+i,y+j);if(q&&q.t==='soft'&&!jammed(x+i,y+j)&&adj4(x+i,y+j).some(([m,n])=>inG(m,n)))v+=.4;}v=gadgetAt(x,y)?0:v+b;if(mine.some(g=>CAMT.includes(g.type)&&cheb(g.x,g.y,x,y)<=2))v*=.02;}
+    else if(op==='kaid'){for(const [i,j] of [[x,y],...adj8all(x,y)]){const q=cell(i,j);if(q&&(q.t==='reinf'||q.t==='soft')&&!q.panel&&adj4(i,j).some(([m,n])=>inG(m,n)))v+=(q.t==='reinf'?1:.45)*(1+h(i,j)*.1);}v+=b;if(near(x,y,2,'claw'))v=b;}
+    else if(op==='jager'||op==='wamai'){const t=op==='jager'?'ads':'magnet';if(op==='jager'){w=adj4(x,y).filter(q=>bpWall(...q))[0];if(!w)return [x,y,0];}
+      if(inG(x,y))for(const g of P.goals)v=Math.max(v,3-Math.min(...g.map(([i,j])=>man(i,j,x,y)))*.35+(mine.some(m=>m.type===t&&g.some(([i,j])=>cheb(m.x,m.y,i,j)<=4))?-2.5:0));v=Math.max(0,v)+b;}
+    else if(op==='melusi'){for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)if(cell(x+i,y+j)&&h(x+i,y+j)>0&&los(x,y,x+i,y+j,false,true))v+=h(x+i,y+j)*.08;v=v/(1+far(x,y)/10)*(near(x,y,5,'banshee')?.1:1)+b;}
+    else v=b;
+    return [x,y,v,w];});}
+// best square; ties go to the lower square number, and "another way" after an undo shifts the ranking a little
+function depBest389(P,op,l){const j=k=>{if(!DEPALT389.n)return 1;let z=Math.imul(k+1,2654435761)^Math.imul(DEPALT389.n*131+op.charCodeAt(0),1597334677);z^=z>>>15;z=Math.imul(z,2246822519);return .55+((z>>>8)%1000)/1111;};
+  let b=null,bv=0;for(const p of l){const v=p[2]>0?p[2]*j(P.key(p[0],p[1])):0;if(v>bv+1e-9){b=p;bv=v;}}return b;}
+const DEPALT389={n:0,g:null};let DEPUNDO389=null;
+const DEPNUM389=['wire','shield','bpcam','rearr'];
+function depSig389(){return JSON.stringify([alive('D').map(u=>[u.id,u.x,u.y,u.ch]),G.gadgets.map(g=>[g.type,g.x,g.y,g.wall||0,g.dir||0,g.fd||0,g.alive?1:0]),DEPNUM389.map(k=>G[k]??5),allCells().reduce((n,[x,y])=>{const c=cell(x,y);return (n*31+(c.t.charCodeAt(0)*2+(c.mirror?1:0)))|0;},7)]);}
+function depUndoOK389(s){const d=DEPUNDO389;return !!(d&&d.g===G&&d.s===s&&G.phase==='setup'&&d.sig===depSig389());}
+function depUndo389(){const d=DEPUNDO389;if(!d||!depUndoOK389(d.s))return;DEPUNDO389=null;for(const [u,o] of d.units){for(const k in o)if(o[k]===undefined)delete u[k];else u[k]=o[k];}G.gadgets=d.gad;for(const k in d.num)if(d.num[k]===undefined)delete G[k];else G[k]=d.num[k];
+  d.grid.forEach((r,y)=>r.forEach((o,x)=>{const c=cell(x,y);for(const k in c)if(!(k in o))delete c[k];Object.assign(c,o);}));DEPALT389.g=G;DEPALT389.n++;
+  G.sel=(d.s===1?unplaced()[0]:null)||G.sel;G.mode=d.s===3?'rearr':'move';syncElec();SFX.deploy();G._wv=(G._wv||0)+1;if(R3)R3.sig='';render();}
+// put one gadget down exactly the way tapping does, without the "which wall" and "which way" questions
+function depPut389(P,op,u,p){const [x,y,,w]=p,n=G.gadgets.length,add=g=>G.gadgets.push({side:'D',alive:true,...g});
+  if(op==='wire')add({type:'wire',x,y});
+  else if(op==='shield'||op==='goyo'){let e=null,b=-1;for(const q of P.ents)if(cheb(q.x,q.y,x,y)<=4&&los(q.x,q.y,x,y,false,true)&&q.w-cheb(q.x,q.y,x,y)*.3>b){b=q.w-cheb(q.x,q.y,x,y)*.3;e=[q.x,q.y];}
+    if(op==='goyo')PLACE.goyo(u,x,y);else add({type:'shield',x,y});G.gadgets[n].dir=e?Math.abs(e[0]-x)>=Math.abs(e[1]-y)?[Math.sign(e[0]-x),0]:[0,Math.sign(e[1]-y)]:shDef(x,y);}
+  else if(op==='bpcam')add({type:'cam',bp:true,x,y,wall:[w[0]-x,w[1]-y]});
+  else if(op==='mute')add({type:'jammer',x,y});else if(op==='kapkan')add({type:'trap',x,y});else if(op==='valkyrie')add({type:'cam',valk:true,x,y});
+  else if(op==='bandit'){G.gadgets.push(cedMake(x,y,w||undefined));syncElec();}
+  else{if(op==='mira')u._mirDir=w;if(op==='jager'||op==='maestro')G._eyeW={x,y,w};try{PLACE[op](u,x,y);}finally{G._eyeW=null;}if(op==='ela'&&G.gadgets[n])G.gadgets[n].wall=null;}
+  if(['wire','shield','bpcam'].includes(op))gdec(u,op);else u.ch--;}
+const DEPWHY389={bandit:'要有鐵絲網或旁邊有鐵牆',kaid:'附近沒有可通電的牆',alibi:'幹員身邊三格內沒有空位',kapkan:'門窗都用掉了',castle:'剩下的門封了會斷路',mira:'沒有適合的牆',bpcam:'能看的地方都看到了',valkyrie:'能看的地方都看到了',maestro:'能看的地方都看到了'};
+function depFill388(s){if(step388()!==s||G.coop||G.busy||dirMode369()||G.mirPend||!depTodo388(s))return;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.mode='move';if(DEPALT389.g!==G){DEPALT389.g=G;DEPALT389.n=0;}
+  const P=depPlan389(),{inG,h,far}=P,left=[],before=depSig389(),D=alive('D');D.forEach(u=>{if('anchor' in u)delete u.anchor;if('roam' in u)delete u.roam;});
+  const snap={g:G,s,units:D.map(u=>[u,{x:u.x,y:u.y,ch:u.ch,fd:u.fd&&u.fd.slice(),lesionInit:u.lesionInit}]),gad:G.gadgets.slice(),num:Object.fromEntries(DEPNUM389.map(k=>[k,G[k]])),grid:G.grid.map(r=>r.map(c=>({...c})))};
+  // operators: watch the ways in, near cover, spread over both rooms, never standing in a doorway
+  if(s===1)for(const u of unplaced()){const on=D.filter(d=>d.x>=0),side=(x,y)=>P.goals.map(g=>Math.min(...g.map(([a,b])=>man(a,b,x,y)))).reduce((b,d,i,l)=>d<l[b]?i:b,0),cnt=P.goals.map((_,i)=>on.filter(d=>side(d.x,d.y)===i).length),watch=P.ents.map(e=>on.filter(d=>cheb(d.x,d.y,e.x,e.y)<=8&&los(d.x,d.y,e.x,e.y,false,true)).length);
+    const open=allCells().filter(([x,y])=>setupIndoor(x,y)&&!unitAt(x,y)),rate=l=>l.map(([x,y])=>{let v=6,f=null,fw=0;P.ents.forEach((e,i)=>{const d=cheb(e.x,e.y,x,y);if(d<2){v-=3;return;}if(d<=8&&los(x,y,e.x,e.y,false,true)){const g=e.w/(1+watch[i]);v+=Math.min(4,g*.45);if(g>fw){fw=g;f=[e.x-x,e.y-y];}}});
+        v+=Math.min(3,adj8(x,y).filter(([a,b])=>{const c=cell(a,b);return blocks(c)||c.obst;}).length)*.4-cnt[side(x,y)]*1.6-on.filter(d=>cheb(d.x,d.y,x,y)<2).length*2-h(x,y)*.12-(gadgetAt(x,y)?3:0)-far(x,y)*.05;return [x,y,Math.max(.01,v),f];});
+    const g=open.filter(([x,y])=>inG(x,y)&&!cell(x,y).kind&&!cell(x,y).gap),p=depBest389(P,u.op,rate(g.length?g:open));if(!p)break;u.x=p[0];u.y=p[1];if(p[3])u.fd=dir8(p[3]);}
+  // gadgets: door frames first, then whoever has the fewest squares to choose from; batteries wait for the wire
+  if(s===2){const jobs=depMine388().filter(d=>setupGadget(d.sk||d.op)&&d.ch>0).map(u=>({op:u.sk||u.op,u,n:()=>u.ch}));for(const k of ['wire','shield','bpcam'])if(gq(G.sel,k)>0)jobs.push({op:k,u:G.sel,n:()=>gq(G.sel,k)});
+    const rank=o=>['kapkan','castle'].includes(o)?0:o==='wire'?1:o==='bandit'?2:o==='mute'?4:3;jobs.forEach(j=>{j.c=depScore389(P,j.op,j.u).filter(p=>p[2]>.35).length;});jobs.sort((a,b)=>rank(a.op)-rank(b.op)||a.c-b.c||(a.op<b.op?-1:1));
+    for(const j of jobs){for(let i=0;i<9&&j.n()>0;i++){const p=depBest389(P,j.op,depScore389(P,j.op,j.u));if(!p)break;depPut389(P,j.op,j.u,p);}if(j.n()>0)left.push([j.op,j.n()]);}}
+  // walls: soft walls around the gold area that attackers can blow open; the wall between the two bomb rooms stays soft as the defenders' own way through
+  if(s===3){G.rearr=G.rearr??5;while(G.rearr>0){const l=[];for(const [x,y] of allCells()){const c=cell(x,y);if(c.t!=='soft'||c.mirror)continue;let v=.2/(1+far(x,y)/8);for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=cell(x+i,y+j),b=cell(x-i,y-j);if(!a||blocks(a)||!inG(x+i,y+j)||!b||blocks(b))continue;v=Math.max(v,inG(x-i,y-j)?.5:3+Math.min(4,h(x,y))*.4+(b.indoor?0:1)+adj4(x,y).filter(([m,n])=>['reinf','hard'].includes(cell(m,n).t)).length*.5-far(x,y)*.12);}l.push([x,y,Math.max(.01,v)]);}
+      const p=depBest389(P,'wall',l);if(!p)break;const c=cell(p[0],p[1]);c.t='reinf';c.rfR=true;G.rearr--;}if(G.rearr>0)left.push(['wall',G.rearr]);}
+  syncElec();SFX.deploy();if(!D.includes(G.sel))G.sel=depMine388()[0]||null;if(s===3)G.mode='rearr';
+  const sig=depSig389();if(sig!==before)DEPUNDO389={...snap,sig};
+  if(left.length)whyTip(`還有 ${left.reduce((n,[,k])=>n+k,0)} 個沒放`,left.map(([o])=>(({wire:'鐵絲網',shield:'可部署盾牌',bpcam:'防彈攝影機',wall:'加固'})[o]||GSH[o]||OPS[o].g)+'：'+(DEPWHY389[o]||'沒有適合的空位')).join('；'));
+  G._wv=(G._wv||0)+1;if(R3)R3.sig='';render();}
 function depHint388(s){
   if(s===1){const u=G.sel,room=G.hostage?'人質':'炸彈';return unplaced().length&&u?`<b>${OPS[u.op].name}</b><i>點地圖上的格子放下</i><em>金色房間是${room}房，建議守這裡</em>`:'<b>全部就位</b><i>想換位置，點幹員再點新格子</i>';}
   if(s===2){if(dirMode369())return '<b>選方向</b><i>點四周光條，再按確認朝向</i>';if(G.mode==='bpface')return '<b>選一面牆</b><i>點發光的牆，把裝置裝上去</i>';
@@ -17547,12 +17634,12 @@ function depHint388(s){
   if(clk)hd.append(clk);hd.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>depStep388(+b.dataset.st));
   const h=document.createElement('div');h.className='hint388';h.innerHTML=depHint388(s);hd.after(h);
   const sq=box.querySelector('.depSq');
-  if(s===1&&auto){auto.innerHTML='<b>幫我擺好</b><small>新手推薦，擺好還能改</small>';auto.onclick=()=>{autoDeploy257();depStep388(3);};sq.after(auto);}else if(auto)auto.remove();
   if(s!==1)sq.hidden=true;
   if(s===3){const l=document.createElement('div');l.className='lg388';l.innerHTML='<span class="w"><i></i><b>軟牆</b><small>加固或打掉</small></span><span class="d"><i></i><b>門窗</b><small>拆掉路障</small></span><span class="c"><i></i><b>攝影機</b><small>換位置</small></span>';h.after(l);}
   const foot=document.createElement('div');foot.className='ft388';go.before(foot);
   if(s>1){const b=document.createElement('button');b.type='button';b.className='bk388';b.textContent='上一步';b.onclick=()=>depStep388(s-1);foot.append(b);}
   foot.append(go);
+  if(auto){const todo=depTodo388(s),un=depUndoOK389(s);auto.disabled=!todo&&!un;auto.innerHTML=un?'<b>復原</b><small>再按一次會換別的擺法</small>':`<b>幫我擺好</b><small>${todo?['幫剩下的幹員找位置','只放剩下的道具','剩下的次數拿來加固牆'][s-1]:'都擺好了'}</small>`;auto.onclick=()=>un?depUndo389():depFill388(s);foot.before(auto);}
   if(s<3){go.disabled=s===1&&left>0;go.innerHTML=s===1?`下一步${left?`<span class="sub">還有 ${left} 名幹員沒放</span>`:''}`:'下一步';go.onclick=()=>depStep388(s+1);}};}
 {const base=renderActs;renderActs=function(){const r=base.apply(this,arguments),s=step388(),el=$('#acts');if(s&&el){if(s===2){const bs=[...el.children].filter(b=>!b.matches('.conf369,.dirX369')),n=depMine388().filter(d=>setupGadget(d.sk||d.op)).length;
       const sec=(t,b)=>{if(!b)return;const d=document.createElement('div');d.className='sec388';d.textContent=t;b.before(d);};if(n)sec('幹員專屬',bs[0]);sec('小隊共用',bs[n]);bs.slice(n).forEach(b=>b.classList.add('sh388'));}
@@ -17573,11 +17660,13 @@ function depMap388(dg,cells){const flat=(k,col,a)=>()=>new THREE.MeshBasicMateri
 Object.assign(I18X,{'放幹員':['Operators',''],'放道具':['Gadgets',''],'加固牆面':['Walls',''],'點地圖上的格子放下':['Tap a square on the map',''],'金色房間是炸彈房，建議守這裡':['Gold rooms hold the bombs: a good place to defend',''],'金色房間是人質房，建議守這裡':['The gold room holds the hostage: a good place to defend',''],
   '全部就位':['Everyone is placed',''],'想換位置，點幹員再點新格子':['To move someone, tap them, then a new square',''],'選方向':['Choose a facing',''],'點四周光條，再按確認朝向':['Tap a light bar, then confirm',''],'選一面牆':['Choose a wall',''],'點發光的牆，把裝置裝上去':['Tap a lit wall to mount it',''],
   '選一個道具':['Pick a gadget',''],'沒放完也可以下一步':['You can go on with some left over',''],'點地圖上發光的位置放下':['Tap a lit spot on the map',''],'移動攝影機':['Move the camera',''],'點發光的格子放到新位置':['Tap a lit square',''],'點地圖上發光的地方':['Tap anything lit on the map',''],
-  '次數用完了':['No changes left',''],'點白框可以復原，或直接開始':['Tap a white frame to undo, or start',''],'幫我擺好':['Set up for me',''],'新手推薦，擺好還能改':['Good for new players, editable after',''],'軟牆':['Soft wall',''],'加固或打掉':['Reinforce or open',''],'門窗':['Doors, windows',''],'拆掉路障':['Remove barricade',''],'攝影機':['Camera',''],'換位置':['Move it',''],
+  '次數用完了':['No changes left',''],'點白框可以復原，或直接開始':['Tap a white frame to undo, or start',''],'要有鐵絲網或旁邊有鐵牆':['needs barbed wire or steel beside it',''],'附近沒有可通電的牆':['no wall nearby to electrify',''],'幹員身邊三格內沒有空位':['no free square within 3 of the operator',''],'門窗都用掉了':['every door and window is used',''],'剩下的門封了會斷路':['the doors left would cut off your own way',''],'沒有適合的牆':['no suitable wall',''],'能看的地方都看到了':['everything worth watching is covered',''],'沒有適合的空位':['no suitable square',''],'復原':['Undo',''],'再按一次會換別的擺法':['Press again for another layout',''],'幫我擺好':['Set up for me',''],'幫剩下的幹員找位置':['Places the operators left',''],'只放剩下的道具':['Places the gadgets left',''],'剩下的次數拿來加固牆':['Reinforces walls with the changes left',''],'都擺好了':['All set',''],'找不到適合的位置':['No good spot found',''],'剩下的可以自己放，或直接下一步':['Place the rest yourself, or go on',''],'軟牆':['Soft wall',''],'加固或打掉':['Reinforce or open',''],'門窗':['Doors, windows',''],'拆掉路障':['Remove barricade',''],'攝影機':['Camera',''],'換位置':['Move it',''],
   '上一步':['Back',''],'下一步':['Next',''],'盾牌':['Shield',''],'防彈鏡頭':['BP camera',''],'幹員專屬':['Operator gadgets',''],'小隊共用':['Squad gear','']});
 I18T.push(['還能改 {0} 次','{0} changes left','']);
 NEWS[0].v='v380–v388';NEWS[0].i.unshift('防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。');
 I18X['防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。']=['Defender setup is now three steps: operators, gadgets, walls. The map lights up what you can tap: gold rooms are a good place to defend, blue frames take a gadget, and green, blue and orange frames are soft walls, doors and windows, and cameras you can change. New players can tap Set up for me.',''];
+NEWS[0].v='v380–v389';NEWS[0].i.unshift('部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，不滿意可以整批復原，再按會換別的擺法。幹員專屬道具的按鈕都改用幹員圖示。');
+I18X['部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，不滿意可以整批復原，再按會換別的擺法。幹員專屬道具的按鈕都改用幹員圖示。']=['Set up for me is now on every deployment step: it fills in the operators, gadgets or walls you have left and never moves what you already placed. Spots follow the routes attackers are likely to take; undo the whole fill and press again for another layout. Operator gadget buttons all use the operator icon.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
