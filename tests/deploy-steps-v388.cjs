@@ -37,9 +37,25 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  await click('#go');s=await st();assert.deepEqual([s.step,s.mode,s.over],[3,'rearr',0]);await shot('3');
  const bars=await g.evaluate(async()=>{const b=allCells().filter(([x,y])=>cell(x,y).t==='bar').slice(0,5);for(const c of b)await onCell(...c);const z=[G.rearr,G.mode,step388()];await onCell(...b[0]);return [...z,G.rearr,cell(...b[0]).t];});
  assert.deepEqual(bars,[0,'rearr',3,1,'bar']);
- // set up for me
- await start('D');await click('#autoDep257');s=await st();assert.deepEqual([s.step,s.left,s.dis],[3,0,false]);assert(/開始行動/.test(s.go));await shot('auto');
- await click('[data-st="1"]');assert.equal((await st()).step,1);await click('[data-st="3"]');
+ // v389: set up for me, on every step: fills in what is left, keeps what the player placed
+ for(const map of ['bank','consulate','clubhouse','kafe']){await start('D');if(map!=='bank')await g.evaluate(m=>{mkBoard(m,'hostage','D');addTeams(['ash','twitch','sledge','thermite','iq'],['jager','goyo','frost','maestro','valkyrie'],INV_DEF.A,INV_DEF.D,false,true);G.sel=G.units.find(u=>u.side==='D');G.mode='move';render();},map);
+  const mine=await g.evaluate(async()=>{const c=curTargets()[3],u=G.sel;await onCell(...c);return [u.id,...c];});
+  await click('#autoDep257');s=await st();assert.deepEqual([s.step,s.left,s.dis],[1,0,false]);
+  assert.deepEqual(await g.evaluate(id=>{const u=G.units.find(u=>u.id===id);return [u.id,u.x,u.y];},mine[0]),mine);
+  assert(await g.evaluate(id=>{const R=depRooms388(),p=alive('D').map(u=>u.x+','+u.y);return new Set(p).size===5&&alive('D').every(u=>setupIndoor(u.x,u.y)&&(u.id===id||R.has(u.y*G.W+u.x)))&&/復原/.test($('#autoDep257').textContent);},mine[0]));
+  await click('#go');
+  const kept=await g.evaluate(async()=>{G.mode='wire';render();const n=G.gadgets.length;await onCell(...curTargets()[5]);const w=G.gadgets[n];window.__w=[w,JSON.stringify([w.x,w.y,w.type])];window.__u=JSON.stringify(alive('D').map(u=>[u.id,u.x,u.y]));return w.type;});assert.equal(kept,'wire');
+  await click('#autoDep257');
+  const z=await g.evaluate(()=>({same:JSON.stringify([__w[0].x,__w[0].y,__w[0].type])===__w[1]&&G.gadgets.includes(__w[0])&&__w[0].alive,units:__u===JSON.stringify(alive('D').map(u=>[u.id,u.x,u.y])),wire:G.wire,shield:G.shield,cam:G.bpcam,step:step388(),rearr:G.rearr??5,bad:G.gadgets.filter(q=>q.side==='D'&&!q.fixed&&(q.type==='shield'||q.type==='wire')&&!setupIndoor(q.x,q.y)).length,ch:alive('D').filter(d=>setupGadget(d.op)).map(d=>d.op+d.ch)}));
+  assert.deepEqual([z.same,z.units,z.wire,z.shield,z.cam,z.step,z.rearr,z.bad],[true,true,0,0,0,2,5,0],map+JSON.stringify(z));console.log(v,map,z.ch.join(' '));assert(z.ch.every(c=>/0$/.test(c)),map+z.ch);
+  if(map==='bank')await shot('2-auto');await click('#go');
+  const bar=await g.evaluate(async()=>{const b=allCells().find(([x,y])=>cell(x,y).t==='bar'&&!gadgetAt(x,y));await onCell(...b);return b;});
+  await click('#autoDep257');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,step388(),/復原/.test($('#autoDep257').textContent)],bar),[0,true,4,3,true]);
+  // undo takes back exactly this fill, pressing again gives another layout
+  if(map!=='bank'){await click('#autoDep257');assert.deepEqual(await g.evaluate(b=>[G.rearr,!!cell(...b).unbar,allCells().filter(([x,y])=>cell(x,y).rfR).length,/幫我擺好/.test($('#autoDep257').textContent)],bar),[4,true,0,true]);await click('#autoDep257');assert.equal(await g.evaluate(()=>G.rearr),0);}
+ if(map==='bank')await shot('3-auto');}
+ assert(await g.evaluate(()=>{depStep388(2);const L=alive('D').filter(d=>setupGadget(d.op));return [...document.querySelectorAll('#acts button')].slice(0,L.length).every((b,i)=>b.querySelector('img').src===opIcon(L[i].op));}));
+ await start('D');await click('#autoDep257');for(let i=0;i<2;i++)await click('#go');s=await st();assert.deepEqual([s.step,s.over],[3,0]);assert(/開始行動/.test(s.go));
  await click('#go');await g.waitForFunction(()=>G.phase==='play'&&step388()===0,null,{timeout:15000});
  // hostage room, attackers and turn-based co-op
  assert(await g.evaluate(()=>{mkBoard('bank','hostage','D');return !!G.hostage&&depRooms388().size>2;}));
