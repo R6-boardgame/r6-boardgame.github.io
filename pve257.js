@@ -12,7 +12,7 @@ const pvSmall311=matchMedia('(max-width:760px)');
 const pvMode257=()=>(PV_DESK257.matches||phone311&&pvSmall311.matches)&&!WZ.coop&&!(typeof TU!=='undefined'&&TU&&TU.ph==='pre');
 // v361: the 3D map previews are pre-rendered pictures (phone / desktop framing); maps without one still render live.
 const PV_SHOT361=['bank','clubhouse','consulate','kafe'];
-const pvShot361=k=>PV_SHOT361.includes(k)?`img/ui/map-v361/${k}-${PV_DESK257.matches?'d':'p'}.webp`:'';
+const pvShot361=k=>PV_SHOT361.includes(k)?`img/ui/map-v361/${k}-${PV_DESK257.matches?'d':'p'}.webp?v=402`:'';
 const pvMapArt257=k=>k==='bank'?'img/ui/lobby-bank-v249.jpg':mapBig(k)||mapThumb(k);
 const pvName257=k=>copSlot(k)==null?mfName(k):copAll()[copSlot(k)].nm;
 const pvFace257=k=>copSlot(k)==null?opFace(k):opArt(k);
