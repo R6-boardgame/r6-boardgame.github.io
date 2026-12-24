@@ -222,11 +222,12 @@ details input{width:100%;background:#0b1117;border:1px solid var(--ln);border-ra
   <div class="bd">
     <p style="margin:0 0 6px">發佈會把設定與圖片存進遊戲網站的 GitHub（<code>r6-boardgame/r6-boardgame.github.io</code>），所以需要一把有寫入權限的金鑰。只要設定一次，金鑰只存在這台電腦的瀏覽器裡。</p>
     <ol>
-      <li>打開 <a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=R6%20lobby%20editor" target="_blank" rel="noopener">GitHub 建立金鑰頁</a>（已幫你勾好 public_repo）</li>
-      <li>Expiration 選 No expiration 或你想要的期限，按最下面 Generate token</li>
-      <li>把 ghp_ 開頭的那串貼到下面</li>
+      <li>打開 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub 建立金鑰頁（Fine-grained）</a>，Token name 填 R6 lobby editor</li>
+      <li>Resource owner 選 <b>R6-boardgame</b>；Expiration 選 90 天；Repository access 選 <b>Only select repositories</b> → 只勾 r6-boardgame.github.io</li>
+      <li>Permissions → Repository permissions → <b>Contents</b> 改成 Read and write，其他不用動，按 Generate token</li>
+      <li>把 github_pat_ 開頭的那串貼到下面（這把金鑰只能改這個網站，外洩了也碰不到你其他東西）</li>
     </ol>
-    <input type="password" id="tok" placeholder="ghp_…" autocomplete="off">
+    <input type="password" id="tok" placeholder="github_pat_…" autocomplete="off">
     <div class="log" id="tokLog" hidden></div>
   </div>
   <div class="ft"><button class="btn" id="tokClear">清除金鑰</button><span style="flex:1"></span><button class="btn" id="tokCancel">取消</button><button class="btn pri" id="tokSave">儲存並測試</button></div>
