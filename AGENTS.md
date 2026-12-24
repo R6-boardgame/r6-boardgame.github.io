@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v396**（2026-12-24）。下一版是 **v397**。
+- **目前版本：v398**（2026-12-24）。下一版是 **v399**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v398：掛機判定 `idle398()`＝本局自己啟動幹員（`beginAct` 計 `G._myAct398`）少於 `IDLE398`=3 次：`ecoGame` 包一層，基本獎勵 ×0.3、加成歸零、還原 `ECO.mx`、贏了先放一個 d=0 的 `G._trd` 讓 `trGame` 不加獎盃；`achGive` 在結算時只放行 `IDLEOK398`。結算時（`G.over`／`_eco`／`_achDone`）不再跳 `achToastMsg`，`showAnalysis` 的成就列下面加 `.anN398` 名稱。已拿到的不收回。測試 `tests/idle-reward-v398.cjs`。
+- v397：「結束階段」後選監視方向（`G.mode==='owq'`）時，手機面板 `.status` 寫「選監視方向：幹員名」，`#endphase` 變「照目前朝向結束」→ `owqAll397()` 用每人目前 `fd` 依序 `owqTap`。電腦版不動（已有完成鍵）。測試 `tests/owq-hint-v397.cjs`。
 - v396：部署某一步「從沒擺完變成擺完」的當下自動跳下一步（`depGoOn396`，在 `depSync388` 偵測）；切回已擺完的步驟不會被跳走。最後一步擺完 `#go` 顯示「完成部署」，按了就開始。
 - v395：部署的「幫我擺好」與「下一步」是同一顆 `#go`（`data-do`＝fill／next／start／back）；道具按鈕圖片用 `gadPic395(op)`，放在 `img/ui/gadget-v395/`，新增可部署道具的防守幹員時要補一張。
 - v394：部署的三個分類（幹員／道具／場地）在畫面最上方 `#depTop394`，下方面板只留能點的東西和一排按鈕。看圖就懂的不要再加文字說明；道具是圖示＋數量，名稱只在選中時出現在 `.cap394`。
