@@ -68,7 +68,8 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  await click('#go');await g.waitForFunction(()=>G.phase==='play'&&step388()===0,null,{timeout:15000});
  // hostage room, attackers and turn-based co-op
  assert(await g.evaluate(()=>{mkBoard('bank','hostage','D');return !!G.hostage&&depRooms388().size>2;}));
- await start('A');assert.equal(await g.evaluate(()=>step388()),0);assert.equal(await g.locator('.dep388').count(),0);assert.equal(await g.locator('#depTop394').isVisible(),false);assert.equal(await g.locator('#zones').count(),1);
+ // v404: attackers have one page only, covered by deploy-attack-v404
+ await start('A');assert.equal(await g.locator('.dep388').count(),1);assert.equal(await g.locator('#depTop394').isVisible(),false);assert.equal(await g.locator('#zones').count(),0);
  assert.deepEqual(errors,[]);await ctx.close();}
  console.log('PASS: three-step defender deployment');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
