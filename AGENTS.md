@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v408**（2026-12-25）。下一版是 **v409**。
+- **目前版本：v409**（2026-12-25）。下一版是 **v410**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v409：效能。對戰每幀原本 7,000–10,600 次 draw call（牆是 6 材質 box，每面一次，再加陰影），手機卡頓。`<script id="perf409">`：`buildStatic` 包一層呼叫 `merge409()`，把 `R3.staticG` 裡不透明、無 renderOrder 的 mesh 依 8×8 格區塊＋材質合併成大 mesh（`M409.ms`，`userData.m409`，raycast 關掉），原件留著但移到 layer 1（不畫、不投影）；點擊 raycaster 已 `layers.enableAll()` 仍點得到牆格。`cineClear` 跳過合併 mesh，淡化到哪個原件就 `open409` 那個區塊（改畫原件），`shotCamEnd` 時 `close409`。四張地圖降到 520–850 次，畫面逐像素比對差異 <0.01%。**在 staticG 新增會動或要單獨改材質的物件時，給它 renderOrder 或透明材質，或在 merge 後再加，否則會被合併。** 另外手機（短邊 <700）用 `cpx409()` 改讀 `img/cop/p/`（1600px 高，原 3072px），`copArt`／`COPART`／`lvArt`／組隊邀請都經過它；電腦仍用高清。新增培養幹員立繪時兩個尺寸都要放。測試 `tests/perf-v409.cjs`。
 - v408：無人機掃描（v406 `sweepFX406`）改成龍珠雷達樣式：圓形雷達面（深綠底、每格格線、十字線、1/3 與 2/3 距離圈、外圈），紅色掃描線後面拖著漸淡的紅色扇形殘影；掃描範圍內全亮，範圍外只剩兩成（遮罩 DataTexture，W×H 每格一個像素）。掃到的敵人跳黃色雷達光點（閃爍圓點＋擴散圈）。著色器和遮罩共用一份 `radarMat408`，`droneDeploy` 時 `radarWarm408` 先用 `renderer.compile` 編譯好，掃描當下不會因為編譯著色器卡一下。
 - v407：路線預覽改細：0.03 寬細線、每步一個小箭頭（`mvChev407`）、終點細圓圈＋小點、字卡縮小。使用者嫌 v405 的線太粗太醜。
 - v406：無人機掃描改成紅線雷達 `sweepFX406`（fxEv `sweep406`，連線雙方都播）：紅線從北邊開始順時針轉一圈（玩家 1.9 秒、電腦 1.1 秒），長度用 `w2c` 一步步往外走到不屬於掃描範圍（`roomOf`／室外 2 格）為止，掃過的格子亮紅再淡掉。`droneScanNow` 先記下掃描前看不到的防守方，規則照舊立刻標記，但 `R3.swH` 裡的人在 3D 人物、標記圖釘 `pin3D`、2D 圖上都先藏起來，紅線掃到那一刻才跳出（紅圈＋`SFX.alert`）。`droneFinish` 等動畫播完才 `afterAct`；`sweepCam406` 用 evCam 同一套 `R3.evc` 把鏡頭留在無人機房間，掃完回原本要去的地方。動畫計時用 `performance.now()`，不要改回累加 dt（無頭瀏覽器 4 fps 會慢一倍）。測試 `tests/drone-sweep-v406.cjs`。

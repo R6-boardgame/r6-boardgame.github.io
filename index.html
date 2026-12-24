@@ -11469,7 +11469,7 @@ function init3D(){
   const ro=new ResizeObserver(()=>size3D());ro.observe(frame);size3D();
   setView('angle',true);
   // picking
-  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();ray.layers.enableAll();const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3();
   const pick=e=>{const r=renderer.domElement.getBoundingClientRect();ndc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ndc,camera);
     let obj=null,gc=null;const hits=ray.intersectObjects([staticG,unitG,dynG],true);
     for(const h of hits){let o=h.object,ok=!o.isSprite;for(let p=o;p;p=p.parent)if(p.visible===false)ok=false;if(!ok)continue;while(o&&!o.userData.cell)o=o.parent;if(o&&o.userData.cell){obj=o.userData.cell;break;}}
@@ -12581,7 +12581,7 @@ async function shotCam(sh,t){
 // fade out walls and props between the camera and the two fighters for the close-up
 function cineClear(P,tc,near,pts,keep){
   const fru=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(tc.projectionMatrix,tc.matrixWorldInverse)),hid=R3.cineHid||(R3.cineHid=[]),box=new THREE.Box3(),ray=new THREE.Ray(),hit=new THREE.Vector3();
-  for(const o of R3.staticG.children.flatMap(o=>o.userData.props?o.children:[o]).concat(R3.dynG?R3.dynG.children:[])){if(!o.visible||o.isSprite)continue;if(keep&&o.userData.cell&&keep.has(o.userData.cell+''))continue;
+  for(const o of R3.staticG.children.flatMap(o=>o.userData.props?o.children:[o]).concat(R3.dynG?R3.dynG.children:[])){if(!o.visible||o.isSprite||o.userData.m409)continue;if(keep&&o.userData.cell&&keep.has(o.userData.cell+''))continue;
     box.setFromObject(o);if(box.max.y<.12)continue;
     let hide=box.clone().expandByScalar(.3).containsPoint(P)||(box.distanceToPoint(P)<near&&fru.intersectsBox(box));
     for(const q of pts){if(hide)break;const d=q.clone().sub(P),L=d.length();ray.set(P,d.divideScalar(L));if(ray.intersectBox(box,hit)&&hit.distanceTo(P)<L-.3)hide=true;}
@@ -13489,7 +13489,7 @@ LVL.push(...[{"id":"hs2","cls":"hs","t":1,"n":"側翼警戒","map":"bank","missi
 const LVSET={job:{n:'職前訓練',en:'JOB TRAINING'},def:{n:'固若金湯',en:'DEFENSE',sk:'castle',cnt:6,ls:['築牆固守','請君入甕','天眼監控','寸土不讓','絕地回防','實戰']},atk:{n:'破門攻堅',en:'BREACH',sk:'sledge',cnt:6,ls:['破門而入','無人偵察','熱熔破牆','掩護安裝','分秒必爭','實戰']}};
 // v166: which picture each class card uses (sniper female, gunner male per 吾主)
 const LVART={smg:'m',hs:'m',sh:'f',sg:'m',rf:'f',sn:'f',mg:'m'};
-const lvArt=w=>`img/cop/${LVART[w]}_${w}.webp`;
+const lvArt=w=>cpx409(`img/cop/${LVART[w]}_${w}.webp`);
 let TRS={v:'cats',pk:null};// v208: the training menu always opens at the top level (no remembered sub-page)
 function trnTop(){TRS.v='cats';TRS.pk=null;}try{localStorage.removeItem('r6bg.trs');}catch(e){}
 const lvDone=id=>!!(ECO.lv&&ECO.lv[id]);
@@ -13953,7 +13953,7 @@ async function ptInvite(id){const f=FR.list.find(x=>x.id===id);if(!f||PT.mate||P
   ptUI();setTimeout(()=>{if($('#achp')&&ACHV.tab==='fr'&&!FRP.peek)renderAch();},30500);}
 function invGot(d){if(!d||!d.pid||PT.seen[d.pid+':'+d.ts])return;if(Date.now()-(d.ts||0)>30000||PT.pid||(G&&G.phase))return;PT.seen[d.pid+':'+d.ts]=1;invShow(d);}
 function invShow(d){let el=$('#invc');if(el)el.remove();el=document.createElement('div');el.id='invc';el.className='inv2';el.setAttribute('role','dialog');el.setAttribute('aria-label','組隊邀請');
-  const b=d.best||{},art=`img/cop/${b.i?'m':'f'}${b.w?'_'+b.w:''}.webp`;
+  const b=d.best||{},art=cpx409(`img/cop/${b.i?'m':'f'}${b.w?'_'+b.w:''}.webp`);
   el.innerHTML=`<div class="ib"></div><img class="art" src="${art}" alt="" onerror="this.remove()"><div class="ic2"><div class="hd"><span class="tg">SQUAD INVITE</span><span class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="t"/><circle cx="18" cy="18" r="15" class="p"/></svg><em>30</em></span></div>
     <b class="nm2">${esc(d.name||'玩家')}</b><span class="sub">邀請你加入小隊</span>${b.nm?`<div class="opl">${b.rk?`<span class="rk" style="background:${RKC[b.rk]||'#8b9cad'}">${b.rk}</span>`:''}${esc(b.nm)}<i>擊殺 ${b.k|0}　存活 ${b.sv|0}</i></div>`:''}
     <div class="bt"><button class="no">拒絕</button><button class="ok">加入小隊</button></div></div>`;
@@ -15999,7 +15999,8 @@ function renderOpSelect(anim){
 
 // ---------- custom operators (v91): two self-trained recruits per player; kills give points, one death starts them over ----------
 // they play as the recruit cards (rifle card = 幹員一, shotgun card = 幹員二) and only in games against the computer
-const COP_BASE=10,COP_CAP=34,COP_RT=500,SKPRICE=8000,COPN=['幹員一','幹員二'],COPART=['img/cop/f.webp','img/cop/m.webp'];
+function cpx409(u){return /^img\/cop\/[a-z_]+\.webp$/.test(u)&&Math.min(innerWidth,innerHeight)<700?u.replace('img/cop/','img/cop/p/'):u;}// v409: phones get the 1600 px copies of the 3072 px art (same size they can show); computers keep the HD files
+const COP_BASE=10,COP_CAP=34,COP_RT=500,SKPRICE=8000,COPN=['幹員一','幹員二'],COPART=['img/cop/f.webp','img/cop/m.webp'].map(cpx409);
 const COPARM=[null,{hp:4,mv:6,run:5},{hp:5,mv:5,run:4},{hp:6,mv:4,run:2}],CDIEC={Y:1,O:2,R:3},CDIEA={Y:1,O:1.5,R:2},CDIEN={Y:'O',O:'R'};
 const COPG=['frag','charges','flash','smk','impact','clay','nitro','bpcam','shield'];
 const copNew=o=>({nm:'新進人員',e:0,k:0,sv:0,d:[['Y'],['Y'],['Y']],arm:1,run:0,vis:0,w:null,g:(o&&o.g)||[null,null],sk:classOf(o&&o.sk)?null:(o&&o.sk)||null,classSlotV1:1,gen:((o&&o.gen)||0)+1});
@@ -16087,7 +16088,7 @@ const runCap=c=>c.w==='hs'?0:COPARM[c.arm].run;
 const armFree=c=>c.arm>=3?0:Math.max(0,c.run-(c.w==='hs'?0:COPARM[c.arm+1].run));
 // v217: the gunner's free yellow die per range is rolled too (it was only drawn on the training page before); it sits outside the 4-per-range / 10-total caps
 const copDice=c=>c.w==='mg'?c.d.map(L=>L.slice().sort((a,b)=>({Y:1,O:2,R:3}[b]-{Y:1,O:2,R:3}[a])).slice(0,3).concat('Y')):c.d;
-const copArt=(c,i)=>c.w&&WART[c.w]?`img/cop/${i?'m':'f'}_${c.w}.webp`:COPART[i];
+const copArt=(c,i)=>c.w&&WART[c.w]?cpx409(`img/cop/${i?'m':'f'}_${c.w}.webp`):COPART[i];
 function wApply(c,w){const n=JSON.parse(JSON.stringify(c));n.w=w;if(!n.sk||classOf(n.sk))n.sk=classKey(w);
   for(let b=0;b<3;b++){let L=n.d[b].slice().sort((x,y)=>RANKD[y]-RANKD[x]).slice(0,bMax(n,b));if(bNoR(n,b))L=L.map(x=>x==='R'?'O':x);n.d[b]=L.length?L:['Y'];}
   while(n.d.flat().length>dTot(n)){let bi=-1;n.d.forEach((L,b)=>{if(L.length>1&&(bi<0||L.length>n.d[bi].length))bi=b;});if(bi<0)break;n.d[bi].sort((x,y)=>RANKD[y]-RANKD[x]).pop();}
@@ -18041,6 +18042,60 @@ function radarWarm408(){try{if(!R3||!R3.renderer||!window.THREE||!G||R3.radarWar
 // v408: the drone sweep (v406) is drawn as a round radar face; see sweepFX406
 NEWS[0].v='v380–v408';NEWS[0].i.unshift('無人機掃描改成雷達畫面：以無人機為中心的圓形雷達，有格線和距離圈，紅色掃描線轉一圈並拖著漸淡的殘影，掃到的敵人變成閃爍的光點再現身。');
 I18X['無人機掃描改成雷達畫面：以無人機為中心的圓形雷達，有格線和距離圈，紅色掃描線轉一圈並拖著漸淡的殘影，掃到的敵人變成閃爍的光點再現身。']=['Drone scans now look like a radar: a round screen around the drone with a grid and range rings, a red sweep line with a fading trail, and enemies light up as blinking blips as it passes.',''];
+</script>
+<script id="perf409">
+// v409: draw the static board in a few big pieces
+const M409={C:8,ms:[],chunks:new Map()};
+function merge409(){if(!R3||!R3.staticG||!window.THREE)return;const g=R3.staticG;
+  for(const m of M409.ms){g.remove(m);m.geometry.dispose();}M409.ms=[];M409.chunks=new Map();
+  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const buckets=new Map(),C=M409.C;
+  const ok=o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.userData.m409||o.renderOrder||o.onBeforeRender!==THREE.Object3D.prototype.onBeforeRender)return false;
+    for(let p=o;p&&p!==g;p=p.parent)if(!p.visible)return false;
+    const geo=o.geometry;if(!geo||!geo.isBufferGeometry||!geo.attributes.position||!geo.attributes.normal||geo.morphAttributes.position)return false;
+    const ms=Array.isArray(o.material)?o.material:[o.material];return ms.every(x=>x&&!x.transparent&&!x.isShaderMaterial&&!x.isRawShaderMaterial&&!x.isSpriteMaterial);};
+  const list=[];g.traverse(o=>{if(ok(o))list.push(o);});
+  for(const o of list){let c=o.userData.cell;for(let p=o;!c&&p&&p!==g;p=p.parent)c=p.userData.cell;
+    const wp=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld);const cx=c?c[0]:Math.floor(wp.x),cy=c?c[1]:Math.floor(wp.z);
+    const ck=Math.floor(cx/C)+','+Math.floor(cy/C);
+    let geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry;
+    const names=['position','normal','uv','uv2','color'].filter(n=>geo.attributes[n]);
+    const mw=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(mw),flip=mw.determinant()<0;
+    const groups=Array.isArray(o.material)?(geo.groups.length?geo.groups:[{start:0,count:geo.attributes.position.count,materialIndex:0}]):[{start:0,count:geo.attributes.position.count,materialIndex:0}];
+    for(const gr of groups){const mat=Array.isArray(o.material)?o.material[gr.materialIndex]:o.material;if(!mat||!mat.visible)continue;
+      const cnt=Math.min(gr.count,geo.attributes.position.count-gr.start);if(cnt<=0)continue;
+      const key=ck+'|'+mat.uuid+'|'+names.join(',')+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0);
+      let b=buckets.get(key);if(!b){b={ck,mat,names,cast:o.castShadow,recv:o.receiveShadow,parts:[],n:0,src:new Set()};buckets.set(key,b);}
+      b.parts.push({geo,start:gr.start,cnt,mw,nm,flip});b.n+=cnt;b.src.add(o);}
+    if(geo!==o.geometry)o.userData.tmp409=geo;}
+  const v=new THREE.Vector3();
+  for(const b of buckets.values()){if(b.src.size<2)continue;
+    const out=new THREE.BufferGeometry();
+    for(const n of b.names){const s=b.parts[0].geo.attributes[n].itemSize;const arr=new Float32Array(b.n*s);let off=0;
+      for(const p of b.parts){const a=p.geo.attributes[n];if(!a||a.itemSize!==s){off+=p.cnt*s;continue;}
+        for(let i=0;i<p.cnt;i++){let j=p.start+i;if(p.flip){const t=i%3;j=p.start+i-t+(t===1?2:t===2?1:0);}
+          if(n==='position'){v.fromBufferAttribute(a,j).applyMatrix4(p.mw);arr[off++]=v.x;arr[off++]=v.y;arr[off++]=v.z;}
+          else if(n==='normal'){v.fromBufferAttribute(a,j).applyMatrix3(p.nm).normalize();arr[off++]=v.x;arr[off++]=v.y;arr[off++]=v.z;}
+          else for(let k=0;k<s;k++)arr[off++]=a.array[j*s+k];}}
+      out.setAttribute(n,new THREE.BufferAttribute(arr,s));}
+    out.computeBoundingSphere();out.computeBoundingBox();
+    const m=new THREE.Mesh(out,b.mat);m.castShadow=b.cast;m.receiveShadow=b.recv;m.userData.m409=b.ck;m.raycast=()=>{};m.matrixAutoUpdate=false;
+    g.add(m);M409.ms.push(m);
+    let ch=M409.chunks.get(b.ck);if(!ch)M409.chunks.set(b.ck,ch={ms:[],src:new Set()});ch.ms.push(m);
+    for(const o of b.src){ch.src.add(o);o.userData.ck409=b.ck;}}
+  // the pieces that were merged stay for clicks and close-ups, but only on layer 1 (not drawn)
+  for(const ch of M409.chunks.values())for(const o of ch.src)o.layers.set(1);
+  for(const o of list)if(o.userData.tmp409){o.userData.tmp409.dispose();delete o.userData.tmp409;}
+}
+// a close-up that fades a wall draws that chunk from its real pieces until the shot ends
+M409.open=new Set();
+function open409(ck){const ch=M409.chunks.get(ck);if(!ch||M409.open.has(ck))return;M409.open.add(ck);ch.ms.forEach(m=>m.visible=false);ch.src.forEach(o=>o.layers.set(0));}
+function close409(){for(const ck of M409.open){const ch=M409.chunks.get(ck);if(!ch)continue;ch.ms.forEach(m=>m.visible=true);ch.src.forEach(o=>o.layers.set(1));}M409.open.clear();}
+{const bs=buildStatic;buildStatic=function(){const r=bs.apply(this,arguments);M409.open=new Set();try{merge409();}catch(e){console.warn('merge409',e);}return r;};}
+{const cc=cineClear;cineClear=function(){const n=(R3&&R3.cineHid||[]).length,r=cc.apply(this,arguments);try{for(const h of (R3.cineHid||[]).slice(n))if(h.o)h.o.traverse(o=>{if(o.userData.ck409)open409(o.userData.ck409);});}catch(e){console.warn(e);}return r;};}
+{const ce=shotCamEnd;shotCamEnd=function(){const r=ce.apply(this,arguments);try{close409();}catch(e){}return r;};}
+NEWS[0].v='v380–v409';NEWS[0].i.unshift('對戰更順：牆壁、地板和家具改成整塊一起畫，每一幀的繪製量少了九成以上，手機上轉鏡頭、走路不再卡；手機的培養幹員立繪改用手機尺寸的圖，開大廳和培養頁更快。');
+I18X['對戰更順：牆壁、地板和家具改成整塊一起畫，每一幀的繪製量少了九成以上，手機上轉鏡頭、走路不再卡；手機的培養幹員立繪改用手機尺寸的圖，開大廳和培養頁更快。']=['Smoother games: walls, floors and furniture are now drawn in big merged pieces, cutting the work per frame by over 90%, so turning the camera and moving no longer stutter on phones. Phones also load phone-sized recruit art, so the lobby and training pages open faster.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
