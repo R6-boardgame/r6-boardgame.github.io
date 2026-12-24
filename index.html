@@ -479,6 +479,27 @@ body:not([data-scr="game"]) #lvGoal{display:none}
 #tlob .lib.m .libSd{padding:10px 12px;height:100px}#tlob .lib.m .libSd>small{font-size:10.5px}
 #tlob .lib.m .libSd.ach{gap:8px}#tlob .lib.m .ring{width:58px;height:58px}#tlob .lib.m .ring>span{width:48px;height:48px}#tlob .lib.m .ring b{font-size:17px}#tlob .lib.m .ring small,#tlob .lib.m .libSd.ach .last{display:none}
 </style>
+<style id="deploy388">
+.dep388 .depHd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.dep388 .depHd:has(.depT374){grid-template-columns:repeat(3,minmax(0,1fr)) auto}
+html body .dep388 .st388{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:4px;background:#121a22;border:1px solid #2a3a48;color:#93a5b6;font-size:14px;font-weight:700;white-space:nowrap}
+.dep388 .st388 b{flex:none;width:20px;height:20px;border-radius:50%;background:#2a3a48;color:#dfe8f0;font-size:12px;line-height:20px;text-align:center}
+html body .dep388 .st388.on{border-color:#e3aa3e;color:#fff;background:#2a2312}.dep388 .st388.on b{background:#e3aa3e;color:#1b1407}
+.dep388 .st388.ok{color:#a9dcb8}.dep388 .st388.ok b{background:#3f9a5c;color:#fff}
+.dep388 .depHd span{color:inherit;font-size:inherit}
+.dep388 .hint388{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;line-height:1.4}.hint388 b{font-size:17px;color:#fff}.hint388 i{font-style:normal;font-size:14px;color:#cfdae4}.hint388 em{flex-basis:100%;font-style:normal;font-size:13px;color:#ffcf6b}
+.dep388 .depSq[hidden],.dep388 #acts[hidden]{display:none!important}
+html body .dep388 #autoDep257{margin:0;width:100%;flex-direction:row;gap:10px}html body .dep388 #autoDep257 small{font-size:13px}
+html body .panel .dep388 #acts{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-auto-rows:auto!important;gap:6px}
+.dep388 .sec388{grid-column:1/-1;font-size:12px;font-weight:700;color:#93a5b6;line-height:1}
+html body .dep388 #acts button{grid-column:span 3;min-height:46px;padding:4px 8px;font-size:14px;line-height:1.25;white-space:nowrap}html body .dep388 #acts button.sh388{grid-column:span 2;padding:4px 6px}html body .dep388 #acts button.sh388 .bwrap{gap:6px}html body .dep388 #acts button.sh388 .bic{width:24px;height:24px;flex-basis:24px}
+html body .dep388 #acts button.conf369,html body .dep388 #acts button.dirX369{grid-column:span 3}
+html body .dep388 #acts button .sub{display:block;font:500 12px/1.25 system-ui,sans-serif;margin:0;text-align:left}
+html body .dep388 #acts button .bwrap{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-width:0;text-align:left!important}html body .dep388 #acts button .bwrap>span:last-child{min-width:0;text-align:left;display:block}
+html body .dep388 #acts button .bic{width:28px;height:28px;flex:0 0 28px;margin:0}
+.lg388{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lg388 span{display:grid;grid-template-columns:18px 1fr;column-gap:7px;align-items:center;font-size:14px;color:#fff;line-height:1.3}
+.lg388 i{grid-row:1/3;width:18px;height:18px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 35%,transparent)}.lg388 .w{--c:#35e27a}.lg388 .d{--c:#3fa9ff}.lg388 .c{--c:#ff9a3c}.lg388 small{font-size:12px;color:#b4c2cf}
+.dep388 .ft388{display:flex;gap:8px}.dep388 .ft388 #go{flex:1;min-width:0;margin:0}html body .dep388 .bk388{flex:0 0 28%;background:#16212d;border:1px solid #2a3a48;color:#cfdae4;font-size:15px;font-weight:700;text-align:center}
+</style>
 <style id="autodep257">.depHd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#autoDep257{margin-left:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:5px 12px;background:linear-gradient(180deg,#1f3550,#152538);border:1px solid #5aa0e0;color:#dff0ff;cursor:pointer;line-height:1.15}#autoDep257 b{font-size:15px}#autoDep257 small{font-size:11px;opacity:.8}#autoDep257:hover{border-color:#8cc4f2}</style>
 <style id="lobby266">
 #tlob .lob.m{background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 20%,rgba(0,0,0,0) 58%,rgba(0,0,0,.72)),url(img/ui/lobby-phone-v275.jpg) center/cover #0b0d10}
@@ -9652,6 +9673,7 @@ function curTargets(){if(G&&G.sel&&(G.mode==='twdeploy'||twSelected()))return tw
   if(G.phase==='setup'){
     if(depWait())return [];
     if(G.player==='A')return [];
+    if(G.mode==='move'&&step388()>1)return [];
     if(G.mode==='gadget')return gTargets(u);
     if(G.mode==='wire'||G.mode==='shield'||G.mode==='bpcam')return allCells().filter(([x,y])=>setupIndoor(x,y)&&(G.mode==='wire'?stackOK(x,y,'mat'):!gadgetAt(x,y))&&!unitAt(x,y));
     if(G.mode==='decoy')return allCells().filter(([x,y])=>setupIndoor(x,y)&&!unitAt(x,y)&&!(G.decoys||[]).some(k=>k.alive&&k.x===x&&k.y===y));
@@ -10999,7 +11021,15 @@ function scanBtnUpd(){let b=document.getElementById('scanBtn');const d=dmOf(),u=
   b.disabled=!!G.busy;
   const sh=document.getElementById('sheetT'),r0=sh&&sh.getBoundingClientRect(),r=r0&&r0.width?r0:null;b.style.bottom=(r&&r.top>innerHeight*.4?Math.round(innerHeight-r.top+10):Math.round(innerHeight*.3))+'px';
   b.onclick=ev=>{ev.stopPropagation();const a=G.active;if(!dmOf()||!a||G.busy)return;act(()=>droneFinish(a));};}
-function render(){trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.active;if(a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0&&!a.heavyGuard&&!G._owF){G._owF=1;setTimeout(()=>{G._owF=0;if(G.active===a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0)owFinish(a);},200);}}catch(e){}setTimeout(()=>{try{noApTag();}catch(e){}},0);setTimeout(()=>{try{barBtnUpd();}catch(e){}try{escBtnUpd();}catch(e){}try{scanBtnUpd();}catch(e){}try{twBtnUpd();}catch(e){}try{evacBtnUpd();}catch(e){}try{flowBtnUpd();}catch(e){}},0);try{renderClocks();}catch(e){}try{musicLevel();}catch(e){}try{renderTension();}catch(e){}
+// v388: which of the three defender deployment steps is open (0 = not deploying); the panel and map marks are in the v388 block at the end
+var DST388={k:null,step:1};
+function step388(){if(!G||G.phase!=='setup'||G.player!=='D'||G.over||G.tut||G.tut2||(typeof TU!=='undefined'&&TU&&TU.ph==='game')||depWait())return 0;
+  const k=G.net?'n'+(G.gid||''):G.units;if(DST388.k!==k)DST388={k,step:1};
+  if(G.mode==='rearr')DST388.step=3;else if(['gadget','wire','shield','bpcam','bpface','shdir','pdir'].includes(G.mode))DST388.step=2;
+  return DST388.step;}
+function depMine388(){return alive('D').filter(d=>!(G.coop&&d.own!==coopRole()));}
+function depSync388(){const s=step388();if(!s)return;if(!G.sel||!depMine388().includes(G.sel))G.sel=unplaced()[0]||depMine388()[0]||null;if(s===3&&G.mode==='move')G.mode='rearr';}
+function render(){depSync388();trackMovement();try{syncElec();}catch(e){}try{const a=G&&G.active;if(a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0&&!a.heavyGuard&&!G._owF){G._owF=1;setTimeout(()=>{G._owF=0;if(G.active===a&&G.mode==='move'&&!G.busy&&owAuto(a)&&a.ap<=0)owFinish(a);},200);}}catch(e){}setTimeout(()=>{try{noApTag();}catch(e){}},0);setTimeout(()=>{try{barBtnUpd();}catch(e){}try{escBtnUpd();}catch(e){}try{scanBtnUpd();}catch(e){}try{twBtnUpd();}catch(e){}try{evacBtnUpd();}catch(e){}try{flowBtnUpd();}catch(e){}},0);try{renderClocks();}catch(e){}try{musicLevel();}catch(e){}try{renderTension();}catch(e){}
   const scr=G?'game':(SCREEN==='setup'?'setup':'title');document.body.dataset.scr=scr;{const wz=$('#wiz');if(wz&&(G||SCREEN!=='setup'))wz.hidden=true;}
   const tt=$('#title');if(tt){const show=scr==='title';if(tt.hidden===show)tt.hidden=!show;if(show&&tt.dataset.s!==SCREEN){tt.dataset.s=SCREEN;renderTitle();}}
   if(R3){heroScene(scr==='title');if(R3.lastScr!==scr){R3.lastScr=scr;R3.sig='';if(scr!=='title')setTimeout(()=>R3&&!R3.camGoal&&setView(G&&G.phase==='setup'?'top':'angle'),0);}}
@@ -11184,10 +11214,11 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
   const u=G.sel,el=$('#acts'),L=[];
   if(G.phase==='setup'){
     if(u.side!=='D'||G.player!=='D'){el.remove();return;}
-    L.push(btn('移動幹員','點建築內空格',G.mode==='move',false,()=>setMode('move')));
-    L.push(btn('調整場景',`攝影機、門窗、鐵牆 · 剩 ${G.rearr??5} 次`,G.mode==='rearr',(G.rearr??5)<=0&&!G.rearrCam,()=>{G.rearrCam=null;setMode('rearr');}));
-    for(const d of alive('D').filter(d=>setupGadget(d.sk||d.op)&&!(G.coop&&d.own!==coopRole())))L.push(btn(GSH[d.op]||OPS[d.op].g,`${OPS[d.op].name} · 剩 ${d.ch}`,G.mode==='gadget'&&u===d,d.ch<=0,()=>{if(G.mode==='gadget'&&G.sel===d)return setMode('move');G.sel=d;setMode('gadget');},'',d.op==='valkyrie'?eqIc('valk'):`<img class="bic" src="${opIcon(d.op)}" alt="">`));
-    L.push(btn('鐵絲網',`剩 ${G.wire}`,G.mode==='wire',G.wire<=0,()=>setMode('wire'),'',eqIc('wire')));L.push(btn('可部署盾牌',`剩 ${gq(u,'shield')}`,G.mode==='shield',gq(u,'shield')<=0,()=>setMode('shield'),'',eqIc('shield')));L.push(btn('防彈攝影機',`剩 ${gq(u,'bpcam')}`,G.mode==='bpcam'||G.mode==='bpface',gq(u,'bpcam')<=0,()=>{G.bpPend=null;if(G.mode==='bpface')G.mode='bpcam';setMode('bpcam');},'',eqIc('bpcam')));
+    const st8=step388();
+    if(!st8)L.push(btn('移動幹員','點建築內空格',G.mode==='move',false,()=>setMode('move')));
+    if(!st8)L.push(btn('調整場景',`攝影機、門窗、鐵牆 · 剩 ${G.rearr??5} 次`,G.mode==='rearr',(G.rearr??5)<=0&&!G.rearrCam,()=>{G.rearrCam=null;setMode('rearr');}));
+    if(!st8||st8===2){for(const d of alive('D').filter(d=>setupGadget(d.sk||d.op)&&!(G.coop&&d.own!==coopRole())))L.push(btn(GSH[d.op]||OPS[d.op].g,`${OPS[d.op].name} · 剩 ${d.ch}`,G.mode==='gadget'&&u===d,d.ch<=0,()=>{if(G.mode==='gadget'&&G.sel===d)return setMode('move');G.sel=d;G.mode='move';setMode('gadget');},'',d.op==='valkyrie'?eqIc('valk'):`<img class="bic" src="${opIcon(d.op)}" alt="">`));
+    L.push(btn('鐵絲網',`剩 ${G.wire}`,G.mode==='wire',G.wire<=0,()=>setMode('wire'),'',eqIc('wire')));L.push(btn(st8?'盾牌':'可部署盾牌',`剩 ${gq(u,'shield')}`,G.mode==='shield',gq(u,'shield')<=0,()=>setMode('shield'),'',eqIc('shield')));L.push(btn(st8?'防彈鏡頭':'防彈攝影機',`剩 ${gq(u,'bpcam')}`,G.mode==='bpcam'||G.mode==='bpface',gq(u,'bpcam')<=0,()=>{G.bpPend=null;if(G.mode==='bpface')G.mode='bpcam';setMode('bpcam');},'',eqIc('bpcam')));}
   } else if(u.side===G.player&&u.alive){
     const ok=canAct(u),isA=G.active===u,can=k=>ok&&(!isA||canDo(u,k)),sub=(k,t)=>isA&&k!=='destroy'&&u.used.has(k)?'已用過':t;
     if(u.twControl&&twDrone(u)){twRefresh(u,twDrone(u));twActs(u,el);bindGB();return;}const dmv=dmOf();if(dmv&&isA){L.push(btn('無人機移動中',`剩 ${dmv.mp} 移動點 · 按左下「掃描」停下`,false,true,()=>{},'','',eqIc('drone')));}else{
@@ -13235,22 +13266,24 @@ function update3D(){
   // fog
   setInst(R3.fogIM,[],.012);try{visFx3D();}catch(e){console.warn(e);}
   // reach + targets
-  const reach=[],tg=[],glow=[],dc386=[];const WH=WALLH[R3.wall];
+  const reach=[],tg=[],glow=[],dc386=[];let d388=null;const WH=WALLH[R3.wall];
   if(G.mode==='move'&&G.sel&&G.phase==='play'&&canAct(G.sel)&&!(G.active===G.sel&&G.sel.mp<=0)){
     const mp=G.active===G.sel?G.sel.mp:escortMP317(G.sel);const m=reach2(G.sel,mp);for(const [k,v] of m)if(v.d>0&&!v.pass)reach.push([k%G.W,(k/G.W)|0]);}
   if(G.mode==='move'&&G.sel&&G.phase==='play')for(const [x,y] of camClicks(G.sel))tg.push([x,y,.08,0xe8574e]);
+  else if(step388()&&!dirMode369())d388=curTargets();
   else if(!(G.phase==='setup'&&G.mode==='move')){const col=(G.mode==='shoot'||G.mode==='twshoot')?0xe8574e:(G.mode==='dronemove'||G.mode==='twmove')?0x46d17c:0xe3aa3e;
     const rg=G.phase==='setup'&&G.mode==='rearr'&&!G.rearrCam;
     const dm386=droneMode386();
     for(const [x,y] of (dirMode369()?[]:curTargets())){const c=cell(x,y);const wall=isWallC(c);if(dm386){dc386.push([x,y]);continue;}if(rg){if(c.t==='soft'||c.rfR)tg.push([x,y,WH+.08,c.rfR?0x9aa4ad:0x22d860]);else glow.push([x,y,0,0x22d860,2.3]);continue;}if(!wall&&!smokeAt(x,y)&&((unitAt(x,y)&&pub(unitAt(x,y)))||prismaAt(x,y))){glow.push([x,y,0,col]);continue;}tg.push([x,y,wall?WH+.08:.08,col]);}}
   if(G.phase==='setup'&&G.player==='A')G.map.spawns.forEach((z,i)=>z.cells.forEach(([x,y])=>tg.push([x,y,.06,i===G.spawn?0xffa060:0xef7f3e])));
   if(G.scanFx&&performance.now()<G.scanFx.until){for(const [x,y] of G.scanFx.cells)if(!isWallC(cell(x,y)))tg.push([x,y,.05,G.scanFx.c||0x5ad0ff]);setTimeout(()=>{if(G&&G.scanFx&&performance.now()>=G.scanFx.until){G.scanFx=null;render();}},1450);}
-  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow,...dc386].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
+  setInst(R3.reachIM,reach,.065);setInst(R3.reachEdge,reach.map(([x,y])=>[x,y,.38]));setInst(R3.tgtIM,tg);tgtGlow(glow);R3.hl=new Set([...reach,...tg,...glow,...dc386,...(d388||[])].map(c=>c[0]+','+c[1]));{const m=dirMode369();if(m)for(const d of m.dirs)R3.hl.add((m.c.x+d[0])+','+(m.c.y+d[1]));}
   // gadgets, defuser, trail
   const dg=R3.dynG;while(dg.children.length)dg.remove(dg.children[0]);
   for(const g of G.gadgets){if(!g.alive||g.type==='prisma'||g.own==='iana')continue;if(!G.over&&!gadgetVisibleTo(g,G.player))continue;const gm3=gadget3D(g);if(CAMT.includes(g.type)||g.wall||g.type==='mirror'||g.own==='twitch')gm3.userData.cell=[g.x,g.y];dg.add(gm3);}
   aruniGates246(dg);try{insp369(dg);}catch(e){console.warn(e);}
   if(dc386.length)try{droneCells386(dg,dc386);}catch(e){console.warn(e);}
+  if(d388)try{depMap388(dg,d388);}catch(e){console.warn(e);}
   if(G.phase==='play'&&!G.over){for(const u of G.units)if(u.alive&&u.x>=0&&u.side!==G.player&&u.spotted>0&&!smokeAt(u.x,u.y)&&!vis.has(u.id)&&!(R3.cineShow&&R3.cineShow.has(u.id)))dg.add(pin3D(u.x,u.y));
     if(G.player==='D')for(const k of G.decoys||[])if(k.alive)dg.add(token3D(k.x,k.y,true));
     for(const h of heatPins())dg.add(pin3D(h.x,h.y));}
@@ -17491,6 +17524,60 @@ function area387(g){const out=[],near=(r)=>{for(let y=Math.max(0,g.y-r);y<=Math.
 {const base=inspCells369;inspCells369=function(g){if(!(g.type==='cam'&&(g.side===G.player||G.over))){const a=area387(g);if(a&&a.length)return a;}return base.apply(this,arguments);};}
 NEWS[0].v='v380–v387';NEWS[0].i.unshift('技能狀態看得更清楚：Montagne 展開磐石盾、Glaz 翻轉瞄具、中了蠱毒、Caveira 無聲步（顯示還能走幾格）、精準射擊準備好時，幹員頭上會有標籤、腳下有同色光圈。點一下訊號干擾器、震盪地雷、ADS、Mag-NET、Kóna 治療站、Banshee、邪眼、Argus，會照亮它影響的範圍。');
 I18X['技能狀態看得更清楚：Montagne 展開磐石盾、Glaz 翻轉瞄具、中了蠱毒、Caveira 無聲步（顯示還能走幾格）、精準射擊準備好時，幹員頭上會有標籤、腳下有同色光圈。點一下訊號干擾器、震盪地雷、ADS、Mag-NET、Kóna 治療站、Banshee、邪眼、Argus，會照亮它影響的範圍。']=['Skill states are easier to read: while Montagne has his shield up, Glaz has flipped his sight, someone is poisoned by Gu, Caveira is in Silent Step (with steps left) or a marksman has steadied aim, a tag floats over the operator and a ring of the same colour circles the base. Tap a signal jammer, Grzmot mine, ADS, Mag-NET, Kóna station, Banshee, Evil Eye or Argus camera to light up the area it covers.',''];
+// v388: the defender deploys in three steps (operators, gadgets, walls) and the map lights up what the current step can use.
+// The step follows G.mode, so anything that switches mode by itself (auto-return to 'move', placing a facing) keeps working.
+function depStep388(n){if(!step388()||G.busy||dirMode369()||G.mirPend)return;G.bpPend=null;G.bpEye=null;G.rearrCam=null;G.mode='move';DST388.step=n;
+  if(n===1&&unplaced().length)G.sel=unplaced()[0];
+  if(n===2){const d=depMine388().find(d=>setupGadget(d.sk||d.op)&&d.ch>0);if(d){G.sel=d;G.mode='gadget';}else{const k=['wire','shield','bpcam'].find(k=>gq(G.sel,k)>0);if(k)G.mode=k;}}
+  if(n===3)G.mode='rearr';render();}
+// the rooms worth holding: both bomb rooms, or the hostage's room. Rooms without doors run on into halls and corridors, so stop 5 steps from the objective.
+function depRooms388(){const seen=new Set();let q=G.hostage&&G.hostage.x>=0?[[G.hostage.x,G.hostage.y]]:allCells().filter(([x,y])=>cell(x,y).site);q.forEach(([x,y])=>seen.add(y*G.W+x));
+  for(let d=0;d<5;d++){const n=[];for(const [x,y] of q)for(const [a,b] of adj4(x,y)){const k=b*G.W+a,c=cell(a,b);if(seen.has(k)||!c||blocks(c)||!c.indoor)continue;seen.add(k);n.push([a,b]);}q=n;}
+  return seen;}
+function depHint388(s){
+  if(s===1){const u=G.sel,room=G.hostage?'人質':'炸彈';return unplaced().length&&u?`<b>${OPS[u.op].name}</b><i>點地圖上的格子放下</i><em>金色房間是${room}房，建議守這裡</em>`:'<b>全部就位</b><i>想換位置，點幹員再點新格子</i>';}
+  if(s===2){if(dirMode369())return '<b>選方向</b><i>點四周光條，再按確認朝向</i>';if(G.mode==='bpface')return '<b>選一面牆</b><i>點發光的牆，把裝置裝上去</i>';
+    if(G.mode==='move')return '<b>選一個道具</b><i>沒放完也可以下一步</i>';
+    const n=G.mode==='gadget'?GSH[G.sel.op]||OPS[G.sel.op].g:{wire:'鐵絲網',shield:'可部署盾牌',bpcam:'防彈攝影機'}[G.mode];return `<b>${n}</b><i>點地圖上發光的位置放下</i>`;}
+  if(G.rearrCam)return '<b>移動攝影機</b><i>點發光的格子放到新位置</i>';
+  const r=G.rearr??5;return r>0?`<b>還能改 ${r} 次</b><i>點地圖上發光的地方</i>`:'<b>次數用完了</b><i>點白框可以復原，或直接開始</i>';}
+{const base=renderDeploy;renderDeploy=function(p){base.apply(this,arguments);const s=step388(),box=p.querySelector('.depBox'),go=$('#go');if(!s||!box||!go)return;
+  box.classList.add('dep388','s'+s);const left=unplaced().length,hd=box.querySelector('.depHd'),clk=hd.querySelector('.depT374'),auto=$('#autoDep257');
+  hd.innerHTML=[[1,'放幹員',!left],[2,'放道具',s>2],[3,'加固牆面',false]].map(([n,t,ok])=>`<button type="button" class="st388${n===s?' on':ok?' ok':''}" data-st="${n}" ${n===s?'aria-current="step"':''}><b>${ok&&n!==s?'✓':n}</b><span>${t}</span></button>`).join('');
+  if(clk)hd.append(clk);hd.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>depStep388(+b.dataset.st));
+  const h=document.createElement('div');h.className='hint388';h.innerHTML=depHint388(s);hd.after(h);
+  const sq=box.querySelector('.depSq');
+  if(s===1&&auto){auto.innerHTML='<b>幫我擺好</b><small>新手推薦，擺好還能改</small>';auto.onclick=()=>{autoDeploy257();depStep388(3);};sq.after(auto);}else if(auto)auto.remove();
+  if(s!==1)sq.hidden=true;
+  if(s===3){const l=document.createElement('div');l.className='lg388';l.innerHTML='<span class="w"><i></i><b>軟牆</b><small>加固或打掉</small></span><span class="d"><i></i><b>門窗</b><small>拆掉路障</small></span><span class="c"><i></i><b>攝影機</b><small>換位置</small></span>';h.after(l);}
+  const foot=document.createElement('div');foot.className='ft388';go.before(foot);
+  if(s>1){const b=document.createElement('button');b.type='button';b.className='bk388';b.textContent='上一步';b.onclick=()=>depStep388(s-1);foot.append(b);}
+  foot.append(go);
+  if(s<3){go.disabled=s===1&&left>0;go.innerHTML=s===1?`下一步${left?`<span class="sub">還有 ${left} 名幹員沒放</span>`:''}`:'下一步';go.onclick=()=>depStep388(s+1);}};}
+{const base=renderActs;renderActs=function(){const r=base.apply(this,arguments),s=step388(),el=$('#acts');if(s&&el){if(s===2){const bs=[...el.children].filter(b=>!b.matches('.conf369,.dirX369')),n=depMine388().filter(d=>setupGadget(d.sk||d.op)).length;
+      const sec=(t,b)=>{if(!b)return;const d=document.createElement('div');d.className='sec388';d.textContent=t;b.before(d);};if(n)sec('幹員專屬',bs[0]);sec('小隊共用',bs[n]);bs.slice(n).forEach(b=>b.classList.add('sh388'));}
+    el.hidden=!el.children.length;}return r;};}
+// map: gold rooms + outline for the recommended area, light corner marks on the other free squares, framed squares for gadgets, one colour per kind for walls
+function depTex388(k,col,a){return cvTex369('dep388'+k,128,128,g=>{
+  if(k==='mark'){g.strokeStyle=col;g.lineWidth=7;g.lineCap='round';for(const [x,y,i,j] of [[24,24,1,1],[104,24,-1,1],[24,104,1,-1],[104,104,-1,-1]]){g.beginPath();g.moveTo(x+18*i,y);g.lineTo(x,y);g.lineTo(x,y+18*j);g.stroke();}return;}
+  g.fillStyle=col;g.globalAlpha=a;g.fillRect(4,4,120,120);g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=11;g.strokeRect(9,9,110,110);});}
+function depInst388(dg,k,make,list,y){if(!list.length)return;const im=gm('dim388'+k,()=>{const m=new THREE.InstancedMesh(gm('pl369',()=>new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2)),make(),2600);m.frustumCulled=false;m.renderOrder=11;return m;});setInst(im,list,y);dg.add(im);}
+function depMap388(dg,cells){const flat=(k,col,a)=>()=>new THREE.MeshBasicMaterial({map:depTex388(k,col,a),transparent:true,depthWrite:false,toneMapped:false}),WH=WALLH[R3.wall]+.08,s=step388();
+  if(s===3&&!G.rearrCam){const w=[],d=[],c=[],o=[];for(const [x,y] of cells){const q=cell(x,y);(q.rfR||q.unbar||q.unsoft?o:q.t==='soft'?w:q.t==='bar'?d:c).push([x,y]);}
+    depInst388(dg,'w',flat('w','#35e27a',.3),w,WH);depInst388(dg,'d',flat('d','#3fa9ff',.45),d,WH);depInst388(dg,'c',flat('c','#ff9a3c',.35),c,.1);
+    depInst388(dg,'o',flat('o','#ffffff',.25),o.filter(([x,y])=>isWallC(cell(x,y))),WH);depInst388(dg,'of',flat('o','#ffffff',.25),o.filter(([x,y])=>!isWallC(cell(x,y))),.1);return;}
+  if(s===1){const R=depRooms388(),gold=cells.filter(([x,y])=>R.has(y*G.W+x));
+    depInst388(dg,'g',()=>new THREE.MeshBasicMaterial({color:0xffb000,transparent:true,opacity:.5,depthWrite:false,toneMapped:false}),[...R].map(k=>[k%G.W,(k/G.W)|0]).filter(([x,y])=>!isWallC(cell(x,y))),.07);
+    depInst388(dg,'gm',flat('gm','#ff9d00',.1),gold,.09);depInst388(dg,'m',flat('mark','#1f86d8'),cells.filter(([x,y])=>!R.has(y*G.W+x)),.08);return;}
+  depInst388(dg,'t',flat('t','#39d5ff',.22),cells.filter(([x,y])=>!isWallC(cell(x,y))),.09);depInst388(dg,'tw',flat('tw','#39d5ff',.5),cells.filter(([x,y])=>isWallC(cell(x,y))),WH);}
+Object.assign(I18X,{'放幹員':['Operators',''],'放道具':['Gadgets',''],'加固牆面':['Walls',''],'點地圖上的格子放下':['Tap a square on the map',''],'金色房間是炸彈房，建議守這裡':['Gold rooms hold the bombs: a good place to defend',''],'金色房間是人質房，建議守這裡':['The gold room holds the hostage: a good place to defend',''],
+  '全部就位':['Everyone is placed',''],'想換位置，點幹員再點新格子':['To move someone, tap them, then a new square',''],'選方向':['Choose a facing',''],'點四周光條，再按確認朝向':['Tap a light bar, then confirm',''],'選一面牆':['Choose a wall',''],'點發光的牆，把裝置裝上去':['Tap a lit wall to mount it',''],
+  '選一個道具':['Pick a gadget',''],'沒放完也可以下一步':['You can go on with some left over',''],'點地圖上發光的位置放下':['Tap a lit spot on the map',''],'移動攝影機':['Move the camera',''],'點發光的格子放到新位置':['Tap a lit square',''],'點地圖上發光的地方':['Tap anything lit on the map',''],
+  '次數用完了':['No changes left',''],'點白框可以復原，或直接開始':['Tap a white frame to undo, or start',''],'幫我擺好':['Set up for me',''],'新手推薦，擺好還能改':['Good for new players, editable after',''],'軟牆':['Soft wall',''],'加固或打掉':['Reinforce or open',''],'門窗':['Doors, windows',''],'拆掉路障':['Remove barricade',''],'攝影機':['Camera',''],'換位置':['Move it',''],
+  '上一步':['Back',''],'下一步':['Next',''],'盾牌':['Shield',''],'防彈鏡頭':['BP camera',''],'幹員專屬':['Operator gadgets',''],'小隊共用':['Squad gear','']});
+I18T.push(['還能改 {0} 次','{0} changes left','']);
+NEWS[0].v='v380–v388';NEWS[0].i.unshift('防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。');
+I18X['防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。']=['Defender setup is now three steps: operators, gadgets, walls. The map lights up what you can tap: gold rooms are a good place to defend, blue frames take a gadget, and green, blue and orange frames are soft walls, doors and windows, and cameras you can change. New players can tap Set up for me.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
