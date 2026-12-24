@@ -21,12 +21,12 @@ try{
  for(const view of VIEWS){
   let {ctx,page:shot,game:page,errors}=await mk(view);
   // real pointer input at the button's on-screen centre (the portrait frame sits at the stage origin)
-  const press=async()=>{const off=await shot.evaluate(()=>{const f=document.querySelector('#r6PortraitFrame');return f?[f.getBoundingClientRect().left,f.getBoundingClientRect().top]:[0,0];});const r=await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
+  const press=async()=>{const off=await shot.evaluate(()=>{const f=document.querySelector('#r6PortraitFrame');return f?[f.getBoundingClientRect().left,f.getBoundingClientRect().top]:[0,0];});const r=await page.evaluate(()=>{const r=($('#autoDep257')||$('#go')).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
    if(view.hasTouch)await shot.touchscreen.tap(off[0]+r[0],off[1]+r[1]);else await shot.mouse.click(off[0]+r[0],off[1]+r[1]);await page.waitForTimeout(300);};
   // defender: everything placed around the objective, start button unlocks, match starts
   await start(page,'D');assert.equal(await page.evaluate(()=>unplaced().length),5);
-  const btn=page.locator('#autoDep257');await btn.waitFor();const box=await btn.boundingBox();assert(box.height>=44,JSON.stringify(box));
-  assert(await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect(),h=$('.depBox').getBoundingClientRect();return r.right<=h.right+1&&r.left>=h.left-1;}));
+  const btn=page.locator('#go');assert.equal(await btn.getAttribute('data-do'),'fill');await btn.waitFor();const box=await btn.boundingBox();assert(box.height>=44,JSON.stringify(box));
+  assert(await page.evaluate(()=>{const r=($('#autoDep257')||$('#go')).getBoundingClientRect(),h=$('.depBox').getBoundingClientRect();return r.right<=h.right+1&&r.left>=h.left-1;}));
   // v389: the defender's button fills in one step at a time
   for(const n of [1,2,3]){await page.evaluate(n=>depStep388(n),n);await press();}
   const d=await page.evaluate(()=>{const sites=allCells().filter(([x,y])=>cell(x,y).site);const rooms=new Set([...new Set(sites.map(([x,y])=>cell(x,y).site))].flatMap(s=>roomOf(...sites.find(([x,y])=>cell(x,y).site===s))).map(([x,y])=>x+','+y));
@@ -51,8 +51,8 @@ try{
   assert.deepEqual(a,{left:0,on:true,zone:true,go:false});
   await shot.screenshot({path:(process.env.R6_SHOT_DIR||'/tmp')+`/r6-v257-atk-${view.viewport.width}.png`});
   await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
-  // co-op splits the squad between two players: no button
-  await start(page,'D',{coop:{h:'A',g:'B'},net:false});assert.equal(await page.locator('#autoDep257').count(),0);
+  // co-op splits the squad between two players: no button, the main one never offers to set up
+  await start(page,'D',{coop:{h:'A',g:'B'},net:false});assert.equal(await page.locator('#autoDep257').count(),0);assert.notEqual(await page.evaluate(()=>$('#go').dataset.do),'fill');
   assert.deepEqual(errors,[]);await ctx.close();
  }
  console.log('PASS: auto deploy defender (objective rooms, gadgets, rearr budget, idempotent charges, start), attacker random spawn, co-op hidden, phone + desktop');
