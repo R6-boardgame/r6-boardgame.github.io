@@ -8339,7 +8339,7 @@ async function shootUnit(sh,t,ow,moving=false){
   if(sh.heavyGuard)return;if(t&&remoteDrone(t))return twReceive(sh,t,ow);
 
   if(heavyShieldBlocks(t,sh)){sh.fd=[Math.sign(t.x-sh.x),Math.sign(t.y-sh.y)];ST(sh).shots++;log(`${nm(t)}：此路不通，擋下正面武器攻擊`,t.side==='A'?'ka':'kd');SFX.shoot();render();await sleep(350);await collateral317(sh,t);return;}
-  const {d,b,p,pool,locked}=shotPool(sh,t,moving),tw=thruWall(sh,t);try{fxEv({k:'shot',x0:sh.x,y0:sh.y,x1:t.x,y1:t.y,side:sh.side});}catch(e){}if(tw&&!t.proj)t.hitFrom=[sh.x,sh.y];if(tw){if(!NOLOC.has(sh.op)){if(!sh.spotted)log(`${nm(sh)} 隔牆開火，位置被標記`,'ks');sh.spotted=1;sh.wmark=1;}}else if(sh.hidden)reveal(sh,ow?'還擊時':'開火時');
+  const {d,b,p,pool,locked}=shotPool(sh,t,moving),tw=thruWall(sh,t);try{fxEv({k:'shot',x0:sh.x,y0:sh.y,x1:t.x,y1:t.y,side:sh.side});shotHint393(sh,t,b);}catch(e){}if(tw&&!t.proj)t.hitFrom=[sh.x,sh.y];if(tw){if(!NOLOC.has(sh.op)){if(!sh.spotted)log(`${nm(sh)} 隔牆開火，位置被標記`,'ks');sh.spotted=1;sh.wmark=1;}}else if(sh.hidden)reveal(sh,ow?'還擊時':'開火時');
   let idx=[...pool].map(()=>Math.floor(Math.random()*6)),rolls=[...pool].map((ch,i)=>DIE[ch.toUpperCase()][idx[i]]),sum=rolls.reduce((a,c)=>a+c,0),hits=Math.max(0,sum-p);
   if(G.tut2){const w=tuRigW(sh,t);if(w!=null){idx=tuRig(pool,p,w);rolls=[...pool].map((ch,i)=>DIE[ch.toUpperCase()][idx[i]]);sum=rolls.reduce((a,c)=>a+c,0);hits=Math.max(w,sum-p);}}
   sh.fd=[Math.sign(t.x-sh.x),Math.sign(t.y-sh.y)];
@@ -8385,7 +8385,7 @@ async function shootUnit(sh,t,ow,moving=false){
      if(holed)log(`子彈在牆上打出破洞（之後穿過這面牆射擊只扣 1）`,'ks');
      if(out)log(`牆被打穿崩掉了，現在可以通過，也不再提供掩護`,'ks');render();}}
   if(hits&&!t.alive){sh._k=(sh._k||0)+1;if(sh._k>=2)bigNote(['','','雙殺','三殺','四殺','王牌'][Math.min(5,sh._k)]+'！',`${OPS[sh.op].name}`,sh.side==='A'?'a':'d',1700);}
-  if(t.alive&&!t.proj){if(!NOLOC.has(t.op)){if(!t.spotted)log(`${nm(t)} 被標記位置（到回合結束）`,'ks');t.spotted=1;if(tw)t.wmark=1;}if(tw);else if(t.hidden)reveal(t,'中彈後');}
+  if(t.alive&&!t.proj){if(!NOLOC.has(t.op)){if(!t.spotted)log(`${nm(t)} 被標記位置（到回合結束）`,'ks');t.spotted=1;if(tw)t.wmark=1;}else hint393([t],'不會被標記');if(tw);else if(t.hidden)reveal(t,'中彈後');}
   if(cine){await sleep(t.alive?650:1100);}
   }finally{diceHide();if(duel)end308(duel);else shotCamEnd();}
 }
@@ -8864,7 +8864,7 @@ function droneScanNow(u,d){
   d.moving=false;camDiscover();d.alive=false;const x=d.x,y=d.y; // v156: only the scan reveals the room (gadgets, bomb); the drone marker goes back to the supply after it
   const room=cell(x,y).indoor?new Set(roomOf(x,y).map(([a,b])=>b*G.W+a)):new Set(within(x,y,2).map(([a,b])=>b*G.W+a));
   let n=0;
-  for(const d of alive('D'))if(room.has(d.y*G.W+d.x)&&!jammed(x,y)&&!NOLOC.has(d.op)){d.spotted=1;d.hidden=false;n++;}
+  for(const d of alive('D'))if(room.has(d.y*G.W+d.x)&&!jammed(x,y)){if(NOLOC.has(d.op)){hint393([d],'不會被標記',true);continue;}d.spotted=1;d.hidden=false;n++;}
   // Mozzie receives the charge at deployment, including scouts destroyed before scanning.
   for(const k of G.decoys||[])if(k.alive&&room.has(k.y*G.W+k.x)){k.alive=false;}
   if(G.hostage&&!G.hostage.by&&!jammed(x,y)&&room.has(G.hostage.y*G.W+G.hostage.x))hostFound();
@@ -10832,15 +10832,15 @@ async function stepHooks(u,x,y,px,py){
     {const pz=prismaAt(x,y);if(pz)prismaBreak(pz,`${nm(u)} 直接穿過了眼前的 Alibi`);}
     const mat=gadgetAt(x,y,'mat');if(mat){mat.alive=false;const n=u.hp-Math.floor(u.hp/2);u.matStuck=true;u.mp=0;log(`${nm(u)} 踩到 Frost 的捕獸夾，血量減半，被夾在原地`,'kd');const cin=await matCine(u);matSnap(u,cin);await sleep(cin?1500:(G.ai?120:450));let ok;try{ok=await hurt(n,'捕獸夾');if(cin)await sleep(ok?350:700);}finally{if(cin)shotCamEnd();}if(!ok)return false;}
     const gu=gadgetAt(x,y,'gu');if(gu){await guTrigger(u,gu);if(!u.alive||G.over)return false;}
-    const gz=G.gadgets.find(g=>g.alive&&g.type==='grz'&&cheb(g.x,g.y,x,y)<=2);if(gz){gz.alive=false;stunU(u);log(`${nm(u)} 觸發 Ela 的震盪地雷，被震暈`,'kd');}
+    const gz=G.gadgets.find(g=>g.alive&&g.type==='grz'&&cheb(g.x,g.y,x,y)<=2);if(gz){gz.alive=false;await fx392('grz',gz,x,y,{tid:u.id});stunU(u);log(`${nm(u)} 觸發 Ela 的震盪地雷，被震暈`,'kd');}
     // Electric claws use the shared electrified contact check with Bandit batteries.
     // Goyo shields ignite when destroyed, not when approached or vaulted.
-    if(!u._eye){const e=G.gadgets.find(g=>g.alive&&g.type==='eye'&&!jammed(g.x,g.y)&&inRoomOf(g,x,y));if(e){u._eye=1;locU(u);log(`${nm(u)} 被邪眼攝影機盯上`,'kd');if(!(await hurt(die1('Y'),'邪眼')))return false;}}
+    if(!u._eye){const e=G.gadgets.find(g=>g.alive&&g.type==='eye'&&!jammed(g.x,g.y)&&inRoomOf(g,x,y));if(e){u._eye=1;await fx392('eye',e,x,y,{tid:u.id});locU(u);log(`${nm(u)} 被邪眼攝影機盯上`,'kd');if(!(await hurt(die1('Y'),'邪眼')))return false;}}
     const ar=G.units.find(a=>a.alive&&a.op==='aruni'&&a.ch>0);
-    if(ar&&objRoom(x,y)&&!objRoom(px,py)){ar.ch--;stunU(u);log(`${nm(u)} 穿過 Aruni 的雷射門（剩 ${ar.ch}）`,'kd');if(!(await hurt(die1('O'),'雷射門')))return false;}
+    if(ar&&objRoom(x,y)&&!objRoom(px,py)){const gate=gate393(px,py,x,y);ar.ch--;await fx392('gate',{...gate,id:ar.id,side:ar.side},x,y,{tid:u.id,hz:gate.hz,sp:gate.sp});stunU(u);log(`${nm(u)} 穿過 Aruni 的雷射門（剩 ${ar.ch}）`,'kd');if(!(await hurt(die1('O'),'雷射門')))return false;}
   } else {
     if(!u._trax&&traxNear(x,y)){u._trax=1;log(`${nm(u)} 踩到 Gridlock 的 Trax 尖刺，停止移動`,'ka');u.mp=0;if(!(await hurt(1,'尖刺')))return false;}
-    if(!u._eye){const e=G.gadgets.find(g=>g.alive&&g.type==='argus'&&inRoomOf(g,x,y));if(e){u._eye=1;locU(u);log(`${nm(u)} 被 Zero 的 Argus 攝影機拍到`,'ka');if(!(await hurt(die1('Y'),'Argus')))return false;}}
+    if(!u._eye){const e=G.gadgets.find(g=>g.alive&&g.type==='argus'&&inRoomOf(g,x,y));if(e){u._eye=1;await fx392('argusHit',e,x,y,{tid:u.id});locU(u);log(`${nm(u)} 被 Zero 的 Argus 攝影機拍到`,'ka');if(!(await hurt(die1('Y'),'Argus')))return false;}}
   }
   if(!u.burned&&inFire(x,y)){u.burned=true;const gf=G.gadgets.some(g=>g.alive&&g.type==='fire'&&g.goyo&&cheb(g.x,g.y,x,y)<=1);if(!(await hurt(gf?1:die1('O'),'火焰')))return false;}
   return true;}
@@ -17546,7 +17546,7 @@ function statusFx387(t){if(!R3||!R3.figs||!G)return;const camD=R3.camera.positio
           const r=new THREE.Mesh(new THREE.RingGeometry(.6+i*.08,.65+i*.08,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));r.rotation.x=-Math.PI/2;r.position.y=.03;r.renderOrder=7;g.add(r);g.userData.rings.push(r);});
         f.grp.add(g);f.st387=g;}}
     if(!f.st387)continue;const g=f.st387,top=(f.height308||1.35)+(u&&u.stun?.42:.22);
-    g.userData.chips.forEach(s=>{const w=1.05*bs;s.scale.set(w,w*112/512,1);s.position.set(0,top+.1*bs+s.userData.i*.25*bs,0);});
+    g.userData.chips.forEach(s=>{const w=(s.material.map.image.width>512?1.5:1.05)*bs;s.scale.set(w*(s.material.map.image.width||512)/512,w*112/512,1);s.position.set(0,top+.1*bs+s.userData.i*.25*bs,0);});
     g.userData.rings.forEach((r,i)=>{r.material.opacity=.55+.35*Math.sin(t*3.4+i*1.7);});}}
 Object.assign(I18X,{'磐石盾':['Le Roc shield',''],'翻轉瞄具 180°':['Flip sight 180°',''],'蠱毒':['Gu poison',''],'無聲步':['Silent Step',''],'精準射擊':['Steady aim','']});
 // area gadgets: the squares they cover, for the tap-to-check light (v369)
@@ -17756,6 +17756,16 @@ function skillFX392(e){return new Promise(res=>{let done=false;const fin=()=>{if
   }else if(e.s==='heal'){const far=!(e.x0===e.x1&&e.y0===e.y1),a1=P(e.x0,e.y0,.95),b1=P(e.x1,e.y1,.75),fly=far?(.18+D*.02)*sp:0,dm=mat(0x25c45a),dt=mesh(BOX3,dm,[.035,.035,.22],a1),c=0x22d060,r=ring(c,P(e.x1,e.y1,.08)),r2=ring(c,P(e.x1,e.y1,.09)),plus=[...Array(7)].map((_,i)=>{const o=new T.Group(),m=mat(c);for(const s of [[.26,.085,.02],[.085,.26,.02]]){const q=new T.Mesh(BOX3,m);q.scale.set(...s);q.renderOrder=12;o.add(q);}const an=i/7*6.283,R=.26+(i%3)*.09;o.userData={m,x:Math.cos(an)*R,z:Math.sin(an)*R,d:i*.07};g.add(o);return o;});if(far)dt.lookAt(b1);
     if(!foe)healGlow();end=fly+1.5;step=t=>{if(t<fly){dt.position.copy(a1).lerp(b1,t/fly);dm.opacity=1;return;}dm.opacity=0;if(!hit){hit=true;try{SFX.heal();}catch(_){}setTimeout(fin,e.fast?100:350);}const a=t-fly;[r,r2].forEach((o,i)=>{const q=Math.max(0,Math.min(1,(a-i*.25)/.8));o.scale.setScalar(.2+.6*q);o.material.opacity=q?.9*(1-q):0;});
       plus.forEach(o=>{const v=o.userData,q=Math.max(0,Math.min(1,(a-v.d)/1));o.position.set(b1.x+v.x,b1.y-.45+q*1.15,b1.z+v.z);o.quaternion.copy(R3.camera.quaternion);v.m.opacity=q?Math.min(1,(1-q)*2):0;});lt.intensity=4*Math.max(0,1-a);};}
+  else if(TRAP393[e.s]){ // a trap goes off: where it came from, whom it hit, and a tag that names its owner
+    const [op,name,c]=TRAP393[e.s],tu=G.units.find(q=>q.id===e.tid),vic=foe||shown(e.tid)||G.over||(e.s==='eye'||e.s==='argusHit')&&!!tu&&!NOLOC.has(tu.op)/* marked by this very hit */,gd=G.gadgets.find(q=>q.x===e.x0&&q.y===e.y0&&q.type===(e.s==='eye'?'eye':'argus')),src=!foe||e.s==='grz'||e.s==='gate'||!!(gd&&gadgetVisibleTo(gd,G.player)),a1=P(e.x0,e.y0,e.s==='grz'?.2:.75),b1=P(e.x1,e.y1,.75),parts=[];lt.off();
+    const tag=tag393(op,`${OPS[op]?OPS[op].name:op} ${tt(name)}`,'#'+c.toString(16).padStart(6,'0'));mats.push(tag.material);g.add(tag);const at=vic?P(e.x1,e.y1,0):P(e.x0,e.y0,0);
+    if(vic){const r1=ring(c,P(e.x1,e.y1,.08));parts.push(t=>{const q=Math.max(0,Math.min(1,(t-.12)/.5));r1.scale.setScalar(.15+.75*q);r1.material.opacity=q?1-q:0;});}
+    if(e.s==='grz'){const w=[0,1,2].map(i=>ring(i===1?0xffffff:c,P(e.x0,e.y0,.07+i*.05),.9)),dome=mesh(SPH3,mat(c),.01,P(e.x0,e.y0,.05));parts.push(t=>{const q=Math.min(1,t/.45);dome.scale.set(4.6*q,1.3*q,4.6*q);dome.material.opacity=.22*(1-q);w.forEach((o,i)=>{const k=Math.max(0,Math.min(1,(t-i*.09)/.5));o.scale.setScalar(.1+2.4*k);o.material.opacity=k?1-k:0;});});}
+    if(e.s==='gate'){const h=new T.Group();h.position.set(cwx(e.x0,e.y0)+(e.hz?(e.sp-1)/2:0),standY(e.x0,e.y0),cwz(e.x0,e.y0)+(e.hz?0:(e.sp-1)/2));if(!e.hz)h.rotation.y=Math.PI/2;g.add(h);const m=mat(c),v=mat(c),w=e.sp-.1;m.depthTest=v.depthTest=false;const box=(q,a,y)=>{const o=new T.Mesh(BOX3,q);o.scale.set(...a);o.position.y=y;o.renderOrder=9;h.add(o);};box(v,[w,1.18,.03],.6);for(let i=0;i<6;i++)box(m,[w,.03,.06],.1+i*.21);parts.push(t=>{const k=Math.max(0,1-t/.8),f=.6+.4*Math.sin(t*60);m.opacity=k*f;v.opacity=.5*k;});}
+    if(vic&&src){const m=mat(c),m2=mat(0xffffff);if(e.s==='grz'||e.s==='gate'){const L=[bolt(a1,b1,m,.05,.4),bolt(a1,b1,m,.03,.6)];parts.push(t=>{const k=Math.max(0,1-t/.5);m.opacity=k;L.forEach(f=>f(t));});}
+      else{seg3(g,a1,b1,m,.06);seg3(g,a1,b1,m2,.022);parts.push(t=>{const k=t>.75?0:Math.abs(Math.cos(t*12.6))*(1-t*.6);m.opacity=k*.95;m2.opacity=k;});}}
+    if(src&&(e.s==='eye'||e.s==='argusHit')){const r0=ring(c,P(e.x0,e.y0,.08));parts.push(t=>{const q=Math.min(1,t/.6);r0.scale.setScalar(.15+.5*q);r0.material.opacity=1-q;});}
+    end=2.2;step=t=>{parts.forEach(f=>f(t));tagStep393(tag,at,t,end);if(t>(e.fast?.25:.45))fin();};try{e.s==='grz'?SFX.flash():SFX.zap();}catch(_){}}
   let t=0;(R3.fx2||(R3.fx2=[])).push(dt=>{t+=Math.min(dt,.05);try{step&&step(t);}catch(x){t=1e9;}if(t>=end){fin();R3.fxG.remove(g);lt.off();mats.forEach(m=>m.dispose());geos.forEach(o=>o.dispose());return false;}return true;});});}
 {const base=fxPlay;fxPlay=function(e){return e&&e.k==='skill392'?skillFX392(e):base.apply(this,arguments);};}
 {const base=UG.kali;UG.kali=async function(u,x,y,s){const K=new Set(adj8all(x,y).map(([a,b])=>b*G.W+a)),n=()=>G.gadgets.filter(g=>g.alive&&g.side!==u.side&&GSTR[g.type]&&g.type!=='mirror'&&K.has(g.y*G.W+g.x));if(!thrownStop392(u,x,y))await fx392('kali',u,x,y,{hits:n().map(g=>[g.x,g.y])});const b=n().length;await base(u,x,y,s);log(`${nm(u)} 的 LV 長矛摧毀了 ${b-n().length} 個道具`,'ka');};}
@@ -17766,6 +17776,34 @@ function thrownStop392(u,x,y){return G.gadgets.some(g=>g.alive&&(g.type==='magne
 I18T.push(['{0} 的 LV 長矛摧毀了 {1} 個道具','{0} destroyed {1} gadgets with the LV lance','']);
 NEWS[0].v='v380–v392';NEWS[0].i.unshift('幾個發動後看不出來的技能補上畫面：Thatcher 電磁脈衝、IQ 掃描、Kali 長矛、Ying 閃光、Zofia 震盪、Clash 電擊、Doc 治療光，以及 Ash、Ace、Zero、Smoke 射出或丟出的過程。');
 I18X['幾個發動後看不出來的技能補上畫面：Thatcher 電磁脈衝、IQ 掃描、Kali 長矛、Ying 閃光、Zofia 震盪、Clash 電擊、Doc 治療光，以及 Ash、Ace、Zero、Smoke 射出或丟出的過程。']=['Skills that were hard to see now have effects: Thatcher\'s EMP pulse, IQ\'s scan, Kali\'s lance, Ying\'s flash, Zofia\'s concussion, Clash\'s shock, Doc\'s heal, and the shots or throws of Ash, Ace, Zero and Smoke.',''];
+// ===== v393: who did that? Traps name their owner, passives say when they work =====
+const TRAP393={grz:['ela','震盪地雷',0xb45cff],eye:['maestro','邪眼',0xff4a3a],argusHit:['zero','Argus',0x16c9b0],gate:['aruni','雷射門',0xff3d80]};
+// the doorway of the laser gate that was just crossed
+function gate393(px,py,x,y){let b=null,bd=3;for(const o of gateOpenings246())for(let i=0;i<o.sp;i++){const cx=o.x+(o.hz?i:0),cy=o.y+(o.hz?0:i),d=cheb(cx,cy,px,py)+cheb(cx,cy,x,y);if(d<bd){bd=d;b=o;}}return b||{x:px,y:py,hz:y!==py,sp:1};}
+// tag texture: operator icon + words (the icon is painted again once its picture has loaded)
+function tagTex393(op,txt,col){const C=tagTex393.c||(tagTex393.c={}),key=op+'|'+txt;if(C[key])return C[key];const c=document.createElement('canvas');c.width=640;c.height=112;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const draw=()=>{g.clearRect(0,0,640,112);g.font='800 50px "Noto Sans TC","PingFang TC",sans-serif';const tw=Math.min(500,g.measureText(txt).width),w=tw+140,x0=(640-w)/2;g.fillStyle='rgba(8,12,16,.9)';g.strokeStyle=col;g.lineWidth=6;g.beginPath();g.roundRect?g.roundRect(x0+3,6,w-6,100,50):g.rect(x0+3,6,w-6,100);g.fill();g.stroke();if(im.complete&&im.naturalWidth)g.drawImage(im,x0+20,16,80,80);g.fillStyle='#fff';g.textBaseline='middle';g.fillText(txt,x0+110,59,500);t.needsUpdate=true;};
+  const im=new Image();im.onload=draw;im.src=opIcon(op);draw();return C[key]=t;}
+function tag393(op,txt,col){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex393(op,txt,col),depthTest:false,transparent:true,opacity:0}));s.renderOrder=15;return s;}
+function tagStep393(s,p,t,end,up=0){const camD=R3.camera.position.distanceTo(R3.controls.target),bs=Math.max(.6,Math.min(1.25,camD/13)),w=2.5*bs,q=Math.min(1,t/.18);s.scale.set(w*(.7+.3*q),w*.175*(.7+.3*q),1);s.position.set(p.x,p.y+1.72+.12*q+(.42+up*.5)*bs,p.z);s.material.opacity=Math.max(0,Math.min(q,(end-t)/.35));}
+// a passive did its work: a tag over each operator. own: only that side may know (the other side never learns it missed someone)
+const PASS393={vigil:'#7fb2ff',nokk:'#8fd0c4',warden:'#ffc861',rook:'#7ee08a',tachanka:'#ff7a5c'};
+function hint393(us,txt,own,op){us=us.filter(u=>u&&u.alive&&u.x>=0);if(!G||G.phase!=='play'||!us.length)return;const now=Date.now(),k=txt+us[0].id,M=hint393.m||(hint393.m={});if(now-(M[k]||0)<1500)return;M[k]=now;fxEv({k:'hint393',ids:us.map(u=>u.id),op:op||us[0].op,txt,side:us[0].side,own:own?1:0});}
+function hintFX393(e){if(!R3||!R3.fxG||!window.THREE||document.hidden||!G||e.ts&&Math.abs(Date.now()-e.ts)>15000||e.own&&e.side!==G.player&&!G.over)return null;
+  const wait=e.op==='rook'?.9:0,L=e.ids.map(id=>{const s=tag393(e.op,tt(e.txt),PASS393[e.op]||'#fff');s.userData.id=id;s.userData.up=R3.fxG.children.filter(q=>q.userData.id===id&&q.isSprite).length;R3.fxG.add(s);return s;});let t=0;const end=2.2;
+  (R3.fx2||(R3.fx2=[])).push(dt=>{t+=Math.min(dt,.05);const a=t-wait;for(const s of L){const f=R3.figs&&R3.figs[s.userData.id];s.visible=a>0&&!!(f&&f.grp.visible);if(s.visible)tagStep393(s,f.grp.position,a,end,s.userData.up);}if(a<end)return true;L.forEach(s=>{R3.fxG.remove(s);s.material.dispose();});return false;});return null;}
+{const base=fxPlay;fxPlay=function(e){return e&&e.k==='hint393'?hintFX393(e):base.apply(this,arguments);};}
+function shotHint393(sh,t,b){const n=(sh.stun?'YY':(sh.pd||PROF[sh.op].d)[b]).length;if(t.op==='vigil'&&!t.proj&&(sh._half?n>>1:n)>1)hint393([t],'對手少 1 顆骰');if(sh.op==='tachanka'&&b===0&&!sh.stun&&!sh.pd&&!sh._half)hint393([sh],'近距多 1 顆紅骰');}
+{const base=stunU;stunU=function(a){if(a&&a.op==='warden')hint393([a],'不會被震暈');return base.apply(this,arguments);};}
+{const base=locU;locU=function(a){if(a&&NOLOC.has(a.op))hint393([a],'不會被標記');return base.apply(this,arguments);};}
+{const base=camCheck;camCheck=function(u){if(u&&u.side==='A'&&u.alive&&u.x>=0&&NOLOC.has(u.op)){const k=G.round+'|'+G.phaseIdx;if(u._cam393!==k&&(camRooms().some(r=>r.has(u.y*G.W+u.x))||outCamSees(u)||bpSees(u)||mirSees(u))){u._cam393=k;hint393([u],'攝影機拍不到',true);}}return base.apply(this,arguments);};}
+{const base=playStartHooks;playStartHooks=function(){const first=!G._psh,r=base.apply(this,arguments);if(first&&alive('D').some(u=>u.op==='rook')){const go=()=>{if(G&&G.phase==='play')hint393(alive('D'),'防彈板 +1 血',true,'rook');};setTimeout(go,60);}return r;};}
+// the operator you have selected keeps its passive on show
+{const T393={vigil:'不會被標記，對手少 1 顆骰',nokk:'不會被標記',warden:'不會被震暈',rook:'全隊 +1 血',tachanka:'近距多 1 顆紅骰，不能跑'};const base=status387;status387=function(u){const out=base.apply(this,arguments);if(G&&u&&u===G.sel&&u.side===G.player&&u.alive&&u.x>=0&&G.phase==='play'&&!G.over&&T393[u.op])out.push(['op:'+u.op,tt(T393[u.op]),PASS393[u.op]]);return out;};}
+{const base=chipTex387;chipTex387=function(k,txt,col){return k.startsWith('op:')?tagTex393(k.slice(3),txt,col):base.apply(this,arguments);};}
+Object.assign(I18X,{'邪眼':['Evil Eye',''],'對手少 1 顆骰':['Shooter: 1 die less',''],'近距多 1 顆紅骰':['Close: +1 red die',''],'不會被震暈':['Can\'t be stunned',''],'不會被標記':['Can\'t be marked',''],'攝影機拍不到':['Unseen by cameras',''],'防彈板 +1 血':['Armor plate +1 HP',''],'不會被標記，對手少 1 顆骰':['Can\'t be marked, shooters −1 die',''],'全隊 +1 血':['Team +1 HP',''],'近距多 1 顆紅骰，不能跑':['Close: +1 red die, can\'t run','']});if(!I18X['雷射門'])I18X['雷射門']=['Laser gate',''];
+NEWS[0].v='v380–v393';NEWS[0].i.unshift('看得出是誰的技能在作用了：踩到 Ela 地雷、被 Maestro 邪眼或 Zero Argus 打到、穿過 Aruni 雷射門時，會畫出來源並標出是誰的。Vigil、Nøkk、Warden、Rook、Tachanka 的被動生效時，幹員頭上會跳提示；點選自己的幹員也看得到。');
+I18X['看得出是誰的技能在作用了：踩到 Ela 地雷、被 Maestro 邪眼或 Zero Argus 打到、穿過 Aruni 雷射門時，會畫出來源並標出是誰的。Vigil、Nøkk、Warden、Rook、Tachanka 的被動生效時，幹員頭上會跳提示；點選自己的幹員也看得到。']=['You can now tell whose ability is at work: Ela\'s mine, Maestro\'s Evil Eye, Zero\'s Argus and Aruni\'s laser gate show where they came from and name their owner. The passives of Vigil, Nøkk, Warden, Rook and Tachanka pop up over the operator when they work, and when you select your own operator.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
