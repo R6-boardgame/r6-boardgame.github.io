@@ -17825,6 +17825,45 @@ Object.assign(I18X,{'完成部署':['Done, next',''],'還有幹員沒放':['Oper
 I18X['部署只剩一顆主按鈕：先按「幫我擺好」，全部擺好後會變成「完成部署」，按下去就到下一步。幹員專屬道具改成顯示道具本身的圖片。']=['Deployment has one main button: tap Set up for me, and once everything is placed it turns into Done, which takes you to the next step. Operator gadgets now show a picture of the gadget itself.',''];
 I18X['完成部署']=['Finish and start',''];NEWS[0].v='v380–v396';NEWS[0].i.unshift('部署更快：幹員或道具全部擺好，不管自動或手動，都會自動跳到下一頁。場地也擺好後按鈕變成「完成部署」，按下去就開始。想改隨時點上方分類切回去。');
 I18X['部署更快：幹員或道具全部擺好，不管自動或手動，都會自動跳到下一頁。場地也擺好後按鈕變成「完成部署」，按下去就開始。想改隨時點上方分類切回去。']=['Faster deployment: once every operator or gadget is placed, by you or by Set up for me, the next page opens by itself. When the site is done too, the button turns into Finish and start. Tap the tabs at the top to go back and change anything.',''];
+// v397: choosing overwatch directions after "end phase" says so on the panel, and the main button ends with everyone's current facing
+function owqAll397(){let guard=40;while(G&&G.mode==='owq'&&G.owq&&G.owq.length&&guard--){const u=G.owq[0],a=owqActor(u)||u,n=G.owq.length,f=a.fd||[0,1];
+  owqTap(a.x+Math.sign(f[0]||0),a.y+Math.sign(f[1]||(f[0]?0:1)));
+  if(G.owq&&G.owq.length===n&&G.owq[0]===u){const c=adj8all(a.x,a.y)[0];if(!c)break;owqTap(c[0],c[1]);}}}
+function owqPanel397(){if(desktop247()||!G||G.mode!=='owq'||!G.owq||!G.owq.length||G.over)return;const b=$('#endphase');if(!b)return;
+  const u=G.owq[0],a=owqActor(u)||u,n=G.owq.length;const st=b.parentElement&&b.parentElement.querySelector('.status');
+  const who=a!==u?(a.own==='echo'?tt('妖怪無人機'):tt('電擊無人機')):OPS[u.op].name;
+  if(st)st.innerHTML=`<span class="${u.side==='A'?'a':'d'} owq397">${esc(tt('選監視方向'))}：${esc(who)}</span><small class="owqS397">${esc(tt('點角色旁的箭頭'))}${n>1?` · ${esc(tt('還有'))} ${n-1}`:''}</small>`;
+  b.innerHTML=`${tt('照目前朝向結束')}<i class="chev">»</i>`;b.classList.add('owqB397');
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();if(!G.busy)owqAll397();};}
+{const _r397=render;render=function(){const r=_r397.apply(this,arguments);try{owqPanel397();}catch(e){}return r;};}
+{const s=document.createElement('style');s.textContent='.owq397{display:block;font-weight:700}.owqS397{display:block;font-size:12px;opacity:.8;margin-top:2px}html body #endphase.owqB397{font-size:14px;letter-spacing:.04em}';document.head.appendChild(s);}
+Object.assign(I18X,{'選監視方向':['Pick overwatch direction',''],'點角色旁的箭頭':['Tap an arrow next to the operator',''],'照目前朝向結束':['End with current facing',''],'妖怪無人機':['Yokai drone',''],'電擊無人機':['Shock drone',''],'還有':['left','']});
+// v398: sitting out a match doesn't pay. Fewer than IDLE398 activations of your own = idle: base reward ×0.3, no mastery XP,
+// no trophies on a win, and only a few counting achievements. Match-end unlocks no longer toast one by one; the result panel lists them.
+const IDLE398=3;
+{const _b398=beginAct;beginAct=function(u){try{if(G&&u&&u.side===G.player&&!G.ai&&!G.tut&&!G.tut2&&curSide()===G.player&&(!G.coop||u.own===coopRole()))G._myAct398=(G._myAct398|0)+1;}catch(e){}return _b398.apply(this,arguments);};}
+const idle398=()=>!!(G&&!G.tut&&!G.tut2&&!G.lv&&(G._myAct398|0)<IDLE398);
+{const _e398=ecoGame;ecoGame=function(w){if(!G||G._eco||G.lv||G.tut||!idle398())return _e398.apply(this,arguments);
+  const P=G.player,win=w===P,mx0=JSON.parse(JSON.stringify(ECO.mx||{})),rn0=ECO.rn|0,pv0=ECO.pveEarn|0;
+  if(win){const o=trN();G._trd={o,n:o,d:0,best:false,L:[]};}// trGame returns early when G._trd is set: no trophies for an idle win
+  const r=_e398.apply(this,arguments);if(!r)return r;
+  ECO.mx=mx0;const base=r.lines.find(l=>/^(組隊對戰電腦|對戰電腦|線上對戰|自訂房間)/.test(l[0])&&l[1]>0);
+  let cut=0;if(base){const v=Math.round(base[1]*.3/10)*10;cut=base[1]-v;base[1]=v;}
+  for(const b of r.bonus||[])if(b[1]>0){cut+=b[1];b[1]=0;}r.bonus=(r.bonus||[]).filter(b=>b[1]);
+  r.lines=r.lines.filter(l=>!/^熟練度升級/.test(l[0]));if(cut){ECO.rn=Math.max(0,(ECO.rn|0)-cut);if(!G.coop&&!G.net&&!G.bot)ECO.pveEarn=Math.max(0,(ECO.pveEarn|0)-cut);r.earn-=cut;}
+  r.lines.push(['幾乎沒有行動：獎勵打折，不加熟練度'+(win?'與獎盃':''),0]);  ecoSave();G._eco=r;try{renderPlayer();}catch(e){}return r;};}
+// keep only plain counters for an idle match
+const IDLEOK398=new Set(['first','vet','owl','mime','lose5','streakL']);
+{const _g398=achGive;achGive=function(id){if(G&&G._achDone&&!G._achAll398&&idle398()&&!IDLEOK398.has(id)&&G.over&&!G.tut)return false;return _g398.apply(this,arguments);};}
+{const _t398=achToastMsg;achToastMsg=function(t,sub){if(G&&SCREEN==='game'&&(G.over||G._eco||G._achDone)&&!G.tut)return;return _t398.apply(this,arguments);};}
+{const _s398=showAnalysis;showAnalysis=function(){const r=_s398.apply(this,arguments);try{const box=document.querySelector('#anal .anAch');if(box&&!box.querySelector('.anN398')){const n=(G._newAch||[]).map(id=>ACHM[id]&&ACHM[id].n).filter(Boolean);
+  if(n.length){const s=document.createElement('small');s.className='anN398';s.textContent=n.join('、');box.appendChild(s);}}}catch(e){}return r;};}
+{const s=document.createElement('style');s.textContent='.anAch .anN398{flex-basis:100%;text-align:center;color:#f3d48a;font-size:12px;line-height:1.4;opacity:.9}';document.head.appendChild(s);}
+Object.assign(I18X,{'幾乎沒有行動：獎勵打折，不加熟練度與獎盃':['Barely played: reduced reward, no mastery or trophies',''],'幾乎沒有行動：獎勵打折，不加熟練度':['Barely played: reduced reward, no mastery','']});
+// v397–v398 news
+NEWS[0].v='v380–v398';NEWS[0].i.unshift('整場幾乎沒有自己行動的對戰，獎勵只剩三成，不加熟練度，贏了也不加獎盃，大部分成就不會解鎖。對戰結束的成就不再一個個跳通知，改在結算畫面一次列出名稱。','按「結束階段」後要幫幹員選監視方向時，下方會寫出現在輪到誰；不想一個個選，按「照目前朝向結束」就全部照現在的方向結束。');
+I18X['按「結束階段」後要幫幹員選監視方向時，下方會寫出現在輪到誰；不想一個個選，按「照目前朝向結束」就全部照現在的方向結束。']=['After "End phase", when you pick overwatch directions the panel says whose turn it is; tap "End with current facing" to finish everyone at once.',''];
+I18X['整場幾乎沒有自己行動的對戰，獎勵只剩三成，不加熟練度，贏了也不加獎盃，大部分成就不會解鎖。對戰結束的成就不再一個個跳通知，改在結算畫面一次列出名稱。']=['A match where you barely act gives only 30% of the reward, no mastery XP, no trophies on a win, and most achievements stay locked. Match-end achievements no longer pop up one by one; the result screen lists them all.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
