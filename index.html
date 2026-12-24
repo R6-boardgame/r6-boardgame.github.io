@@ -8810,11 +8810,11 @@ async function useGadget(u,x,y){if(twUser(u))return twDeploy(u,x,y);if(u.op==='m
   if(UG[u.op])await UG[u.op](u,x,y,side);else switch(u.op){
     case 'sledge':{const dx=Math.sign(x-u.x),dy=Math.sign(y-u.y);destroyCell(x,y);u.x=x;u.y=y;u.fd=[dx,dy];log(`${nm(u)} 用大錘砸開牆面並踏入`,side);render();await sleep(180);if(typeof clayCheck==='function')await clayCheck(u);break;}
     case 'thermite':{destroyCell(x,y);log(`${nm(u)} 的放熱炸藥炸穿牆面`,side);await blastGadgets385(within(x,y,1),x,y,'放熱炸藥');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'放熱炸藥');break;}
-    case 'ash':{destroyCell(x,y);G.fx={x0:u.x,y0:u.y,x1:x,y1:y,until:performance.now()+400,c:COL.atk};log(`${nm(u)} 的破牆彈炸開了缺口`,side);await blastGadgets385(within(x,y,1),x,y,'破牆彈');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'破牆彈');break;}
-    case 'thatcher':{let n=0;for(const g of G.gadgets)if(g.alive&&!['gas','fire','mat','gu'].includes(g.type)&&g.side==='D'&&cheb(g.x,g.y,x,y)<=5){g.alive=false;n++;}
+    case 'ash':{await fx392('ash',u,x,y);destroyCell(x,y);G.fx={x0:u.x,y0:u.y,x1:x,y1:y,until:performance.now()+400,c:COL.atk};log(`${nm(u)} 的破牆彈炸開了缺口`,side);await blastGadgets385(within(x,y,1),x,y,'破牆彈');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'破牆彈');break;}
+    case 'thatcher':{let n=0;await fx392('emp',u,x,y,{hits:G.gadgets.filter(g=>g.alive&&g.side==='D'&&!['gas','fire','mat','gu'].includes(g.type)&&cheb(g.x,g.y,x,y)<=5).map(g=>[g.x,g.y])});for(const g of G.gadgets)if(g.alive&&!['gas','fire','mat','gu'].includes(g.type)&&g.side==='D'&&cheb(g.x,g.y,x,y)<=5){g.alive=false;n++;}
       for(const g of G.gadgets)if(g.alive&&g.type==='ced'&&g.wall&&cheb(g.x+g.wall[0],g.y+g.wall[1],x,y)<=5){g.alive=false;n++;}syncElec();
       log(`${nm(u)} 的 EMP 癱瘓了 ${n} 個防守道具`,side);break;}
-    case 'iq':{const dx=x-u.x,dy=y-u.y,bx=x+dx,by=y+dy,R=cell(bx,by)&&cell(bx,by).indoor?roomCells(bx,by):new Set();let n=0;for(const g of G.gadgets)if(g.alive&&g.side==='D'&&R.has(g.y*G.W+g.x)&&cheb(u.x,u.y,g.x,g.y)<=5){g.alive=false;n++;}syncElec();log(`${nm(u)} 的電子脈衝摧毀牆後 ${n} 個道具`,side);break;}
+    case 'iq':{const dx=x-u.x,dy=y-u.y,bx=x+dx,by=y+dy,R=cell(bx,by)&&cell(bx,by).indoor?roomCells(bx,by):new Set();let n=0;await fx392('iq',u,x,y,{hits:G.gadgets.filter(g=>g.alive&&g.side==='D'&&R.has(g.y*G.W+g.x)&&cheb(u.x,u.y,g.x,g.y)<=5).map(g=>[g.x,g.y])});for(const g of G.gadgets)if(g.alive&&g.side==='D'&&R.has(g.y*G.W+g.x)&&cheb(u.x,u.y,g.x,g.y)<=5){g.alive=false;n++;}syncElec();log(`${nm(u)} 的電子脈衝摧毀牆後 ${n} 個道具`,side);break;}
     case 'fuze':{const dx=x-u.x,dy=y-u.y,sidev=[-dy,dx],area=[];for(let d=1;d<=5;d++)for(let q=-2;q<=2;q++){const a=x+dx*d+sidev[0]*q,b=y+dy*d+sidev[1]*q;if(cell(a,b))area.push([a,b]);}log(`${nm(u)} 在牆後引爆集束炸彈`,side);G.scanFx={cells:area,until:performance.now()+1300,c:0xff7a24};SFX.boom();render();await sleep(700);await blastGadgets385(area,x,y,'集束炸彈');prismaHit(area,'集束炸彈炸開');if(hostHarm(area,u.side,'集束炸彈'))break;const K=new Set(area.map(([a,b])=>b*G.W+a));const hit=G.units.filter(a=>a.alive&&K.has(a.y*G.W+a.x));for(const a of hit){const idx=[0,0].map(()=>Math.floor(Math.random()*6)),r=idx.reduce((n,i)=>n+FUZE_DIE[i],0);await fragShow(u,a,'YY',idx,r,true,FUZE_DIE,'集束炸彈');if(r)await damage(a,r,'集束炸彈');}diceHide();shotCamEnd();break;}
     case 'lion':{const hit=lionScan(u);log(`${nm(u)} 啟動 EE-ONE-D，標示上一階段移動的 ${hit.length} 名敵人`,side);break;}
     case 'mute':G.gadgets.push({type:'jammer',x,y,side:'D',alive:true});if(pub(u))log(`${nm(u)} 放置了訊號干擾器`,side);break;
@@ -8822,9 +8822,9 @@ async function useGadget(u,x,y){if(twUser(u))return twDeploy(u,x,y);if(u.op==='m
       const g=cedMake(x,y,w);G.gadgets.push(g);syncElec();if(pub(u)||G.player==='D')log(g.wire?`${nm(u)} 把電瓶接上鐵絲網，鐵絲網通電了`:`${nm(u)} 把電瓶接上加固牆，牆的兩面都通電了`,side);break;}
     case 'kapkan':G.gadgets.push({type:'trap',x,y,side:'D',alive:true});if(G.player==='D')log(`${nm(u)} 設置了陷阱`,side);break;
     case 'valkyrie':G.gadgets.push({type:'cam',valk:true,x,y,side:'D',alive:true});if(pub(u))log(`${nm(u)} 丟出黑眼攝影機`,side);break;
-    case 'smoke':{G.gadgets.push({type:'gas',x,y,side:'D',alive:true,life:4});log(`${nm(u)} 引爆毒氣罐`,side);await droneHit(within(x,y,1),'毒氣');if(hostHarm(within(x,y,1),'D','毒氣'))break;
+    case 'smoke':{await fx392('gas',u,x,y);G.gadgets.push({type:'gas',x,y,side:'D',alive:true,life:4});log(`${nm(u)} 引爆毒氣罐`,side);await droneHit(within(x,y,1),'毒氣');if(hostHarm(within(x,y,1),'D','毒氣'))break;
       for(const a of alive('A'))if(cheb(a.x,a.y,x,y)<=1)await damage(a,1,'毒氣');break;}
-    case 'doc':{const a=unitAt(x,y);a.hp=Math.min(a.max,a.hp+3);log(`${nm(u)} 治療了 ${nm(a)}`,side);break;}
+    case 'doc':{const a=unitAt(x,y);await fx392('heal',u,x,y);a.hp=Math.min(a.max,a.hp+3);log(`${nm(u)} 治療了 ${nm(a)}`,side);break;}
   }
   render();if(G.phase==='play')await afterAct(u);
 }
@@ -17698,6 +17698,74 @@ NEWS[0].v='v380–v388';NEWS[0].i.unshift('防守方部署改成三步驟：放�
 I18X['防守方部署改成三步驟：放幹員、放道具、加固牆面，一次只看一步。地圖會亮出現在能點的地方：金色是建議防守的房間，藍框是道具能放的位置，綠、藍、橘框是可以改的軟牆、門窗、攝影機。新手可以按「幫我擺好」。']=['Defender setup is now three steps: operators, gadgets, walls. The map lights up what you can tap: gold rooms are a good place to defend, blue frames take a gadget, and green, blue and orange frames are soft walls, doors and windows, and cameras you can change. New players can tap Set up for me.',''];
 NEWS[0].v='v380–v391';NEWS[0].i.unshift('部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，開始行動之前，每個動作都能按「返回」一步一步退回。幹員專屬道具的按鈕都改用幹員圖示。');
 I18X['部署的「幫我擺好」每一步都有了：放幹員、放道具、加固牆面各自幫你補完剩下的，已經放好的不會動。位置照進攻方可能的路線挑，開始行動之前，每個動作都能按「返回」一步一步退回。幹員專屬道具的按鈕都改用幹員圖示。']=['Set up for me is now on every deployment step: it fills in the operators, gadgets or walls you have left and never moves what you already placed. Spots follow the routes attackers are likely to take; until the match starts, Undo takes back every action one at a time. Operator gadget buttons all use the operator icon.',''];
+// ---------- v392: skills that worked but showed nothing now have a flight, a hit or a glow ----------
+// One event kind (skill392) goes through fxEv, so both players see it online. The rules wait for it, so a wall opens and a gadget vanishes on impact.
+// s: emp Thatcher · iq IQ · kali Kali · candela Ying · concuss Zofia · clash Clash · heal Doc · ash Ash · ace Ace · argus Zero · gas Smoke
+const FX392={emp:[0x3aa6ff,.56,1.5,.95],kali:[0x35b4ff,.2,0,.6],candela:[0xf4f0dc,.5,1.3,.1],concuss:[0xffb45a,.3,.35,.55],ash:[0xff8a2e,.34,.12,.5],ace:[0x2f9dff,.42,.7,1],argus:[0x27d9c0,.32,.25,.3],gas:[0xb7d64a,.55,1.4,.7]};
+function fx392(s,u,x,y,o){const to=unitAt(x,y),q={k:'skill392',s,x0:u.x,y0:u.y,x1:x,y1:y,uid:u.id,tid:to?to.id:null,side:u.side,fast:!!G.ai,...(o||{})};return Promise.resolve(fxEv(q)).catch(()=>{});}
+function skillFX392(e){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};
+  if(!R3||!R3.fxG||!window.THREE||document.hidden||!G||e.ts&&Math.abs(Date.now()-e.ts)>15000)return fin();
+  const foe=e.side!==G.player,shown=id=>{const f=R3.figs&&R3.figs[id];return !!(f&&f.grp.visible);};
+  // a heal or a shock must not give away someone this player can't see
+  if(foe&&!G.over&&(e.s==='heal'&&!shown(e.tid)||e.s==='clash'&&!shown(e.uid)&&!shown(e.tid)))return fin();
+  setTimeout(fin,2600);
+  const T=THREE,g=new T.Group(),sp=e.fast?.7:1,P=(x,y,h)=>new T.Vector3(cwx(x,y),standY(x,y)+h,cwz(x,y)),mats=[],geos=[];R3.fxG.add(g);
+  const mat=(c,add=false)=>{const m=new T.MeshBasicMaterial({color:c,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,blending:add?T.AdditiveBlending:T.NormalBlending});mats.push(m);return m;};
+  const mesh=(geo,m,s,p)=>{const o=new T.Mesh(geo,m);if(Array.isArray(s))o.scale.set(...s);else o.scale.setScalar(s);if(p)o.position.copy(p);o.renderOrder=9;g.add(o);return o;};
+  const ring=(c,p,r0=.82)=>{const geo=new T.RingGeometry(r0,1,48);geos.push(geo);const o=mesh(geo,mat(c),.01,p);o.rotation.x=-Math.PI/2;return o;};
+  // jagged bolt between two points, redrawn a few times a second
+  const bolt=(a,b,m,w,amp)=>{const h=new T.Group();g.add(h);let last=-1;return t=>{const n=Math.floor(t*22);if(n===last)return;last=n;h.clear();let p=a.clone();for(let i=1;i<=7;i++){const q=a.clone().lerp(b,i/7);if(i<7){q.x+=(Math.random()-.5)*amp;q.y+=(Math.random()-.5)*amp;q.z+=(Math.random()-.5)*amp;}seg3(h,p,q,m,w);p=q;}};};
+  // small crackle over every gadget that is being knocked out
+  const zaps=(e.hits||[]).slice(0,16).map(([x,y])=>{const m=mat(e.s==='iq'?0x1fe08a:0x2f9dff),p=P(x,y,.35),L=[0,1,2].map(i=>bolt(p.clone().add(new T.Vector3((i-1)*.22,-.2,.1)),p.clone().add(new T.Vector3((1-i)*.25,.45,-.12)),m,.032,.3)),r=ring(e.s==='iq'?0x1fe08a:0x2f9dff,P(x,y,.08));return t=>{const k=t<0||t>.6?0:1-t/.6;m.opacity=k;r.material.opacity=k*.9;r.scale.setScalar(.15+Math.min(1,Math.max(0,t)/.35)*.55);if(k)L.forEach(f=>f(t));};});
+  const conf=FX392[e.s],A=P(e.x0,e.y0,1),wall=isWallC(cell(e.x1,e.y1)),B=P(e.x1,e.y1,wall?.75:e.s==='concuss'?.8:.16),D=Math.hypot(B.x-A.x,B.z-A.z)||1,aim=Math.atan2(B.x-A.x,B.z-A.z);
+  if(wall){B.x-=(B.x-A.x)/D*.3;B.z-=(B.z-A.z)/D*.3;}
+  const shooter=R3.figs&&R3.figs[e.uid],col=conf?conf[0]:0,fly=conf?(conf[1]+D*(e.s==='kali'?.012:.022))*sp:0,peak=conf?conf[2]*(.5+D*.12):0,tail=conf?conf[3]:0;
+  let end=0,step=null,hit=false;const lt=fxLight(col||0xffffff,8,2,B.x,1,B.z);
+  const boom=(c,r)=>{const core=mesh(SPH3,mat(c,e.s==='ash'||e.s==='concuss'||e.s==='candela'),.01,B),rg=ring(c,new T.Vector3(B.x,standY(e.x1,e.y1)+.07,B.z));return q=>{const k=1-q;core.scale.setScalar(.1+r*.55*Math.pow(q,.45));core.material.opacity=k*.9;rg.scale.setScalar(.1+r*Math.pow(q,.6));rg.material.opacity=k*.85;lt.intensity=9*k*k;};};
+  if(conf){ // thrown or fired
+    const body=new T.Group();g.add(body);const dark=gm('fx392d',()=>std(0x262b30,{metalness:.6,roughness:.4})),glow=new T.MeshBasicMaterial({color:col});mats.push(glow);
+    const part=(geo,m,s,x=0,y=0,z=0,rx=0)=>{const o=new T.Mesh(geo,m);o.scale.set(...s);o.position.set(x,y,z);o.rotation.x=rx;body.add(o);return o;},dart=e.s==='kali'||e.s==='ash'||e.s==='argus'||e.s==='concuss';
+    if(e.s==='kali'){part(CYL3,dark,[.03,.75,.03],0,0,0,Math.PI/2);part(SPH3,glow,[.05,.05,.12],0,0,.42);}
+    else if(e.s==='ash'){part(CYL3,dark,[.07,.2,.07],0,0,0,Math.PI/2);part(SPH3,glow,[.075,.075,.1],0,0,.13);}
+    else if(e.s==='argus'){part(CYL3,dark,[.06,.22,.06],0,0,0,Math.PI/2);part(SPH3,glow,[.05,.05,.05],0,0,.14);}
+    else if(e.s==='concuss'){part(SPH3,dark,[.09,.09,.14]);part(SPH3,glow,[.06,.06,.06],0,0,.1);}
+    else if(e.s==='ace'){part(BOX3,dark,[.2,.12,.12]);for(const x of [-.07,0,.07])part(BOX3,glow,[.035,.13,.13],x);}
+    else if(e.s==='gas'){part(CYL3,dark,[.08,.24,.08]);part(CYL3,glow,[.083,.05,.083],0,.04);}
+    else{part(CYL3,dark,[.12,.09,.12]);part(CYL3,glow,[.123,.025,.123]);}
+    const tm=mat(col),trail=mesh(BOX3,tm,[.03,.03,.01]),at=q=>{const p=A.clone().lerp(B,q);p.y+=4*peak*q*(1-q);return p;};
+    const fx=boom(col,e.s==='emp'?2.2:e.s==='gas'?1.6:e.s==='candela'?.8:e.s==='argus'?.6:1.3);
+    let extra=null;
+    if(e.s==='emp'){const dome=mesh(SPH3,mat(col),.01,P(e.x1,e.y1,.05)),r2=ring(0x2f9dff,P(e.x1,e.y1,.1),.94);extra=t=>{const q=Math.min(1,t/.55),k=Math.max(0,1-t/tail);dome.scale.set(5.4*q,1.6*q,5.4*q);dome.material.opacity=.2*k;r2.scale.setScalar(.1+5.4*q);r2.material.opacity=k;zaps.forEach(f=>f(t-.18));};}
+    if(e.s==='kali')extra=t=>zaps.forEach(f=>f(t));
+    if(e.s==='concuss'){const r2=ring(0xffffff,P(e.x1,e.y1,.5),.9),r3=ring(0xffe0b0,P(e.x1,e.y1,.95),.9);extra=t=>[r2,r3].forEach((r,i)=>{const q=Math.max(0,Math.min(1,(t-i*.07)/.45));r.scale.setScalar(.1+1.1*q);r.material.opacity=q?1-q:0;});}
+    if(e.s==='ace'){ // sticks to the wall, three water jets press in, then the rules open the wall
+      const jets=[-.22,0,.22].map(h=>{const m=mat(0x39b2ff),j=mesh(CYL3,m,[.09,.1,.09],B.clone().add(new T.Vector3(0,h,0)));j.rotation.set(Math.PI/2,0,aim*-1);j.lookAt(A.x,B.y+h,A.z);j.rotateX(Math.PI/2);return j;});extra=t=>{const q=Math.min(1,t/(tail*.8));body.visible=t<tail*.85;body.position.copy(B);jets.forEach((j,i)=>{const w=Math.max(0,q*1.4-i*.18);j.scale.set(.1+.05*Math.sin(t*60+i),.14+.45*w,.1+.05*Math.cos(t*60+i));j.material.opacity=w>0?.85*(1-Math.max(0,q-.85)/.15):0;});};}
+    end=fly+tail*sp;step=t=>{const q=Math.min(1,t/fly);
+      if(shooter&&shooter.grp.parent&&t<fly)shooter.face=aim;
+      if(q<1){const p=at(q);body.position.copy(p);if(dart){body.lookAt(at(Math.min(1,q+.03)));if(q>.97)body.rotation.set(0,aim,0);}else{body.rotation.x=t*13;body.rotation.z=t*8;}
+        const b=at(Math.max(0,q-(e.s==='kali'?.6:.22)));trail.position.copy(p).add(b).multiplyScalar(.5);trail.lookAt(p);trail.scale.set(e.s==='kali'?.045:.03,e.s==='kali'?.045:.03,Math.max(.01,p.distanceTo(b)));tm.opacity=.75;return;}
+      const a=(t-fly)/sp;if(!hit){hit=true;tm.opacity=0;if(e.s!=='ace')body.visible=false;try{e.s==='emp'?SFX.zap():e.s==='concuss'?SFX.flash():e.s==='kali'?SFX.boom():e.s==='gas'?SFX.soft():0;}catch(_){}if(e.s!=='ace'&&e.s!=='emp')setTimeout(fin,60);}
+      if(extra)extra(a);if(e.s==='ace'){lt.intensity=5*Math.min(1,a/.3);return;}fx(Math.min(1,a/tail));if(e.s==='emp'&&a>.3)fin();};
+    try{if(e.s==='kali'||e.s==='ash'||e.s==='concuss'||e.s==='argus')SFX.shot();}catch(_){}
+  }else if(e.s==='iq'){ // a scan sheet leaves the far side of the wall and sweeps five squares
+    const dx=e.x1-e.x0,dy=e.y1-e.y0,bx=e.x1+dx,by=e.y1+dy,room=cell(bx,by)&&cell(bx,by).indoor?[...roomCells(bx,by)].map(k=>[k%G.W-e.x1,((k/G.W)|0)-e.y1]).filter(([x,y])=>cheb(x+e.x1,y+e.y1,e.x0,e.y0)<=5):[],side=room.map(([x,y])=>dx?y:x),deep=Math.max(1,...room.map(([x,y])=>x*dx+y*dy))+.4,lo=Math.min(0,...side),hi=Math.max(0,...side),wd=hi-lo+.9,m=mat(0x25e08c),line=mat(0x7dffc0),sheet=mesh(BOX3,m,[wd,1.3,.03]),edge=mesh(BOX3,line,[wd,.05,.06]),S=P(e.x1,e.y1,.65),floor=mat(0x2fd68c),fl=mesh(BOX3,floor,[wd,.02,.01]);S.y=.65;if(dx)S.z+=(lo+hi)/2;else S.x+=(lo+hi)/2;for(const o of [sheet,edge,fl])o.rotation.y=Math.atan2(dx,dy);
+    end=1.25*sp;const far=.72*sp;step=t=>{const q=Math.min(1,t/far),d=deep*q,k=t<far?1:Math.max(0,1-(t-far)/(end-far));sheet.position.set(S.x+dx*d,.65,S.z+dy*d);edge.position.set(sheet.position.x,.07,sheet.position.z);fl.position.set(S.x+dx*d/2,.06,S.z+dy*d/2);fl.scale.z=Math.max(.01,d);m.opacity=.38*k;line.opacity=k;floor.opacity=.22*k;
+      (e.hits||[]).forEach(([x,y],i)=>{if(zaps[i])zaps[i](t-((Math.abs(x-e.x1)*Math.abs(dx)+Math.abs(y-e.y1)*Math.abs(dy))/deep)*far);});if(t>far)fin();};try{SFX.tick();SFX.zap();}catch(_){}
+  }else if(e.s==='clash'){const m=mat(0x2b9dff),m2=mat(0xe8f6ff),b1=P(e.x1,e.y1,.75),a1=P(e.x0,e.y0,.8),L=[bolt(a1,b1,m,.055,.42),bolt(a1,b1,m,.035,.6),bolt(a1,b1,m2,.022,.25)],r=ring(0x2b9dff,P(e.x1,e.y1,.08));lt.off();
+    end=.75*sp;step=t=>{const k=Math.max(0,1-t/end),f=.55+.45*Math.sin(t*70);m.opacity=k*f;m2.opacity=k;L.forEach(b=>b(t));r.scale.setScalar(.15+.7*Math.min(1,t/.3));r.material.opacity=k;if(t>.4*sp)fin();};try{SFX.zap();}catch(_){}
+  }else if(e.s==='heal'){const far=!(e.x0===e.x1&&e.y0===e.y1),a1=P(e.x0,e.y0,.95),b1=P(e.x1,e.y1,.75),fly=far?(.18+D*.02)*sp:0,dm=mat(0x25c45a),dt=mesh(BOX3,dm,[.035,.035,.22],a1),c=0x22d060,r=ring(c,P(e.x1,e.y1,.08)),r2=ring(c,P(e.x1,e.y1,.09)),plus=[...Array(7)].map((_,i)=>{const o=new T.Group(),m=mat(c);for(const s of [[.26,.085,.02],[.085,.26,.02]]){const q=new T.Mesh(BOX3,m);q.scale.set(...s);q.renderOrder=12;o.add(q);}const an=i/7*6.283,R=.26+(i%3)*.09;o.userData={m,x:Math.cos(an)*R,z:Math.sin(an)*R,d:i*.07};g.add(o);return o;});if(far)dt.lookAt(b1);
+    if(!foe)healGlow();end=fly+1.5;step=t=>{if(t<fly){dt.position.copy(a1).lerp(b1,t/fly);dm.opacity=1;return;}dm.opacity=0;if(!hit){hit=true;try{SFX.heal();}catch(_){}setTimeout(fin,e.fast?100:350);}const a=t-fly;[r,r2].forEach((o,i)=>{const q=Math.max(0,Math.min(1,(a-i*.25)/.8));o.scale.setScalar(.2+.6*q);o.material.opacity=q?.9*(1-q):0;});
+      plus.forEach(o=>{const v=o.userData,q=Math.max(0,Math.min(1,(a-v.d)/1));o.position.set(b1.x+v.x,b1.y-.45+q*1.15,b1.z+v.z);o.quaternion.copy(R3.camera.quaternion);v.m.opacity=q?Math.min(1,(1-q)*2):0;});lt.intensity=4*Math.max(0,1-a);};}
+  let t=0;(R3.fx2||(R3.fx2=[])).push(dt=>{t+=Math.min(dt,.05);try{step&&step(t);}catch(x){t=1e9;}if(t>=end){fin();R3.fxG.remove(g);lt.off();mats.forEach(m=>m.dispose());geos.forEach(o=>o.dispose());return false;}return true;});});}
+{const base=fxPlay;fxPlay=function(e){return e&&e.k==='skill392'?skillFX392(e):base.apply(this,arguments);};}
+{const base=UG.kali;UG.kali=async function(u,x,y,s){const K=new Set(adj8all(x,y).map(([a,b])=>b*G.W+a)),n=()=>G.gadgets.filter(g=>g.alive&&g.side!==u.side&&GSTR[g.type]&&g.type!=='mirror'&&K.has(g.y*G.W+g.x));if(!thrownStop392(u,x,y))await fx392('kali',u,x,y,{hits:n().map(g=>[g.x,g.y])});const b=n().length;await base(u,x,y,s);log(`${nm(u)} 的 LV 長矛摧毀了 ${b-n().length} 個道具`,'ka');};}
+{const base=UG.ying;UG.ying=async function(u,x,y,s){await fx392('candela',u,x,y);try{flashGo382(u,[...roomCells(x,y)].map(k=>[k%G.W,(k/G.W)|0]),x,y);}catch(e){}return base(u,x,y,s);};}
+for(const [op,s] of [['zofia','concuss'],['ace','ace'],['zero','argus'],['clash','clash']]){const base=UG[op];UG[op]=async function(u,x,y,t){if(u.side!=='A'||!thrownStop392(u,x,y)||op==='zofia')await fx392(s,u,x,y);return base(u,x,y,t);};}
+// Jäger or Wamai will catch this one: their own interception effect shows the flight
+function thrownStop392(u,x,y){return G.gadgets.some(g=>g.alive&&(g.type==='magnet'&&inRoomOf(g,x,y,3)||g.type==='ads'&&(g.n|0)>0&&!jammed(g.x,g.y)&&cheb(g.x,g.y,x,y)<=3));}
+I18T.push(['{0} 的 LV 長矛摧毀了 {1} 個道具','{0} destroyed {1} gadgets with the LV lance','']);
+NEWS[0].v='v380–v392';NEWS[0].i.unshift('幾個發動後看不出來的技能補上畫面：Thatcher 電磁脈衝、IQ 掃描、Kali 長矛、Ying 閃光、Zofia 震盪、Clash 電擊、Doc 治療光，以及 Ash、Ace、Zero、Smoke 射出或丟出的過程。');
+I18X['幾個發動後看不出來的技能補上畫面：Thatcher 電磁脈衝、IQ 掃描、Kali 長矛、Ying 閃光、Zofia 震盪、Clash 電擊、Doc 治療光，以及 Ash、Ace、Zero、Smoke 射出或丟出的過程。']=['Skills that were hard to see now have effects: Thatcher\'s EMP pulse, IQ\'s scan, Kali\'s lance, Ying\'s flash, Zofia\'s concussion, Clash\'s shock, Doc\'s heal, and the shots or throws of Ash, Ace, Zero and Smoke.',''];
 </script>
 <script src="pve257.js?v=383"></script>
 <script src="pick330.js?v=383"></script>
