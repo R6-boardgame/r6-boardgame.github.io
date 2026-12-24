@@ -19,7 +19,7 @@ try{
   G.sel=G.units.find(u=>u.side===side);SCREEN='game';if(R3)R3.hq=false;render();},[side,extra||null]);
  const VIEWS=[{...devices['iPhone 13']},{viewport:{width:1100,height:700}}].filter((v,i)=>!process.env.R6_VIEW||process.env.R6_VIEW===(i?'desktop':'phone'));
  for(const view of VIEWS){
-  const {ctx,page:shot,game:page,errors}=await mk(view);
+  let {ctx,page:shot,game:page,errors}=await mk(view);
   // real pointer input at the button's on-screen centre (the portrait frame sits at the stage origin)
   const press=async()=>{const off=await shot.evaluate(()=>{const f=document.querySelector('#r6PortraitFrame');return f?[f.getBoundingClientRect().left,f.getBoundingClientRect().top]:[0,0];});const r=await page.evaluate(()=>{const r=$('#autoDep257').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];});
    if(view.hasTouch)await shot.touchscreen.tap(off[0]+r[0],off[1]+r[1]);else await shot.mouse.click(off[0]+r[0],off[1]+r[1]);await page.waitForTimeout(300);};
@@ -37,6 +37,8 @@ try{
   assert.equal(d2.gad,d.gad);assert.deepEqual(d2.ch,d.ch);assert.equal(d2.left,0);
   await shot.screenshot({path:(process.env.R6_SHOT_DIR||'/tmp')+`/r6-v257-def-${view.viewport.width}.png`});
   await page.evaluate(()=>startPlay());await page.waitForFunction(()=>G.phase==='play');
+  // a fresh page: the match started above still has its AI turn running and would mark the next board busy
+  assert.deepEqual(errors,[]);await ctx.close();({ctx,page:shot,game:page,errors}=await mk(view));
   // rearrangement budget already used by hand is respected
   await start(page,'D');await page.evaluate(()=>{G.rearr=2;});
   await page.evaluate(()=>depStep388(3));const before=await page.evaluate(()=>allCells().filter(([x,y])=>cell(x,y).t==='reinf').length);
