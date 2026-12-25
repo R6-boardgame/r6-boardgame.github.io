@@ -15,7 +15,7 @@ const r=await page.evaluate(async()=>{const out={};
  await useGadget(u,u.x+1,u.y);out.thatcher=gs.map(g=>g.type+(g.volcan?'V':'')+':'+g.alive);
  // Thermite: neighbours hurt, Thermite not
  u=setup('thermite','A');const w=adj4(u.x,u.y).find(([x,y])=>['soft','reinf'].includes(cell(x,y).t));const mate=mkUnit('sledge','A',1);G.units.push(mate);const mp=adj8all(...w).find(([x,y])=>free(x,y)&&!(x===u.x&&y===u.y));mate.x=mp[0];mate.y=mp[1];const h0=u.hp,m0=mate.hp;
- await useGadget(u,...w);out.thermite={self:h0-u.hp,mate:m0-mate.hp,wall:cell(...w).t};
+ await useGadget(u,...w);{const g=G.gadgets.find(g=>g.alive&&g.type==='bch');if(g)await bchBoom417(u,g);}out.thermite={self:h0-u.hp,mate:m0-mate.hp,wall:cell(...w).t};
  // Blitz and Pulse write how many they hit
  u=setup('blitz','A');let t=mkUnit('smoke','D',0);G.units.push(t);t.x=u.x+2;t.y=u.y;t.hidden=false;await useGadget(u,u.x+1,u.y);out.blitz={stun:t.stun,log:G.log[0].msg};
  u=setup('pulse','D');t=mkUnit('ash','A',0);G.units.push(t);t.x=u.x+2;t.y=u.y;t.spotted=0;await useGadget(u);out.pulse={spotted:t.spotted,log:G.log[0].msg};
