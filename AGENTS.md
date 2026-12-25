@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v423：長按說明（`lp423`）。長按棋盤格 0.5 秒顯示格子/幹員/道具資訊（`lpCell423`，只顯示你看得到的），長按有 aria-label/title 的按鈕顯示說明；之後那一下點擊被吞掉。`R3.pick` 對外開放。測試 `tests/long-press-v423.cjs`。
 - v422：被打的感覺（`<script id="hit422">`）：包 `damage`，自己陣營（`G.player`）掉血 → `hitFx422(dead)`：全螢幕紅色邊框 `#hitV422`（陣亡加 `.kill` 更重）＋3D canvas 加 `.shake422`；任何幹員陣亡 → `SLOW422.t=Date.now()+700`，ff420 的時間扭曲以 .35 倍走（setTimeout 也拉長，但不超過慢動作結束），快轉中不放慢。測試 `tests/hit-feel-v422.cjs`。
 - v421：電腦進攻方搶任務。`aiSpawn421()`（newGame 玩家當防守方時）挑離目標最近的出生區（70%，否則第二近）；`aiAttacker` 內：沒看到敵人、路線不用破牆、還剩 2 行動點時先 `sprint`（帶人質者不限行動點）；下一格被隊友佔住先重算一次路線（`u._rr421`）；帶人質者（`carry421`）還能移動時不射擊；拆彈器裝好後結束前面向拆彈器再 overwatch。電腦對打工具 `tests/ai-vs-ai-v421.cjs`（關掉繪圖、4× 快轉、固定亂數，一局約 10 秒）。改前 80 局／改後 60 局：進攻勝率 39%→53%、裝拆彈器 37%→63%、帶走人質 20%→43%、救出人質 0→3、時間耗盡 31%→22%。
 - v420：對戰中螢幕常亮（`wake420`，`navigator.wakeLock`，每 0.7 秒檢查 SCREEN==='game' 且未結束）＋電腦行動快轉（`<script id="ff420">`）：按鈕 `#ffBtn420`（div role=button；**不要用 id `ff420`，那是 script 本身的 id**）只在離線對戰電腦、`G.ai` 時出現，1×→2×→4× 存 localStorage `r6ff420`。快轉時 `performance.now()` 以倍率前進、新的 `setTimeout` 延遲除以倍率（`ffOn420()`），`Date.now()`（計時器）不動；2× 以上 `shotCam` 直接回 false。注意：無頭瀏覽器沒有顯示卡，電腦回合的牆鐘時間主要花在軟體繪圖，量節奏要把 `R3.renderer.render` 換成空函式再比（v420 實測 4× 約快 2.4 倍）。測試 `tests/fast-forward-v420.cjs`。
