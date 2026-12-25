@@ -11,6 +11,7 @@ await page.evaluate(()=>{CINE.on=false;document.querySelectorAll('#boot,#loading
 // Thermite plants: no use, no action point
 let r=await page.evaluate(async()=>{const u=G.sel,t=gTargets(u)[0],ch=u.ch;G.mode='gadget';render();await onCell(...t);await new Promise(r=>setTimeout(r,200));const g=G.gadgets.find(g=>g.alive&&g.type==='bch');return {t,ch0:ch,ch:u.ch,ap:u.ap,g:!!g&&g.k,wall:cell(...t).t,btn:!!document.getElementById('det413'),dis:document.getElementById('det413')?.disabled,again:gTargets(u).some(([x,y])=>x===t[0]&&y===t[1])};});
 console.log(name,JSON.stringify(r));assert.equal(r.ch,r.ch0);assert.equal(r.ap,2);assert.equal(r.g,'thermite');assert.notEqual(r.wall,'floor');assert(r.btn);assert(!r.dis);assert(!r.again);
+assert.equal(await page.evaluate(()=>{const u=G.units[0];return gTargets(u).length+chargeTargets(u).length;}),0,'one charge at a time per operator');
 await page.evaluate(()=>{const g=G.gadgets.find(g=>g.alive&&g.type==='bch');followCam({x:g.x,y:g.y,alive:true});render();});await page.waitForTimeout(700);
 const blink=await page.evaluate(()=>R3.dynG.children.filter(o=>o.userData.cell&&o.userData.blink).length);assert(blink>=1,'thermite charge blinks');
 await page.screenshot({path:`${SHOT}/v417-${name}-1-planted.png`});
