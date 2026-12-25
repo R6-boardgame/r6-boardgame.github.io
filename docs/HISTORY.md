@@ -1,3 +1,4 @@
+- v424（2026-12-25）：結算畫面 MVP 卡 `mvp424`：立繪（遮罩淡出）、MVP 標籤、名字、陣營、三個數字，進場動畫；尊重 prefers-reduced-motion。
 - v423（2026-12-25）：長按說明 `lp423`：document 捕獲階段的 pointerdown/move/up，520 ms 未移動超過 9px 即觸發；canvas 上用 `R3.pick` 取格子 → `lpCell423(x,y)`（`cellName`、`seenBy` 過的幹員名稱/耐力/`status387`、`gadgetVisibleTo` 的道具、人質、拆彈器）；其他元素往上找 data-tip/aria-label/title。觸發後 1.5 秒內的 pointerup/click 被吞掉，避免誤點。
 - v418（2026-12-25）：v417 新增的引爆文字補上日文、韓文（8 句、5 種句型、1 則公告），用詞跟既有表一致；修正简中「貼上牆」被轉成電腦用語「粘贴墙」。
 - v422：被打的感覺（`<script id="hit422">`）：包 `damage`，自己陣營（`G.player`）掉血 → `hitFx422(dead)`：全螢幕紅色邊框 `#hitV422`（陣亡加 `.kill` 更重）＋3D canvas 加 `.shake422`；任何幹員陣亡 → `SLOW422.t=Date.now()+700`，ff420 的時間扭曲以 .35 倍走（setTimeout 也拉長，但不超過慢動作結束），快轉中不放慢。測試 `tests/hit-feel-v422.cjs`。

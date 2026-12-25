@@ -18358,6 +18358,40 @@ canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 (function(){const t='電腦進攻方更會搶任務：會挑離目標近的出生點、沒看到敵人時先奔跑、被隊友擋路會換路、帶著人質時優先往外跑、裝好拆彈器後會面向拆彈器守著。電腦對打 60 局測試：進攻方勝率從 39% 提高到 53%，裝拆彈器和帶走人質的次數大約多一倍。';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v421',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v421');NEWS[0].i.unshift(t);I18X[t]=['The computer attacker now goes for the objective: it starts from a spawn near the target, runs when no enemy is in sight, reroutes around teammates, heads straight out when carrying the hostage, and guards a planted defuser. In 60 computer-vs-computer games its win rate rose from 39% to 53%, with about twice as many defusers planted and hostages picked up.',''];})();
 </script>
 <script id="news423">(function(){const t='長按棋盤格子會顯示那裡有什麼（格子種類、幹員耐力與狀態、看得到的道具）；長按按鈕會顯示它的說明';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v423',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v423');NEWS[0].i.unshift(t);I18X[t]=['Long-press a board square to see what is there (square type, operator health and status, visible gadgets); long-press a button to see what it does',''];})();</script>
+<script id="mvp424">
+/* v424: results screen opens with the MVP's portrait — a card above the tables with the art, name, side and the three numbers that earned it. */
+{const _sa=showAnalysis;showAnalysis=function(w,why){_sa.apply(this,arguments);try{mvpCard424(w);}catch(e){console.warn('mvp424',e);}};}
+function mvpCard424(w){const o=document.getElementById('anal');if(!o||!G)return;const sc=u=>{const s=ST(u);return s.dmg+s.k*3+s.gad;};
+  const all=G.units.filter(u=>u.x!==undefined),mvp=all.slice().sort((a,b)=>sc(b)-sc(a))[0];if(!mvp||!OPS[mvp.op]||sc(mvp)<=0)return;
+  const q=ST(mvp),art=(typeof opArtU==='function'&&opArtU(mvp.op))||opIcon(mvp.op),c=document.createElement('div');
+  c.className='mvp424 '+mvp.side+(mvp.side===G.player?' me':'');c.setAttribute('role','group');c.setAttribute('aria-label',tt('本場 MVP')+' '+OPS[mvp.op].name);
+  const st=(k,v)=>{const d=document.createElement('span');d.className='st';const b=document.createElement('b');b.textContent=v;const m=document.createElement('small');m.textContent=tt(k);d.append(b,m);return d;};
+  const im=document.createElement('img');im.className='art';im.src=art;im.alt='';
+  const inf=document.createElement('div');inf.className='inf';
+  const tag=document.createElement('i');tag.className='tag';tag.textContent='MVP';
+  const nm=document.createElement('b');nm.className='nm';nm.textContent=OPS[mvp.op].name;
+  const sd=document.createElement('small');sd.className='sd';sd.textContent=tt(mvp.side==='A'?'進攻方':'防守方')+(mvp.side===G.player?' · '+tt('我方'):'')+(mvp.alive?'':' · '+tt('陣亡'));
+  const row=document.createElement('div');row.className='sts';row.append(st('擊殺',q.k),st('傷害',q.dmg),st('道具',q.gad));
+  inf.append(tag,nm,sd,row);c.append(im,inf);
+  const box=o.querySelector('.anBox'),scr=o.querySelector('.anScroll');if(scr)scr.insertBefore(c,scr.firstChild);else if(box)box.appendChild(c);}
+</script>
+<style id="mvp424s">
+#anal .mvp424{position:relative;display:flex;align-items:stretch;min-height:150px;margin:0 0 10px;overflow:hidden;border-radius:4px;background:linear-gradient(100deg,#2a1f0c 0%,#121b25 62%);border:1px solid rgba(227,170,62,.55);box-shadow:inset 0 0 40px rgba(227,170,62,.12);animation:mvpIn424 .55s cubic-bezier(.2,.9,.25,1.15) both}
+#anal .mvp424.D{background:linear-gradient(100deg,#0d2033 0%,#121b25 62%)}
+#anal .mvp424 .art{width:44%;max-width:210px;object-fit:cover;object-position:50% 12%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent);animation:mvpArt424 .9s ease-out both}
+#anal .mvp424 .inf{flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:10px 12px 10px 4px;min-width:0}
+#anal .mvp424 .tag{align-self:flex-start;font:800 13px/1 var(--display,'Saira Condensed');font-style:normal;letter-spacing:.16em;color:#1a1206;background:#ffd166;padding:4px 8px 3px;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+#anal .mvp424 .nm{font:800 30px/1.05 var(--display,'Saira Condensed');color:#fff;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#anal .mvp424 .sd{font-size:12px;color:#c9d4de}
+#anal .mvp424 .sts{display:flex;gap:14px;margin-top:6px}
+#anal .mvp424 .st{display:flex;flex-direction:column;align-items:flex-start}
+#anal .mvp424 .st b{font:800 22px/1 var(--display,'Saira Condensed');color:#ffd166}
+#anal .mvp424 .st small{font-size:11px;color:#9fb0c0}
+@keyframes mvpIn424{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mvpArt424{from{opacity:0;transform:translateX(-24px) scale(1.06)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#anal .mvp424,#anal .mvp424 .art{animation:none}}
+</style>
+<script id="news424">(function(){const t='結算畫面最上面放 MVP 的幹員立繪、名字和擊殺／傷害／道具數字';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v424',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v424');NEWS[0].i.unshift(t);I18X[t]=['The results screen now opens with the MVP: operator portrait, name, and kills / damage / gadgets',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
