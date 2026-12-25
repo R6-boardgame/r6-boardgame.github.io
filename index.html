@@ -18254,11 +18254,12 @@ I18X['貼上的炸藥引爆之前，同一名幹員不能再貼第二片（Therm
    Fast-forward warps time while the computer acts in an offline match: performance.now() (animations, THREE.Clock) runs FF420.s times faster
    and new setTimeout delays shrink by the same factor; Date.now() (the match clock) is untouched. At 2x and 4x the computer's shot close-ups are skipped. */
 const FF420={s:1,lv:+(localStorage.getItem('r6ff420')||1)||1};
+const SLOW422={t:0,k:.35}; // v422: a lethal hit plays in slow motion for a moment
 const ffOn420=()=>!!(typeof G!=='undefined'&&G&&G.ai&&!G.net&&!G.coop&&!G.over&&!G.tut2&&SCREEN==='game'&&FF420.lv>1);
 (function(){
   const pn=performance.now.bind(performance);let lastR=pn(),lastV=lastR;
-  performance.now=function(){const r=pn();lastV+=(r-lastR)*(ffOn420()?FF420.lv:1);lastR=r;return lastV;};
-  const st=window.setTimeout;window.setTimeout=function(f,ms,...a){if(ms>0&&ffOn420())ms=ms/FF420.lv;return st.call(window,f,ms,...a);};
+  performance.now=function(){const r=pn();lastV+=(r-lastR)*(ffOn420()?FF420.lv:1)*(Date.now()<SLOW422.t?SLOW422.k:1);lastR=r;return lastV;};
+  const st=window.setTimeout;window.setTimeout=function(f,ms,...a){if(ms>0&&ffOn420())ms=ms/FF420.lv;if(ms>0&&Date.now()<SLOW422.t)ms=Math.min(ms/SLOW422.k,ms+SLOW422.t-Date.now());return st.call(window,f,ms,...a);};
 })();
 {const _sc=shotCam;shotCam=async function(){if(ffOn420())return false;return _sc.apply(this,arguments);};}
 function ffBtn420(){let b=document.getElementById('ffBtn420');
@@ -18292,6 +18293,28 @@ Object.assign(I18X,{'快轉':['Speed',''],'電腦行動速度':['Computer turn s
 #ffBtn420.on b{color:#ffd36a}
 #ffBtn420[hidden]{display:none}
 body.desktop247 #ffBtn420{right:auto;left:50%;transform:translateX(-50%);bottom:22px;height:38px;padding:0 18px}
+</style>
+<script id="hit422">
+/* v422: feel it when you are hit. Your operator loses health -> red edge flash on the screen and a short shake of the board (stronger when it dies).
+   Any operator is killed -> the next ~0.7 s run in slow motion (SLOW422 in the ff420 time warp), skipped while fast-forwarding. */
+function hitFx422(kill){let v=document.getElementById('hitV422');if(!v){v=document.createElement('div');v.id='hitV422';document.body.appendChild(v);}
+  v.classList.remove('on','kill');void v.offsetWidth;v.classList.add('on');if(kill)v.classList.add('kill');
+  const box=typeof R3==='object'&&R3&&R3.renderer?R3.renderer.domElement:null;if(box){box.classList.remove('shake422');void box.offsetWidth;box.classList.add('shake422');setTimeout(()=>box.classList.remove('shake422'),kill?520:360);}}
+{const _dm=damage;damage=function(u,n,src,direct){const hp=u&&u.alive?u.hp:0;const r=_dm.apply(this,arguments);
+  try{const lost=hp-(u.hp||0);if(lost>0&&G&&!G.over&&SCREEN==='game'){const dead=u.hp<=0;
+    if(u.side===G.player&&!(G.lv&&G.tut2))hitFx422(dead);
+    if(dead&&!ffOn420()&&!document.hidden)SLOW422.t=Date.now()+700;}}catch(e){}
+  return r;};}
+(function(){const t='被打更有感：自己的幹員受傷時畫面邊緣會閃紅光、棋盤輕震一下，陣亡時紅光更重；任何幹員被擊倒的那一下會放慢動作約 0.7 秒（快轉時不放慢）。';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v422',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v422');NEWS[0].i.unshift(t);I18X[t]=['Getting hit feels like it: when one of your operators takes damage the screen edges flash red and the board shakes briefly (stronger when it goes down), and any operator going down plays in slow motion for about 0.7 s (not while fast-forwarding).',''];})();
+</script>
+<style id="hit422s">
+#hitV422{position:fixed;inset:0;pointer-events:none;z-index:55;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(200,20,20,.55) 100%)}
+#hitV422.on{animation:hitV422 .55s ease-out}
+#hitV422.kill{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(220,10,10,.75) 100%);animation:hitV422 .9s ease-out}
+@keyframes hitV422{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.shake422{animation:shake422 .32s linear}
+@keyframes shake422{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(2px,2px)}}
+@media (prefers-reduced-motion:reduce){.shake422{animation:none}}
 </style>
 <script id="news421">
 (function(){const t='電腦進攻方更會搶任務：會挑離目標近的出生點、沒看到敵人時先奔跑、被隊友擋路會換路、帶著人質時優先往外跑、裝好拆彈器後會面向拆彈器守著。電腦對打 60 局測試：進攻方勝率從 39% 提高到 53%，裝拆彈器和帶走人質的次數大約多一倍。';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v421',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v421');NEWS[0].i.unshift(t);I18X[t]=['The computer attacker now goes for the objective: it starts from a spawn near the target, runs when no enemy is in sight, reroutes around teammates, heads straight out when carrying the hostage, and guards a planted defuser. In 60 computer-vs-computer games its win rate rose from 39% to 53%, with about twice as many defusers planted and hostages picked up.',''];})();
