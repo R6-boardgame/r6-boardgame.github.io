@@ -1,0 +1,37 @@
+// v429: Gold+ ranked vs the matchmaking stand-in = best of three with one ban each.
+// python3 -m http.server 8016 & node tests/bo3-ban-v429.cjs   (R6_VIEW=phone|desktop)
+const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
+const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp',view=process.env.R6_VIEW||'phone';
+(async()=>{const browser=await chromium.launch({...(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{}),headless:true});
+try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],viewport:{width:390,height:844}}:{viewport:{width:1400,height:900}});
+ if(process.env.R6_THREE_DIR)await ctx.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**',r=>r.fulfill({path:process.env.R6_THREE_DIR+new URL(r.request().url()).pathname.replace('/npm/three@0.147.0','')}));
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapis|apis\.google/,r=>r.abort());
+ const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});let page=tab;await tab.waitForTimeout(800);
+ if(/portrait\.html/.test(tab.url()))page=await (await tab.waitForSelector('#r6PortraitFrame')).contentFrame();
+ await page.waitForFunction(()=>typeof serBan429==='function'&&typeof R3==='object'&&R3&&R3.renderer,null,{timeout:90000});
+ await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
+  ECO.tr=700;ECO.trMax=700;SCREEN='queue';RQ.busy=false;rankBot();});
+ await page.waitForSelector('#ban429 .gr button',{timeout:60000});
+ await page.evaluate(()=>{document.querySelectorAll('#ban429 .gr button')[2].click();});
+ await tab.screenshot({path:`${shots}/v429-${view}-禁用.png`});
+ const r1=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('#ban429 .ok').click();await w(400);
+  const out={banMe:SER429.ban.me,banOp:SER429.ban.op};await w(2400);out.chip=(document.getElementById('banChip429')||{}).textContent||'';
+  const side=G.player,pool=mfPool(side,true);const p=[SER429.ban.op,...pool.filter(k=>OPC[k].base!==SER429.ban.op)].filter(Boolean).filter((k,i,a)=>a.findIndex(x=>OPC[x].base===OPC[k].base)===i).slice(0,5);
+  rankBotGo({p,inv:INV_DEF[side]});await w(300);out.myOps=G.units.filter(u=>u.side===side).map(u=>OPC[u.op].base);out.theirOps=G.units.filter(u=>u.side!==side).map(u=>OPC[u.op].base);
+  out.tr0=ECO.tr;G._myAct398=5;finish(G.player,'測試');await w(2500);
+  out.trAfter1=ECO.tr;out.ser=(document.querySelector('#anal .ser429')||{}).textContent||'';out.next=!!document.getElementById('serNext429');return out;});
+ await tab.screenshot({path:`${shots}/v429-${view}-第一局結束.png`});
+ const r2=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const side0=G.player;document.getElementById('serNext429').click();
+  for(let i=0;i<120&&!(MF&&(MF.st==='pick'||document.getElementById('pk330')));i++)await w(250);
+  const out={g:SER429.g,newSide:MF&&MF.side,side0,banDlg:!!document.getElementById('ban429')};const side=MF.side;
+  rankBotGo({p:mfPool(side,true).filter(k=>!serBanned429(k)).filter((k,i,a)=>a.findIndex(x=>OPC[x].base===OPC[k].base)===i).slice(0,5),inv:INV_DEF[side]});await w(300);
+  G._myAct398=5;finish(G.player,'測試');await w(2500);out.done=SER429.done;out.trAfter2=ECO.tr;out.ser=(document.querySelector('#anal .ser429')||{}).textContent||'';out.next=!!document.getElementById('serNext429');return out;});
+ console.log(JSON.stringify({r1,r2,errors}));
+ assert(r1.banMe&&r1.banOp);assert(/禁用/.test(r1.chip));assert(!r1.myOps.includes(r1.banOp)&&!r1.myOps.includes(r1.banMe),'my squad has no banned op');
+ assert(!r1.theirOps.includes(r1.banMe)&&!r1.theirOps.includes(r1.banOp),'bot squad has no banned op');
+ assert.equal(r1.trAfter1,r1.tr0,'no trophies after game 1');assert(/1 : 0/.test(r1.ser));assert(r1.next);
+ assert.equal(r2.g,2);assert.notEqual(r2.newSide,r2.side0,'sides swap');assert.equal(r2.banDlg,false,'ban only before game 1');
+ assert.equal(r2.done,true);assert(r2.trAfter2>r1.tr0,'trophies on the deciding game');assert(/2 : 0/.test(r2.ser));assert.equal(r2.next,false);
+ assert.deepEqual(errors,[]);console.log('PASS: bo3 ban v429 '+view);
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
