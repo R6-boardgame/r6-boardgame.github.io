@@ -8795,7 +8795,7 @@ async function doDestroy(u,x,y){const td=G.gadgets.find(g=>g.x===x&&g.y===y&&rem
   }
   else{const c=cell(x,y),wall=c.t==='soft';note(u,wall?'打穿軟牆':'破壞路障');destroyCell(x,y);log(wall?`${nm(u)} 打穿了一面軟牆`:`${nm(u)} 破壞了${c.kind==='window'?'窗戶':'門'}路障`,u.side==='A'?'ka':'kd');}
   render();await sleep(G.ai?150:60);await afterAct(u);}
-const chargeTargets=u=>gq(u,'charges')>G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.k==='charge'&&g.side===u.side).length?adj4(u.x,u.y).filter(([x,y])=>['soft','bar'].includes(cell(x,y).t)&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y)):[];
+const chargeTargets=u=>!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.by===u.id)&&gq(u,'charges')>G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.k==='charge'&&g.side===u.side).length?adj4(u.x,u.y).filter(([x,y])=>['soft','bar'].includes(cell(x,y).t)&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y)):[];
 const reinfTargets=u=>G.reinf>0?(G.phase==='setup'?allCells():adj4(u.x,u.y)).filter(([x,y])=>cell(x,y).t==='soft'):[];
 function defuseOK(u){return G.defuser&&!dfU()&&man(u.x,u.y,G.defuser.x,G.defuser.y)<=1;}
 // v112: the defuser can go down anywhere in a bomb site's room, not only on the 2×2 marked cells
@@ -8821,7 +8821,7 @@ function gTargets(u){if(GT[u.op])return GT[u.op](u,G.phase==='setup');
   const free=([x,y])=>!blocks(cell(x,y));
   switch(u.op){
     case 'sledge':return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return ['soft','bar'].includes(c.t)||(c.t==='reinf'&&c.panel);});
-    case 'thermite':return u.ch<=G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.by===u.id&&g.k==='thermite').length?[]:adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return (c.t==='reinf'||c.t==='soft')&&!c.elec&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y);});
+    case 'thermite':return G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.by===u.id)||u.ch<=G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.by===u.id&&g.k==='thermite').length?[]:adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return (c.t==='reinf'||c.t==='soft')&&!c.elec&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y);});
     case 'ash':return within(u.x,u.y,6).filter(([x,y])=>{const c=cell(x,y);return (c.t==='soft'||c.t==='bar')&&los(u.x,u.y,x,y);});
     case 'thatcher':return within(u.x,u.y,3);
     case 'iq':return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return c&&['hard','soft','reinf'].includes(c.t);});
@@ -11312,7 +11312,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
       GB=btn(GSH[u.op]||o.g,u.op==='sledge'?'不消耗行動點':'',G.mode==='gadget',(u.op==='sledge'?!ok||!!u.heavyGuard:!can('special')||u.ch<=0)||none,t==='self'?wrap(()=>useGadget(u)):tmode('gadget',t));GB.self=t==='self';}
     if(hasClassSkill(u)){const K=CSK[u.w],used=u.w!=='hs'&&u.csk===G.round,free=K.ap==='免費',dis=!ok||used||(isA&&!free&&!canDo(u,'cls'))||(u.w==='rf'&&u.aim);
       const md=CSKM[u.w];GB=btn(K.n,u.w==='hs'?(u.heavyGuard?'已啟用 · 點擊關閉':'免費切換'):used?'本回合已用':`${K.ap} · 每回合 1 次`,u.w==='hs'?!!u.heavyGuard:!!md&&G.mode===md,dis||(md==='mgscan'&&!mgTargets(u).length)||(md==='gl'&&!throwTargets(u).length),md?()=>{if(G.mode===md)return setMode('move');if(commit(u))setMode(md);}:wrap(()=>useCsk(u)),'',`<span class="bic csk">${WPN[u.w].ic}</span>`);GB.self=!md;}
-    const TWHY={charge:'要站在軟牆或路障旁邊，干擾器範圍內的牆不行',drone:'附近沒有可以放無人機的格子',clay:'相鄰沒有可以放地雷的空格'};
+    const TWHY={charge:G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.by===u.id)?'已經貼了一片，先引爆才能再貼':'要站在軟牆或路障旁邊，干擾器範圍內的牆不行',drone:'附近沒有可以放無人機的格子',clay:'相鄰沒有可以放地雷的空格'};
     const tac=(m,label,n,list)=>{if(n<=0)return;const tb=btn(label,sub('tactical',`戰術 · 剩 ${n}`),G.mode===m,!can('tactical')||!list.length,tmode(m,list),'',eqIc(m));
       if(tb.dis&&ok)tb.why=isA&&u.ap<=0?['沒有行動點','這名幹員的 2 個行動點都用完了']:isA&&u.used.has('tactical')?['這次啟動已用過戰術裝備','每次啟動只能用一次戰術裝備']:!list.length?[label+'現在用不了',TWHY[m]||'投擲範圍內沒有可以丟的格子']:null;
       L.push(tb);};
@@ -18222,8 +18222,8 @@ function det413Def(u){const L=bchOf417(u);if(!L.length)return null;const th=L.so
   return ['det413',L.length>1?`引爆（${L.length}）`:'引爆',th?'#ff5a3a':'#ffb347','<path d="M14 20h20v20H14zM20 20v-6h8v6M24 8V4M31 10l3-3M17 10l-3-3"/><circle cx="24" cy="30" r="4"/>',()=>bchGo417(u),!myPh()||G.busy||!canAct(u)&&G.active!==u||!bchReady417(u).length];}
 DESK_NATIVE247.push('det413');
 {const base=skillButtons;skillButtons=function(){base.apply(this,arguments);const b=document.getElementById('det413');if(b&&!b.querySelector('span')){const sv=b.querySelector('svg');if(sv){sv.style.width='30px';sv.style.height='30px';}const sp=document.createElement('span');sp.textContent=b.getAttribute('aria-label')||tt('引爆');b.appendChild(sp);}};}
-{const base=useGadget;useGadget=async function(u,x,y){if(x!=null&&skillOp(u)==='thermite'&&plantMode417(u)){const c=cell(x,y);if(!c||!['soft','reinf'].includes(c.t)||G.gadgets.some(g=>BCH417(g)&&g.x===x&&g.y===y))return;bchPlant417(u,x,y,'thermite');if(gTargets(u).length===0)G.mode='move';return;}return base.apply(this,arguments);};}
-{const base=doCharge;doCharge=async function(u,x,y){if(plantMode417(u)){if(G.gadgets.some(g=>BCH417(g)&&g.x===x&&g.y===y))return;bchPlant417(u,x,y,'charge');return;}return base.apply(this,arguments);};}
+{const base=useGadget;useGadget=async function(u,x,y){if(x!=null&&skillOp(u)==='thermite'&&plantMode417(u)){const c=cell(x,y);if(!c||!['soft','reinf'].includes(c.t)||G.gadgets.some(g=>BCH417(g)&&(g.x===x&&g.y===y||g.by===u.id)))return;bchPlant417(u,x,y,'thermite');if(gTargets(u).length===0)G.mode='move';return;}return base.apply(this,arguments);};}
+{const base=doCharge;doCharge=async function(u,x,y){if(plantMode417(u)){if(G.gadgets.some(g=>BCH417(g)&&(g.x===x&&g.y===y||g.by===u.id)))return;bchPlant417(u,x,y,'charge');return;}return base.apply(this,arguments);};}
 {const base=curTargets;curTargets=function(){if(G&&G.mode==='det417'&&G.sel)return bchReady417(G.sel).map(g=>[g.x,g.y]);return base.apply(this,arguments);};}
 {const base=onCell;onCell=async function(x,y){if(G&&G.mode==='det417'){const u=G.sel,g=u&&bchReady417(u).find(g=>g.x===x&&g.y===y);G.mode='move';if(g&&!G.busy&&commit(u))return act(()=>bchBoom417(u,g));return render();}return base.apply(this,arguments);};}
 // a wall that is gone takes its charge with it
@@ -18237,7 +18237,10 @@ DESK_NATIVE247.push('det413');
 I18T.push(['{0} 把放熱炸藥貼上牆，按「引爆」才會炸開','{0} sticks the Exothermic Charge to the wall; press “Detonate” to blow it',''],['{0} 把爆破炸藥貼上牆，按「引爆」才會炸開','{0} sticks a breach charge to the wall; press “Detonate” to blow it',''],['{0} 引爆放熱炸藥，炸穿牆面','{0} detonates the Exothermic Charge and blows through the wall',''],['{0} 引爆爆破炸藥','{0} detonates the breach charge',''],['引爆（{0}）','Detonate ({0})','']);
 Object.assign(I18X,{'引爆':['Detonate',''],'現在不能引爆':['Cannot detonate now',''],'選要引爆的炸藥':['Choose a charge to detonate',''],'點一下亮起的牆':['Tap a lit wall',''],'牆已經不在了':['The wall is gone',''],'被訊號干擾器干擾':['Jammed by a Signal Disruptor',''],'牆通電了':['The wall is electrified',''],'這次啟動已經用過':['Already used this activation','']});
 NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v418');NEWS[0].i.unshift('Thermite 的放熱炸藥和爆破炸藥改成先貼、再引爆：貼上牆不花次數也不花行動點，炸藥會一直留在牆上；只有貼的那名幹員會出現「引爆」按鈕，按下才花 1 行動點和 1 次數炸開。Thermite 的炸藥會閃紅光，爆破炸藥不閃。');
+I18X['已經貼了一片，先引爆才能再貼']=['One charge is already on a wall; detonate it before planting another',''];
 I18X['Thermite 的放熱炸藥和爆破炸藥改成先貼、再引爆：貼上牆不花次數也不花行動點，炸藥會一直留在牆上；只有貼的那名幹員會出現「引爆」按鈕，按下才花 1 行動點和 1 次數炸開。Thermite 的炸藥會閃紅光，爆破炸藥不閃。']=['Thermite\'s Exothermic Charge and breach charges are now planted first and detonated later: sticking one to a wall costs no use and no action point, and it stays there; only the operator who planted it gets a “Detonate” button, which spends 1 action point and 1 use. Thermite\'s charge blinks red; the breach charge does not.',''];
+NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v419');NEWS[0].i.unshift('貼上的炸藥引爆之前，同一名幹員不能再貼第二片（Thermite 的放熱炸藥和爆破炸藥都一樣）。');
+I18X['貼上的炸藥引爆之前，同一名幹員不能再貼第二片（Thermite 的放熱炸藥和爆破炸藥都一樣）。']=['Until a planted charge is detonated, the same operator cannot plant a second one (Thermite\'s Exothermic Charge and breach charges alike).',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
