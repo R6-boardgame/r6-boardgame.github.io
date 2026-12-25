@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v429：黃金以上排位三戰兩勝＋禁用（`serjs429`），目前只套用在配對逾時改派的電腦對手（`rankBot`）；真人線上仍是單局，因為測試環境連不到即時連線伺服器。`SER429` 存系列賽狀態；第 1 局選角時蓋上 `#ban429`（15 秒），雙方各禁一名、兩隊整個系列都不能用（`rankBotGo` 包裝會替換玩家選到的禁用幹員，並暫時從 `SCRIPTED` 拿掉讓電腦不選）；`trGame` 包裝讓非決勝局不算獎盃；結算多「下一局（換邊）」，回大廳改成放棄系列賽＝算輸。注意 v398 閒置規則：自己啟動少於 3 次的勝利不給獎盃。測試 `tests/bo3-ban-v429.cjs`。
 - v428：線上快捷訊息（`qmjs428`）。`G.net`（有 `NET.code`）或 `G.bot` 時左上 `#qmBtn428`（桌機在規則按鈕左邊）；8 句固定訊息只傳編號，走獨立的 `qm/<code>` 文件（不碰 games/ 狀態），收到時檢查 by、編號是整數、30 秒內；機器人局有時回話；可關閉對方訊息（localStorage `r6qmMute428`）。測試 `tests/quick-chat-v428.cjs`（假的 db）。
 - v427：控制任務（`ctljs427`，只在對戰電腦；組隊精靈會把它改回炸彈）。`G.mission==="control"`、`G.ctl={tok:[{v,x,y,done}],sc}`、`G.maxRounds=5`、不放炸彈（`G.bombC={}`，`bombHid` 視為隱藏，`plantOK` 回 false），但 `c.site` 留著給防守 AI 佈陣。`newGame` 呼叫 `ctlSetup427`/`ctlPost427`；`endPhase` 每輪結束先跑 `ctlRound427()`（計分、提前結束、第 5 輪比分）；`aiGoal` 讓進攻 AI 去 `ctlTarget427`；3D 用 `ctl3D427` 畫六角片＋數字，HUD `#ctlHud427`。測試 `tests/control-mission-v427.cjs`。
 - v426：短局選項（`short426`）。對戰電腦精靈的計時步驟（WZ.step 5）多「對戰長度」兩顆按鈕；`cfg.short426`（localStorage `r6short426`）為真時，包 `startPlay` 在第 1 輪把 `G.maxRounds` 6→4（排除關卡、線上、機器人、組隊、教學）。另：試過讓電腦更主動找射擊位置，32 場電腦對電腦射擊數沒變（17→17）、進攻勝率 53%→66%，所以沒上。測試 `tests/short-match-v426.cjs`。
