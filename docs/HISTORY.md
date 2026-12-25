@@ -1,3 +1,4 @@
+- v425（2026-12-25）：升段與傳說成就的全螢幕演出：旋轉光芒、脈動光暈、26 顆粒子、徽章彈入、SFX.win(true)＋震動；比賽中拿到的成就排隊到結算出現；prefers-reduced-motion 時關掉光芒粒子。
 - v424（2026-12-25）：結算畫面 MVP 卡 `mvp424`：立繪（遮罩淡出）、MVP 標籤、名字、陣營、三個數字，進場動畫；尊重 prefers-reduced-motion。
 - v423（2026-12-25）：長按說明 `lp423`：document 捕獲階段的 pointerdown/move/up，520 ms 未移動超過 9px 即觸發；canvas 上用 `R3.pick` 取格子 → `lpCell423(x,y)`（`cellName`、`seenBy` 過的幹員名稱/耐力/`status387`、`gadgetVisibleTo` 的道具、人質、拆彈器）；其他元素往上找 data-tip/aria-label/title。觸發後 1.5 秒內的 pointerup/click 被吞掉，避免誤點。
 - v418（2026-12-25）：v417 新增的引爆文字補上日文、韓文（8 句、5 種句型、1 則公告），用詞跟既有表一致；修正简中「貼上牆」被轉成電腦用語「粘贴墙」。
