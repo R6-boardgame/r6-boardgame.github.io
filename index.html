@@ -8235,7 +8235,7 @@ const SFX=(()=>{
       :b.matches('.primary,.lgBtn,#cpOk,.cpOk')?'ok'
       :b.matches('[data-trp]')?'open':'tap';
     S.ui(k);},{capture:true,passive:true});
-  return S;})();
+  S.raw430=()=>{try{init();}catch(e){}return ok()?{ac,bus:fxBus,noise,tone,nb:noiseBuf}:null;};return S;})();
 // music intensity: off outside a game, low while nobody can see an enemy, high once either side has someone in view
 function musicLevel(){if(!G||G.over||G.phase!=='play'||G.lv||G.tut)return SFX.music(0);
   let hot=false;try{hot=G.units.some(u=>u.alive&&u.x>=0&&u.side!==G.player&&pub(u))||G.units.some(u=>u.alive&&u.side===G.player&&u.spotted>0);}catch(e){}
@@ -18657,6 +18657,35 @@ Object.assign(I18X,{'三戰兩勝':['Best of 3',''],'第':['Game',''],'局':['',
 #anal .ser429{margin-top:6px;font:700 14px/1.3 'Noto Sans TC',sans-serif;color:#ffd166}
 </style>
 <script id="news429">(function(){const t='黃金以上的線上排位（配對到的電腦對手）改成三戰兩勝：第一局先各禁用一名幹員，之後每局換邊，獎盃在決勝局一起結算；中途離開算輸';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v429',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v429');NEWS[0].i.unshift(t);I18X[t]=['Gold+ ranked online (vs the matchmaking stand-in) is now best of three: one ban each before game 1, sides swap every game, trophies settle on the deciding game; leaving mid-series counts as a loss',''];})();</script>
+<script id="sndjs430">
+/* v430: sounds that were missing. (1) a chime when it becomes your turn, (2) muffled footsteps of enemies you can't see moving near your operators,
+   (3) a drone motor whirr while a drone drives, (4) a quiet ambience bed per map (bank alarm far off, café fireplace, clubhouse rain, consulate wind, others room tone).
+   Everything goes through the effects bus, so the sound switch and volume slider apply. */
+const SND430={amb:null,ambKey:'',lastTurn:'',lastFoot:0,lastDrone:0};
+function turnCue430(){const R=SFX.raw430&&SFX.raw430();if(!R||document.hidden)return;const t=R.ac.currentTime;R.tone(t,.16,660,null,.16,'triangle');R.tone(t+.12,.22,990,null,.14,'triangle');R.tone(t+.12,.3,1320,null,.05,'sine');try{navigator.vibrate&&navigator.vibrate(20);}catch(e){}}
+{const _sp=startPhase;startPhase=function(){const r=_sp.apply(this,arguments);try{if(G&&!G.over&&G.phase==='play'&&!G.tut2&&!G.tut&&['A','D'].includes(G.player)&&curSide()===G.player){const k=G.round+'-'+G.phaseIdx+'-'+(G.gid||'');if(k!==SND430.lastTurn){SND430.lastTurn=k;setTimeout(turnCue430,350);}}}catch(e){}return r;};}
+function foot430(){const R=SFX.raw430&&SFX.raw430();if(!R)return;const now=performance.now();if(now-SND430.lastFoot<260)return;SND430.lastFoot=now;const t=R.ac.currentTime;
+  R.noise(t,.13,150+Math.random()*50,1.2,.55,'lowpass');R.noise(t+.28,.12,140+Math.random()*50,1.2,.45,'lowpass');}
+{const _st=step;step=async function(u,x,y){const r=await _st.apply(this,arguments);try{if(G&&u&&G.phase==='play'&&['A','D'].includes(G.player)&&u.side!==G.player&&u.alive&&!seenBy(G.player,u)&&alive(G.player).some(m=>m.x>=0&&Math.max(Math.abs(m.x-u.x),Math.abs(m.y-u.y))<=4))foot430();}catch(e){}return r;};}
+function drone430(){const R=SFX.raw430&&SFX.raw430();if(!R)return;const now=performance.now();if(now-SND430.lastDrone<200)return;SND430.lastDrone=now;const t=R.ac.currentTime;
+  const o=R.ac.createOscillator(),g=R.ac.createGain(),f=R.ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(95,t);o.frequency.linearRampToValueAtTime(130,t+.12);o.frequency.linearRampToValueAtTime(105,t+.3);
+  f.type='lowpass';f.frequency.value=900;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.04);g.gain.exponentialRampToValueAtTime(.0001,t+.32);o.connect(f);f.connect(g);g.connect(R.bus);o.start(t);o.stop(t+.35);R.noise(t,.3,2600,3,.03,'bandpass');}
+{const _ds=droneStep;droneStep=async function(){try{drone430();}catch(e){}return _ds.apply(this,arguments);};}
+function ambStop430(){const A=SND430.amb;if(!A)return;SND430.amb=null;SND430.ambKey='';clearInterval(A.iv);try{const t=A.ac.currentTime;A.g.gain.cancelScheduledValues(t);A.g.gain.setTargetAtTime(0,t,.4);setTimeout(()=>{A.src.forEach(x=>{try{x.stop();}catch(e){}});try{A.g.disconnect();}catch(e){}},1600);}catch(e){}}
+function ambStart430(k){const R=SFX.raw430&&SFX.raw430();if(!R||!R.nb)return;const ac=R.ac,g=ac.createGain();g.gain.value=0;g.connect(R.bus);const A={ac,g,src:[],iv:0};
+  const bed=(type,f,q,vol,lfo)=>{const s=ac.createBufferSource();s.buffer=R.nb;s.loop=true;s.playbackRate.value=.5+Math.random()*.1;const fl=ac.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const v=ac.createGain();v.gain.value=vol;
+    s.connect(fl);fl.connect(v);v.connect(g);s.start(0,Math.random());A.src.push(s);if(lfo){const o=ac.createOscillator(),og=ac.createGain();o.frequency.value=lfo[0];og.gain.value=lfo[1];o.connect(og);og.connect(fl.frequency);o.start();A.src.push(o);}};
+  if(k==='clubhouse'){bed('bandpass',1500,.4,.09);bed('highpass',4000,.3,.04);bed('lowpass',180,.7,.05);}
+  else if(k==='kafe'){bed('lowpass',380,.8,.07);A.iv=setInterval(()=>{if(Math.random()<.55){const t=ac.currentTime;const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++)R.noise(t+i*.05+Math.random()*.04,.03,3000+Math.random()*2500,3,.05+Math.random()*.05,'bandpass');}},420);}
+  else if(k==='bank'){bed('lowpass',160,.7,.08);A.iv=setInterval(()=>{if(Math.random()<.35){const t=ac.currentTime;for(let i=0;i<4;i++){const o=ac.createOscillator(),v=ac.createGain(),fl=ac.createBiquadFilter();o.type='square';o.frequency.value=i%2?740:880;fl.type='lowpass';fl.frequency.value=1200;v.gain.setValueAtTime(.0001,t+i*.45);v.gain.exponentialRampToValueAtTime(.012,t+i*.45+.05);v.gain.exponentialRampToValueAtTime(.0001,t+i*.45+.42);o.connect(fl);fl.connect(v);v.connect(g);o.start(t+i*.45);o.stop(t+i*.45+.45);}}},7000);}
+  else if(k==='consulate'){bed('bandpass',500,.6,.08,[.09,260]);bed('lowpass',150,.7,.04);}
+  else bed('lowpass',220,.7,.06);
+  g.gain.setTargetAtTime(1,ac.currentTime,.8);SND430.amb=A;SND430.ambKey=k;}
+setInterval(()=>{try{const want=typeof SCREEN!=='undefined'&&SCREEN==='game'&&G&&!G.over&&G.map&&(G.phase==='play'||G.phase==='setup')&&!document.hidden&&SND430.on!==false?(cfg.map||''):'';
+  if(want!==SND430.ambKey){ambStop430();if(want)ambStart430(want);}}catch(e){}},1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ambStop430();});
+</script>
+<script id="news430">(function(){const t='補上音效：輪到你時的提示音、看不到的敵人在附近走動時隔牆的腳步聲、無人機馬達聲，以及每張地圖的環境音（銀行遠處警報、咖啡館壁爐、俱樂部雨聲、領事館風聲）';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v430',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v430');NEWS[0].i.unshift(t);I18X[t]=['New sounds: a chime when it is your turn, muffled footsteps of unseen enemies moving near you, a drone motor, and ambience per map (distant bank alarm, café fireplace, clubhouse rain, consulate wind)',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
