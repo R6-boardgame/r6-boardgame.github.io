@@ -8795,7 +8795,7 @@ async function doDestroy(u,x,y){const td=G.gadgets.find(g=>g.x===x&&g.y===y&&rem
   }
   else{const c=cell(x,y),wall=c.t==='soft';note(u,wall?'打穿軟牆':'破壞路障');destroyCell(x,y);log(wall?`${nm(u)} 打穿了一面軟牆`:`${nm(u)} 破壞了${c.kind==='window'?'窗戶':'門'}路障`,u.side==='A'?'ka':'kd');}
   render();await sleep(G.ai?150:60);await afterAct(u);}
-const chargeTargets=u=>gq(u,'charges')>0?adj4(u.x,u.y).filter(([x,y])=>['soft','bar'].includes(cell(x,y).t)&&!jammed(x,y)):[];
+const chargeTargets=u=>gq(u,'charges')>G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.k==='charge'&&g.side===u.side).length?adj4(u.x,u.y).filter(([x,y])=>['soft','bar'].includes(cell(x,y).t)&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y)):[];
 const reinfTargets=u=>G.reinf>0?(G.phase==='setup'?allCells():adj4(u.x,u.y)).filter(([x,y])=>cell(x,y).t==='soft'):[];
 function defuseOK(u){return G.defuser&&!dfU()&&man(u.x,u.y,G.defuser.x,G.defuser.y)<=1;}
 // v112: the defuser can go down anywhere in a bomb site's room, not only on the 2×2 marked cells
@@ -8821,7 +8821,7 @@ function gTargets(u){if(GT[u.op])return GT[u.op](u,G.phase==='setup');
   const free=([x,y])=>!blocks(cell(x,y));
   switch(u.op){
     case 'sledge':return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return ['soft','bar'].includes(c.t)||(c.t==='reinf'&&c.panel);});
-    case 'thermite':return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return (c.t==='reinf'||c.t==='soft')&&!c.elec&&!jammed(x,y);});
+    case 'thermite':return u.ch<=G.gadgets.filter(g=>g.alive&&g.type==='bch'&&g.by===u.id&&g.k==='thermite').length?[]:adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return (c.t==='reinf'||c.t==='soft')&&!c.elec&&!jammed(x,y)&&!G.gadgets.some(g=>g.alive&&g.type==='bch'&&g.x===x&&g.y===y);});
     case 'ash':return within(u.x,u.y,6).filter(([x,y])=>{const c=cell(x,y);return (c.t==='soft'||c.t==='bar')&&los(u.x,u.y,x,y);});
     case 'thatcher':return within(u.x,u.y,3);
     case 'iq':return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return c&&['hard','soft','reinf'].includes(c.t);});
@@ -16477,11 +16477,12 @@ function hackedCameras(u){return G.gadgets.filter(g=>g.alive&&g.side!==u.side&&g
 function canHack(u){return skillOp(u)==='dokkaebi'&&!G.hackedCams?.[u.side]&&G.units.some(t=>!t.alive&&t.side!==u.side&&t.x>=0&&cheb(t.x,t.y,u.x,u.y)<=1);}
 async function skillHack(u){if(!canHack(u)||!canDo(u,'hack'))return;useAct(u,'hack');(G.hackedCams||(G.hackedCams={}))[u.side]=true;G._wv=(G._wv||0)+1;note(u,'駭入攝影機');await afterAct(u);}
 async function guRemove(u){if(!u.guPoison||!canDo(u,'gu'))return;useAct(u,'gu');u.guPoison=false;u.spotted=0;note(u,'拔除蠱毒');await afterAct(u);}
-function skillButtons(){for(const id of ['capMode245','guRemove245','hack245'])document.getElementById(id)?.remove();if(!G||G.over||G.phase!=='play'||document.body.dataset.scr!=='game')return;const u=G.sel;if(!u||u.side!==G.player||!u.alive||u.twControl)return;const defs=[];
+function skillButtons(){for(const id of ['capMode245','guRemove245','hack245','det413'])document.getElementById(id)?.remove();if(!G||G.over||G.phase!=='play'||document.body.dataset.scr!=='game')return;const u=G.sel;if(!u||u.side!==G.player||!u.alive||u.twControl)return;const defs=[];
   if(skillOp(u)==='capitao')defs.push(['capMode245',u.capSmoke?'煙霧箭':'燃燒箭',u.capSmoke?'#a6bdc4':'#ff9440',u.capSmoke?'<path d="M8 34q-8-15 7-17-4-14 10-10 12-8 15 5 12 2 4 15 3 12-14 11z"/>':'<path d="M24 3q3 12-5 19 1-6-5-8Q0 35 18 44q-4-11 7-15-1 11 5 15Q50 28 24 3z"/>',()=>{u.capSmoke=!u.capSmoke;render();},!myPh()||G.busy]);
   if(u.guPoison)defs.push(['guRemove245','拔除蠱毒','#ff9d35','<path d="M10 39l24-24M22 8l18 18M6 34l8 8M26 4l18 18"/>',()=>{if(commit(u))act(()=>guRemove(u));},!canAct(u)||(G.active===u&&!canDo(u,'gu'))]);
   if(canHack(u))defs.push(['hack245','駭入攝影機','#a88aff','<rect x="5" y="8" width="38" height="26" rx="3"/><path d="M15 43h18M24 34v9M18 17l-5 5 5 5M30 17l5 5-5 5"/>',()=>{if(commit(u))act(()=>skillHack(u));},!canAct(u)||(G.active===u&&!canDo(u,'hack'))]);
-  for(const [id,label,color,path,fn,disabled] of defs){const b=document.createElement('button');b.id=id;b.className='flowBtn skill245';b.style.color=color;b.style.borderColor=color;b.setAttribute('aria-label',tt(label));b.title=tt(label);b.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">'+path+'</svg>';b.disabled=!!disabled||G.busy;b.onclick=fn;document.body.appendChild(b);}const all=['barBtn','escBtn','scanBtn','twBtn','evacBtn','capMode245','guRemove245','hack245','turnBtn','doneBtn'].map(id=>document.getElementById(id)).filter(Boolean),r=document.getElementById('sheetT')?.getBoundingClientRect();let y=r&&r.width&&r.top>innerHeight*.4?innerHeight-r.top+10:innerHeight*.3;for(const b of all){b.style.bottom=y+'px';y+=70;}}
+  if(typeof det413Def==='function'){const d=det413Def(u);if(d)defs.push(d);}
+  for(const [id,label,color,path,fn,disabled] of defs){const b=document.createElement('button');b.id=id;b.className='flowBtn skill245';b.style.color=color;b.style.borderColor=color;b.setAttribute('aria-label',tt(label));b.title=tt(label);b.innerHTML='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3">'+path+'</svg>';b.disabled=!!disabled||G.busy;b.onclick=fn;document.body.appendChild(b);}const all=['barBtn','escBtn','scanBtn','twBtn','evacBtn','capMode245','guRemove245','hack245','det413','turnBtn','doneBtn'].map(id=>document.getElementById(id)).filter(Boolean),r=document.getElementById('sheetT')?.getBoundingClientRect();let y=r&&r.width&&r.top>innerHeight*.4?innerHeight-r.top+10:innerHeight*.3;for(const b of all){b.style.bottom=y+'px';y+=70;}}
 const SKILL245_CSS=document.createElement('style');SKILL245_CSS.textContent='.skill245 svg{width:42px;height:42px}.droneStock{position:absolute;right:-5px;top:-8px;background:#e55ba8;color:white;border-radius:50%;min-width:23px;font-size:14px}#twBtn{position:fixed}.bbBroken245{position:fixed;left:50%;top:22%;transform:translateX(-50%);width:120px;z-index:240;pointer-events:none;animation:bb245 .9s forwards}@keyframes bb245{0%{opacity:0;transform:translate(-50%,-10px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,30px)}}';document.head.appendChild(SKILL245_CSS);
 function bbBroken(u){if(!pub(u))return;const el=document.createElement('img');el.className='bbBroken245';el.src='img/ui/blackbeard-broken.svg';el.alt=tt('步槍護盾破碎');document.body.appendChild(el);setTimeout(()=>el.remove(),1000);fxEv({k:'pulse245',x:u.x,y:u.y,side:u.side,color:0x9cd9ed,radius:1});}
 function skillRound245(){if(G.skill245Round===G.round)return false;const first=G.skill245Round==null;G.skill245Round=G.round;for(const u of G.units){if(!u.alive)continue;if(skillOp(u)==='lesion'){if(first){if(!u.lesionInit){u.ch=2;u.lesionInit=true;}}else u.ch=Math.min(2,u.ch+1);}if(u.guPoison&&!NOLOC.has(u.op))u.spotted=1;}return !first;}
@@ -18194,6 +18195,49 @@ NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v416');NEWS[0].i.unshift("日文與
 I18X["新增兩種語言：简体中文、한국어（韓文）；日文補齊，不再是「翻譯中」。英文也補上之前還露中文的地方：玩法指南、技能與道具說明、成就條件、部署與戰鬥紀錄、設定頁。語言檔只在選那個語言時才下載，平常進遊戲不會變慢。"]=["Two new languages: Simplified Chinese and Korean; Japanese is complete (no longer \"in progress\"). English now covers the spots that still showed Chinese: how-to-play guide, skill and gadget text, achievement conditions, deploy and battle log, settings. Each language file downloads only when you pick it, so the game loads as fast as before.",''];
 I18X["日文與韓文全部翻完：規則書全文、每張幹員卡的規則文字、以前的所有更新公告，以及介面零星字句，都不再顯示英文。"]=["Japanese and Korean are now fully translated: the whole rulebook, the rules text on every operator card, all past update notes and stray interface text no longer show in English.",""];
 I18T.push(...[["{0}/{1} · 下一級解鎖頭像","{0}/{1} · Next level unlocks avatar",""],["{0}/{1} · 下一級解鎖稱號","{0}/{1} · Next level unlocks title",""],["{0}/{1} · 下一級解鎖角色技能（培養幹員可裝備）","{0}/{1} · Next level unlocks operator skill (custom operators can equip it)",""],["{0}/{1} · {2}解鎖頭像","{0}/{1} · {2} unlocks avatar",""],["{0}/{1} · {2}解鎖稱號","{0}/{1} · {2} unlocks title",""],["{0}/{1} · {2}解鎖角色技能（培養幹員可裝備）","{0}/{1} · {2} unlocks operator skill (custom operators can equip it)",""]]);
+</script>
+<script id="det417">
+// v417: Thermite's Exothermic Charge and the breach charge stay on the wall after planting (no charge, no action point spent).
+// Only the operator who planted it gets the 「引爆」 button; detonating costs the action point and uses up the charge.
+// Thermite's charge blinks red, the breach charge does not. The computer (G.ai), tutorials and old flows still breach at once.
+const BCH417=g=>g&&g.alive&&g.type==='bch';
+function plantMode417(u){return !!(G&&G.phase==='play'&&u&&u.side===G.player&&!G.ai&&!G.tut2&&!(typeof TU!=='undefined'&&TU&&TU.ph));}
+function bchOf417(u){return G.gadgets.filter(g=>BCH417(g)&&g.by===u.id);}
+function bchKey417(g){return g.k==='thermite'?'special':'tactical';}
+function bchWhy417(u,g){const c=cell(g.x,g.y);if(!c||!['soft','reinf','bar','hard'].includes(c.t))return '牆已經不在了';if(jammed(g.x,g.y))return '被訊號干擾器干擾';if(g.k==='thermite'&&c.elec)return '牆通電了';if(G.active===u&&!canDo(u,bchKey417(g)))return u.ap<=0?'沒有行動點':'這次啟動已經用過';return '';}
+function bchReady417(u){return bchOf417(u).filter(g=>!bchWhy417(u,g));}
+function bchPlant417(u,x,y,k){const f=breachFace246(u,x,y);const g={type:'bch',k,x,y,side:u.side,by:u.id,alive:true,ux:u.x,uy:u.y,dx:f.dx,dy:f.dy,off:f.off,t:Date.now()};G.gadgets.push(g);
+  if(u.side===G.player)(G._gt=G._gt||new Set()).add(k==='thermite'?'op:thermite':'gear:charges');
+  log(k==='thermite'?`${nm(u)} 把放熱炸藥貼上牆，按「引爆」才會炸開`:`${nm(u)} 把爆破炸藥貼上牆，按「引爆」才會炸開`,'ka');try{SFX.tick();}catch(e){}if(R3)R3.sig='';render();return g;}
+async function bchBoom417(u,g){if(!BCH417(g)||bchWhy417(u,g))return;useAct(u,bchKey417(g));g.alive=false;DMGBY=u;const x=g.x,y=g.y,s=u.side==='A'?'ka':'kd';ST(u).gad++;
+  if(g.k==='thermite'){u.ch=Math.max(0,(u.ch|0)-1);note(u,OPS.thermite.g);render();await fxEv({k:'breach246',mode:'thermite',x,y,ux:g.ux,uy:g.uy,dx:g.dx,dy:g.dy,off:g.off,ms:2100,side:u.side});destroyCell(x,y);log(`${nm(u)} 引爆放熱炸藥，炸穿牆面`,s);
+    await blastGadgets385(within(x,y,1),x,y,'放熱炸藥');for(const a of G.units.filter(a=>a.alive&&a!==u&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'放熱炸藥');}
+  else{giBorrow(u,'charge',()=>gdec(u,'charges'));note(u,'爆破炸藥');render();await chargePlant3D({x:g.ux,y:g.uy},x,y,450);destroyCell(x,y);log(`${nm(u)} 引爆爆破炸藥`,s);}
+  render();await sleep(60);await afterAct(u);}
+function bchGo417(u){const L=bchReady417(u);if(!L.length){const g=bchOf417(u)[0];if(g)bigNote('現在不能引爆',bchWhy417(u,g),'warn',1500);return;}
+  if(G.mode==='det417'){G.mode='move';return render();}
+  if(L.length===1){if(commit(u))act(()=>bchBoom417(u,L[0]));return;}
+  if(commit(u)){G.mode='det417';bigNote('選要引爆的炸藥','點一下亮起的牆','a',1300);render();}}
+function det413Def(u){const L=bchOf417(u);if(!L.length)return null;const th=L.some(g=>g.k==='thermite');
+  return ['det413',L.length>1?`引爆（${L.length}）`:'引爆',th?'#ff5a3a':'#ffb347','<path d="M14 20h20v20H14zM20 20v-6h8v6M24 8V4M31 10l3-3M17 10l-3-3"/><circle cx="24" cy="30" r="4"/>',()=>bchGo417(u),!myPh()||G.busy||!canAct(u)&&G.active!==u||!bchReady417(u).length];}
+DESK_NATIVE247.push('det413');
+{const base=skillButtons;skillButtons=function(){base.apply(this,arguments);const b=document.getElementById('det413');if(b&&!b.querySelector('span')){const sv=b.querySelector('svg');if(sv){sv.style.width='30px';sv.style.height='30px';}const sp=document.createElement('span');sp.textContent=b.getAttribute('aria-label')||tt('引爆');b.appendChild(sp);}};}
+{const base=useGadget;useGadget=async function(u,x,y){if(x!=null&&skillOp(u)==='thermite'&&plantMode417(u)){const c=cell(x,y);if(!c||!['soft','reinf'].includes(c.t)||G.gadgets.some(g=>BCH417(g)&&g.x===x&&g.y===y))return;bchPlant417(u,x,y,'thermite');if(gTargets(u).length===0)G.mode='move';return;}return base.apply(this,arguments);};}
+{const base=doCharge;doCharge=async function(u,x,y){if(plantMode417(u)){if(G.gadgets.some(g=>BCH417(g)&&g.x===x&&g.y===y))return;bchPlant417(u,x,y,'charge');return;}return base.apply(this,arguments);};}
+{const base=curTargets;curTargets=function(){if(G&&G.mode==='det417'&&G.sel)return bchReady417(G.sel).map(g=>[g.x,g.y]);return base.apply(this,arguments);};}
+{const base=onCell;onCell=async function(x,y){if(G&&G.mode==='det417'){const u=G.sel,g=u&&bchReady417(u).find(g=>g.x===x&&g.y===y);G.mode='move';if(g&&!G.busy&&commit(u))return act(()=>bchBoom417(u,g));return render();}return base.apply(this,arguments);};}
+// a wall that is gone takes its charge with it
+{const base=render;render=function(){if(G&&G.gadgets)for(const g of G.gadgets)if(BCH417(g)){const c=cell(g.x,g.y);if(!c||!['soft','reinf','bar','hard'].includes(c.t))g.alive=false;}return base.apply(this,arguments);};}
+{const base=gadget3D;gadget3D=function(gd){if(gd.type!=='bch')return base.apply(this,arguments);const T=THREE,grp=new T.Group(),h=new T.Group();
+  grp.position.set(cwx(gd.x,gd.y)+gd.dx*gd.off,0,cwz(gd.x,gd.y)+gd.dy*gd.off);grp.rotation.y=Math.atan2(gd.dx,gd.dy);grp.add(h);h.position.y=.68;grp.userData.cell=[gd.x,gd.y];
+  if(gd.k==='thermite'){thermiteCharge246(h);const red=new T.Mesh(SPH3,gm('bchRed417',()=>new T.MeshBasicMaterial({color:0xff2020})));red.scale.setScalar(.045);red.position.set(0,.2,.07);h.add(red);
+    const halo=new T.Mesh(SPH3,gm('bchHalo417',()=>new T.MeshBasicMaterial({color:0xff2a2a,transparent:true,opacity:.35,depthWrite:false})));halo.scale.setScalar(.12);red.add(halo);halo.scale.setScalar(2.6);grp.userData.blink=red;}
+  else{const tex=gm('bchTex417',()=>{const t=new T.TextureLoader().load(GADIC['爆破炸藥']);t.encoding=T.sRGBEncoding;return t;});const pl=new T.Mesh(new T.PlaneGeometry(.46,.62),gm('bchMat417',()=>new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false})));pl.position.y=-.1;h.add(pl);}
+  return grp;};}
+I18T.push(['{0} 把放熱炸藥貼上牆，按「引爆」才會炸開','{0} sticks the Exothermic Charge to the wall; press “Detonate” to blow it',''],['{0} 把爆破炸藥貼上牆，按「引爆」才會炸開','{0} sticks a breach charge to the wall; press “Detonate” to blow it',''],['{0} 引爆放熱炸藥，炸穿牆面','{0} detonates the Exothermic Charge and blows through the wall',''],['{0} 引爆爆破炸藥','{0} detonates the breach charge',''],['引爆（{0}）','Detonate ({0})','']);
+Object.assign(I18X,{'引爆':['Detonate',''],'現在不能引爆':['Cannot detonate now',''],'選要引爆的炸藥':['Choose a charge to detonate',''],'點一下亮起的牆':['Tap a lit wall',''],'牆已經不在了':['The wall is gone',''],'被訊號干擾器干擾':['Jammed by a Signal Disruptor',''],'牆通電了':['The wall is electrified',''],'這次啟動已經用過':['Already used this activation','']});
+NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v417');NEWS[0].i.unshift('Thermite 的放熱炸藥和爆破炸藥改成先貼、再引爆：貼上牆不花次數也不花行動點，炸藥會一直留在牆上；只有貼的那名幹員會出現「引爆」按鈕，按下才花 1 行動點和 1 次數炸開。Thermite 的炸藥會閃紅光，爆破炸藥不閃。');
+I18X['Thermite 的放熱炸藥和爆破炸藥改成先貼、再引爆：貼上牆不花次數也不花行動點，炸藥會一直留在牆上；只有貼的那名幹員會出現「引爆」按鈕，按下才花 1 行動點和 1 次數炸開。Thermite 的炸藥會閃紅光，爆破炸藥不閃。']=['Thermite\'s Exothermic Charge and breach charges are now planted first and detonated later: sticking one to a wall costs no use and no action point, and it stays there; only the operator who planted it gets a “Detonate” button, which spends 1 action point and 1 use. Thermite\'s charge blinks red; the breach charge does not.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
