@@ -18437,6 +18437,28 @@ Object.assign(I18X,{'點一下繼續':['Tap to continue',''],'晉升':['Promoted
 @media (prefers-reduced-motion:reduce){#cerFx425 .rays,#cerFx425 .glow,#cerFx425 .sp{display:none}#cerFx425 *{animation-duration:.01s!important}}
 </style>
 <script id="news425">(function(){const t='升段和拿到傳說成就時，會有一個全螢幕的演出（段位徽章／成就圖示、光芒、粒子），點一下繼續';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v425',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v425');NEWS[0].i.unshift(t);I18X[t]=['Ranking up or unlocking a legendary achievement now plays a full-screen moment (badge, light rays, sparks); tap to continue',''];})();</script>
+<script id="short426">
+/* v426: short match option for games against the computer: 4 rounds instead of 6. Chosen on the timing step of the setup wizard; remembered. */
+cfg.short426=(()=>{try{return localStorage.getItem('r6short426')==='1';}catch(e){return false;}})();
+{const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{len426();}catch(e){console.warn('short426',e);}return r;};}
+function len426(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined'||WZ.step!==5||WZ.coop)return;
+  const host=el.querySelector('.pvMain')||el.querySelector('.wzBody')||el;if(host.querySelector('.len426'))return;
+  const box=document.createElement('div');box.className='len426';const h=document.createElement('b');h.textContent=tt('對戰長度');box.appendChild(h);
+  [[0,'標準 6 輪','完整對戰'],[1,'短局 4 輪','節奏更快，更早交火']].forEach(([v,t,sub])=>{const b=document.createElement('button');b.type='button';b.dataset.len426=v;
+    const on=!!cfg.short426===!!v;b.className='pvPlate'+(on?' on':'');b.setAttribute('aria-pressed',on);const x=document.createElement('strong');x.textContent=tt(t);const y=document.createElement('small');y.textContent=tt(sub);b.append(x,y);
+    b.onclick=()=>{cfg.short426=!!v;try{localStorage.setItem('r6short426',v?'1':'0');}catch(e){}box.querySelectorAll('button').forEach(q=>{const o=q===b;q.classList.toggle('on',o);q.setAttribute('aria-pressed',o);});try{SFX.ui&&SFX.ui();}catch(e){}};box.appendChild(b);});
+  host.appendChild(box);}
+{const _sp=startPlay;startPlay=function(){try{if(cfg.short426&&G&&G.round===1&&G.maxRounds===6&&!G.lv&&!G.net&&!G.bot&&!G.coop&&!G.tut&&!G.tut2&&!G.ctl)G.maxRounds=4;}catch(e){}return _sp.apply(this,arguments);};}
+Object.assign(I18X,{'對戰長度':['Match length',''],'標準 6 輪':['Standard · 6 rounds',''],'完整對戰':['The full match',''],'短局 4 輪':['Short · 4 rounds',''],'節奏更快，更早交火':['Faster pace, earlier fights','']});
+</script>
+<style id="short426s">
+#wiz .len426{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:14px 0 4px}
+#wiz .len426>b{flex-basis:100%;font-size:13px;letter-spacing:.08em;color:#c9d4de}
+#wiz .len426 button{flex:1;min-width:140px;min-height:56px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 12px;text-align:left}
+#wiz .len426 button strong{font-size:15px}#wiz .len426 button small{font-size:11.5px;opacity:.8}
+#wiz .len426 button.on{outline:2px solid #ffd166;outline-offset:-2px}
+</style>
+<script id="news426">(function(){const t='對戰電腦可以選「短局 4 輪」（設定的計時那一步），節奏更快、更早交火';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v426',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v426');NEWS[0].i.unshift(t);I18X[t]=['Games against the computer can now be Short (4 rounds), set on the timing step: faster pace, earlier fights',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
