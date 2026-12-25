@@ -18539,6 +18539,50 @@ Object.assign(I18X,{'控制點':['Control',''],'控制':['Control',''],'本輪�
 body.desktop247 #ctlHud427{top:76px}
 </style>
 <script id="news427">(function(){const t='新任務「控制」（對戰電腦）：五個房間裡有 1～5 分的控制點，第 N 輪結束時，價值不超過 N 且只有一方在房間裡的控制點歸那一方；五輪後分數高的贏，同分算防守方';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v427',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v427');NEWS[0].i.unshift(t);I18X[t]=['New mission: Control (vs computer). Five rooms hold tokens worth 1–5; at the end of round N each token worth N or less goes to the squad that alone holds its room. Most points after five rounds wins; ties go to the defenders',''];})();</script>
+<script id="qmjs428">
+/* v428: quick messages in online matches (and matches vs bots). A chat button opens eight canned lines; the other side sees a bubble with your name.
+   Sent as an index through its own small doc qm/<code>, so the game state is never touched. Can be muted. */
+const QM428=['好球！','小心！','等我一下','衝了！','謝啦','抱歉','這邊有人','GG'];
+const QMS428={sub:null,code:'',last:0,sent:0,mute:(()=>{try{return localStorage.getItem('r6qmMute428')==='1';}catch(e){return false;}})()};
+function qmLive428(){return typeof SCREEN!=='undefined'&&SCREEN==='game'&&G&&(G.bot||(G.net&&typeof NET!=='undefined'&&NET&&NET.code&&NET.db))&&!G.tut&&!G.tut2;}
+function qmWho428(){if(G.bot)return G.bot.name;if(G.coop)return typeof coopMateName==='function'?coopMateName():tt('隊友');const o=NET&&NET.opp;return o&&o.name||tt('對手');}
+function qmBubble428(txt,who,mine){const b=document.createElement('div');b.className='qmB428'+(mine?' me':'');const n=document.createElement('small');n.textContent=who;const t=document.createElement('b');t.textContent=txt;b.append(n,t);
+  document.querySelectorAll('.qmB428').forEach((o,i)=>{o.style.transform=`translate(-50%,${(i+1)*-6}px)`;o.style.opacity=.5;});document.body.appendChild(b);setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400);},3000);
+  if(!mine)try{SFX.ui&&SFX.ui();}catch(e){}}
+function qmSend428(i){const now=Date.now();if(now-QMS428.sent<1500)return;QMS428.sent=now;qmBubble428(tt(QM428[i]),tt('你'),true);qmClose428();
+  if(G.bot){const rep={0:4,7:7,5:4,4:7}[i];if(rep!=null&&Math.random()<.55)setTimeout(()=>{if(qmLive428()&&!QMS428.mute)qmBubble428(tt(QM428[rep]),qmWho428(),false);},1400+Math.random()*1800);return;}
+  try{NET.db.doc('qm/'+NET.code).set({by:NET.me,i,t:now});}catch(e){console.warn('qm',e);}}
+function qmSub428(){if(G.bot||!G.net||!NET||!NET.code){if(QMS428.sub){try{QMS428.sub();}catch(e){}QMS428.sub=null;QMS428.code='';}return;}
+  if(QMS428.code===NET.code)return;if(QMS428.sub)try{QMS428.sub();}catch(e){}QMS428.code=NET.code;QMS428.last=Date.now();
+  try{QMS428.sub=NET.db.doc('qm/'+NET.code).onSnapshot(s=>{const d=s&&s.exists&&s.data();if(!d||d.by===NET.me||!(d.t>QMS428.last))return;QMS428.last=d.t;const i=d.i|0;
+    if(i<0||i>=QM428.length||d.i!==i||Date.now()-d.t>30000||QMS428.mute||!qmLive428())return;qmBubble428(tt(QM428[i]),qmWho428(),false);},()=>{});}catch(e){console.warn('qm',e);}}
+function qmClose428(){const p=document.getElementById('qmP428');if(p)p.remove();}
+function qmOpen428(){if(document.getElementById('qmP428'))return qmClose428();const p=document.createElement('div');p.id='qmP428';p.setAttribute('role','menu');
+  QM428.forEach((m,i)=>{const b=document.createElement('button');b.type='button';b.textContent=tt(m);b.setAttribute('role','menuitem');b.onclick=()=>qmSend428(i);p.appendChild(b);});
+  const mu=document.createElement('button');mu.type='button';mu.className='mu';const lab=()=>mu.textContent=QMS428.mute?tt('🔇 已關閉對方訊息'):tt('🔈 顯示對方訊息');lab();
+  mu.onclick=()=>{QMS428.mute=!QMS428.mute;try{localStorage.setItem('r6qmMute428',QMS428.mute?'1':'0');}catch(e){}lab();};p.appendChild(mu);document.body.appendChild(p);}
+function qmTick428(){const on=qmLive428();let b=document.getElementById('qmBtn428');
+  if(!on){if(b)b.remove();qmClose428();if(QMS428.sub&&!(G&&G.net)){try{QMS428.sub();}catch(e){}QMS428.sub=null;QMS428.code='';}return;}
+  if(!b){b=document.createElement('button');b.id='qmBtn428';b.type='button';b.setAttribute('aria-label',tt('快捷訊息'));b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>';b.onclick=qmOpen428;document.body.appendChild(b);}
+  qmSub428();}
+setInterval(()=>{try{qmTick428();}catch(e){}},1000);
+document.addEventListener('pointerdown',e=>{const p=document.getElementById('qmP428');if(p&&!p.contains(e.target)&&e.target.id!=='qmBtn428'&&!e.target.closest('#qmBtn428'))qmClose428();},true);
+Object.assign(I18X,{'好球！':['Nice shot!',''],'小心！':['Careful!',''],'等我一下':['Wait for me',''],'衝了！':['Going in!',''],'謝啦':['Thanks',''],'抱歉':['Sorry',''],'這邊有人':['Enemy here',''],'GG':['GG',''],'快捷訊息':['Quick chat',''],'你':['You',''],'對手':['Opponent',''],'隊友':['Teammate',''],'🔇 已關閉對方訊息':['🔇 Their messages are off',''],'🔈 顯示對方訊息':['🔈 Show their messages','']});
+</script>
+<style id="qmcss428">
+#qmBtn428{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:60;width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(10,16,24,.88);border:1px solid rgba(255,209,102,.5);color:#ffd166}
+body.desktop247 #qmBtn428{left:auto;right:150px;top:14px}
+#qmP428{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:61;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;width:min(300px,80vw);border-radius:10px;background:rgba(8,13,20,.96);border:1px solid rgba(255,209,102,.4);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.desktop247 #qmP428{left:auto;right:150px;top:64px}
+#qmP428 button{min-height:42px;padding:6px 8px;font-size:15px;border-radius:6px;background:#162332;border:1px solid #2b3d52;color:#e8eef5}
+#qmP428 button.mu{grid-column:1/-1;font-size:12.5px;min-height:34px;background:transparent;color:#9fb0c0}
+.qmB428{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 150px);transform:translateX(-50%);z-index:62;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 16px;border-radius:18px;background:rgba(12,20,30,.94);border:1px solid #4aa8e2;color:#fff;pointer-events:none;animation:qmIn428 .25s ease-out both;transition:transform .25s,opacity .25s}
+.qmB428.me{border-color:#ffd166;top:calc(env(safe-area-inset-top,0px) + 200px)}
+.qmB428 small{font-size:11px;color:#9fb0c0}.qmB428 b{font-size:17px}
+.qmB428.out{opacity:0!important}
+@keyframes qmIn428{from{opacity:0;margin-top:10px}to{opacity:1;margin-top:0}}
+</style>
+<script id="news428">(function(){const t='線上對戰左上角多了快捷訊息按鈕：好球、小心、等我、衝了、謝啦、抱歉、這邊有人、GG；也可以關掉對方的訊息';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v428',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v428');NEWS[0].i.unshift(t);I18X[t]=['Online matches get a quick chat button (top left): Nice shot, Careful, Wait for me, Going in, Thanks, Sorry, Enemy here, GG. You can mute the other side.',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
