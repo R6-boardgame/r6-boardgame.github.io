@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),
 const cut=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const ctx=vm.createContext({assert,console});
 vm.runInContext(`
-let G,ECO,saved;const COP_BASE=10,COP_CAP=34,CDIEC={Y:1,O:2,R:3},CP={dr:null},NET=null;
+let G,ECO,saved;const trGame=()=>{},idle398=()=>false,cpx410=x=>x;const COP_BASE=10,COP_CAP=34,CDIEC={Y:1,O:2,R:3},CP={dr:null},NET=null;
 const ST=u=>u.st,ecoRoll=()=>{},dayKey=()=> 'test',tkClaimable=()=>0,mxLv=()=>0,renderPlayer=()=>{};
 const ecoAdd=n=>ECO.rn+=n,ecoSave=()=>{saved=JSON.parse(JSON.stringify(ECO));};
 const OPC={recruit_a_rifle:{base:'recruit',name:'Recruit'},recruit_a_shotgun:{base:'recruit',name:'Recruit'},recruit:{name:'Recruit'},zofia:{base:'zofia',name:'Zofia'}};

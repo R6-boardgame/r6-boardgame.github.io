@@ -40,7 +40,7 @@ try{
   const area=await g.evaluate(async()=>{G.player='D';G.sel=null;const out={};
    for(const ty of ['jammer','ads','magnet','banshee','kona','grz']){let gd=G.gadgets.find(q=>q.alive&&q.type===ty);
     if(!gd){const c=G.units.find(u=>u.op==='caveira');gd={type:ty,x:c.x,y:c.y,side:'D',alive:true,n:2};G.gadgets.push(gd);}
-    inspSet369(gd,false);render();out[ty]=R3.insIM.count;}
+    const jm=ty==='ads'?G.gadgets.filter(q=>q.alive&&q.type==='jammer'):[];jm.forEach(q=>q.alive=false);inspSet369(gd,false);render();out[ty]=R3.insIM.count;jm.forEach(q=>q.alive=true);}
    return out;});
   for(const [k,v] of Object.entries(area))assert(v>1,k+' lights more than its own square ('+v+')');
   await g.evaluate(()=>{const gd=G.gadgets.find(q=>q.alive&&q.type==='jammer');inspSet369(gd,false);render();followCam({x:gd.x,y:gd.y,alive:true});});
