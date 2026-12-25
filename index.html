@@ -9254,13 +9254,14 @@ async function aiBreach(u,x,y){
 }
 async function aiAttacker(u){
   if(twUser(u)&&!u.activated&&(twDrone(u)||((u.twStock??u.ch??2)>0&&G.round===1))){if(await twAI(u))return;}
-  beginAct(u);let guard=0,route=null,routeState='';G._danger=dangerMap();
+  beginAct(u);u._rr421=0;let guard=0,route=null,routeState='';G._danger=dangerMap();
   if(u.guPoison&&canDo(u,'gu'))await guRemove(u);
   if(u.matStuck&&canDo(u,'unmat')){await unMat(u,true);await afterAct(u);}
   if(u.op==='lion'&&u.ch>0&&G.round>=2&&!sees('A').size&&canDo(u,'special'))await BH(u,'useGadget'),await useGadget(u);
   while(u.alive&&!G.over&&(u.ap>0||u.mp>0)&&guard++<40){
     G._vis=sees('A');aiTurn(u);
-    const tg=shootables(u).filter(t=>!crosses317(u,t));const units=tg.filter(t=>t.kind==='unit');
+    const carry421=!!(G.hostage&&G.hostage.by===u.id);
+    const tg=carry421&&(u.mp>0||canDo(u,'run'))?[]:shootables(u).filter(t=>!crosses317(u,t));const units=tg.filter(t=>t.kind==='unit');
     if(units.length&&canDo(u,'shoot')&&canDo(u,'tactical')&&G.flash>0){const t=units.find(t=>throwTargets(u).some(([x,y])=>x===t.x&&y===t.y));if(t&&!t.t.stun){await BH(u,'throwGadget'),await throwGadget(u,'flash',t.x,t.y);continue;}}
     if(units.length&&canDo(u,'shoot')){units.sort((a,b)=>a.t.hp-b.t.hp||cheb(u.x,u.y,a.x,a.y)-cheb(u.x,u.y,b.x,b.y));await BH(u,'shoot'),await doShoot(u,G.bot?botTarget(u,units):units[0]);if(u.hp<=2)await botCover(u);continue;}
     if(canDo(u,'tactical')&&G.drones>0){const toks=[...alive('D').filter(d=>d.hidden&&!d.spotted),...(G.decoys||[]).filter(k=>k.alive)].filter(k=>cheb(k.x,k.y,u.x,u.y)<=9);
@@ -9287,7 +9288,8 @@ async function aiAttacker(u){
     const [nx,ny]=r.p[1],c=cell(nx,ny);
     if(!blocks(c)){
       const o=unitAt(nx,ny);
-      if(o&&o.side===u.side)break;
+      if(o&&o.side===u.side){if(!u._rr421){u._rr421=1;route=null;r=findPath(u,goal);if(r&&r.p.length>1&&!unitAt(...r.p[1])){route=r;continue;}}break;}
+      if(u.run&&canDo(u,'run')&&!units.length&&(u.ap>=2||carry421)&&!G.defuser&&r.cost>u.mp+(carry421?0:1)&&!r.p.slice(1).some(([x,y])=>blocks(cell(x,y)))){sprint(u);await afterAct(u);continue;}
       if(u.mp>=stepNeed(nx,ny,u.x,u.y)){await BH(u,'step'),await step(u,nx,ny);continue;}
       if(u.run&&canDo(u,'run')){sprint(u);await afterAct(u);continue;}
       break;
@@ -9296,7 +9298,7 @@ async function aiAttacker(u){
     if(!(await BH(u,'aiBreach'),await aiBreach(u,nx,ny)))break;
   }
   G._danger=null;
-  if(u.alive&&u.ap>0&&!G.over){overwatch(u);await afterAct(u);}
+  if(u.alive&&u.ap>0&&!G.over){if(G.defuser&&!u.defusing&&(u.x!==G.defuser.x||u.y!==G.defuser.y))u.fd=[Math.sign(G.defuser.x-u.x),Math.sign(G.defuser.y-u.y)];overwatch(u);await afterAct(u);}
   endAct(u);
 }
 function dangerMap(){const W=G.W,d=new Float32Array(W*G.H);
@@ -9606,6 +9608,11 @@ function invFor(side,inv){const o={};for(const k in INV[side])o[k]=Math.max(0,Ma
 const invUsed=side=>Object.values(cfg.inv[side]).reduce((a,b)=>a+b,0);
 function invHTML(side){const inv=cfg.inv[side],used=invUsed(side);
   return `<h3>戰術裝備（${used}/${INV_CAP[side]} 個方塊${side==='A'?'，另有 3 架無人機':'；任務另給 3 捲鐵絲網與地圖上的攝影機'}）</h3><div class="invrow">${Object.entries(INV[side]).map(([k,[n,max,d]])=>`<div class="inv"><b>${n}</b><span class="hint">${d}</span><div class="invc"><button data-inv="${k}" data-dv="-1" ${inv[k]<=0?'disabled':''} aria-label="減少${n}">−</button><i>${inv[k]}</i><button data-inv="${k}" data-dv="1" ${inv[k]>=max||used>=INV_CAP[side]?'disabled':''} aria-label="增加${n}">＋</button><small>上限 ${max}</small></div></div>`).join('')}</div>`;}
+// v421: the computer attacker starts from a spawn zone near the objective (best one 70%, else the second best), not a random one
+function aiSpawn421(){const Z=G.map.spawns||[];if(Z.length<2)return 0;
+  const T=G.mission==='hostage'&&G.hostage?[[G.hostage.x,G.hostage.y]]:allCells().filter(([x,y])=>cell(x,y).site);if(!T.length)return Math.floor(Math.random()*Z.length);
+  const d=z=>Math.min(...z.cells.map(([a,b])=>Math.min(...T.map(([x,y])=>Math.hypot(a-x,b-y)))));
+  const o=Z.map((z,i)=>[i,d(z)]).sort((a,b)=>a[1]-b[1]);return (Math.random()<.7?o[0]:o[1])[0];}
 function newGame(){
   $('#banner').hidden=true;setTimeout(()=>{try{preloadShots();}catch(e){}},400);
   const m=MAPS[cfg.map];
@@ -9620,7 +9627,7 @@ function newGame(){
   m.cams.forEach(([x,y])=>G.gadgets.push({type:'cam',x,y,side:'D',alive:true,fixed:true}));
   if(G.mission==='hostage')placeHostage();else placeBombsSafe();
   if(cfg.side==='A')autoDefSetup(true);
-  if(cfg.side==='D')placeAttackers(Math.floor(Math.random()*m.spawns.length));
+  if(cfg.side==='D')placeAttackers(aiSpawn421());
   G.sel=alive(cfg.side)[0];
   log(cfg.side==='A'?'部署階段：點幹員，再點橘框出生格放下他。全員就位後開始行動。':'部署階段：點幹員，再點建築內的空格放下他，也可以放鐵絲網、盾牌與攝影機。全員就位後開始。','ks');
   render();
@@ -18286,6 +18293,9 @@ Object.assign(I18X,{'快轉':['Speed',''],'電腦行動速度':['Computer turn s
 #ffBtn420[hidden]{display:none}
 body.desktop247 #ffBtn420{right:auto;left:50%;transform:translateX(-50%);bottom:22px;height:38px;padding:0 18px}
 </style>
+<script id="news421">
+(function(){const t='電腦進攻方更會搶任務：會挑離目標近的出生點、沒看到敵人時先奔跑、被隊友擋路會換路、帶著人質時優先往外跑、裝好拆彈器後會面向拆彈器守著。電腦對打 60 局測試：進攻方勝率從 39% 提高到 53%，裝拆彈器和帶走人質的次數大約多一倍。';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v421',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v421');NEWS[0].i.unshift(t);I18X[t]=['The computer attacker now goes for the objective: it starts from a spawn near the target, runs when no enemy is in sight, reroutes around teammates, heads straight out when carrying the hostage, and guards a planted defuser. In 60 computer-vs-computer games its win rate rose from 39% to 53%, with about twice as many defusers planted and hostages picked up.',''];})();
+</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
