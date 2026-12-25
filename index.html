@@ -16640,7 +16640,7 @@ UG.thermite=async(u,x,y,s)=>{await timedBreach246(u,x,y,'thermite');destroyCell(
 for(const [id,d,en] of [
   ['castle','次數：2\n距離：佈防時門窗路障\n效果：一次封住整扇門窗，雙格大門也只耗一次；窗戶維持窗框與窗台，不變成門。','Seal an entire opening for one charge, including double doors. Windows retain their frame and sill.'],
   ['hibana','次數：2\n距離：6 格內的軟牆、路障或加固牆\n效果：六顆彈丸以 2×3 貼牆，短暫燃燒後炸開；目標通電或被干擾時不能用。','Six pellets attach in a 2-by-3 pattern and burn briefly before breaching a soft wall, barricade or reinforced wall within 6 spaces. Electricity and jamming block use.'],
-  ['thermite','次數：3\n距離：相鄰的加固牆或軟牆\n效果：炸藥貼牆，火花沿外緣繞一圈後爆炸；爆點相鄰格的幹員各受 1 點傷害。','Attach a charge to an adjacent soft or reinforced wall. Sparks travel around its perimeter before detonation. Each adjacent operator takes 1 damage.']
+  ['thermite','次數：3\n距離：相鄰的加固牆或軟牆\n效果：炸藥貼牆，火花沿外緣繞一圈後爆炸；爆點相鄰格的其他幹員各受 1 點傷害，Thermite 自己不受傷。','Attach a charge to an adjacent soft or reinforced wall. Sparks travel around its perimeter before detonation. Each other operator next to it takes 1 damage; Thermite himself is not hurt.']
 ]){I18X[d]=[en,''];if(GDX[id])GDX[id][0]=d;if(OPS[id])OPS[id].gd=d;}
 NEWS[0].v='v243–v246';NEWS[0].i.unshift('道具外觀依參考圖重製：妖怪無人機、Mag-NET、氣震錘、Argus、電爪、蠱毒與 Banshee；雷射門配合門窗尺寸，Castle 一次封整扇雙格門，Hibana／Thermite 加入貼牆燃燒爆破動畫。');
 Object.assign(I18X,{'道具外觀依參考圖重製：妖怪無人機、Mag-NET、氣震錘、Argus、電爪、蠱毒與 Banshee；雷射門配合門窗尺寸，Castle 一次封整扇雙格門，Hibana／Thermite 加入貼牆燃燒爆破動畫。':['Reference-based gadget models, opening-sized laser gates, single-use double-door Castle panels, and timed Hibana/Thermite breaching effects.','']});

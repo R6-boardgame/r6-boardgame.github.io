@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v413**（2026-12-25）。下一版是 **v414**。
+- **目前版本：v414**（2026-12-25）。下一版是 **v415**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v414：Thermite 技能說明（`data/skills.csv` 與程式內預設／英文）改成「爆點相鄰格的其他幹員各受 1 點傷害，Thermite 自己不受傷」，配合 v413 的規則。
 - v413：逐一檢查 58 名幹員技能（對戰中與佈防中各發動一次，`tests/operator-check-v413.cjs`，`R6_ALL=1` 跑全部）。修正：Thatcher EMP 只打電子道具與陷阱（`emp` 篩選排除 wire、一般 shield、mirror；以前會拆鐵絲網和黑鏡，黑鏡的牆格還留著 `c.mirror`）；`GT.alibi` 要 `losTo`、佈防時限室內（以前可隔牆丟到屋外）；Thermite 不再被自己的炸藥炸傷（貼牆一定相鄰，每次都扣自己 1 血）；Blitz、Pulse 補對戰紀錄；Finka 補自己時寫「替自己」。卡片第二版本（`*_alt`）技能沒做的不能選：`varOK413`（SCRIPTED 或培養槽），`wzOpDetail`／`renderOpSelect` 只列可用版本，`mkUnit` 包 `opFix413` 把舊選擇換回原版。修好過時的舊測試樁（operator-skills-v245、class-skill-slots、borrowed-skill-progress、skill-status-v387 的 ADS 被干擾器蓋住）。
 - v412：介面與標示統一。技能名稱：`skName` 讀 `OPC[id].zh.g`（卡片舊譯名），對戰面板讀 `OPS.g`／`data/skills.csv`，電腦版小隊列表、作戰檔案、選角顯示的名字跟對戰中不一樣（Ash 破門彈／破牆彈、Sledge、IQ、Fuze、Bandit、Kapkan、Tachanka、Rook、Lion）；`skPut` 一律同步 `c.zh.g`，載入時先用 `skGet` 對齊一次。**技能名稱以 `data/skills.csv` 為準，不要再直接改 `OPCARDS` 的 zh.g。** 名詞統一（規則書翻譯 `rulesmd` 除外）：攝影機（不用監視器）、加固牆（不用鐵牆）、闊刀地雷（不用闊劍）、可部署盾牌（不用防彈盾／機動護盾）、監視（對戰中不用掩護射擊）。教學移動改寫「點兩下」（v405 起要點兩次）；規則頁掩護表補路障 −2、破洞 −1，監視方向說明改成 v397 後的行為；讀取提示 `DQTIP` 六條改成跟程式一致（鐵絲網是扣血＋少 1 移動點、不結束啟動）；無人機提示電腦版寫「按 Z」。`<script id="sync412">` 放新句子的英文。測試 `tests/ui-sync-v412.cjs`。
 - v411：路線重查（用遊戲本身的 `reach`，`tests/map-routes-v411.cjs`）：全部地板從出生區走得到、隨機炸彈點、護送人質 3 步也能穿過每扇門窗都沒問題；但有 25 個門窗正後方的格子被可站上的家具（`stand`）占住，進來要爬上去多花一步。挪開或縮短：領事館長椅（改成兩張 1 格寬，放在兩扇窗中間）、廁所櫃檯（縮成 0.9）、辦公桌×2；俱樂部窗下沙發、櫃檯、辦公桌；銀行辦公桌×3、隔間×2、櫃檯（上面的 `dishes` 一起移）、1 格寬走道裡的 3 台影印機刪掉；咖啡館窗邊桌×3、流理台×3（廚房窗下那座縮成 1 格）；門口盆栽、櫃子挪開。**以後擺家具：門窗正前／正後那一格不能被 `markObst` 標到（注意 pad .3，家具邊緣離格子中心要 > 寬/2+.3）。** 地圖簡報預覽圖（`img/ui/map-v361/`）沒重拍，家具位移很小。
