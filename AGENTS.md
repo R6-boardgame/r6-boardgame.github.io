@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v418**（2026-12-25）。下一版是 **v419**。
+- **目前版本：v419**（2026-12-25）。下一版是 **v420**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,7 +145,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
-- v418：使用者確認：一名幹員貼上的炸藥引爆前不能再貼第二片（放熱炸藥、爆破炸藥都算）。`chargeTargets`、gTargets thermite 與 `useGadget`／`doCharge` 包裝都檢查 `g.by===u.id`；爆破炸藥灰鈕原因寫「已經貼了一片，先引爆才能再貼」。
+- v419：使用者確認：一名幹員貼上的炸藥引爆前不能再貼第二片（放熱炸藥、爆破炸藥都算）。`chargeTargets`、gTargets thermite 與 `useGadget`／`doCharge` 包裝都檢查 `g.by===u.id`；爆破炸藥灰鈕原因寫「已經貼了一片，先引爆才能再貼」。
+- v418：v417 引爆功能的按鈕、提示、紀錄和公告補日文、韓文，寫進 `i18n/ja-v416.js`、`ko-v416.js`（只加新句子不必改檔名，快取最多十分鐘）。简中「貼上牆」不再轉成「粘贴墙」。
 - v417：Thermite 放熱炸藥與爆破炸藥改成「先貼、再引爆」（使用者指定）：玩家自己操作時（`plantMode417`：play、己方、非 `G.ai`、非教學）`useGadget`（skillOp thermite）／`doCharge` 只放一個 `{type:'bch',k:'thermite'|'charge',by,ux,uy,dx,dy,off}`，不扣次數、不花行動點；同一面牆只能一個，數量不超過剩餘次數（`chargeTargets`、gTargets thermite 已加條件）。`skillButtons` 加 `det413` 紅色「引爆」鈕（只有 `by===u.id` 的幹員看得到，電腦版經 `DESK_NATIVE247` 代理），一個就直接炸，多個進 `G.mode='det417'` 點牆選；`bchBoom417` 才 `useAct`（thermite 'special'／charge 'tactical'）並扣次數（charge 走 `giBorrow`+`gdec`），之後跑原本的特效與破牆。被干擾、通電（thermite）或牆已不在時不能炸；牆被別的方式拆掉，炸藥跟著消失（render 包裝）。3D 在 `gadget3D` 包裝：thermite 用 `thermiteCharge246` 模型＋閃爍紅燈（`userData.blink`），爆破炸藥是貼圖不閃。電腦 AI 仍立刻破牆。測試 `tests/detonate-v417.cjs`。
 - v416：日文、韓文全部翻完。規則書全文（`RBX416`、`rbLoad416`，標題與行序跟 `#rulesmd` 相同）、每張幹員卡規則（`LX415.<lang>.c`，`cardText` 先查它）、183 則舊公告、介面零星字句；補英日韓的熟練度下一級獎勵句型。測試 `tests/i18n-full-v416.cjs`。
 - v415：語言。新增简体中文（`zhs`，`i18n/zhs-v415.js`＝opencc-js 1.4.2 t2cn，Apache-2.0，授權檔 `i18n/LICENSE-opencc-js.txt`）與韓文（`ko`），日文補齊並拿掉「翻訳中」。日韓表在 `i18n/ja-v415.js`／`ko-v415.js`（`LX415`），`setLang` 遇到還沒載入的語言先 `lxLoad415` 再套用。英文補 530 句＋16 種句型（`<script id="i18n415">`）。修了三個舊問題：`I18T` 原本開機時編譯一次，之後 `I18T.push` 的句型都沒作用（改 `i18tc()` 用到時才編譯）；多行文字（技能說明 `\n`）整句永遠對不到（`trText` 先試整句再逐行）；含全形空白的 key（`收合　⌄`）被空白正規化後對不到（先試原文）。測試 `tests/i18n-v415.cjs`。
