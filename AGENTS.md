@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v428：線上快捷訊息（`qmjs428`）。`G.net`（有 `NET.code`）或 `G.bot` 時左上 `#qmBtn428`（桌機在規則按鈕左邊）；8 句固定訊息只傳編號，走獨立的 `qm/<code>` 文件（不碰 games/ 狀態），收到時檢查 by、編號是整數、30 秒內；機器人局有時回話；可關閉對方訊息（localStorage `r6qmMute428`）。測試 `tests/quick-chat-v428.cjs`（假的 db）。
 - v427：控制任務（`ctljs427`，只在對戰電腦；組隊精靈會把它改回炸彈）。`G.mission==="control"`、`G.ctl={tok:[{v,x,y,done}],sc}`、`G.maxRounds=5`、不放炸彈（`G.bombC={}`，`bombHid` 視為隱藏，`plantOK` 回 false），但 `c.site` 留著給防守 AI 佈陣。`newGame` 呼叫 `ctlSetup427`/`ctlPost427`；`endPhase` 每輪結束先跑 `ctlRound427()`（計分、提前結束、第 5 輪比分）；`aiGoal` 讓進攻 AI 去 `ctlTarget427`；3D 用 `ctl3D427` 畫六角片＋數字，HUD `#ctlHud427`。測試 `tests/control-mission-v427.cjs`。
 - v426：短局選項（`short426`）。對戰電腦精靈的計時步驟（WZ.step 5）多「對戰長度」兩顆按鈕；`cfg.short426`（localStorage `r6short426`）為真時，包 `startPlay` 在第 1 輪把 `G.maxRounds` 6→4（排除關卡、線上、機器人、組隊、教學）。另：試過讓電腦更主動找射擊位置，32 場電腦對電腦射擊數沒變（17→17）、進攻勝率 53%→66%，所以沒上。測試 `tests/short-match-v426.cjs`。
 - v425：升段／傳說成就演出（`cerjs425`，畫面元素 `#cerFx425`；別用 script 的 id 當元素 id）。包 `showAnalysis`（`G._trd` 段位上升 → 排第一；跨大段用 `k-tier`「晉升 X」）與 `achGive`（`achTier==="l"` 才演）。佇列 `CER425.q`，點一下或 5.2 秒關閉。測試 `tests/ceremony-v425.cjs`。
