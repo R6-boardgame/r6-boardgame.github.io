@@ -8844,7 +8844,7 @@ async function useGadget(u,x,y){if(twUser(u))return twDeploy(u,x,y);if(u.op==='m
     case 'sledge':{const dx=Math.sign(x-u.x),dy=Math.sign(y-u.y);destroyCell(x,y);u.x=x;u.y=y;u.fd=[dx,dy];log(`${nm(u)} 用大錘砸開牆面並踏入`,side);render();await sleep(180);if(typeof clayCheck==='function')await clayCheck(u);break;}
     case 'thermite':{destroyCell(x,y);log(`${nm(u)} 的放熱炸藥炸穿牆面`,side);await blastGadgets385(within(x,y,1),x,y,'放熱炸藥');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'放熱炸藥');break;}
     case 'ash':{await fx392('ash',u,x,y);destroyCell(x,y);G.fx={x0:u.x,y0:u.y,x1:x,y1:y,until:performance.now()+400,c:COL.atk};log(`${nm(u)} 的破牆彈炸開了缺口`,side);await blastGadgets385(within(x,y,1),x,y,'破牆彈');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'破牆彈');break;}
-    case 'thatcher':{let n=0;await fx392('emp',u,x,y,{hits:G.gadgets.filter(g=>g.alive&&g.side==='D'&&!['gas','fire','mat','gu'].includes(g.type)&&cheb(g.x,g.y,x,y)<=5).map(g=>[g.x,g.y])});for(const g of G.gadgets)if(g.alive&&!['gas','fire','mat','gu'].includes(g.type)&&g.side==='D'&&cheb(g.x,g.y,x,y)<=5){g.alive=false;n++;}
+    case 'thatcher':{let n=0;const emp=g=>g.alive&&g.side==='D'&&!['gas','fire','mat','gu','wire','mirror'].includes(g.type)&&!(g.type==='shield'&&!g.volcan)&&cheb(g.x,g.y,x,y)<=5;await fx392('emp',u,x,y,{hits:G.gadgets.filter(emp).map(g=>[g.x,g.y])});for(const g of G.gadgets)if(emp(g)){g.alive=false;n++;}
       for(const g of G.gadgets)if(g.alive&&g.type==='ced'&&g.wall&&cheb(g.x+g.wall[0],g.y+g.wall[1],x,y)<=5){g.alive=false;n++;}syncElec();
       log(`${nm(u)} 的 EMP 癱瘓了 ${n} 個防守道具`,side);break;}
     case 'iq':{const dx=x-u.x,dy=y-u.y,bx=x+dx,by=y+dy,R=cell(bx,by)&&cell(bx,by).indoor?roomCells(bx,by):new Set();let n=0;await fx392('iq',u,x,y,{hits:G.gadgets.filter(g=>g.alive&&g.side==='D'&&R.has(g.y*G.W+g.x)&&cheb(u.x,u.y,g.x,g.y)<=5).map(g=>[g.x,g.y])});for(const g of G.gadgets)if(g.alive&&g.side==='D'&&R.has(g.y*G.W+g.x)&&cheb(u.x,u.y,g.x,g.y)<=5){g.alive=false;n++;}syncElec();log(`${nm(u)} 的電子脈衝摧毀牆後 ${n} 個道具`,side);break;}
@@ -10917,7 +10917,7 @@ var GT={
  zero:u=>thrown(u).filter(([x,y])=>cell(x,y).indoor&&!gadgetAt(x,y)),
  oryx:u=>u.rnd===G.round?[]:adj4(u.x,u.y).filter(([x,y])=>cell(x,y).t==='soft'&&!unitAt(x,y)),
  blackbeard:()=>[],jager:(u,s)=>s?allCells().filter(([x,y])=>setupIndoor(x,y)&&stackOK(x,y,'ads')&&!unitAt(x,y)):[],vigil:()=>[],nokk:()=>[],iana:u=>{const f={...u,mp:5,matStuck:false},m=reach(f);return [...m].filter(([k,v])=>!v.pass&&v.d>0&&!unitAt(k%G.W,(k/G.W)|0)).map(([k])=>[k%G.W,(k/G.W)|0]);},warden:()=>[],aruni:()=>[],
- alibi:u=>u.x<0?[]:within(u.x,u.y,3).filter(([x,y])=>{const c=cell(x,y);return !blocks(c)&&!c.tall&&!(c.obst&&!c.stand)&&!shieldAt(x,y)&&!unitAt(x,y)&&!gadgetAt(x,y);}),
+ alibi:(u,s)=>u.x<0?[]:within(u.x,u.y,3).filter(([x,y])=>{const c=cell(x,y);return !blocks(c)&&!c.tall&&!(c.obst&&!c.stand)&&!shieldAt(x,y)&&!unitAt(x,y)&&!gadgetAt(x,y)&&(!s||c.indoor)&&losTo(u,x,y);}),
 };
 var PLACE={
  alibi:(u,x,y)=>{const v=[Math.sign(x-u.x),Math.sign(y-u.y)],g={type:'prisma',x,y,side:'D',alive:true,owner:u.id,pid:'pz'+(G.pzN=(G.pzN||0)+1),fd:v[0]||v[1]?v:(u.fd||[0,1]).slice()};G.gadgets.push(g);return g;},
@@ -10978,7 +10978,7 @@ echo:(u,x,y,s)=>droneLike(u,x,y,async room=>{const R=new Set(room.map(([a,b])=>b
  clash:async(u,x,y,s)=>{const a=unitAt(x,y);if(!a)return;stunU(a);log(`${nm(u)} 的電擊盾電到了 ${nm(a)}`,s);const r=die1('Y');if(r)await damage(a,r,'電擊盾');},
  nomad:async(u,x,y,s)=>{const a=unitAt(x,y);if(!a)return;const to=adj8(x,y).filter(([i,j])=>!blocks(cell(i,j))&&!unitAt(i,j)).sort((p,q)=>cheb(u.x,u.y,q[0],q[1])-cheb(u.x,u.y,p[0],p[1]))[0];
    if(to){a.x=to[0];a.y=to[1];a.overwatch=false;log(`${nm(u)} 的 Airjab 把 ${nm(a)} 炸飛到 ${coord(...to)}`,s);}else log(`${nm(a)} 旁邊沒有空位，Airjab 沒有推動他`,s);},
- finka:async(u,x,y,s)=>{healGlow();SFX.heal();const L=finkaHurt(u);if(!L.length)log(`${nm(u)} 注射了腎上腺素（大家都是滿血）`,s);for(const a of finkaHurt(u)){const h=Math.min(3,a.max-a.hp);a.hp+=h;log(`${nm(u)} 替 ${nm(a)} 注射腎上腺素，回復 ${h} 點`,s);}},
+ finka:async(u,x,y,s)=>{healGlow();SFX.heal();const L=finkaHurt(u);if(!L.length)log(`${nm(u)} 注射了腎上腺素（大家都是滿血）`,s);for(const a of finkaHurt(u)){const h=Math.min(3,a.max-a.hp);a.hp+=h;log(a===u?`${nm(u)} 替自己注射腎上腺素，回復 ${h} 點`:`${nm(u)} 替 ${nm(a)} 注射腎上腺素，回復 ${h} 點`,s);}},
  amaru:async(u,x,y,s)=>{u.rnd=G.round;const path=lineCells(u.x,u.y,x,y),K=new Set(path.map(([a,b])=>b*G.W+a));const hit=G.units.filter(a=>a.alive&&a.side!==u.side&&K.has(a.y*G.W+a.x));G.scanFx={cells:path,until:performance.now()+900,c:0x54cfff};render();await sleep(360);for(const a of hit){stunU(a);await damage(a,1,'鉤爪飛越');}const c=cell(x,y);if(c.t==='bar')destroyCell(x,y);const ox=u.x,oy=u.y;u.x=x;u.y=y;{const L=adj4(x,y).filter(([a,b])=>{const q=cell(a,b);return q&&!blocks(q)&&q.t!=='out'&&q.kind!=='window'&&!unitAt(a,b)&&!gadgetAt(a,b);}).sort((p,q)=>(cell(q[0],q[1]).indoor?1:0)-(cell(p[0],p[1]).indoor?1:0)||Math.hypot(q[0]-ox,q[1]-oy)-Math.hypot(p[0]-ox,p[1]-oy));if(L.length){render();await sleep(200);u.fd=[Math.sign(L[0][0]-x),Math.sign(L[0][1]-y)];u.x=L[0][0];u.y=L[0][1];}}log(`${nm(u)} 用鉤爪飛進 ${coord(x,y)} 的窗戶${hit.length?`，撞暈 ${hit.length} 人並各造成 1 傷`:''}`,s);},
 };
 for(const k of Object.keys(PLACE))if(!UG[k])UG[k]=async(u,x,y,s)=>{PLACE[k](u,x,y);if(pub(u)||G.player==='D')log(`${nm(u)} 佈下了${OPS[u.op].g}`,s);};
@@ -14289,7 +14289,7 @@ const WZSTEPS=[
   {t:'陣營',ok:()=>true},{t:'任務',ok:()=>true},{t:'地圖',ok:()=>true},
   {t:'幹員',ok:()=>cfg.picks[cfg.side].length===5&&cfg.picks[cfg.side].every(owned),why:'請選滿 5 名已解鎖的幹員'},
   {t:'裝備',ok:()=>true},{t:'計時',ok:()=>true},{t:'確認',ok:()=>true}];
-function wzOpDetail(c){c=copCard(c);const vars=OPCARDS.filter(v=>v.base===c.base);
+function wzOpDetail(c){c=copCard(c);const vars=OPCARDS.filter(v=>v.base===c.base&&varOK413(v.id));
   const inSq=cfg.picks[cfg.side].includes(c.id);
   const vb=(v,i)=>{const sl=copSlot(v.id),o=sl!=null?copAll()[sl]:null,on=v.id===c.id;
     return `<button data-wz-var="${v.id}" class="${on?'on':''}" aria-pressed="${on}">${o?`<img src="${opArt(v.id)}" alt="">`:''}<span><small>${o?COPN[i]:'卡片版本'}</small><b>${o?o.nm:'版本 '+(i+1)}</b>${o&&o.w&&WPN[o.w]?`<small>${WPN[o.w].t}</small>`:''}</span>${on?`<em>${inSq?'已入隊':'選這位'}</em>`:''}</button>`;};
@@ -15996,7 +15996,7 @@ function renderOpSelect(anim){
   const pickOf=b=>picks.findIndex(p=>OPC[p]&&OPC[p].base===b);
   const col=s=>OSEL.browse&&!OSEL.shop&&OSEL.faction!=='all'&&OSEL.faction!==s?'':`<div class="osCol ${s!==side&&!OSEL.browse?'dim':''}"><h3>${s==='A'?'攻擊方':'防守方'}</h3><div class="osGrid">${OPBASE.filter(b=>OPC[b].side===s&&(OSEL.cat==='all'||opCat(OPC[b])===OSEL.cat)).map(b=>{const i=s===side&&!OSEL.browse?pickOf(b):-1;
     return `<button class="osT ${cur.base===b?'cur':''} ${i>=0?'on':''} ${opPlayable(b)?'':'na'}${owned(b)?'':' lk'}" data-ob="${b}" title="${OPC[b].name}"><img src="${opIcon(b)}" alt="${OPC[b].name}">${i>=0?`<span class="n">${i+1}</span>`:''}</button>`;}).join('')}</div></div>`;
-  const vars=OPCARDS.filter(c=>c.base===cur.base);const mine=cur.side===side;const pi=pickOf(cur.base);
+  const vars=OPCARDS.filter(c=>c.base===cur.base&&varOK413(c.id));const mine=cur.side===side;const pi=pickOf(cur.base);
   const sideIc=emblem(cur.side);
   const abEn=cur.g.ab.map(a=>`${a.k==='PASSIVE'?'':a.k+(a.t?' → '+a.t:'')+' — '}${a.x}`).join('<br>');
   const det=`<div class="osD" ${anim?'':'style="animation:none"'}>${opArt(cur.id)?`<img class="osArt" src="${opArt(cur.id)}" alt="">`:''}<button class="osX" id="osX">‹ 返回</button>
@@ -16467,8 +16467,8 @@ function bbBroken(u){if(!pub(u))return;const el=document.createElement('img');el
 function skillRound245(){if(G.skill245Round===G.round)return false;const first=G.skill245Round==null;G.skill245Round=G.round;for(const u of G.units){if(!u.alive)continue;if(skillOp(u)==='lesion'){if(first){if(!u.lesionInit){u.ch=2;u.lesionInit=true;}}else u.ch=Math.min(2,u.ch+1);}if(u.guPoison&&!NOLOC.has(u.op))u.spotted=1;}return !first;}
 async function skillPoisonRound(){for(const u of G.units){if(!u.alive||!u.guPoison||u.guTick===G.round||G.over)continue;u.guTick=G.round;const old=DMGBY;DMGBY=G.units.find(t=>t.id===u.guBy)||null;try{await damage(u,1,'蠱毒',true);}finally{DMGBY=old;}if(u.alive&&!NOLOC.has(u.op))u.spotted=1;}}
 // Update the scripted rules and their target selection together.
-GT.blitz=u=>adj8all(u.x,u.y);UG.blitz=async(u,x,y)=>{u.fd=[x-u.x,y-u.y];SFX.flash();flashGo382(u,flashCells382(u),u.x,u.y);for(const a of G.units)if(a!==u&&a.alive&&inSight(u,a)){stunU(a);if(a.hidden)reveal(a,'被閃光盾，');}};
-GT.pulse=()=> 'self';UG.pulse=async u=>{const area=pulseArea(u),K=new Set(area.map(([x,y])=>y*G.W+x));for(const a of G.units)if(a.alive&&a.side!==u.side&&K.has(a.y*G.W+a.x))locU(a);G.scanFx={cells:area,c:0xff942c,until:performance.now()+1000};fxEv({k:'pulse245',x:u.x,y:u.y,side:u.side,color:0xff942c,radius:3});};
+GT.blitz=u=>adj8all(u.x,u.y);UG.blitz=async(u,x,y)=>{u.fd=[x-u.x,y-u.y];SFX.flash();flashGo382(u,flashCells382(u),u.x,u.y);let n=0;for(const a of G.units)if(a!==u&&a.alive&&inSight(u,a)){if(stunU(a))n++;if(a.hidden)reveal(a,'被閃光盾，');}log(`${nm(u)} 的閃光盾震暈了 ${n} 名幹員`,u.side==='A'?'ka':'kd');};
+GT.pulse=()=> 'self';UG.pulse=async u=>{const area=pulseArea(u),K=new Set(area.map(([x,y])=>y*G.W+x));let n=0;for(const a of G.units)if(a.alive&&a.side!==u.side&&K.has(a.y*G.W+a.x)){const was=a.spotted>0;if(locU(a)&&!was)n++;}log(`${nm(u)} 的心跳感測器標記了 ${n} 名敵人`,'kd');G.scanFx={cells:area,c:0xff942c,until:performance.now()+1000};fxEv({k:'pulse245',x:u.x,y:u.y,side:u.side,color:0xff942c,radius:3});};
 GT.caveira=()=> 'self';UG.caveira=async u=>{u.cavActive=true;u.cavSteps=0;u.cavStarting=true;u.hidden=true;u.spotted=0;u.exp=null;G._wv=(G._wv||0)+1;};
 UG.capitao=async(u,x,y)=>{if(await catchThrow(u,x,y))return;if(u.capSmoke){G.gadgets.push({type:'smk',x:Math.min(x,G.W-2),y:Math.min(y,G.H-2),side:u.side,alive:true});G._wv=(G._wv||0)+1;await fxEv({k:'throw',g:'smk',x0:u.x,y0:u.y,x1:x,y1:y,uid:u.id,side:u.side});}else{await fxEv({k:'throw',g:'impact',x0:u.x,y0:u.y,x1:x,y1:y,uid:u.id,side:u.side});await ignite(x,y,u.side,8);}};
 UG.maverick=async(u,x,y)=>{const c=cell(x,y);if(c.hole){destroyCell(x,y,true);}else{c.hole=true;c.mavHole=true;G._wv=(G._wv||0)+1;if(R3)R3.sig='';}note(u,'無聲燒穿');};
@@ -16635,7 +16635,7 @@ async function markCine286(e){try{if(!R3||!R3.figs||!R3.camera||!G||G.over||G.tu
 {const base=fxPlay;fxPlay=function(e){if(e.k==='mark286')return markCine286(e);return base(e);};}
 async function timedBreach246(u,x,y,mode){const face=breachFace246(u,x,y);render();await fxEv({k:'breach246',mode,x,y,ux:u.x,uy:u.y,...face,ms:mode==='hibana'?1850:2100,side:u.side});}
 UG.hibana=async(u,x,y,s)=>{if(await catchThrow(u,x,y))return;await timedBreach246(u,x,y,'hibana');destroyCell(x,y);await blastDestroy(x,y,3);log(`${nm(u)} 的 X-KAIROS 炸開了牆面`,s);};
-UG.thermite=async(u,x,y,s)=>{await timedBreach246(u,x,y,'thermite');destroyCell(x,y);log(`${nm(u)} 的放熱炸藥炸穿牆面`,s);await blastGadgets385(within(x,y,1),x,y,'放熱炸藥');for(const a of G.units.filter(a=>a.alive&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'放熱炸藥');};
+UG.thermite=async(u,x,y,s)=>{await timedBreach246(u,x,y,'thermite');destroyCell(x,y);log(`${nm(u)} 的放熱炸藥炸穿牆面`,s);await blastGadgets385(within(x,y,1),x,y,'放熱炸藥');for(const a of G.units.filter(a=>a.alive&&a!==u&&cheb(a.x,a.y,x,y)===1))await damage(a,1,'放熱炸藥');};
 {const base=skillButtons;skillButtons=function(){base();const b=document.getElementById('hack245');if(b)b.innerHTML='<img src="img/ui/dokkaebi-hack-v246.jpg" alt="" style="width:100%;height:100%;object-fit:contain;pointer-events:none">';};}
 for(const [id,d,en] of [
   ['castle','次數：2\n距離：佈防時門窗路障\n效果：一次封住整扇門窗，雙格大門也只耗一次；窗戶維持窗框與窗台，不變成門。','Seal an entire opening for one charge, including double doors. Windows retain their frame and sill.'],
@@ -18156,6 +18156,15 @@ Object.assign(I18X,{
  '統一說法：教學寫清楚移動要點兩下（第一下看路線）；規則頁和讀取提示改成跟實際規則一樣（掩護扣幾點、鐵絲網、拆彈時間、什麼時候選監視方向）；同一個東西只用一個名字：攝影機、加固牆、闊刀地雷、可部署盾牌、監視；電腦版小隊列表、作戰檔案和選角畫面的技能名稱也跟對戰中一致（例如 Ash 破牆彈、Sledge 破門大錘、IQ 電子脈衝掃描）。':['Consistent wording: the tutorial now says moving takes two taps (the first shows the route); the rules page and loading tips match the real rules (cover values, barbed wire, defuser timing, when you pick overwatch directions); one name per thing (camera, reinforced wall, claymore, deployable shield, overwatch); and skill names in the desktop squad list, the archive and the pick screens match the ones in battle (for example Ash Breaching Round, Sledge Sledgehammer, IQ Electronics Detector).','']});
 I18T.push(['剩 {0} 移動點 · 按 Z 結束移動並掃描','{0} movement left · press Z to stop and scan',''],['剩 {0} 移動點 · 按左下「掃描」停下','{0} movement left · press “Scan” at the bottom left to stop',''],['{0} 要撐兩個防守階段，期間不能行動','{0} must hold for two defense phases and cannot act',''],['{0} 開始拆除拆彈器，要撐兩個防守階段，期間不能移動或射擊','{0} started disabling the defuser; must hold for two defense phases without moving or shooting','']);
 NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v412');NEWS[0].i.unshift('統一說法：教學寫清楚移動要點兩下（第一下看路線）；規則頁和讀取提示改成跟實際規則一樣（掩護扣幾點、鐵絲網、拆彈時間、什麼時候選監視方向）；同一個東西只用一個名字：攝影機、加固牆、闊刀地雷、可部署盾牌、監視；電腦版小隊列表、作戰檔案和選角畫面的技能名稱也跟對戰中一致（例如 Ash 破牆彈、Sledge 破門大錘、IQ 電子脈衝掃描）。');
+</script>
+<script id="ops413">
+// v413: operator skill check. Card second versions whose skill is not built (jager_alt, hibana_alt, ...) cannot be picked; an old pick falls back to the built card.
+function varOK413(id){return SCRIPTED.has(id)||copSlot(id)!=null;}
+function opFix413(op){const c=OPC[op];return c&&!varOK413(op)&&c.base&&c.base!==op&&varOK413(c.base)?c.base:op;}
+{const base=mkUnit;mkUnit=function(op,side,i){return base.call(this,opFix413(op),side,i);};}
+I18T.push(['{0} 替自己注射腎上腺素，回復 {1} 點','{0} injects herself with adrenaline, restoring {1}',''],['{0} 的心跳感測器標記了 {1} 名敵人','{0}\'s heartbeat sensor marked {1} enemies','']);
+NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v413');NEWS[0].i.unshift('逐一檢查每位幹員的技能：Thatcher 的 EMP 只摧毀電子道具和陷阱，不再拆掉鐵絲網、一般盾牌和黑鏡；Alibi 的投影要丟在看得到的地方，佈防時只能放室內；Thermite 的放熱炸藥不再炸傷自己；Blitz、Pulse 發動後對戰紀錄會寫出震暈／標記了幾人；還沒做好的卡片第二版本（Jäger、Hibana、Lesion、Maestro、Tachanka、Ace、Nøkk）先不能選。');
+I18X['逐一檢查每位幹員的技能：Thatcher 的 EMP 只摧毀電子道具和陷阱，不再拆掉鐵絲網、一般盾牌和黑鏡；Alibi 的投影要丟在看得到的地方，佈防時只能放室內；Thermite 的放熱炸藥不再炸傷自己；Blitz、Pulse 發動後對戰紀錄會寫出震暈／標記了幾人；還沒做好的卡片第二版本（Jäger、Hibana、Lesion、Maestro、Tachanka、Ace、Nøkk）先不能選。']=['Every operator skill checked: Thatcher\'s EMP only destroys electronics and traps (no longer barbed wire, plain shields or Black Mirrors); Alibi\'s Prisma must land where she can see, and indoors during setup; Thermite\'s charge no longer hurts Thermite; Blitz and Pulse now say in the log how many they stunned or marked; card second versions that are not built yet (Jäger, Hibana, Lesion, Maestro, Tachanka, Ace, Nøkk) cannot be picked for now.',''];
 </script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>

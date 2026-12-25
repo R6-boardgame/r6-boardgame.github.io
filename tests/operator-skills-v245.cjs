@@ -7,6 +7,7 @@ vm.runInContext(`
 let G,DMGBY=null,R3=null,GB=null,window={},blocked=false,jammedNow=false,rolls=[],events=[],shots=0,reacts=0,quietCuts=[];
 const document={hidden:true,head:{appendChild(){}},createElement(){return {style:{},appendChild(){},classList:{},remove(){}}}},Image=class{async decode(){}},setTimeout=()=>0;
 const I18X={},GDX={},OPS={},CSK={mg:{}},WPN={mg:{}},NEWS=[{i:[]}],GT={},UG={zofia:async(u,x,y)=>{const t=unitAt(x,y);t.stun=true;await damage(t,2,'zofia')}},PLACE={},AIG={},NOBTN=new Set(),GNAME={},GSTR={cam:1,drone:1},NOLOC=new Set(['vigil','nokk']),COL={danger:1},CLASS_ART_BOX={mg:[0,0,1,1]};
+const collateral317=async()=>false,crosses317=()=>false,hint393=()=>{},fx392=async()=>{},blastGadgets385=async()=>{};
 const tt=x=>x,log=()=>{},note=()=>{},sleep=async()=>{},performance={now:()=>0},ST=u=>u.stats||(u.stats={gad:0,shots:0,hits:0,dmg:0,k:0});
 const SFX={step(){},zap(){},shot(){},flash(){}},diceHide=()=>{},rollDice3D=async(...a)=>rolls.push(a),shotIntro=async()=>null,shotCamEnd=()=>{},protection=()=>0,heavyShieldBlocks=()=>false,hasClassSkill=u=>u.w==='mg';
 const inB=(x,y)=>x>=0&&y>=0&&x<G.W&&y<G.H,cell=(x,y)=>inB(x,y)?G.grid[y][x]:null,blocks=c=>!c||['hard','soft','reinf','bar'].includes(c.t),cheb=(a,b,c,d)=>Math.max(Math.abs(a-c),Math.abs(b-d));

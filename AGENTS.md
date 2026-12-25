@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v412**（2026-12-25）。下一版是 **v413**。
+- **目前版本：v413**（2026-12-25）。下一版是 **v414**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v413：逐一檢查 58 名幹員技能（對戰中與佈防中各發動一次，`tests/operator-check-v413.cjs`，`R6_ALL=1` 跑全部）。修正：Thatcher EMP 只打電子道具與陷阱（`emp` 篩選排除 wire、一般 shield、mirror；以前會拆鐵絲網和黑鏡，黑鏡的牆格還留著 `c.mirror`）；`GT.alibi` 要 `losTo`、佈防時限室內（以前可隔牆丟到屋外）；Thermite 不再被自己的炸藥炸傷（貼牆一定相鄰，每次都扣自己 1 血）；Blitz、Pulse 補對戰紀錄；Finka 補自己時寫「替自己」。卡片第二版本（`*_alt`）技能沒做的不能選：`varOK413`（SCRIPTED 或培養槽），`wzOpDetail`／`renderOpSelect` 只列可用版本，`mkUnit` 包 `opFix413` 把舊選擇換回原版。修好過時的舊測試樁（operator-skills-v245、class-skill-slots、borrowed-skill-progress、skill-status-v387 的 ADS 被干擾器蓋住）。
 - v412：介面與標示統一。技能名稱：`skName` 讀 `OPC[id].zh.g`（卡片舊譯名），對戰面板讀 `OPS.g`／`data/skills.csv`，電腦版小隊列表、作戰檔案、選角顯示的名字跟對戰中不一樣（Ash 破門彈／破牆彈、Sledge、IQ、Fuze、Bandit、Kapkan、Tachanka、Rook、Lion）；`skPut` 一律同步 `c.zh.g`，載入時先用 `skGet` 對齊一次。**技能名稱以 `data/skills.csv` 為準，不要再直接改 `OPCARDS` 的 zh.g。** 名詞統一（規則書翻譯 `rulesmd` 除外）：攝影機（不用監視器）、加固牆（不用鐵牆）、闊刀地雷（不用闊劍）、可部署盾牌（不用防彈盾／機動護盾）、監視（對戰中不用掩護射擊）。教學移動改寫「點兩下」（v405 起要點兩次）；規則頁掩護表補路障 −2、破洞 −1，監視方向說明改成 v397 後的行為；讀取提示 `DQTIP` 六條改成跟程式一致（鐵絲網是扣血＋少 1 移動點、不結束啟動）；無人機提示電腦版寫「按 Z」。`<script id="sync412">` 放新句子的英文。測試 `tests/ui-sync-v412.cjs`。
 - v411：路線重查（用遊戲本身的 `reach`，`tests/map-routes-v411.cjs`）：全部地板從出生區走得到、隨機炸彈點、護送人質 3 步也能穿過每扇門窗都沒問題；但有 25 個門窗正後方的格子被可站上的家具（`stand`）占住，進來要爬上去多花一步。挪開或縮短：領事館長椅（改成兩張 1 格寬，放在兩扇窗中間）、廁所櫃檯（縮成 0.9）、辦公桌×2；俱樂部窗下沙發、櫃檯、辦公桌；銀行辦公桌×3、隔間×2、櫃檯（上面的 `dishes` 一起移）、1 格寬走道裡的 3 台影印機刪掉；咖啡館窗邊桌×3、流理台×3（廚房窗下那座縮成 1 格）；門口盆栽、櫃子挪開。**以後擺家具：門窗正前／正後那一格不能被 `markObst` 標到（注意 pad .3，家具邊緣離格子中心要 > 寬/2+.3）。** 地圖簡報預覽圖（`img/ui/map-v361/`）沒重拍，家具位移很小。
 - v410：效能。對戰每幀原本 7,000–10,600 次 draw call（牆是 6 材質 box，每面一次，再加陰影），手機卡頓。`<script id="perf410">`：`buildStatic` 包一層呼叫 `merge410()`，把 `R3.staticG` 裡不透明、無 renderOrder 的 mesh 依 8×8 格區塊＋材質合併成大 mesh（`M410.ms`，`userData.m410`，raycast 關掉），原件留著但移到 layer 1（不畫、不投影）；點擊 raycaster 已 `layers.enableAll()` 仍點得到牆格。`cineClear` 跳過合併 mesh，淡化到哪個原件就 `open410` 那個區塊（改畫原件），`shotCamEnd` 時 `close410`。四張地圖降到 520–850 次，畫面逐像素比對差異 <0.01%。**在 staticG 新增會動或要單獨改材質的物件時，給它 renderOrder 或透明材質，或在 merge 後再加，否則會被合併。** 另外手機（短邊 <700）用 `cpx410()` 改讀 `img/cop/p/`（1600px 高，原 3072px），`copArt`／`COPART`／`lvArt`／組隊邀請都經過它；電腦仍用高清。新增培養幹員立繪時兩個尺寸都要放。測試 `tests/perf-v410.cjs`。
