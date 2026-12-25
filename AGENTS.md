@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v424：結算 MVP 卡（`mvp424`）：包 `showAnalysis`，在 `.anScroll` 最上面插入 `.mvp424`（`opArtU` 立繪、名字、陣營、擊殺/傷害/道具）；MVP 算法與原表相同（dmg+k*3+gad），分數 0 不顯示。測試 `tests/mvp-card-v424.cjs`。
 - v423：長按說明（`lp423`）。長按棋盤格 0.5 秒顯示格子/幹員/道具資訊（`lpCell423`，只顯示你看得到的），長按有 aria-label/title 的按鈕顯示說明；之後那一下點擊被吞掉。`R3.pick` 對外開放。測試 `tests/long-press-v423.cjs`。
 - v422：被打的感覺（`<script id="hit422">`）：包 `damage`，自己陣營（`G.player`）掉血 → `hitFx422(dead)`：全螢幕紅色邊框 `#hitV422`（陣亡加 `.kill` 更重）＋3D canvas 加 `.shake422`；任何幹員陣亡 → `SLOW422.t=Date.now()+700`，ff420 的時間扭曲以 .35 倍走（setTimeout 也拉長，但不超過慢動作結束），快轉中不放慢。測試 `tests/hit-feel-v422.cjs`。
 - v421：電腦進攻方搶任務。`aiSpawn421()`（newGame 玩家當防守方時）挑離目標最近的出生區（70%，否則第二近）；`aiAttacker` 內：沒看到敵人、路線不用破牆、還剩 2 行動點時先 `sprint`（帶人質者不限行動點）；下一格被隊友佔住先重算一次路線（`u._rr421`）；帶人質者（`carry421`）還能移動時不射擊；拆彈器裝好後結束前面向拆彈器再 overwatch。電腦對打工具 `tests/ai-vs-ai-v421.cjs`（關掉繪圖、4× 快轉、固定亂數，一局約 10 秒）。改前 80 局／改後 60 局：進攻勝率 39%→53%、裝拆彈器 37%→63%、帶走人質 20%→43%、救出人質 0→3、時間耗盡 31%→22%。
