@@ -36,7 +36,7 @@ try{for(const v of ['phone','desktop']){if(process.env.R6_VIEW&&process.env.R6_V
  assert.doesNotMatch(await g.evaluate(()=>OPS.kali.gd.split(/<br>|\n/).map(x=>trText(x)??x).join('\n')),/[㐀-鿿]/);
  // the phone layout does not overflow sideways in any language
  for(const l of ['ko','ja','zhs','en']){await pick(l);const w=await g.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(w<=1,l+' overflows by '+w);}
- assert.deepEqual([...new Set(asked)].sort(),['ja-v415.js','ko-v415.js','zhs-v415.js']);
+ assert.deepEqual([...new Set(asked)].sort(),['ja-v416.js','ko-v416.js','zhs-v415.js']);
  await g.evaluate(()=>setLang('zh'));
  assert.deepEqual(errors,[]);await ctx.close();console.log(v,'ok');}
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exit(1);});
