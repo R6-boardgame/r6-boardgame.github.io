@@ -3,7 +3,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),
 const cut=(a,b)=>{assert(html.includes(a),a);return html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));};
 const ctx=vm.createContext({assert,console});
 vm.runInContext(`
-const I18X={},I18T=[];let ECO={sk:['zofia'],cop:[]},G={round:1,player:'A'},DMGBY=null;
+const cpx410=x=>x,absorb308=()=>{},escortMP317=(u,n)=>n,hint393=()=>{};const I18X={},I18T=[];let ECO={sk:['zofia'],cop:[]},G={round:1,player:'A'},DMGBY=null;
 const OPC={zofia:{side:'A',name:'Zofia',zh:{g:'Zofia'}}},OPS={zofia:{g:'Zofia',ch:2}},ensureOp=()=>{};
 const PROF={test:{d:['YOR','YOR','YOR']}},INV={A:{},D:{}},edist=()=>2,band=()=>0,SHOTP=0,protection=()=>0,thruWall=()=>false;
 const render=()=>{},afterAct=async()=>{},log=()=>{},note=()=>{},nm=()=> 'Test';
@@ -23,7 +23,7 @@ const sh={op:'test'},target={op:'test',w:'smg'};
 assert.equal(shotPool(sh,target,true).pool,'YO');assert.equal(shotPool(sh,target,false).pool,'YOR');assert.equal(shotPool(sh,{...target,w:'rf'},true).pool,'YOR');
 assert(!canDo({ap:2,w:'smg',used:new Set(['shoot'])},'shoot'));
 `,ctx);
-vm.runInContext(`const CP={i:0,skTab:'all',skSel:'cls:sh'},RNI='',fmtN=String,esc=String,opIcon=()=> 'icon.png',setupGadget=()=>false;SKL=['zofia'];`
+vm.runInContext(`const matchMedia=()=>({matches:false});const CP={i:0,skTab:'all',skSel:'cls:sh'},RNI='',fmtN=String,esc=String,opIcon=()=> 'icon.png',setupGadget=()=>false;SKL=['zofia'];`
 +cut('function cpSkillPage(){','function skBuy(')+cut('function copCard(c){','// ---------- custom operator page')+`
 ECO.cop=[{...copNew(),w:'sh',sk:'zofia'},copNew()];
 for(const tab of ['all','own','class']){CP.skTab=tab;const page=cpSkillPage();assert(page.includes('data-sk="cls:sh"'));assert(page.includes('鎮壓暴徒'));assert(page.includes('id="cpSkEq"'));assert(page.includes('職業主動技與幹員技能共用一格'));}

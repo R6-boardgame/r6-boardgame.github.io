@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v412**（2026-12-25）。下一版是 **v413**。
+- **目前版本：v415**（2026-12-25）。下一版是 **v416**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -102,7 +102,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 - **多語系**：程式裡的文字一律寫繁中，切英文時 `MutationObserver` 用對照表替換文字節點與 `title`／`placeholder`／`aria-label`。
   - 表：`I18N`（舊手寫）、`I18X`（整句 `'中文':['English','日本語']`）、`I18T`（有變數的句型 `['{0} 摧毀了{1}', '{0} destroyed {1}', …]`）。`trKey` 會試句型→去標點→拆段。
-  - **新增／修改任何顯示的中文，要同時在 `I18X` 或 `I18T` 補英文**，否則英文版露中文。主控台 `I18MISS` 列出缺的。日文暫停中。
+  - **新增／修改任何顯示的中文，要同時在 `I18X` 或 `I18T` 補英文**，否則英文版露中文。主控台 `I18MISS` 列出缺的（日文／韓文缺的在 `I18MISS2`，畫面上先顯示英文，不會露中文）。
+  - 語言（v415）：`LANGS`＝繁中 `zh`、简中 `zhs`、`en`、`ja`、`ko`。日文／韓文／简中的表放在 `i18n/<lang>-v415.js`（`LX415.<lang>`＝`{x:整句, t:句型, r:I18R 的 re.source}`），**只有選那個語言時才用 `lxLoad415` 載入**，進遊戲不多下載。简中＝opencc-js 自動從繁中轉（規則書也轉）。新句子要日文／韓文就加進那兩個檔（以繁中原文當 key），沒加會自動用英文。字型只用系統字型（`html:lang(...)` 的 `--body`），不要加網路字型。
   - canvas 上的字和 `confirm()` 不會自動換，要包 `tt('中文')`。
   - 規則書改中文 `rulesmd` 也要同步 `rulesmd_en`。
   - 幹員卡在英文模式直接用卡片英文原文（`cardText`、`c.g.ab`）。
@@ -137,13 +138,16 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 | 好友／組隊 | `FRP`、`FRQ`、`PT`、`openTask250`、`lobSq` |
 | 大廳 | `lobRender`、`lobMob`、`lobHTML`、`LOBI`（目前顯示的幹員）、`HSC`／`HX`／`HY`（個別立繪縮放／位移）、`LOBCFG`（編輯器設定） |
 | 公告 | `NEWS`、`newsBadge` |
-| 多語系 | `I18N`、`I18X`、`I18T`、`trKey`、`tt`、`I18MISS` |
+| 多語系 | `I18N`、`I18X`、`I18T`、`trKey`、`trText`、`tt`、`I18MISS`／`I18MISS2`、`LANGS`、`LX415`、`lxLoad415`、`i18n/*-v415.js` |
 | 微縮模式 | `?mini=1` 開／`?mini=0` 關（存 localStorage `r6mini302`）。`<script id="mini302">`：`miniLook302`、`miniPlinth302`、`TILT302`、`miniGlow302`、`smoothWalls303`／`smoothMat303`。不開時畫面完全不變 |
 | 手機直式容器 | `portrait.js`、`portrait.html`、`#r6PortraitFrame` |
 | 編輯器 | `lobby-editor.html`、`data/lobby.json`、`data/ui.json`、`UICFG`、`cpPv281`（培養頁預覽） |
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v415：語言。新增简体中文（`zhs`，`i18n/zhs-v415.js`＝opencc-js 1.4.2 t2cn，Apache-2.0，授權檔 `i18n/LICENSE-opencc-js.txt`）與韓文（`ko`），日文補齊並拿掉「翻訳中」。日韓表在 `i18n/ja-v415.js`／`ko-v415.js`（`LX415`），`setLang` 遇到還沒載入的語言先 `lxLoad415` 再套用。英文補 530 句＋16 種句型（`<script id="i18n415">`）。修了三個舊問題：`I18T` 原本開機時編譯一次，之後 `I18T.push` 的句型都沒作用（改 `i18tc()` 用到時才編譯）；多行文字（技能說明 `\n`）整句永遠對不到（`trText` 先試整句再逐行）；含全形空白的 key（`收合　⌄`）被空白正規化後對不到（先試原文）。測試 `tests/i18n-v415.cjs`。
+- v414：Thermite 技能說明（`data/skills.csv` 與程式內預設／英文）改成「爆點相鄰格的其他幹員各受 1 點傷害，Thermite 自己不受傷」，配合 v413 的規則。
+- v413：逐一檢查 58 名幹員技能（對戰中與佈防中各發動一次，`tests/operator-check-v413.cjs`，`R6_ALL=1` 跑全部）。修正：Thatcher EMP 只打電子道具與陷阱（`emp` 篩選排除 wire、一般 shield、mirror；以前會拆鐵絲網和黑鏡，黑鏡的牆格還留著 `c.mirror`）；`GT.alibi` 要 `losTo`、佈防時限室內（以前可隔牆丟到屋外）；Thermite 不再被自己的炸藥炸傷（貼牆一定相鄰，每次都扣自己 1 血）；Blitz、Pulse 補對戰紀錄；Finka 補自己時寫「替自己」。卡片第二版本（`*_alt`）技能沒做的不能選：`varOK413`（SCRIPTED 或培養槽），`wzOpDetail`／`renderOpSelect` 只列可用版本，`mkUnit` 包 `opFix413` 把舊選擇換回原版。修好過時的舊測試樁（operator-skills-v245、class-skill-slots、borrowed-skill-progress、skill-status-v387 的 ADS 被干擾器蓋住）。
 - v412：介面與標示統一。技能名稱：`skName` 讀 `OPC[id].zh.g`（卡片舊譯名），對戰面板讀 `OPS.g`／`data/skills.csv`，電腦版小隊列表、作戰檔案、選角顯示的名字跟對戰中不一樣（Ash 破門彈／破牆彈、Sledge、IQ、Fuze、Bandit、Kapkan、Tachanka、Rook、Lion）；`skPut` 一律同步 `c.zh.g`，載入時先用 `skGet` 對齊一次。**技能名稱以 `data/skills.csv` 為準，不要再直接改 `OPCARDS` 的 zh.g。** 名詞統一（規則書翻譯 `rulesmd` 除外）：攝影機（不用監視器）、加固牆（不用鐵牆）、闊刀地雷（不用闊劍）、可部署盾牌（不用防彈盾／機動護盾）、監視（對戰中不用掩護射擊）。教學移動改寫「點兩下」（v405 起要點兩次）；規則頁掩護表補路障 −2、破洞 −1，監視方向說明改成 v397 後的行為；讀取提示 `DQTIP` 六條改成跟程式一致（鐵絲網是扣血＋少 1 移動點、不結束啟動）；無人機提示電腦版寫「按 Z」。`<script id="sync412">` 放新句子的英文。測試 `tests/ui-sync-v412.cjs`。
 - v411：路線重查（用遊戲本身的 `reach`，`tests/map-routes-v411.cjs`）：全部地板從出生區走得到、隨機炸彈點、護送人質 3 步也能穿過每扇門窗都沒問題；但有 25 個門窗正後方的格子被可站上的家具（`stand`）占住，進來要爬上去多花一步。挪開或縮短：領事館長椅（改成兩張 1 格寬，放在兩扇窗中間）、廁所櫃檯（縮成 0.9）、辦公桌×2；俱樂部窗下沙發、櫃檯、辦公桌；銀行辦公桌×3、隔間×2、櫃檯（上面的 `dishes` 一起移）、1 格寬走道裡的 3 台影印機刪掉；咖啡館窗邊桌×3、流理台×3（廚房窗下那座縮成 1 格）；門口盆栽、櫃子挪開。**以後擺家具：門窗正前／正後那一格不能被 `markObst` 標到（注意 pad .3，家具邊緣離格子中心要 > 寬/2+.3）。** 地圖簡報預覽圖（`img/ui/map-v361/`）沒重拍，家具位移很小。
 - v410：效能。對戰每幀原本 7,000–10,600 次 draw call（牆是 6 材質 box，每面一次，再加陰影），手機卡頓。`<script id="perf410">`：`buildStatic` 包一層呼叫 `merge410()`，把 `R3.staticG` 裡不透明、無 renderOrder 的 mesh 依 8×8 格區塊＋材質合併成大 mesh（`M410.ms`，`userData.m410`，raycast 關掉），原件留著但移到 layer 1（不畫、不投影）；點擊 raycaster 已 `layers.enableAll()` 仍點得到牆格。`cineClear` 跳過合併 mesh，淡化到哪個原件就 `open410` 那個區塊（改畫原件），`shotCamEnd` 時 `close410`。四張地圖降到 520–850 次，畫面逐像素比對差異 <0.01%。**在 staticG 新增會動或要單獨改材質的物件時，給它 renderOrder 或透明材質，或在 merge 後再加，否則會被合併。** 另外手機（短邊 <700）用 `cpx410()` 改讀 `img/cop/p/`（1600px 高，原 3072px），`copArt`／`COPART`／`lvArt`／組隊邀請都經過它；電腦仍用高清。新增培養幹員立繪時兩個尺寸都要放。測試 `tests/perf-v410.cjs`。
