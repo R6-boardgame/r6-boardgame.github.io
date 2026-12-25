@@ -1,5 +1,5 @@
-// v411: one name per skill and per gadget on every screen, and the help text matches the game. Isolated guest browser.
-// python3 -m http.server 8016 & node tests/ui-sync-v411.cjs
+// v412: one name per skill and per gadget on every screen, and the help text matches the game. Isolated guest browser.
+// python3 -m http.server 8016 & node tests/ui-sync-v412.cjs
 const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
 const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/';
 (async()=>{const browser=await chromium.launch({...(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{}),headless:true});
