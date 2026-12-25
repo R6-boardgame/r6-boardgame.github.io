@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v415**（2026-12-25）。下一版是 **v416**。
+- **目前版本：v416**（2026-12-25）。下一版是 **v417**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -103,7 +103,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 - **多語系**：程式裡的文字一律寫繁中，切英文時 `MutationObserver` 用對照表替換文字節點與 `title`／`placeholder`／`aria-label`。
   - 表：`I18N`（舊手寫）、`I18X`（整句 `'中文':['English','日本語']`）、`I18T`（有變數的句型 `['{0} 摧毀了{1}', '{0} destroyed {1}', …]`）。`trKey` 會試句型→去標點→拆段。
   - **新增／修改任何顯示的中文，要同時在 `I18X` 或 `I18T` 補英文**，否則英文版露中文。主控台 `I18MISS` 列出缺的（日文／韓文缺的在 `I18MISS2`，畫面上先顯示英文，不會露中文）。
-  - 語言（v415）：`LANGS`＝繁中 `zh`、简中 `zhs`、`en`、`ja`、`ko`。日文／韓文／简中的表放在 `i18n/<lang>-v415.js`（`LX415.<lang>`＝`{x:整句, t:句型, r:I18R 的 re.source}`），**只有選那個語言時才用 `lxLoad415` 載入**，進遊戲不多下載。简中＝opencc-js 自動從繁中轉（規則書也轉）。新句子要日文／韓文就加進那兩個檔（以繁中原文當 key），沒加會自動用英文。字型只用系統字型（`html:lang(...)` 的 `--body`），不要加網路字型。
+  - 語言（v415）：`LANGS`＝繁中 `zh`、简中 `zhs`、`en`、`ja`、`ko`。日文／韓文的表在 `i18n/ja-v416.js`、`ko-v416.js`，简中在 `i18n/zhs-v415.js`（`LX415.<lang>`＝`{x:整句, t:句型, r:I18R 的 re.source, c:幹員卡規則（卡片 id）}`；改了內容要換檔名版本，`lxLoad415` 的路徑一起改）。日韓規則書在 `i18n/rules-<lang>-v416.js`（`RBX416`），打開規則書才載入，改 `#rulesmd` 時這兩份也要改，**只有選那個語言時才用 `lxLoad415` 載入**，進遊戲不多下載。简中＝opencc-js 自動從繁中轉（規則書也轉）。新句子要日文／韓文就加進那兩個檔（以繁中原文當 key），沒加會自動用英文。字型只用系統字型（`html:lang(...)` 的 `--body`），不要加網路字型。
   - canvas 上的字和 `confirm()` 不會自動換，要包 `tt('中文')`。
   - 規則書改中文 `rulesmd` 也要同步 `rulesmd_en`。
   - 幹員卡在英文模式直接用卡片英文原文（`cardText`、`c.g.ab`）。
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v416：日文、韓文全部翻完。規則書全文（`RBX416`、`rbLoad416`，標題與行序跟 `#rulesmd` 相同）、每張幹員卡規則（`LX415.<lang>.c`，`cardText` 先查它）、183 則舊公告、介面零星字句；補英日韓的熟練度下一級獎勵句型。測試 `tests/i18n-full-v416.cjs`。
 - v415：語言。新增简体中文（`zhs`，`i18n/zhs-v415.js`＝opencc-js 1.4.2 t2cn，Apache-2.0，授權檔 `i18n/LICENSE-opencc-js.txt`）與韓文（`ko`），日文補齊並拿掉「翻訳中」。日韓表在 `i18n/ja-v415.js`／`ko-v415.js`（`LX415`），`setLang` 遇到還沒載入的語言先 `lxLoad415` 再套用。英文補 530 句＋16 種句型（`<script id="i18n415">`）。修了三個舊問題：`I18T` 原本開機時編譯一次，之後 `I18T.push` 的句型都沒作用（改 `i18tc()` 用到時才編譯）；多行文字（技能說明 `\n`）整句永遠對不到（`trText` 先試整句再逐行）；含全形空白的 key（`收合　⌄`）被空白正規化後對不到（先試原文）。測試 `tests/i18n-v415.cjs`。
 - v414：Thermite 技能說明（`data/skills.csv` 與程式內預設／英文）改成「爆點相鄰格的其他幹員各受 1 點傷害，Thermite 自己不受傷」，配合 v413 的規則。
 - v413：逐一檢查 58 名幹員技能（對戰中與佈防中各發動一次，`tests/operator-check-v413.cjs`，`R6_ALL=1` 跑全部）。修正：Thatcher EMP 只打電子道具與陷阱（`emp` 篩選排除 wire、一般 shield、mirror；以前會拆鐵絲網和黑鏡，黑鏡的牆格還留著 `c.mirror`）；`GT.alibi` 要 `losTo`、佈防時限室內（以前可隔牆丟到屋外）；Thermite 不再被自己的炸藥炸傷（貼牆一定相鄰，每次都扣自己 1 血）；Blitz、Pulse 補對戰紀錄；Finka 補自己時寫「替自己」。卡片第二版本（`*_alt`）技能沒做的不能選：`varOK413`（SCRIPTED 或培養槽），`wzOpDetail`／`renderOpSelect` 只列可用版本，`mkUnit` 包 `opFix413` 把舊選擇換回原版。修好過時的舊測試樁（operator-skills-v245、class-skill-slots、borrowed-skill-progress、skill-status-v387 的 ADS 被干擾器蓋住）。
