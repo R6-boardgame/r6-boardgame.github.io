@@ -18686,6 +18686,65 @@ setInterval(()=>{try{const want=typeof SCREEN!=='undefined'&&SCREEN==='game'&&G&
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ambStop430();});
 </script>
 <script id="news430">(function(){const t='補上音效：輪到你時的提示音、看不到的敵人在附近走動時隔牆的腳步聲、無人機馬達聲，以及每張地圖的環境音（銀行遠處警報、咖啡館壁爐、俱樂部雨聲、領事館風聲）';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v430',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v430');NEWS[0].i.unshift(t);I18X[t]=['New sounds: a chime when it is your turn, muffled footsteps of unseen enemies moving near you, a drone motor, and ambience per map (distant bank alarm, café fireplace, clubhouse rain, consulate wind)',''];})();</script>
+<script id="cosjs431">
+/* v431: renown cosmetics. Bases, operator tints and dice finishes, bought with renown in the shop ("外觀" button) and shown on your own pieces.
+   Saved in ECO.cos431 {own:[ids], base, tint, dice}. Dice keep their yellow / orange / red so strength still reads at a glance. */
+const COS431={
+  base:[['','標準黑底座',0,'#141618'],['b_gold','鍍金底座',3000,'#d4a63a'],['b_obs','黑曜石底座',3000,'#1b1530'],['b_marble','大理石底座',3000,'#e6e1d6'],['b_neon','霓虹底座',5000,'#29e0ff']],
+  tint:[['','原色',0,'#ffffff'],['t_gold','金色塗裝',4000,'#ffd98a'],['t_silver','冷銀塗裝',4000,'#cfe0ff'],['t_shadow','暗影塗裝',4000,'#7a7a8c'],['t_sand','沙漠塗裝',4000,'#f0d2a0']],
+  dice:[['','標準骰子',0,''],['d_metal','金屬骰子',2500,''],['d_matte','磨砂骰子',2500,''],['d_neon','霓虹骰子',4000,''],['d_glass','玻璃骰子',4000,'']]};
+function cosS431(){const c=ECO.cos431=ECO.cos431&&typeof ECO.cos431==='object'?ECO.cos431:{own:[],base:'',tint:'',dice:''};if(!Array.isArray(c.own))c.own=[];return c;}
+const cosOwn431=id=>!id||cosS431().own.includes(id);
+function cosMine431(u){return G&&u&&(u.side===G.player)&&!u.proj&&!u.gem&&(!G.coop||!u.own||u.own===coopRole());}
+function cosApply431(f,u){const c=cosS431();if(!f||!cosMine431(u))return;
+  if(c.base&&f.base){const B={b_gold:{color:0xd4a63a,metalness:.95,roughness:.22},b_obs:{color:0x1b1530,metalness:.5,roughness:.1},b_marble:{color:0xe6e1d6,metalness:0,roughness:.35},b_neon:{color:0x0b2a33,metalness:.3,roughness:.4,emissive:0x29e0ff,emissiveIntensity:.9}}[c.base];
+    if(B&&f.base.userData.cos431!==c.base){f.base.material=new THREE.MeshStandardMaterial(B);f.base.userData.cos431=c.base;}}
+  const T={t_gold:0xffd98a,t_silver:0xcfe0ff,t_shadow:0x7a7a8c,t_sand:0xf0d2a0}[c.tint];
+  f.body.traverse(m=>{if(!m.isMesh||!m.material||Array.isArray(m.material))return;if(m.userData.cos431t===(c.tint||''))return;
+    if(!m.userData.cos431c){m.material=m.material.clone();m.userData.cos431c=m.material.color?m.material.color.getHex():null;}
+    if(m.material.color&&m.userData.cos431c!=null){m.material.color.setHex(m.userData.cos431c);if(T)m.material.color.multiply(new THREE.Color(T));}m.userData.cos431t=c.tint||'';});}
+{const _u3=unit3D;unit3D=function(u){const had=R3&&R3.figs&&R3.figs[u.id];const f=_u3.apply(this,arguments);if(!had&&f){try{cosApply431(f,u);if(f.paperReady&&f.paperReady.then)f.paperReady.then(()=>{try{cosApply431(f,u);}catch(e){}});}catch(e){console.warn('cos431',e);}}return f;};}
+DICE.cos431={};
+{const _dm=dieMats;dieMats=function(L,faces){const base=_dm.apply(this,arguments);try{const sk=cosS431().dice,a=G&&(G.active||ECU);if(!sk||!a||a.side!==G.player)return base;
+  const key=sk+'|'+L+'|'+(faces?faces.join(''):'');if(DICE.cos431[key])return DICE.cos431[key];
+  return DICE.cos431[key]=base.map(m=>{const n=m.clone();if(sk==='d_metal'){n.metalness=.85;n.roughness=.22;n.envMapIntensity=1.4;}else if(sk==='d_matte'){n.clearcoat=0;n.roughness=.92;}
+    else if(sk==='d_neon'){n.emissive=new THREE.Color(0xffffff);n.emissiveMap=n.map;n.emissiveIntensity=.55;}else if(sk==='d_glass'){n.transparent=true;n.opacity=.82;n.transmission=.25;n.roughness=.05;n.clearcoat=1;}return n;});}catch(e){return base;}};}
+function cosOpen431(){let o=document.getElementById('cos431');if(o)o.remove();o=document.createElement('div');o.id='cos431';o.setAttribute('role','dialog');o.setAttribute('aria-label',tt('外觀'));document.body.appendChild(o);cosDraw431();}
+function cosDraw431(){const o=document.getElementById('cos431');if(!o)return;const c=cosS431();o.innerHTML='';
+  const box=document.createElement('div');box.className='box';const hd=document.createElement('header');const x=document.createElement('button');x.className='x';x.textContent='‹ '+tt('返回');x.onclick=()=>{o.remove();try{renderShop();}catch(e){}};
+  const h=document.createElement('b');h.textContent=tt('外觀');const bal=document.createElement('span');bal.className='bal';bal.innerHTML=RNI;const bb=document.createElement('b');bb.textContent=fmtN(ECO.rn);bal.appendChild(bb);hd.append(x,h,bal);box.appendChild(hd);
+  const note=document.createElement('p');note.textContent=tt('只有你自己的棋子和骰子會換外觀；骰子顏色保留黃、橘、紅，強度一樣看得出來。');box.appendChild(note);
+  [['base','底座'],['tint','幹員塗裝'],['dice','骰子']].forEach(([k,lab])=>{const sec=document.createElement('section');const t=document.createElement('h4');t.textContent=tt(lab);sec.appendChild(t);const g=document.createElement('div');g.className='g';
+    COS431[k].forEach(([id,name,price,col])=>{const b=document.createElement('button');b.type='button';const on=(c[k]||'')===id,own=cosOwn431(id);b.className=(on?'on ':'')+(own?'own':'');
+      const sw=document.createElement('i');sw.className='sw '+(k==='dice'?'dk '+(id||'std'):'');if(k!=='dice')sw.style.background=k==='base'?`radial-gradient(circle at 35% 30%,#fff6 0,transparent 40%),${col}`:`linear-gradient(135deg,${col},#555)`;
+      if(k==='dice'){['#f2c14e','#ef7f3e','#d94a3d'].forEach(cc=>{const d=document.createElement('em');d.style.background=cc;sw.appendChild(d);});}
+      const n=document.createElement('span');n.textContent=tt(name);const st=document.createElement('small');st.innerHTML=on?tt('使用中'):own?tt('已擁有・點一下換上'):`${RNI}${fmtN(price)}`;b.append(sw,n,st);
+      b.onclick=()=>{if(on)return;if(!own){if((ECO.rn|0)<price){st.textContent=tt('聲望不夠');b.classList.add('no');setTimeout(()=>cosDraw431(),1100);return;}ecoAdd(-price);c.own.push(id);}
+        c[k]=id;ecoSave();try{SFX.buy?SFX.buy():SFX.ui();}catch(e){}cosDraw431();try{renderPlayer&&renderPlayer();}catch(e){}};g.appendChild(b);});sec.appendChild(g);box.appendChild(sec);});
+  o.appendChild(box);}
+{const _rs=renderShop;renderShop=function(){const r=_rs.apply(this,arguments);try{const hd=document.querySelector('#shop .shHd');if(hd&&!hd.querySelector('.cosBtn431')){const b=document.createElement('button');b.type='button';b.className='cosBtn431';b.textContent=tt('外觀');b.onclick=cosOpen431;const bal=hd.querySelector('#shBal');hd.insertBefore(b,bal||null);}}catch(e){}return r;};}
+Object.assign(I18X,{'外觀':['Cosmetics',''],'底座':['Bases',''],'幹員塗裝':['Operator finish',''],'骰子':['Dice',''],'使用中':['Equipped',''],'已擁有・點一下換上':['Owned · tap to equip',''],'聲望不夠':['Not enough renown',''],'只有你自己的棋子和骰子會換外觀；骰子顏色保留黃、橘、紅，強度一樣看得出來。':['Only your own pieces and dice change. Dice keep yellow / orange / red, so strength still reads.',''],
+  '標準黑底座':['Standard black',''],'鍍金底座':['Gold-plated',''],'黑曜石底座':['Obsidian',''],'大理石底座':['Marble',''],'霓虹底座':['Neon',''],'原色':['Original',''],'金色塗裝':['Gold',''],'冷銀塗裝':['Cold silver',''],'暗影塗裝':['Shadow',''],'沙漠塗裝':['Desert',''],'標準骰子':['Standard',''],'金屬骰子':['Metal',''],'磨砂骰子':['Matte',''],'霓虹骰子':['Neon',''],'玻璃骰子':['Glass','']});
+</script>
+<style id="coscss431">
+#shop .cosBtn431{min-height:36px;padding:4px 14px;margin-right:8px;border-radius:6px;background:#2a2112;border:1px solid #f1c484;color:#f1c484;font:700 14px 'Noto Sans TC',sans-serif}
+#cos431{position:fixed;inset:0;z-index:300;background:rgba(5,8,12,.96);color:#e8eef5;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px calc(env(safe-area-inset-bottom,0px) + 20px)}
+#cos431 .box{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+#cos431 header{display:flex;align-items:center;gap:12px}#cos431 header>b{flex:1;font:800 24px/1 'Saira Condensed','Noto Sans TC',sans-serif}
+#cos431 .x{min-height:38px;padding:4px 12px;border-radius:6px;background:#121c28;border:1px solid #2b3d52;color:#e8eef5}
+#cos431 .bal{display:flex;align-items:center;gap:6px;font-size:16px}#cos431 .bal img,#cos431 small img{width:18px;height:18px;vertical-align:-3px}
+#cos431 p{margin:0;font-size:12.5px;color:#9fb0c0}
+#cos431 h4{margin:6px 0;font-size:15px;color:#f1c484;letter-spacing:.06em}
+#cos431 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+#cos431 .g button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;min-height:0;border-radius:8px;background:#121c28;border:1px solid #2b3d52;color:#e8eef5;font-size:13px}
+#cos431 .g button.on{border-color:#ffd166;box-shadow:inset 0 0 0 2px #ffd166}#cos431 .g button.no{border-color:#d94a3d}
+#cos431 .g small{font-size:11.5px;color:#c9d4de}
+#cos431 .sw{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:2px;border:1px solid #fff2}
+#cos431 .sw.dk{border-radius:10px;background:#0b1118}#cos431 .sw.dk em{width:14px;height:14px;border-radius:3px;display:block}
+#cos431 .sw.d_metal em{box-shadow:inset 0 0 0 2px #fff8,0 0 4px #fff4;filter:saturate(.7) brightness(1.15)}#cos431 .sw.d_matte em{filter:saturate(.6) brightness(.85)}
+#cos431 .sw.d_neon em{box-shadow:0 0 8px currentColor,0 0 2px #fff}#cos431 .sw.d_glass em{opacity:.6;box-shadow:inset 0 0 0 1px #fff}
+</style>
+<script id="news431">(function(){const t='聲望有新用途：商店的「外觀」可以買底座（鍍金、黑曜石、大理石、霓虹）、幹員塗裝（金、冷銀、暗影、沙漠）和骰子外觀（金屬、磨砂、霓虹、玻璃），只套在你自己的棋子和骰子上';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v431',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v431');NEWS[0].i.unshift(t);I18X[t]=['Renown has new uses: the shop\'s Cosmetics button sells bases (gold, obsidian, marble, neon), operator finishes (gold, cold silver, shadow, desert) and dice finishes (metal, matte, neon, glass) for your own pieces and dice',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>

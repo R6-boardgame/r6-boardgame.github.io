@@ -1,0 +1,34 @@
+// v431: renown cosmetics (bases, operator finishes, dice finishes).
+// python3 -m http.server 8016 & node tests/cosmetics-v431.cjs   (R6_VIEW=phone|desktop)
+const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
+const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp',view=process.env.R6_VIEW||'phone';
+(async()=>{const browser=await chromium.launch({...(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{}),headless:true});
+try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],viewport:{width:390,height:844}}:{viewport:{width:1400,height:900}});
+ if(process.env.R6_THREE_DIR)await ctx.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**',r=>r.fulfill({path:process.env.R6_THREE_DIR+new URL(r.request().url()).pathname.replace('/npm/three@0.147.0','')}));
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapis|apis\.google/,r=>r.abort());
+ const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});let page=tab;await tab.waitForTimeout(800);
+ if(/portrait\.html/.test(tab.url()))page=await (await tab.waitForSelector('#r6PortraitFrame')).contentFrame();
+ await page.waitForFunction(()=>typeof cosOpen431==='function'&&typeof R3==='object'&&R3&&R3.renderer,null,{timeout:90000});
+ const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
+  const w=ms=>new Promise(r=>setTimeout(r,ms));const out={};ECO.rn=20000;delete ECO.cos431;openShop('A');await w(400);
+  const b=document.querySelector('#shop .cosBtn431');out.btn=!!b;b.click();await w(300);
+  const find=t=>[...document.querySelectorAll('#cos431 .g button')].find(x=>x.textContent.includes(t));
+  find('鍍金底座').click();await w(200);find('金色塗裝').click();await w(200);find('霓虹骰子').click();await w(200);
+  out.rn=ECO.rn;out.cos=JSON.stringify(ECO.cos431);out.saved=JSON.parse(localStorage.getItem('r6bg.eco')).cos431.base;
+  find('標準黑底座').click();await w(150);out.baseBack=ECO.cos431.base;find('鍍金底座').click();await w(150);out.rn2=ECO.rn;return out;});
+ await tab.screenshot({path:`${shots}/v431-${view}-外觀.png`});
+ const r2=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('cos431').remove();closeShop();
+  mkBoard('bank','bomb','A');addTeams(['sledge','ash'],['rook','mute'],INV_DEF.A,INV_DEF.D,true,false);G.phase='play';SCREEN='game';G.player='A';CINE.on=false;
+  const fl=allCells().filter(([x,y])=>setupIndoor(x,y)&&!blocks(cell(x,y)));G.units.forEach((u,i)=>{[u.x,u.y]=fl[20+i*9];});render();await w(1500);
+  const me=G.units.find(u=>u.side==='A'),en=G.units.find(u=>u.side==='D'),fm=R3.figs[me.id],fe=R3.figs[en.id];
+  let tinted=0;fm.body.traverse(m=>{if(m.isMesh&&m.userData.cos431t==='t_gold')tinted++;});
+  G.active=me;const dm=dieMats('y');G.active=en;const de=dieMats('y');G.active=null;
+  try{R3.camGoal=null;const c=R3.controls,T=new THREE.Vector3(cwx(me.x,me.y),0,cwz(me.x,me.y)),off=c.object.position.clone().sub(c.target).multiplyScalar(.45);c.target.copy(T);c.object.position.copy(T.clone().add(off));c.update();}catch(e){}
+  await w(500);return {myBase:fm.base.material.color.getHexString(),enBase:fe.base.material.color.getHexString(),tinted,neon:dm[0].emissive.getHex(),enNeon:de[0].emissive.getHex()};});
+ await tab.screenshot({path:`${shots}/v431-${view}-棋子.png`});
+ console.log(JSON.stringify({r,r2,errors}));
+ assert(r.btn);assert.equal(r.rn,20000-3000-4000-4000);assert.equal(r.saved,'b_gold');assert.equal(r.baseBack,'');assert.equal(r.rn2,r.rn,'re-equipping owned item is free');
+ assert.notEqual(r2.myBase,r2.enBase,'my base differs');assert(r2.tinted>0,'tint applied');assert(r2.neon>0&&!r2.enNeon,'neon dice only for me');
+ assert.deepEqual(errors,[]);console.log('PASS: cosmetics v431 '+view);
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
