@@ -18242,6 +18242,50 @@ I18X['Thermite 的放熱炸藥和爆破炸藥改成先貼、再引爆：貼上�
 NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v419');NEWS[0].i.unshift('貼上的炸藥引爆之前，同一名幹員不能再貼第二片（Thermite 的放熱炸藥和爆破炸藥都一樣）。');
 I18X['貼上的炸藥引爆之前，同一名幹員不能再貼第二片（Thermite 的放熱炸藥和爆破炸藥都一樣）。']=['Until a planted charge is detonated, the same operator cannot plant a second one (Thermite\'s Exothermic Charge and breach charges alike).',''];
 </script>
+<script id="ff420">
+/* v420: keep the phone screen awake during a match (Wake Lock) and let the player fast-forward the computer's turns.
+   Fast-forward warps time while the computer acts in an offline match: performance.now() (animations, THREE.Clock) runs FF420.s times faster
+   and new setTimeout delays shrink by the same factor; Date.now() (the match clock) is untouched. At 2x and 4x the computer's shot close-ups are skipped. */
+const FF420={s:1,lv:+(localStorage.getItem('r6ff420')||1)||1};
+const ffOn420=()=>!!(typeof G!=='undefined'&&G&&G.ai&&!G.net&&!G.coop&&!G.over&&!G.tut2&&SCREEN==='game'&&FF420.lv>1);
+(function(){
+  const pn=performance.now.bind(performance);let lastR=pn(),lastV=lastR;
+  performance.now=function(){const r=pn();lastV+=(r-lastR)*(ffOn420()?FF420.lv:1);lastR=r;return lastV;};
+  const st=window.setTimeout;window.setTimeout=function(f,ms,...a){if(ms>0&&ffOn420())ms=ms/FF420.lv;return st.call(window,f,ms,...a);};
+})();
+{const _sc=shotCam;shotCam=async function(){if(ffOn420())return false;return _sc.apply(this,arguments);};}
+function ffBtn420(){let b=document.getElementById('ffBtn420');
+  const show=typeof G!=='undefined'&&G&&G.ai&&!G.net&&!G.coop&&!G.over&&!G.tut2&&G.phase==='play'&&SCREEN==='game';
+  if(!show){if(b)b.hidden=true;return;}
+  if(!b){b=document.createElement('div');b.id='ffBtn420';b.setAttribute('role','button');b.tabIndex=0;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();b.onclick(e);}};
+    b.onclick=e=>{e.stopPropagation();FF420.lv=FF420.lv>=4?1:FF420.lv*2;localStorage.setItem('r6ff420',FF420.lv);try{SFX.tap&&SFX.tap();}catch(_){}ffBtn420();};
+    document.body.appendChild(b);}
+  b.hidden=false;b.classList.toggle('on',FF420.lv>1);
+  const key=FF420.lv+'|'+(typeof ME!=='undefined'&&ME?ME.lang:'');if(b._k!==key){b._k=key;b.textContent='';
+    const a=document.createElement('span');a.className='ffI';a.textContent=FF420.lv>1?'▶▶':'▶';
+    const t=document.createElement('span');t.className='ffT';t.textContent=tt('快轉');
+    const n=document.createElement('b');n.textContent=FF420.lv+'×';b.append(a,t,n);}
+  b.setAttribute('aria-label',tt('電腦行動速度'));}
+/* screen wake lock while a match is on screen */
+const WL420={l:null,p:false};
+async function wake420(){const want=typeof G!=='undefined'&&G&&!G.over&&SCREEN==='game'&&document.visibilityState==='visible'&&!!navigator.wakeLock;
+  if(want&&!WL420.l&&!WL420.p){WL420.p=true;try{WL420.l=await navigator.wakeLock.request('screen');WL420.l.addEventListener('release',()=>{WL420.l=null;});}catch(e){}WL420.p=false;}
+  else if(!want&&WL420.l){try{await WL420.l.release();}catch(e){}WL420.l=null;}}
+document.addEventListener('visibilitychange',()=>{wake420();});
+setInterval(()=>{try{ffBtn420();wake420();}catch(e){}},700);
+Object.assign(I18X,{'快轉':['Speed',''],'電腦行動速度':['Computer turn speed','']});
+(function(){const t='對戰中手機螢幕不會再自己變暗。對戰電腦時，電腦行動中右下角（電腦版在畫面下方中間）多了「快轉」按鈕，可以切換 1×、2×、4×；2× 以上會略過電腦的射擊特寫。';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v420',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v420');NEWS[0].i.unshift(t);I18X[t]=['The phone screen no longer dims during a match. Against the computer, a “Speed” button appears while the computer acts (bottom right; bottom centre on desktop): 1×, 2× or 4×. At 2× and above the computer\'s shot close-ups are skipped.',''];})();
+</script>
+<style id="ff420s">
+#ffBtn420{width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;box-sizing:border-box;position:fixed;z-index:60;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 56px);display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(10,16,24,.82);color:#dfe6ee;font:700 15px/1 'Saira Condensed','Noto Sans TC',sans-serif;letter-spacing:.04em;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;user-select:none;-webkit-user-select:none;pointer-events:auto}
+#ffBtn420 .ffI{font-size:12px;letter-spacing:-2px}
+#ffBtn420 b{font-size:17px;color:#fff}
+#ffBtn420.on{border-color:#e8b13a;background:rgba(56,40,8,.88);color:#ffd36a}
+#ffBtn420.on b{color:#ffd36a}
+#ffBtn420[hidden]{display:none}
+body.desktop247 #ffBtn420{right:auto;left:50%;transform:translateX(-50%);bottom:22px;height:38px;padding:0 18px}
+</style>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>

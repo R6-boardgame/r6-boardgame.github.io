@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v420：對戰中螢幕常亮（`wake420`，`navigator.wakeLock`，每 0.7 秒檢查 SCREEN==='game' 且未結束）＋電腦行動快轉（`<script id="ff420">`）：按鈕 `#ffBtn420`（div role=button；**不要用 id `ff420`，那是 script 本身的 id**）只在離線對戰電腦、`G.ai` 時出現，1×→2×→4× 存 localStorage `r6ff420`。快轉時 `performance.now()` 以倍率前進、新的 `setTimeout` 延遲除以倍率（`ffOn420()`），`Date.now()`（計時器）不動；2× 以上 `shotCam` 直接回 false。注意：無頭瀏覽器沒有顯示卡，電腦回合的牆鐘時間主要花在軟體繪圖，量節奏要把 `R3.renderer.render` 換成空函式再比（v420 實測 4× 約快 2.4 倍）。測試 `tests/fast-forward-v420.cjs`。
 - v419：使用者確認：一名幹員貼上的炸藥引爆前不能再貼第二片（放熱炸藥、爆破炸藥都算）。`chargeTargets`、gTargets thermite 與 `useGadget`／`doCharge` 包裝都檢查 `g.by===u.id`；爆破炸藥灰鈕原因寫「已經貼了一片，先引爆才能再貼」。
 - v418：v417 引爆功能的按鈕、提示、紀錄和公告補日文、韓文，寫進 `i18n/ja-v416.js`、`ko-v416.js`（只加新句子不必改檔名，快取最多十分鐘）。简中「貼上牆」不再轉成「粘贴墙」。
 - v417：Thermite 放熱炸藥與爆破炸藥改成「先貼、再引爆」（使用者指定）：玩家自己操作時（`plantMode417`：play、己方、非 `G.ai`、非教學）`useGadget`（skillOp thermite）／`doCharge` 只放一個 `{type:'bch',k:'thermite'|'charge',by,ux,uy,dx,dy,off}`，不扣次數、不花行動點；同一面牆只能一個，數量不超過剩餘次數（`chargeTargets`、gTargets thermite 已加條件）。`skillButtons` 加 `det413` 紅色「引爆」鈕（只有 `by===u.id` 的幹員看得到，電腦版經 `DESK_NATIVE247` 代理），一個就直接炸，多個進 `G.mode='det417'` 點牆選；`bchBoom417` 才 `useAct`（thermite 'special'／charge 'tactical'）並扣次數（charge 走 `giBorrow`+`gdec`），之後跑原本的特效與破牆。被干擾、通電（thermite）或牆已不在時不能炸；牆被別的方式拆掉，炸藥跟著消失（render 包裝）。3D 在 `gadget3D` 包裝：thermite 用 `thermiteCharge246` 模型＋閃爍紅燈（`userData.blink`），爆破炸藥是貼圖不閃。電腦 AI 仍立刻破牆。測試 `tests/detonate-v417.cjs`。
