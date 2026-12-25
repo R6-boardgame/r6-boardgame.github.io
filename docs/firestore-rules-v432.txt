@@ -1,0 +1,27 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // keep whatever rule you already have for users/{uid} (the cloud save) here
+
+    // v432 leaderboard rows: lb432/g<uid>_<slot>
+    match /lb432/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.resource.data.u == request.auth.uid
+        && id.matches('g' + request.auth.uid + '_.*')
+        && request.resource.size() < 20;
+      allow delete: if request.auth != null && id.matches('g' + request.auth.uid + '_.*');
+    }
+
+    // v432 public profiles looked up by friend code: prof432/<6-letter code>
+    match /prof432/{code} {
+      allow read: if true;
+      allow create: if request.auth != null && request.resource.data.u == request.auth.uid
+        && request.resource.data.j is string && request.resource.data.j.size() < 20000;
+      allow update: if request.auth != null && resource.data.u == request.auth.uid
+        && request.resource.data.u == request.auth.uid
+        && request.resource.data.j is string && request.resource.data.j.size() < 20000;
+      allow delete: if request.auth != null && resource.data.u == request.auth.uid;
+    }
+  }
+}

@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v432：排行榜、好友代碼上 Firestore（`fsjs432`）。包裝 lbPush/lbLoad/profPush/profGet：Google 登入者寫 `lb432/g<uid>_<slot>`、`prof432/<代碼>`（欄位 u=Firebase uid，prof 內容是 JSON 字串 j）；讀取 Firestore 優先再合併 MQTT。**需要在 Firebase 主控台貼上 docs/firestore-rules-v432.txt 的規則**，否則寫入被拒、自動退回 MQTT。好友申請、上線狀態仍走 MQTT。測試 tests/firestore-board-v432.cjs（假資料庫）。
 - v431：聲望外觀（`cosjs431`）。商店標題列「外觀」→ `#cos431`；ECO.cos431={own,base,tint,dice}。unit3D 包裝只改自己棋子的底座材質與塗裝（paperReady 後再套一次）；dieMats 包裝在自己行動時回傳換皮材質（保留黃橘紅色相）。測試 tests/cosmetics-v431.cjs。
 - v430：音效補齊（`sndjs430`）。SFX 多一個 `SFX.raw430()` 回傳 `{ac,bus,noise,tone,nb}`（音效開關與音量都在 bus 上）。包 `startPhase`（輪到玩家時提示音）、`step`（看不到的敵人在我方 4 格內移動 → 低通腳步聲）、`droneStep`（馬達聲）；每 1.5 秒檢查一次，在對戰中依 `cfg.map` 放環境音（clubhouse 雨、kafe 壁爐、bank 遠處警報、consulate 風、其他室內底噪），結束或切到背景就停。測試 `tests/sounds-v430.cjs`。
 - v429：黃金以上排位三戰兩勝＋禁用（`serjs429`），目前只套用在配對逾時改派的電腦對手（`rankBot`）；真人線上仍是單局，因為測試環境連不到即時連線伺服器。`SER429` 存系列賽狀態；第 1 局選角時蓋上 `#ban429`（15 秒），雙方各禁一名、兩隊整個系列都不能用（`rankBotGo` 包裝會替換玩家選到的禁用幹員，並暫時從 `SCRIPTED` 拿掉讓電腦不選）；`trGame` 包裝讓非決勝局不算獎盃；結算多「下一局（換邊）」，回大廳改成放棄系列賽＝算輸。注意 v398 閒置規則：自己啟動少於 3 次的勝利不給獎盃。測試 `tests/bo3-ban-v429.cjs`。

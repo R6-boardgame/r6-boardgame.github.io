@@ -18745,6 +18745,35 @@ Object.assign(I18X,{'外觀':['Cosmetics',''],'底座':['Bases',''],'幹員塗�
 #cos431 .sw.d_neon em{box-shadow:0 0 8px currentColor,0 0 2px #fff}#cos431 .sw.d_glass em{opacity:.6;box-shadow:inset 0 0 0 1px #fff}
 </style>
 <script id="news431">(function(){const t='聲望有新用途：商店的「外觀」可以買底座（鍍金、黑曜石、大理石、霓虹）、幹員塗裝（金、冷銀、暗影、沙漠）和骰子外觀（金屬、磨砂、霓虹、玻璃），只套在你自己的棋子和骰子上';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v431',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v431');NEWS[0].i.unshift(t);I18X[t]=['Renown has new uses: the shop\'s Cosmetics button sells bases (gold, obsidian, marble, neon), operator finishes (gold, cold silver, shadow, desert) and dice finishes (metal, matte, neon, glass) for your own pieces and dice',''];})();</script>
+<script id="fsjs432">
+/* v432: leaderboard and friend codes on Firebase Firestore, so they no longer depend on the public MQTT brokers alone.
+   Signed-in (Google) players write lb432/<uid>_<slot> and prof432/<friend code>, each doc carrying u = their Firebase uid
+   (the Firestore rules in docs/firestore-rules-v432.txt only let the owner write). Everyone reads Firestore first and still merges
+   MQTT, so players who are not signed in keep showing up and nothing breaks if Firestore refuses. Friend requests and presence stay on MQTT. */
+const FS432={rows:[],t:0,busy:false,pub:new Map(),psig:'',err:0,fake:null};
+async function fsDb432(){if(FS432.fake)return FS432.fake;if(fbFail)return null;try{const fb=await Promise.race([fbLoad(),new Promise((_,r)=>setTimeout(()=>r('t'),6000))]);return fb.firestore();}catch(e){return null;}}
+const fsUid432=()=>FS432.fake?FS432.fakeUid||null:(fbUser&&fbUser.uid)||null;
+const fsWarn432=e=>{if(FS432.err++<3)console.info('firestore v432',e&&e.code||e);};
+{const _lp=lbPush;lbPush=async function(){const r=await _lp.apply(this,arguments);try{const u=fsUid432();if(!u)return r;const me='g'+u;const db=await fsDb432();if(!db)return r;
+  const rows=lbMine(),docs=rows.map(({id,mine,...data})=>({id:me+id.slice(2),data:Object.assign({},data,{u,ts:data.ts||Date.now()})}));
+  for(let i=0;i<2;i++)if(!rows.some(x=>x.id==='me_'+i))docs.push({id:me+'_'+i,data:null});
+  await Promise.all(docs.map(async({id,data})=>{const k=JSON.stringify(data&&Object.assign({},data,{ts:0}));if(FS432.pub.get(id)===k)return;
+    try{const d=db.collection('lb432').doc(id);if(data)await d.set(data);else if(FS432.pub.has(id)||!FS432.pub.size)await d.delete();FS432.pub.set(id,k);}catch(e){fsWarn432(e);}}));}catch(e){fsWarn432(e);}return r;};}
+function fsRow432(x,me){const d=x&&x.data&&x.data();if(!d||typeof d!=='object')return null;const id=String(x.id||'');if(me&&id.startsWith(me+'_'))return null;
+  const r={id,mine:0,nm:String(d.nm||'').slice(0,40),k:Math.max(0,d.k|0),sv:Math.max(0,d.sv|0),by:String(d.by||'').slice(0,40),i:d.i|0,w:typeof d.w==='string'?d.w:null,dead:d.dead===true,ts:+d.ts||0,fs:1};
+  return r.nm&&(r.dead||r.k+r.sv>0)?r:null;}
+function fsMerge432(){const m=new Map();(LB.list||[]).forEach(r=>{if(r&&!r.fs)m.set(r.id,r);});FS432.rows.forEach(r=>m.set(r.id,r));LB.list=[...m.values()];}
+{const _ll=lbLoad;lbLoad=async function(force){const r=await _ll.apply(this,arguments);try{if(FS432.busy||(!force&&Date.now()-FS432.t<60000)){if(FS432.rows.length){fsMerge432();}return r;}
+  FS432.busy=true;const db=await fsDb432();if(db){const me=await lbMe(),u=fsUid432();const q=await db.collection('lb432').orderBy('k','desc').limit(400).get();FS432.rows=q.docs.map(x=>fsRow432(x,me)).filter(x=>x&&!(u&&x.id.startsWith('g'+u+'_')));FS432.t=Date.now();
+    fsMerge432();if(SCREEN==='title'||SCREEN==='board')renderTitle();}}catch(e){fsWarn432(e);FS432.t=Date.now();}finally{FS432.busy=false;}return r;};}
+{const _pp=profPush;profPush=async function(){const r=await _pp.apply(this,arguments);try{const u=fsUid432();if(!u)return r;const id='g'+u,code=frCode(id);let c=null;try{c=myCard289();}catch(e){}
+  const d={id,n:meName(),best:frBest(),c,tr:trN()},sig=code+JSON.stringify(d);if(sig===FS432.psig)return r;const db=await fsDb432();if(!db)return r;
+  await db.collection('prof432').doc(code).set({u,ts:Date.now(),j:JSON.stringify(d)});FS432.psig=sig;}catch(e){fsWarn432(e);}return r;};}
+{const _pg=profGet;profGet=async function(code){try{const db=await fsDb432();if(db){const s=await Promise.race([db.collection('prof432').doc(String(code)).get(),new Promise((_,r)=>setTimeout(()=>r('t'),5000))]);
+  const raw=s&&s.exists&&s.data();if(raw&&typeof raw.j==='string'&&raw.j.length<20000){const d=JSON.parse(raw.j);if(d&&typeof d.id==='string'&&d.id){if(typeof d.n!=='string')d.n='';return d;}}}}catch(e){fsWarn432(e);}
+  return _pg.apply(this,arguments);};}
+</script>
+<script id="news432">(function(){const t='排行榜和好友代碼改存到 Firebase：用 Google 登入的玩家，排名和代碼不再受公共連線伺服器影響；沒登入的玩家照舊也看得到';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v432',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v432');NEWS[0].i.unshift(t);I18X[t]=['The leaderboard and friend codes now live on Firebase: players signed in with Google no longer depend on the public relay servers, and players who are not signed in still show up',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
