@@ -9181,6 +9181,7 @@ function endPhase(){
   closeMovementPhase();G.phaseIdx++;
   if(G.phaseIdx>=4){
     G.phaseIdx=0;
+    if(G.ctl&&ctlRound427())return;
     if(G.round>=G.maxRounds&&!G.defuser){render();return finish('D',G.mission==='hostage'?'時間耗盡，人質沒有被救出':'時間耗盡，進攻方沒有完成任務');}
     G.round++;G.units.forEach(u=>{u._k=0;u.activated=false;if(!(G.tut2&&u.side==='D')){u.spotted=0;u.wmark=0;}u.hitFrom=null;u.owHit=null;u.owShot=0;u.stun=false;if(u.defusing&&u.alive)u.activated=true;});G.gadgets.forEach(g=>{if(g.type==='smk')g.alive=false;});
     log(`—— 第 ${G.round} 輪開始 ——`,'ks');SFX.round();{const rn=G.round,mx=G.maxRounds;setTimeout(()=>bigNote(`第 ${rn} 輪`,rn===mx?'最後一輪':`共 ${mx} 輪`,'r',1300),1250);}if(G.clock)clockReset();
@@ -9346,6 +9347,7 @@ function aiGoal(u){
     if(h.by===u.id){const sp=G.map.spawns.flatMap(z=>z.cells);return (x,y)=>sp.some(([a,b])=>a===x&&b===y);}
     if(h.by){const c=G.units.find(a=>a.id===h.by);return (x,y)=>cheb(x,y,c.x,c.y)<=2;}
     return (x,y)=>cheb(x,y,h.x,h.y)<=1;}
+  if(G.ctl&&u.side==='A'){const t=ctlTarget427(u);if(t)return (x,y)=>cheb(x,y,t.x,t.y)<=1;}
   return G.defuser?((x,y)=>man(x,y,G.defuser.x,G.defuser.y)<=2):siteGoal(G.aiSite);
 }
 // v232: once the hostage is taken every defender runs the carrier down: close in, get a shot at him, or stand on his way out
@@ -9625,8 +9627,9 @@ function newGame(){
   dpicks.forEach((op,i)=>G.units.push(mkUnit(op,'D',i)));
   if(dpicks.includes('rook'))alive('D').forEach(u=>{u.max++;u.hp++;});
   m.cams.forEach(([x,y])=>G.gadgets.push({type:'cam',x,y,side:'D',alive:true,fixed:true}));
-  if(G.mission==='hostage')placeHostage();else placeBombsSafe();
+  if(G.mission==='hostage')placeHostage();else if(G.mission==='control')ctlSetup427();else placeBombsSafe();
   if(cfg.side==='A')autoDefSetup(true);
+  if(G.ctl)ctlPost427();
   if(cfg.side==='D')placeAttackers(aiSpawn421());
   G.sel=alive(cfg.side)[0];
   log(cfg.side==='A'?'部署階段：點幹員，再點橘框出生格放下他。全員就位後開始行動。':'部署階段：點幹員，再點建築內的空格放下他，也可以放鐵絲網、盾牌與攝影機。全員就位後開始。','ks');
@@ -13376,6 +13379,7 @@ function update3D(){
   if(G.phase==='play'&&!G.over)for(const u of G.units)if(u.alive&&u.x>=0&&u.hitFrom&&u.side===G.player)dg.add(hitArrow(u));
   if(G.phase==='setup'&&G.player==='A'&&!step388())G.map.spawns.forEach((z,i)=>dg.add(spawn3D(z,i,i===G.spawn||G.spawn==null)));
   if(G.hostage&&hostSeen())dg.add(hostage3D(G.hostage));
+  if(G.ctl)try{ctl3D427(dg);}catch(e){console.warn('ctl3D',e);}
   for(const u of G.units)if(u.alive&&u.overwatch&&u.x>=0&&pub(u))dg.add(owArc(u));
   if(G.phase==='play'||G.phase==='setup')dg.add(zones3D());
   if(G.defuser){const grp=new THREE.Group();grp.position.set(cwx(G.defuser.x,G.defuser.y),0,cwz(G.defuser.x,G.defuser.y));
@@ -15916,7 +15920,7 @@ function owqTap(x,y){const u=G.owq&&G.owq[0];if(!u)return;const a=owqActor(u);if
   if(a&&a!==u){a.fd=[x-a.x,y-a.y];G._wv=(G._wv||0)+1;camDiscover();revealCheck();}else if(a)overwatch(u,false,[x-u.x,y-u.y]);G.owq.shift();if(G.owq.length)return owqNext();G.owq=null;G.mode='move';G.sel=null;G.owqDone=true;endPhase();}
 // cameras start hidden from the attackers: an operator who sees one, or a drone rolling into its room, finds it
 // v112: a bomb site stays hidden from the attacking player until a drone or an attacker lays eyes on the bomb itself
-const bombHid=s=>!!(G&&G.mission==='hostage')||!!(G&&G.mission==='bomb'&&G.player==='A'&&!G.over&&!G.tut&&!G.tut2&&G.bombC&&G.bombC[s]&&!(G.bombSeen&&G.bombSeen[s]));
+const bombHid=s=>!!(G&&(G.mission==='hostage'||G.mission==='control'))||!!(G&&G.mission==='bomb'&&G.player==='A'&&!G.over&&!G.tut&&!G.tut2&&G.bombC&&G.bombC[s]&&!(G.bombSeen&&G.bombSeen[s]));
 function bombDiscover(){if(!G||G.mission!=='bomb'||!G.bombC||G.over)return;G.bombSeen=G.bombSeen||{};const atk=alive('A').filter(u=>u.x>=0),dr=G.gadgets.filter(g=>g.alive&&g.type==='drone'&&!g.moving);let got=[];
   for(const s of ['A','B']){const b=G.bombC[s];if(!b||G.bombSeen[s])continue;const [bx,by]=b;let R=null;try{R=roomCells(bx,by);}catch(e){}
     if(atk.some(u=>inFan(u,bx,by)&&los(u.x,u.y,bx,by,false,true))||dr.some(d=>d.side==='A'&&(remoteDrone(d)?twSight(d,bx,by):(R&&R.has(d.y*G.W+d.x))||(Math.hypot(d.x-bx,d.y-by)<=8&&los(d.x,d.y,bx,by,false,true))))){G.bombSeen[s]=1;got.push(s);}}
@@ -18459,6 +18463,82 @@ Object.assign(I18X,{'對戰長度':['Match length',''],'標準 6 輪':['Standard
 #wiz .len426 button.on{outline:2px solid #ffd166;outline-offset:-2px}
 </style>
 <script id="news426">(function(){const t='對戰電腦可以選「短局 4 輪」（設定的計時那一步），節奏更快、更早交火';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v426',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v426');NEWS[0].i.unshift(t);I18X[t]=['Games against the computer can now be Short (4 rounds), set on the timing step: faster pace, earlier fights',''];})();</script>
+<script id="ctljs427">
+/* v427: Control mission (vs computer). Five control tokens worth 1–5 sit in five rooms. At the end of round N every token worth N or less that one squad holds alone
+   (operators in its room, none of the other side) goes to that squad. 5 rounds; most points wins, a tie goes to the defenders; wiping the other squad still wins. */
+function ctlRoomKey427(x,y){const r=roomOf(x,y);let k=Infinity;for(const [a,b] of r)k=Math.min(k,b*G.W+a);return {k,r};}
+function ctlSetup427(){G.bombC={};G.maxRounds=5;const sp=(G.map.spawns||[]).flatMap(z=>z.cells);
+  const rooms=new Map();for(const [x,y] of allCells()){if(!setupIndoor(x,y))continue;const c=cell(x,y);if(c.obst)continue;let hit=false;for(const R of rooms.values())if(R.set.has(y*G.W+x)){hit=true;break;}if(hit)continue;
+    const {k,r}=ctlRoomKey427(x,y);if(rooms.has(k))continue;const fl=r.filter(([a,b])=>setupIndoor(a,b));if(fl.length<4){rooms.set(k,{set:new Set(r.map(([a,b])=>b*G.W+a)),skip:1});continue;}
+    const mx=fl.reduce((a,c)=>a+c[0],0)/fl.length,my=fl.reduce((a,c)=>a+c[1],0)/fl.length;const ctr=fl.slice().sort((a,b)=>Math.hypot(a[0]-mx,a[1]-my)-Math.hypot(b[0]-mx,b[1]-my))[0];
+    const depth=sp.length?Math.min(...sp.map(([a,b])=>Math.hypot(a-ctr[0],b-ctr[1]))):0;const site=fl.some(([a,b])=>cell(a,b).site);
+    rooms.set(k,{set:new Set(r.map(([a,b])=>b*G.W+a)),c:ctr,depth,site,n:fl.length});}
+  const L=[...rooms.values()].filter(r=>!r.skip);const pick=[];
+  L.filter(r=>r.site).sort((a,b)=>b.depth-a.depth).slice(0,2).forEach(r=>pick.push(r));
+  while(pick.length<5&&pick.length<L.length){let best=null,bd=-1;for(const r of L){if(pick.includes(r))continue;const d=pick.length?Math.min(...pick.map(p=>Math.hypot(p.c[0]-r.c[0],p.c[1]-r.c[1]))):r.depth;const sc=d+Math.min(r.n,20)*.05;if(sc>bd){bd=sc;best=r;}}if(!best)break;pick.push(best);}
+  pick.sort((a,b)=>a.depth-b.depth);G.ctl={tok:pick.map((r,i)=>({v:i+1,x:r.c[0],y:r.c[1],done:null})),sc:{A:0,D:0}};}
+function ctlPost427(){if(!G.ctl)return;const D=alive('D');if(cfg.side==='A'){const T=G.ctl.tok.slice().sort((a,b)=>b.v-a.v),used=new Set(D.map(u=>u.y*G.W+u.x));
+    D.forEach((u,i)=>{if(i>=4||u.roam)return;const t=T[i%T.length],R=roomOf(t.x,t.y).filter(([x,y])=>setupIndoor(x,y)&&!(x===t.x&&y===t.y)&&!used.has(y*G.W+x));if(!R.length)return;
+      const p=R[Math.floor(Math.random()*R.length)];used.delete(u.y*G.W+u.x);used.add(p[1]*G.W+p[0]);u.x=p[0];u.y=p[1];u.anchor=[p[0],p[1]];});}}
+function ctlOwner427(t,onlySeen){const R=new Set(roomOf(t.x,t.y).map(([x,y])=>y*G.W+x)),S=new Set();
+  for(const u of G.units)if(u.alive&&u.x>=0&&R.has(u.y*G.W+u.x)&&(!onlySeen||seenBy(G.player,u)))S.add(u.side);return S.size===1?[...S][0]:S.size?'both':null;}
+function ctlTarget427(u){const open=G.ctl.tok.filter(t=>!t.done);if(!open.length)return null;
+  const pr=t=>(t.v<G.round?2:(t.v-G.round))*5+cheb(u.x,u.y,t.x,t.y)*.4-(ctlOwner427(t)==='A'?6:0);const o=open.slice().sort((a,b)=>pr(a)-pr(b));
+  const A=alive('A');const i=A.indexOf(u);return o[(i>=0&&i%2&&o[1])?1:0];}
+function ctlRound427(){const N=G.round,c=G.ctl,got=[];
+  for(const t of c.tok){if(t.done||t.v>N)continue;const o=ctlOwner427(t);if(o==='A'||o==='D'){t.done=o;c.sc[o]+=t.v;got.push([t,o]);}}
+  got.forEach(([t,o])=>log(`${tt('控制點')} ${t.v} → ${o==='A'?tt('進攻方'):tt('防守方')} +${t.v}`,o==='A'?'ka':'kd'));
+  if(got.length)try{bigNote(`${tt('控制點')} ${got.map(g=>g[0].v).join('、')}`,`${tt('進攻方')} ${c.sc.A} : ${c.sc.D} ${tt('防守方')}`,got[0][1]==='A'?'a':'d',1800);SFX.ui&&SFX.ui();}catch(e){}
+  if(got.length&&G.player!=='D'){const open=c.tok.filter(t=>!t.done);if(open.length)alive('D').forEach(u=>{if(!u.anchor||u.roam)return;const t0=c.tok.find(t=>t.done&&roomOf(t.x,t.y).some(([x,y])=>x===u.anchor[0]&&y===u.anchor[1]));if(!t0)return;
+    const cnt=t=>alive('D').filter(d=>d.anchor&&roomOf(t.x,t.y).some(([x,y])=>x===d.anchor[0]&&y===d.anchor[1])).length,t=open.slice().sort((p,q)=>cnt(p)-cnt(q)||q.v-p.v)[0],R=roomOf(t.x,t.y).filter(([x,y])=>!blocks(cell(x,y))&&!cell(x,y).obst&&!(x===t.x&&y===t.y));if(R.length)u.anchor=R[Math.floor(Math.random()*R.length)];});}
+  const left=c.tok.filter(t=>!t.done).reduce((a,t)=>a+t.v,0),why=`${tt('控制點')} ${tt('進攻方')} ${c.sc.A} : ${c.sc.D} ${tt('防守方')}`;
+  if(c.sc.A>c.sc.D+left){render();finish('A',why);return true;}
+  if(N>=G.maxRounds||c.sc.D>=c.sc.A+left){render();finish(c.sc.A>c.sc.D?'A':'D',why);return true;}
+  return false;}
+{const _po=plantOK;plantOK=function(u){if(G&&G.mission==='control')return false;return _po.apply(this,arguments);};}
+const CTLC427={A:0xef7f3e,D:0x4aa8e2,both:0xd8d8d8,n:0xe8c15a};
+function ctlNumTex427(v){R3.ctlTex427=R3.ctlTex427||{};if(R3.ctlTex427[v])return R3.ctlTex427[v];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
+  g.fillStyle='rgba(10,14,20,.88)';g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(64+58*Math.cos(a),64+58*Math.sin(a));}g.closePath();g.fill();g.lineWidth=6;g.strokeStyle='#ffd166';g.stroke();
+  g.fillStyle='#fff';g.font='800 74px "Saira Condensed",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(v),64,68);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return R3.ctlTex427[v]=t;}
+function ctl3D427(dg){for(const t of G.ctl.tok){if(t.done)continue;const own=ctlOwner427(t,true)||'n',grp=new THREE.Group();grp.position.set(cwx(t.x,t.y),0,cwz(t.x,t.y));
+    const disc=new THREE.Mesh(gm('ctlD',()=>new THREE.CylinderGeometry(.4,.44,.08,6)),gm('ctlM'+own,()=>new THREE.MeshStandardMaterial({color:CTLC427[own],roughness:.5,metalness:.3,emissive:CTLC427[own],emissiveIntensity:.25})));disc.position.y=.035;disc.castShadow=true;grp.add(disc);
+    const ring=new THREE.Mesh(gm('ctlRg',()=>new THREE.RingGeometry(.44,.52,6)),gm('ctlR'+own,()=>new THREE.MeshBasicMaterial({color:CTLC427[own],transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false})));ring.rotation.x=-Math.PI/2;ring.position.y=.03;grp.add(ring);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:ctlNumTex427(t.v),depthTest:false,transparent:true}));sp.scale.set(.95,.95,1);sp.position.y=1.05;sp.renderOrder=7;grp.add(sp);const bm=new THREE.Mesh(gm('ctlBm',()=>new THREE.CylinderGeometry(.05,.05,.9,6)),gm('ctlB'+own,()=>new THREE.MeshBasicMaterial({color:CTLC427[own],transparent:true,opacity:.55,depthWrite:false})));bm.position.y=.5;grp.add(bm);grp.userData.cell=[t.x,t.y];dg.add(grp);}}
+function ctlHud427(){let h=document.getElementById('ctlHud427');const on=G&&G.ctl&&typeof SCREEN!=='undefined'&&SCREEN==='game'&&G.phase==='play';
+  if(!on){if(h)h.remove();return;}if(!h){h=document.createElement('div');h.id='ctlHud427';h.setAttribute('role','status');document.body.appendChild(h);}
+  const c=G.ctl,next=c.tok.filter(t=>!t.done&&t.v<=G.round).map(t=>t.v);
+  h.innerHTML='';const a=document.createElement('b');a.className='a';a.textContent=c.sc.A;const m=document.createElement('span');m.textContent=tt('控制點');const d=document.createElement('b');d.className='d';d.textContent=c.sc.D;
+  const n=document.createElement('small');n.textContent=next.length?`${tt('本輪結束計分')}：${next.join('、')}`:tt('本輪沒有控制點計分');h.append(a,m,d,n);
+  const ob=document.getElementById('opsBar');if(ob&&!ob.hidden){const r=ob.getBoundingClientRect();if(r.height)h.style.top=Math.round(r.bottom+6)+'px';}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{ctlHud427();}catch(e){}return x;};}
+{const _cn=cellName;cellName=function(x,y){if(G&&G.ctl){const t=G.ctl.tok.find(t=>!t.done&&t.x===x&&t.y===y);if(t)return `${tt('控制點')} ${t.v}`;}return _cn.apply(this,arguments);};}
+/* wizard: a third mission card */
+{const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{ctlWiz427();}catch(e){console.warn('ctlWiz',e);}return r;};}
+function ctlArt427(){if(ctlArt427.u)return ctlArt427.u;const hex=(cx,cy,r,col,n)=>{let d='';for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)*.55).toFixed(1);}
+    return `<ellipse cx="${cx}" cy="${cy+4}" rx="${r*1.6}" ry="${r*.7}" fill="${col}" opacity=".22"/><path d="${d}Z" fill="#0b1118" stroke="${col}" stroke-width="5"/><text x="${cx}" y="${cy-r*.75}" text-anchor="middle" font-family="Saira Condensed,Arial" font-weight="800" font-size="${r*.9}" fill="#fff" stroke="${col}" stroke-width="2">${n}</text>`;};
+  let g='';for(let i=0;i<=16;i++)g+=`<path d="M${i*60-200} 520 L${i*60+100} 180" stroke="#2a3a4c" stroke-width="1"/>`;for(let j=0;j<8;j++)g+=`<path d="M0 ${200+j*45} L800 ${200+j*45}" stroke="#2a3a4c" stroke-width="1"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><radialGradient id="b" cx=".55" cy=".3" r=".8"><stop offset="0" stop-color="#27384a"/><stop offset="1" stop-color="#070b10"/></radialGradient></defs><rect width="800" height="450" fill="url(#b)"/>${g}${hex(250,300,54,'#ef7f3e',1)}${hex(560,250,62,'#ffd166',3)}${hex(420,370,70,'#4aa8e2',5)}</svg>`;
+  return ctlArt427.u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function ctlWiz427(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined')return;
+  if(WZ.coop&&cfg.mission==='control')cfg.mission='bomb';
+  if(WZ.step===1&&!WZ.coop){const h=el.querySelector('[data-wz-mis="hostage"]');if(!h||el.querySelector('[data-wz-mis="control"]'))return;
+    const c=h.cloneNode(true);c.dataset.wzMis='control';c.removeAttribute('onclick');const on=cfg.mission==='control';
+    c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const em=c.querySelector('em');if(em&&!on)em.remove();
+    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('控制');if(sm)sm.textContent=tt('搶下房間裡的控制點，五輪結束分數高的贏');
+    const i=c.querySelector('.pvChoiceLabel i');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z"/><text x="12" y="16" text-anchor="middle" font-size="9" fill="currentColor" stroke="none" font-weight="800">5</text></svg>';
+    c.querySelectorAll('img,video,canvas,picture').forEach((m,i)=>{if(i===0&&m.tagName==='IMG'){m.src=ctlArt427();m.removeAttribute('srcset');m.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:none;z-index:0;filter:none;opacity:1';}else m.remove();});if(!c.querySelector('img')){const im=document.createElement('img');im.src=ctlArt427();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0';c.prepend(im);}
+    c.onclick=()=>{cfg.mission='control';renderWiz();};h.parentNode.appendChild(c);
+    if(on){const bm=el.querySelector('[data-wz-mis="bomb"]');if(bm){bm.classList.remove('on');bm.setAttribute('aria-pressed','false');const e=bm.querySelector('em');if(e)e.remove();}}}
+  if(cfg.mission==='control'){el.querySelectorAll('[data-wz-edit="1"] b, .pvSummary311 b:nth-child(2)').forEach(b=>{if(/炸彈|Bomb/.test(b.textContent))b.textContent=tt('控制');});}}
+Object.assign(I18X,{'控制點':['Control',''],'控制':['Control',''],'本輪結束計分':['Scored at round end',''],'本輪沒有控制點計分':['No tokens scored this round',''],'搶下房間裡的控制點，五輪結束分數高的贏':['Hold rooms with control tokens; most points after five rounds wins','']});
+</script>
+<style id="ctlcss427">
+#ctlHud427{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
+#ctlHud427 b{font:800 20px/1 'Saira Condensed',sans-serif}#ctlHud427 b.a{color:#ef7f3e}#ctlHud427 b.d{color:#4aa8e2}
+#ctlHud427 small{flex-basis:100%;text-align:center;font-size:11px;color:#c9d4de}
+body.desktop247 #ctlHud427{top:76px}
+</style>
+<script id="news427">(function(){const t='新任務「控制」（對戰電腦）：五個房間裡有 1～5 分的控制點，第 N 輪結束時，價值不超過 N 且只有一方在房間裡的控制點歸那一方；五輪後分數高的贏，同分算防守方';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v427',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v427');NEWS[0].i.unshift(t);I18X[t]=['New mission: Control (vs computer). Five rooms hold tokens worth 1–5; at the end of round N each token worth N or less goes to the squad that alone holds its room. Most points after five rounds wins; ties go to the defenders',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
