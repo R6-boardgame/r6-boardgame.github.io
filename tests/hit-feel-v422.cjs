@@ -1,0 +1,31 @@
+// v422: my operator hit -> red edge flash + board shake; any kill -> brief slow motion (performance.now runs at .35x).
+// python3 -m http.server 8016 & node tests/hit-feel-v422.cjs   (R6_VIEW=phone|desktop)
+const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
+const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp',view=process.env.R6_VIEW||'phone';
+(async()=>{const browser=await chromium.launch({...(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{}),headless:true});
+try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],viewport:{width:390,height:844}}:{viewport:{width:1400,height:900}});
+ if(process.env.R6_THREE_DIR)await ctx.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**',r=>r.fulfill({path:process.env.R6_THREE_DIR+new URL(r.request().url()).pathname.replace('/npm/three@0.147.0','')}));
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapis|apis\.google/,r=>r.abort());
+ const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});let page=tab;await tab.waitForTimeout(800);
+ if(/portrait\.html/.test(tab.url()))page=await (await tab.waitForSelector('#r6PortraitFrame')).contentFrame();
+ await page.waitForFunction(()=>typeof hitFx422==='function'&&typeof R3==='object',null,{timeout:90000});
+ const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
+  const w=ms=>new Promise(r=>setTimeout(r,ms));const out={};
+  mkBoard('bank','bomb','A');addTeams(['sledge','ash'],['rook','mute'],INV_DEF.A,INV_DEF.D,true,false);G.phase='play';G.round=2;SCREEN='game';G.player='A';
+  const fl=allCells().filter(([x,y])=>setupIndoor(x,y)&&!blocks(cell(x,y)));G.units.forEach((u,i)=>{[u.x,u.y]=fl[i*7];});render();await w(200);
+  const me=G.units.find(u=>u.side==='A'),foe=G.units.find(u=>u.side==='D');
+  damage(me,1,'測試');const v=document.getElementById('hitV422');out.flash=!!v&&v.classList.contains('on');out.kill1=v.classList.contains('kill');
+  out.shake=R3.renderer.domElement.classList.contains('shake422');
+  await w(700);damage(foe,1,'測試');out.noFlashFoe=!document.getElementById('hitV422').classList.contains('kill');
+  const t0=Date.now();out.slow0=Date.now()<SLOW422.t;
+  damage(foe,foe.hp+5,'測試');out.slow=Date.now()<SLOW422.t;
+  const p0=performance.now(),d0=Date.now();while(Date.now()-d0<200){}out.rate=(performance.now()-p0)/(Date.now()-d0);
+  await w(900);const p1=performance.now(),d1=Date.now();while(Date.now()-d1<200){}out.rate2=(performance.now()-p1)/(Date.now()-d1);
+  damage(me,me.hp+5,'測試');out.killFlash=document.getElementById('hitV422').classList.contains('kill');
+  return out;});
+ await tab.screenshot({path:`${shots}/v422-${view}-受傷.png`});
+ console.log(JSON.stringify({r,errors}));
+ assert(r.flash&&!r.kill1&&r.shake,'flash + shake on my hit');assert(r.slow&&r.rate<.5,'slow motion on a kill '+r.rate);assert(r.rate2>.9,'back to normal '+r.rate2);assert(r.killFlash);
+ assert.deepEqual(errors,[]);console.log('PASS: hit feel v422 '+view);
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
