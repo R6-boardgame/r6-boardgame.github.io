@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v433**（2026-12-26）。下一版是 **v434**。
+- **目前版本：v434**（2026-12-26）。下一版是 **v435**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v434：佔領任務（`occjs434`，只在對戰電腦、只開領事館；精靈選了就鎖地圖，組隊改回炸彈）。`G.mission==='occupy'`、`G.occ={z:[{n,v,cells,set}],sc,plan,win:5,ot}`、`G.maxRounds=8`。區域定義在 `OCC434.consulate`：後走廊 1（西上）、大廳 2、簽證樓梯 1（東下），兩個 1 分區離自己出生點都 9 步。`newGame` 內：不放固定攝影機、不跑 `autoDefSetup`/`placeAttackers`，改 `occSetup434()`（所有門的路障打開、窗戶保留，雙方放在西側黃門／東側簽證門、`hidden=false`），包裝 `newGame` 直接 `startPlay()` 跳過部署。`endPhase` 每輪結束 `occRound434()`（只有一方在區域內才得分；先到 5 分且領先就贏；第 8 輪後分高者贏，同分最多加 3 輪）。AI：`aiGoal` 包裝讓電腦進攻方去 `occZoneFor434`；電腦防守方沒看到敵人又不在區域時走 `occMarch434`（衝刺、移動、射擊），到了再用原本 aiDefender 守 anchor。3D `occ3D434`（地板色塊＋邊框＋標籤），HUD `#occHud434`。電腦對電腦測試進攻方（橘）明顯較強（6 場 6 勝，分數 5:3～7:4）。測試 `tests/occupy-mission-v434.cjs`、`tests/occupy-ai-v434.cjs`。
 - v433：使用者要求拿掉 v427 控制任務。`ctlWiz427` 開頭把 `cfg.mission==='control'` 改回炸彈並直接 return（不再加任務卡），`newGame` 包一層同樣改回炸彈；`ctljs427` 其餘程式留著給佔領玩法沿用。
 - v432：排行榜、好友代碼上 Firestore（`fsjs432`）。包裝 lbPush/lbLoad/profPush/profGet：Google 登入者寫 `lb432/g<uid>_<slot>`、`prof432/<代碼>`（欄位 u=Firebase uid，prof 內容是 JSON 字串 j）；讀取 Firestore 優先再合併 MQTT。**需要在 Firebase 主控台貼上 docs/firestore-rules-v432.txt 的規則**，否則寫入被拒、自動退回 MQTT。好友申請、上線狀態仍走 MQTT。測試 tests/firestore-board-v432.cjs（假資料庫）。
 - v431：聲望外觀（`cosjs431`）。商店標題列「外觀」→ `#cos431`；ECO.cos431={own,base,tint,dice}。unit3D 包裝只改自己棋子的底座材質與塗裝（paperReady 後再套一次）；dieMats 包裝在自己行動時回傳換皮材質（保留黃橘紅色相）。測試 tests/cosmetics-v431.cjs。
