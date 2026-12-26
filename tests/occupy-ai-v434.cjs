@@ -10,8 +10,9 @@ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapi
 const page=await ctx.newPage(),errs=[];page.on('pageerror',e=>errs.push(e.message.slice(0,150)));
 await page.goto(url+'index.html',{waitUntil:'domcontentloaded'});
 await page.waitForFunction(()=>typeof runAI==='function'&&typeof R3==='object'&&R3&&R3.renderer,null,{timeout:300000});
+if(process.env.OCC_EXP)await page.evaluate(src=>{(0,eval)(src);},process.env.OCC_EXP);
 const res=[];
-for(let g=0;g<N;g++){
+for(let g=+(process.env.OCC_G0||0);g<N+(+(process.env.OCC_G0||0));g++){
  const r=await page.evaluate(async([map,mis,g])=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading,#achT,.achToast').forEach(e=>e.remove());
   const w=ms=>new Promise(r=>setTimeout(r,ms));
   try{R3.renderer.render=()=>{};if(R3.comp)R3.comp.render=()=>{};}catch(e){}
@@ -29,7 +30,7 @@ for(let g=0;g<N;g++){
       st.minD.push(A.length?Math.min(...A.map(u=>Math.min(...oc.map(([x,y])=>Math.max(Math.abs(u.x-x),Math.abs(u.y-y)))))):-1);}}
   const ST2=u=>(typeof ST==='function'?ST(u):{})||{};
   return {map,mis,win:G.win,why:G.why,round:G.round,secs:Math.round((Date.now()-T0)/1000),aA:G.units.filter(u=>u.side==='A'&&u.alive!==false&&u.hp>0).length,aD:G.units.filter(u=>u.side==='D'&&u.alive!==false&&u.hp>0).length,
-    shotsA:G.units.filter(u=>u.side==='A').reduce((a,u)=>a+(ST2(u).shots||0),0),shotsD:G.units.filter(u=>u.side==='D').reduce((a,u)=>a+(ST2(u).shots||0),0),...st,sty:G.aiPlan&&G.aiPlan.sty};},[map,mis,g]);
+    shotsA:G.units.filter(u=>u.side==='A').reduce((a,u)=>a+(ST2(u).shots||0),0),shotsD:G.units.filter(u=>u.side==='D').reduce((a,u)=>a+(ST2(u).shots||0),0),...st,sty:G.aiPlan&&G.aiPlan.sty,tr:window.__tr?window.__tr.splice(0):undefined};},[map,mis,g]);
  res.push(r);console.log(JSON.stringify(r));}
 console.log('ERR',JSON.stringify([...new Set(errs)].slice(0,5)));await b.close();
  if(errs.length||res.some(r=>!r.win)){console.error('FAIL');process.exitCode=1;}else console.log('PASS: occupy ai v434');})();
