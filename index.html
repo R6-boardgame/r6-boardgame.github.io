@@ -11036,11 +11036,11 @@ var AIG={
  ela:u=>{const a=alive('A').filter(a=>cheb(u.x,u.y,a.x,a.y)<=6)[0];if(!a)return null;return nearest(a,GT.ela(u,false).filter(([x,y])=>cheb(x,y,a.x,a.y)===2))||null;},
 };
 // v104: a defender next to an open door or window gets a button (bottom-left) that closes it with a breakable barricade, for 1 action
-function barTargets(u){if(!G||!u||u.side!=='D'||!u.alive||u.x<0||G.phase!=='play')return [];
+function barTargets(u){if(!G||!u||(u.side!=='D'&&!G.occ)||!u.alive||u.x<0||G.phase!=='play')return [];
   return adj4(u.x,u.y).filter(([x,y])=>{const c=cell(x,y);return c&&(c.kind==='door'||c.kind==='window')&&c.t==='floor'&&!unitAt(x,y)&&!gadgetAt(x,y)&&!(G.hostage&&G.hostage.x===x&&G.hostage.y===y)&&!(G.defuser&&G.defuser.x===x&&G.defuser.y===y);});}
 async function rebar(u,x,y){useAct(u,'barr');const c0=cell(x,y),cs=[[x,y]];if(c0.pair){const p=cell(...c0.pair);if(p&&p.t==='floor'&&!unitAt(...c0.pair)&&!gadgetAt(...c0.pair))cs.push(c0.pair);}
   for(const [a,b] of cs){const c=cell(a,b);c.t='bar';c.opened=false;c.unbar=false;c.breach=false;c.shotOut=false;c.hole=false;}
-  G._wv=(G._wv||0)+1;if(R3)R3.sig='';try{SFX.click&&SFX.click();}catch(e){}log(`${nm(u)} 封上${c0.kind==='window'?'窗戶':'門'}的路障`,'kd');render();await afterAct(u);}
+  G._wv=(G._wv||0)+1;if(R3)R3.sig='';try{SFX.click&&SFX.click();}catch(e){}log(`${nm(u)} 封上${c0.kind==='window'?'窗戶':'門'}的路障`,u.side==='A'?'ka':'kd');render();await afterAct(u);}
 function barBtnUpd(){let b=document.getElementById('barBtn');const u=G&&G.sel;
   const t=u&&!u.twControl&&!G.busy&&u.side===G.player&&canAct(u)&&(G.active!==u||canDo(u,'barr'))?barTargets(u):[];
   if(!t.length||document.body.dataset.scr!=='game'){if(b)b.remove();return;}
@@ -18792,7 +18792,7 @@ function occSetup434(){const d=OCC434[cfg.map]||OCC434.consulate;G.bombC={};G.ma
   const z=d.z.map(q=>{const cells=[],[x0,x1,y0,y1]=q.r;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=cell(x,y);if(c&&c.t!=='out'&&!blocks(c))cells.push([x,y]);}
     return {n:q.n,v:q.v,cells,set:new Set(cells.map(([x,y])=>y*G.W+x))};});
   G.occ={z,sc:{A:0,D:0},plan:d.plan,win:OCCWIN434,ot:0};
-  const place=(side,zi)=>{const cs=G.map.spawns[zi].cells;G.units.filter(u=>u.side===side&&u.alive).forEach((u,i)=>{const c=cs[i%cs.length];u.x=c[0];u.y=c[1];u.hidden=false;u.anchor=null;if(!u.run)u.run=2;u.fd=side==='A'?[1,0]:[-1,0];});};
+  const place=(side,zi)=>{const cs=G.map.spawns[zi].cells;G.units.filter(u=>u.side===side&&u.alive).forEach((u,i)=>{const c=cs[i%cs.length];u.x=c[0];u.y=c[1];u.hidden=false;u.anchor=null;u.fd=side==='A'?[1,0]:[-1,0];});};
   place('A',d.sp.A);G.spawn=d.sp.A;place('D',d.sp.D);G.decoys=[];occAnchor434();}
 function occOwner434(z,onlySeen){const S=new Set();for(const u of G.units)if(u.alive&&u.x>=0&&z.set.has(u.y*G.W+u.x)&&(!onlySeen||seenBy(G.player,u)))S.add(u.side);return S.size===1?[...S][0]:S.size?'both':null;}
 function occZoneFor434(u){const L=alive(u.side).filter(v=>v.x>=0),i=Math.max(0,L.indexOf(u)),P=G.occ.plan[u.side]||[1];return G.occ.z[P[i%P.length]];}
@@ -18897,7 +18897,8 @@ Object.assign(I18X,{'佔領':['Occupy',''],'先拿 5 分':['First to 5',''],'先
 body.desktop247 #occHud434{top:76px}
 </style>
 <script id="news434">(function(){const t='新任務「佔領」（對戰電腦，領事館）：雙方從屋外兩邊出發，大廳 2 分，兩邊出生點附近的小房間（西邊上方的後走廊、東邊下方的簽證樓梯）各 1 分，幹員站在區域裡，底座外圍的圈每個階段轉 1/4，轉滿一圈（一輪）就拿分、再繼續轉；兩隊都在就各自轉，先到 5 分的贏，不重生';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v434',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v434');NEWS[0].i.unshift(t);I18X[t]=['New mission Occupy (vs computer, Consulate): both squads start outside on opposite sides. The lobby is worth 2, and a small room near each spawn (Back Hallway at the top in the west, Visa Stairs at the bottom in the east) 1 each. An operator standing in a zone grows a ring around its base, a quarter per phase; a full ring (one round) scores and starts over. Both squads in a zone each keep their own ring. First to 5 wins, no respawns',''];})();</script>
-<script id="news435">(function(){const t='「佔領」改規則：幹員站在區域裡，腳下會有一圈隊伍顏色在轉，每個階段轉 1/4，轉滿一圈就發亮得分；兩隊都在就各自轉。沒有回合上限，先到 5 分的贏。東邊的簽證樓梯和儲藏室合成一個區域，門窗一開始都是開的，兩邊也調得更公平';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v435',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v435');NEWS[0].i.unshift(t);I18X[t]=['Occupy, new rules: an operator standing in a zone grows a ring in its team color under its base, a quarter per phase; a full ring lights up and scores. Both squads in a zone each keep their own ring. No round limit, first to 5 wins. The east Visa Stairs and Storage are now one zone, every door and window starts open, and the two sides are better balanced',''];})();</script>
+<script id="news435">(function(){const t='「佔領」改規則：幹員站在區域裡，腳下會有一圈隊伍顏色在轉，每個階段轉 1/4，轉滿一圈就發亮得分；兩隊都在就各自轉。沒有回合上限，先到 5 分的贏。東邊的簽證樓梯和儲藏室合成一個區域，門窗一開始都是開的';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v435',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v435');NEWS[0].i.unshift(t);I18X[t]=['Occupy, new rules: an operator standing in a zone grows a ring in its team color under its base, a quarter per phase; a full ring lights up and scores. Both squads in a zone each keep their own ring. No round limit, first to 5 wins. The east Visa Stairs and Storage are now one zone, every door and window starts open, and the two sides are better balanced',''];})();</script>
+<script id="news436">(function(){const t='「佔領」：門窗開局全開，橘隊和藍隊都可以走到門窗旁邊把它封起來（1 個行動）；拿掉原本不能衝刺的幹員可以衝刺的調整';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v436',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v436');NEWS[0].i.unshift(t);I18X[t]=['Occupy: every door and window starts open, and both squads can barricade one from an adjacent square (1 action). Operators who cannot sprint no longer get to sprint in this mode',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
