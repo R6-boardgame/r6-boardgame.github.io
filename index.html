@@ -18495,6 +18495,7 @@ function ctlRound427(){const N=G.round,c=G.ctl,got=[];
   if(c.sc.A>c.sc.D+left){render();finish('A',why);return true;}
   if(N>=G.maxRounds||c.sc.D>=c.sc.A+left){render();finish(c.sc.A>c.sc.D?'A':'D',why);return true;}
   return false;}
+{const _ng=newGame;newGame=function(){if(cfg.mission==='control')cfg.mission='bomb';return _ng.apply(this,arguments);};}
 {const _po=plantOK;plantOK=function(u){if(G&&G.mission==='control')return false;return _po.apply(this,arguments);};}
 const CTLC427={A:0xef7f3e,D:0x4aa8e2,both:0xd8d8d8,n:0xe8c15a};
 function ctlNumTex427(v){R3.ctlTex427=R3.ctlTex427||{};if(R3.ctlTex427[v])return R3.ctlTex427[v];const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
@@ -18520,7 +18521,7 @@ function ctlArt427(){if(ctlArt427.u)return ctlArt427.u;const hex=(cx,cy,r,col,n)
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><radialGradient id="b" cx=".55" cy=".3" r=".8"><stop offset="0" stop-color="#27384a"/><stop offset="1" stop-color="#070b10"/></radialGradient></defs><rect width="800" height="450" fill="url(#b)"/>${g}${hex(250,300,54,'#ef7f3e',1)}${hex(560,250,62,'#ffd166',3)}${hex(420,370,70,'#4aa8e2',5)}</svg>`;
   return ctlArt427.u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
 function ctlWiz427(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined')return;
-  if(WZ.coop&&cfg.mission==='control')cfg.mission='bomb';
+  if(cfg.mission==='control')cfg.mission='bomb';return; // v433: the Control mission was taken out (user asked); the code stays for reuse
   if(WZ.step===1&&!WZ.coop){const h=el.querySelector('[data-wz-mis="hostage"]');if(!h||el.querySelector('[data-wz-mis="control"]'))return;
     const c=h.cloneNode(true);c.dataset.wzMis='control';c.removeAttribute('onclick');const on=cfg.mission==='control';
     c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const em=c.querySelector('em');if(em&&!on)em.remove();
@@ -18774,6 +18775,7 @@ function fsMerge432(){const m=new Map();(LB.list||[]).forEach(r=>{if(r&&!r.fs)m.
   return _pg.apply(this,arguments);};}
 </script>
 <script id="news432">(function(){const t='排行榜和好友代碼改存到 Firebase：用 Google 登入的玩家，排名和代碼不再受公共連線伺服器影響；沒登入的玩家照舊也看得到';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v432',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v432');NEWS[0].i.unshift(t);I18X[t]=['The leaderboard and friend codes now live on Firebase: players signed in with Google no longer depend on the public relay servers, and players who are not signed in still show up',''];})();</script>
+<script id="news433">(function(){const t='「控制」任務先拿掉了，之後會換成新的「佔領」玩法';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v433',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v433');NEWS[0].i.unshift(t);I18X[t]=['The Control mission has been taken out; a new Occupy mode replaces it soon',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
