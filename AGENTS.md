@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v419**（2026-12-25）。下一版是 **v420**。
+- **目前版本：v433**（2026-12-26）。下一版是 **v434**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v433：使用者要求拿掉 v427 控制任務。`ctlWiz427` 開頭把 `cfg.mission==='control'` 改回炸彈並直接 return（不再加任務卡），`newGame` 包一層同樣改回炸彈；`ctljs427` 其餘程式留著給佔領玩法沿用。
 - v432：排行榜、好友代碼上 Firestore（`fsjs432`）。包裝 lbPush/lbLoad/profPush/profGet：Google 登入者寫 `lb432/g<uid>_<slot>`、`prof432/<代碼>`（欄位 u=Firebase uid，prof 內容是 JSON 字串 j）；讀取 Firestore 優先再合併 MQTT。**需要在 Firebase 主控台貼上 docs/firestore-rules-v432.txt 的規則**，否則寫入被拒、自動退回 MQTT。好友申請、上線狀態仍走 MQTT。測試 tests/firestore-board-v432.cjs（假資料庫）。
 - v431：聲望外觀（`cosjs431`）。商店標題列「外觀」→ `#cos431`；ECO.cos431={own,base,tint,dice}。unit3D 包裝只改自己棋子的底座材質與塗裝（paperReady 後再套一次）；dieMats 包裝在自己行動時回傳換皮材質（保留黃橘紅色相）。測試 tests/cosmetics-v431.cjs。
 - v430：音效補齊（`sndjs430`）。SFX 多一個 `SFX.raw430()` 回傳 `{ac,bus,noise,tone,nb}`（音效開關與音量都在 bus 上）。包 `startPhase`（輪到玩家時提示音）、`step`（看不到的敵人在我方 4 格內移動 → 低通腳步聲）、`droneStep`（馬達聲）；每 1.5 秒檢查一次，在對戰中依 `cfg.map` 放環境音（clubhouse 雨、kafe 壁爐、bank 遠處警報、consulate 風、其他室內底噪），結束或切到背景就停。測試 `tests/sounds-v430.cjs`。
