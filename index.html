@@ -11207,7 +11207,7 @@ function opCard(u){
   const oc=`<div class="oc ${u.side==='A'?'a':'d'}"><div class="ocL"><img class="ocP" src="${portraitURL(u.op)}" alt="${o.name} 頭像"></div>
     <div class="ocM"><b class="ocN">${o.name}</b><span class="ocR">${u.side==='A'?'進攻':'防守'} · ${o.role}</span><span class="ocH"><small>HP ${u.hp} / ${u.max}</small>${hpBar(u)}</span></div>
     <div class="ocS"><div class="ocAp">${u.alive||G.phase!=='play'?`<small>行動點</small><span>${[0,1].map(i=>`<i class="${i<apN?'f':''}"></i>`).join('')}</span><small class="ocMp">移動 ${mpN}</small>`:`<small class="ocKia">已陣亡${dthTxt(u)?'<br>'+dthTxt(u).replace('死因：',''):''}</small>`}</div>
-    <div class="ocG">${own&&u.alive&&G.phase==='play'&&o.g&&(hasClassSkill(u)||!NOBTN.has(u.op))?`<button class="ocGB" aria-label="${(GSH[u.op]||o.g)}">${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}</button>`:`${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}`}${hudReadout(u,o,own)}</div></div></div>`;
+    <div class="ocG">${own&&u.alive&&G.phase==='play'&&o.g&&(hasClassSkill(u)||!NOBTN.has(u.op)||(G.occ&&OCCSK437.has(u.op)))?`<button class="ocGB" aria-label="${(GSH[u.op]||o.g)}">${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}</button>`:`${hasClassSkill(u)?skillIcon(classKey(u.w)):`<img src="${opIcon(u.sk||u.op)}" alt="">`}`}${hudReadout(u,o,own)}</div></div></div>`;
   return `<div class="card">${oc}<div class="nm"><img class="port" src="${portraitURL(u.op)}" alt="${o.name} 頭像"><b class="${u.side==='A'?'a':'d'}">${o.name}</b><span class="hint">${u.side==='A'?'進攻':'防守'} · ${o.role}</span></div>
   <dt>耐力</dt><dd>${hpBar(u)} ${u.hp}/${u.max}</dd>
   <dt>移動／奔跑</dt><dd>${escortMP317(u)} 點 · ${u.run?`奔跑 +${escortMP317(u,u.run)}`:'不能奔跑'} · 破壞力${PROF[u.op].dr}</dd>
@@ -11321,7 +11321,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
     const dt=destroyTargets(u);{const db=btn('破壞',sub('destroy',(PROF[u.op].dz||1)>=2?'路障、軟牆或道具':'路障或道具'),G.mode==='destroy',!can('destroy')||!dt.length,tmode('destroy',dt));
       if(db.dis&&ok&&!dt.length&&(!isA||canDo(u,'destroy')))db.why=['沒有可破壞的目標','相鄰或視線內沒有路障或看得到的敵方道具'];L.push(db);}
     const o=OPS[u.op];GB=null;
-    if(o.g&&!twUser(u)&&(hasClassSkill(u)||!NOBTN.has(u.op))){const t=gTargets(u);const none=t!=='self'&&!t.length;
+    if(o.g&&!twUser(u)&&(hasClassSkill(u)||!NOBTN.has(u.op)||(G.occ&&OCCSK437.has(u.op)))){const t=gTargets(u);const none=t!=='self'&&!t.length;
       GB=btn(GSH[u.op]||o.g,u.op==='sledge'?'不消耗行動點':'',G.mode==='gadget',(u.op==='sledge'?!ok||!!u.heavyGuard:!can('special')||u.ch<=0)||none,t==='self'?wrap(()=>useGadget(u)):tmode('gadget',t));GB.self=t==='self';}
     if(hasClassSkill(u)){const K=CSK[u.w],used=u.w!=='hs'&&u.csk===G.round,free=K.ap==='免費',dis=!ok||used||(isA&&!free&&!canDo(u,'cls'))||(u.w==='rf'&&u.aim);
       const md=CSKM[u.w];GB=btn(K.n,u.w==='hs'?(u.heavyGuard?'已啟用 · 點擊關閉':'免費切換'):used?'本回合已用':`${K.ap} · 每回合 1 次`,u.w==='hs'?!!u.heavyGuard:!!md&&G.mode===md,dis||(md==='mgscan'&&!mgTargets(u).length)||(md==='gl'&&!throwTargets(u).length),md?()=>{if(G.mode===md)return setMode('move');if(commit(u))setMode(md);}:wrap(()=>useCsk(u)),'',`<span class="bic csk">${WPN[u.w].ic}</span>`);GB.self=!md;}
@@ -11338,7 +11338,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
       else L.push(btn('安裝拆彈器',sub('obj','必須站在 A/B 炸彈點'),false,!can('obj')||!plantOK(u),wrap(async()=>{plant(u);await afterAct(u);}),'primary'));
     } else {
       {const mg=mirOpenable(u);if(mg.length)L.push(btn('打開黑鏡',sub('mirror','1 行動 · 洞口變透明'),false,!can('mirror'),()=>setMode('miropen'),'',`<img class="bic" src="${opIcon('mira')}" alt="">`));}
-      tac('impact','衝擊手榴彈',gq(u,'impact'),impactTargets(u));tac('nitro','C4 遙控炸藥',gq(u,'nitro'),throwTargets(u));
+      tac('impact','衝擊手榴彈',gq(u,'impact'),impactTargets(u));tac('nitro','C4 遙控炸藥',gq(u,'nitro'),throwTargets(u));if(G.occ){tac('wire','鐵絲網',G.wire|0,occDep437(u,'wire'));tac('shield','可部署盾牌',gq(u,'shield'),occDep437(u,'shield'));tac('bpcam','防彈攝影機',gq(u,'bpcam'),occDep437(u,'bpcam'));}
       if(G.mission!=='hostage'&&G.defuser)L.push(btn('解除拆彈器',sub('obj','站上或相鄰'),false,!can('obj')||!defuseOK(u),wrap(async()=>{defuse(u);await afterAct(u);}),'primary'));
     }
     if(u.gi)for(const [k,n] of Object.entries(u.gi)){const m=k==='charges'?'charge':k;tac(m,INV[u.side==='A'?'D':'A'][k][0],n,giBorrow(u,m,()=>giTargets(u,m)));}
@@ -18889,6 +18889,87 @@ function occWiz434(){const el=document.getElementById('wiz');if(!el||el.hidden||
     if(on){el.querySelectorAll('[data-wz-mis="bomb"],[data-wz-mis="hostage"]').forEach(bm=>{bm.classList.remove('on');bm.setAttribute('aria-pressed','false');const e=bm.querySelector('em');if(e)e.remove();});}}}
 Object.assign(I18X,{'佔領':['Occupy',''],'先拿 5 分':['First to 5',''],'先拿 5 分的贏':['First to 5 points wins',''],'佔領只開放領事館':['Occupy is played on Consulate',''],'雙方從屋外兩邊出發，搶大廳和兩側小房間，先拿 5 分的贏':['Both squads start outside on opposite sides. Hold the lobby and the two small rooms; first to 5 points wins','']});
 </script>
+<script id="occgear437">
+/* v437 (user): in Occupy every gadget and operator skill can be used during the match, but only near the operator, not anywhere on the map.
+   Gadgets and skills that used to be placed only during setup (barbed wire, deployable shield, bulletproof camera, and the setup-only skills)
+   go on a square within OCCR437 squares of the operator that it can see; anything that already had an in-match range keeps that range.
+   Both computer squads use their gadgets and skills too (see occFight437 / occKit437 / occMarch434 below). */
+const OCCR437=3,OCCSK437=new Set(['castle','maestro','kaid','goyo','wamai','melusi','jager']);
+function occPlay437(){return !!(G&&G.occ&&G.phase==='play');}
+// a square within range that the operator can see; a wall square counts when one of its open sides can be seen
+function occNear437(u,L){return (Array.isArray(L)?L:[]).filter(([x,y])=>{if(cheb(u.x,u.y,x,y)>OCCR437)return false;if(x===u.x&&y===u.y)return true;
+  if(!blocks(cell(x,y)))return los(u.x,u.y,x,y,false,true);
+  return adj4(x,y).some(([a,b])=>{const c=cell(a,b);return c&&!blocks(c)&&cheb(u.x,u.y,a,b)<=OCCR437&&((a===u.x&&b===u.y)||los(u.x,u.y,a,b,false,true));});});}
+function occDep437(u,k){if(!u||u.x<0)return [];return occNear437(u,within(u.x,u.y,OCCR437).filter(([x,y])=>{const c=cell(x,y);return c&&c.t==='floor'&&c.indoor&&!c.obst&&!(x===u.x&&y===u.y)&&!unitAt(x,y)&&(k==='wire'?stackOK(x,y,'wire'):!gadgetAt(x,y));}));}
+{const _gt=gTargets;gTargets=function(u){if(occPlay437()&&u&&OCCSK437.has(u.op)&&GT[u.op])return occNear437(u,GT[u.op](u,true));return _gt.apply(this,arguments);};}
+{const _ct=curTargets;curTargets=function(){if(occPlay437()&&G.sel&&!G.shdir&&!G.bpPend&&['wire','shield','bpcam'].includes(G.mode))return occDep437(G.sel,G.mode);return _ct.apply(this,arguments);};}
+
+// ---- the computer ----
+function occFoes437(u){const V=sees(u.side);return G.units.filter(e=>e.alive&&e.side!==u.side&&e.x>=0&&V.has(e.id));}
+const occSafe437=(u,x,y)=>blastArea(x,y).every(([i,j])=>{const b=unitAt(i,j);return !b||b.side!==u.side;});
+// against operators it can see: flash before the shot, frag / C4 on a target with no squadmate next to it, impact on a visible enemy gadget, then the skill's own AI
+async function occFight437(u,F){
+  if(canDo(u,'tactical')&&F.length){const th=throwTargets(u),on=e=>th.some(([x,y])=>x===e.x&&y===e.y);
+    if(u.side==='A'){
+      if(gq(u,'flash')>0&&canDo(u,'shoot')&&u.ap>=2){const e=F.find(e=>!e.stun&&on(e));if(e){await BH(u,'throwGadget');await throwGadget(u,'flash',e.x,e.y);return true;}}
+      if(gq(u,'frag')>0){const e=F.find(e=>on(e)&&occSafe437(u,e.x,e.y));if(e){await BH(u,'throwGadget');await throwGadget(u,'frag',e.x,e.y);return true;}}
+    }else if(gq(u,'nitro')>0){const e=F.find(e=>on(e)&&occSafe437(u,e.x,e.y));if(e){await BH(u,'throwGadget');await throwGadget(u,'nitro',e.x,e.y);return true;}}}
+  if(canDo(u,'tactical')&&u.side==='D'&&gq(u,'impact')>0){const t=impactTargets(u).find(([x,y])=>G.gadgets.some(g=>g.alive&&g.side!==u.side&&g.x===x&&g.y===y&&gadgetVisibleTo(g,u.side)));
+    if(t){await BH(u,'throwGadget');await throwGadget(u,'impact',t[0],t[1]);return true;}}
+  if(canDo(u,'special')&&u.ch>0&&AIG[u.op]&&!twUser(u)){let t=null;try{t=AIG[u.op](u);}catch(e){}if(t){await BH(u,'useGadget');await useGadget(u,...(t==='self'?[]:t));return true;}}
+  if(canDo(u,'special')&&u.ch>0&&u.op==='smoke'&&F.length){const t=gTargets(u).find(([x,y])=>F.some(e=>cheb(e.x,e.y,x,y)<=1));if(t){await BH(u,'useGadget');await useGadget(u,t[0],t[1]);return true;}}
+  if(canDo(u,'special')&&u.ch>0&&u.op==='doc'){const t=gTargets(u).find(([x,y])=>{const a=unitAt(x,y);return a&&a.max-a.hp>=2;});if(t){await BH(u,'useGadget');await useGadget(u,t[0],t[1]);return true;}}
+  return false;}
+function occFoeSpawn437(u){const d=OCC434[cfg.map]||OCC434.consulate,z=G.map.spawns[d.sp[u.side==='A'?'D':'A']];if(!z)return null;const n=z.cells.length;return [z.cells.reduce((a,c)=>a+c[0],0)/n,z.cells.reduce((a,c)=>a+c[1],0)/n];}
+const OCCPLACE437=new Set(['mute','bandit','kapkan','valkyrie','frost','lesion','ela','mira','alibi',...OCCSK437]);
+// in its zone with nobody in sight: set up once per activation (skill gadget first, then wire / shield / camera / claymore), toward the other squad's side
+async function occKit437(u,z){if(u.ap<2)return false;const fs=occFoeSpawn437(u),toward=([x,y])=>fs?Math.hypot(x-fs[0],y-fs[1]):0,
+    edge=new Set(z.cells.filter(([x,y])=>adj8(x,y).some(([a,b])=>!z.set.has(b*G.W+a)&&!blocks(cell(a,b)))).map(([x,y])=>y*G.W+x)),
+    inZ=([x,y])=>z.set.has(y*G.W+x)||adj4(x,y).some(([a,b])=>z.set.has(b*G.W+a)),best=L=>L.slice().sort((p,q)=>(edge.has(q[1]*G.W+q[0])-edge.has(p[1]*G.W+p[0]))||toward(p)-toward(q))[0];
+  if(canDo(u,'special')&&u.ch>0&&OCCPLACE437.has(u.op)&&!AIG[u.op]){const T=gTargets(u);if(Array.isArray(T)&&T.length){let t=null;
+      if(SAI[u.op]){try{const c=SAI[u.op](u,[z.cells],z.set,z.cells);if(c&&T.some(([x,y])=>x===c[0]&&y===c[1]))t=c;}catch(e){}}
+      if(!t){const Z=T.filter(inZ);t=Z.length?pickC(Z):null;}
+      if(t){await BH(u,'useGadget');await useGadget(u,t[0],t[1]);if(G.pdir)G.pdir=null;return true;}}}
+  if(!canDo(u,'tactical'))return false;
+  if(u.side==='D'){
+    if(gq(u,'shield')>0){const t=best(occDep437(u,'shield').filter(inZ));if(t){await BH(u,'deploy');await deployGadget(u,'shield',t[0],t[1]);const g=G.gadgets.filter(g=>g.type==='shield'&&g.x===t[0]&&g.y===t[1]).pop();
+        if(g&&fs){const dx=fs[0]-t[0],dy=fs[1]-t[1];g.dir=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx)||1,0]:[0,Math.sign(dy)||1];}if(G.shdir){G.shdir=null;G.mode='move';}return true;}}
+    if((G.wire|0)>0){const t=best(occDep437(u,'wire').filter(([x,y])=>edge.has(y*G.W+x)&&!G.units.some(v=>v.alive&&v.side===u.side&&v.anchor&&v.anchor[0]===x&&v.anchor[1]===y)));if(t){await BH(u,'deploy');await deployGadget(u,'wire',t[0],t[1]);return true;}}
+    if(gq(u,'bpcam')>0){const t=best(occDep437(u,'bpcam').filter(inZ));if(t){await BH(u,'deploy');await deployGadget(u,'bpcam',t[0],t[1]);if(G.bpPend){G.bpPend=null;G.mode='move';}return true;}}
+  }else if(gq(u,'clay')>0){const t=best(clayTargets(u).filter(p=>!z.set.has(p[1]*G.W+p[0])||edge.has(p[1]*G.W+p[0])));if(t){await BH(u,'deploy');deployClay(u,t[0],t[1]);await afterAct(u);return true;}}
+  return false;}
+// both computer squads: march to the zone, then hold an anchor inside it; gadgets and skills along the way
+occMarch434=async function(u){beginAct(u);let guard=0,kit=false;const goal=occGoal434(u),z=occZoneFor434(u);
+  while(u.alive&&!G.over&&(u.ap>0||u.mp>0)&&guard++<40){G._vis=sees(u.side);aiTurn(u);const F=occFoes437(u);
+    if(await occFight437(u,F))continue;
+    const tg=shootables(u).filter(t=>t.kind==='unit'&&!crosses317(u,t));
+    if(tg.length&&canDo(u,'shoot')){tg.sort((a,b)=>a.t.hp-b.t.hp);await BH(u,'shoot');await doShoot(u,tg[0]);continue;}
+    if(goal(u.x,u.y)){
+      if(!kit&&!F.length){kit=true;if(await occKit437(u,z))continue;}
+      const a=u.anchor;if(!a||!z.set.has(a[1]*G.W+a[0])||man(u.x,u.y,a[0],a[1])<=0||u.mp<=0)break;
+      const r=findPath(u,(x,y)=>x===a[0]&&y===a[1]);if(!r||r.p.length<2)break;const [nx,ny]=r.p[1];
+      if(blocks(cell(nx,ny))||unitAt(nx,ny)||!z.set.has(ny*G.W+nx)||u.mp<stepNeed(nx,ny,u.x,u.y))break;await BH(u,'step');if(!(await step(u,nx,ny)))break;continue;}
+    if(u.side==='A'&&!F.length&&u._od437!==G.round&&canDo(u,'tactical')&&(G.drones|0)>0&&u.ap>=2&&!z.cells.some(([x,y])=>G.units.some(e=>e.alive&&e.side!=='A'&&e.x===x&&e.y===y&&seenBy('A',e)))){
+      u._od437=G.round;let p=null;try{p=dronePlan(u,z.set);}catch(e){}if(p&&p.length){await BH(u,'aiDrone');await aiDrone(u,p);continue;}}
+    const r=findPath(u,goal);if(!r||r.p.length<2)break;const [nx,ny]=r.p[1],c=cell(nx,ny);
+    if(blocks(c)){if(c.t==='bar'&&canDo(u,'destroy')){await BH(u,'aiBreach');await aiBreach(u,nx,ny);continue;}break;}
+    if(u.run&&canDo(u,'run')&&u.ap>=2&&r.cost>u.mp){sprint(u);await afterAct(u);continue;}
+    if(unitAt(nx,ny)){const m=reach(u);let to=null;for(let i=r.p.length-1;i>=1;i--){const [x,y]=r.p[i],v=m.get(y*G.W+x);if(v&&!v.pass&&!unitAt(x,y)){to=[x,y];break;}}
+      if(to){const pth=pathFrom(m,to[0],to[1]);if(pth.length){await walk384(u,pth,()=>BH(u,'step'));continue;}}break;}
+    if(u.mp>=stepNeed(nx,ny,u.x,u.y)){await BH(u,'step');if(!(await step(u,nx,ny)))break;continue;}
+    break;}
+  if(u.alive&&!G.over&&!aiTurn(u)&&!knownFoe(u))u.fd=bestFace(u);
+  if(u.alive&&u.ap>0&&!G.over){overwatch(u);await afterAct(u);}
+  endAct(u);};
+// in the zone too: both squads use the same Occupy AI (it used to switch to the bomb-mode attacker / defender AI there)
+{const _ad=aiDefender;aiDefender=async function(u){if(G&&G.occ)return occMarch434(u);return _ad.apply(this,arguments);};}
+{const _aa=aiAttacker;aiAttacker=async function(u){if(G&&G.occ)return occMarch434(u);return _aa.apply(this,arguments);};}
+// every computer operator (either squad) gets its own spot inside its zone
+occAnchor434=function(){if(!G.occ)return;for(const u of G.units){if(!u.alive||u.x<0||u.side===G.player)continue;const z=occZoneFor434(u);
+  if(u.anchor&&z.set.has(u.anchor[1]*G.W+u.anchor[0]))continue;
+  const free=z.cells.filter(([x,y])=>{const c=cell(x,y);return !c.obst&&!G.units.some(v=>v!==u&&v.alive&&v.anchor&&v.anchor[0]===x&&v.anchor[1]===y);});
+  const p=free[Math.floor(Math.random()*free.length)];if(p)u.anchor=[p[0],p[1]];}};
+</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
@@ -18899,6 +18980,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news434">(function(){const t='新任務「佔領」（對戰電腦，領事館）：雙方從屋外兩邊出發，大廳 2 分，兩邊出生點附近的小房間（西邊上方的後走廊、東邊下方的簽證樓梯）各 1 分，幹員站在區域裡，底座外圍的圈每個階段轉 1/4，轉滿一圈（一輪）就拿分、再繼續轉；兩隊都在就各自轉，先到 5 分的贏，不重生';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v434',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v434');NEWS[0].i.unshift(t);I18X[t]=['New mission Occupy (vs computer, Consulate): both squads start outside on opposite sides. The lobby is worth 2, and a small room near each spawn (Back Hallway at the top in the west, Visa Stairs at the bottom in the east) 1 each. An operator standing in a zone grows a ring around its base, a quarter per phase; a full ring (one round) scores and starts over. Both squads in a zone each keep their own ring. First to 5 wins, no respawns',''];})();</script>
 <script id="news435">(function(){const t='「佔領」改規則：幹員站在區域裡，腳下會有一圈隊伍顏色在轉，每個階段轉 1/4，轉滿一圈就發亮得分；兩隊都在就各自轉。沒有回合上限，先到 5 分的贏。東邊的簽證樓梯和儲藏室合成一個區域，門窗一開始都是開的';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v435',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v435');NEWS[0].i.unshift(t);I18X[t]=['Occupy, new rules: an operator standing in a zone grows a ring in its team color under its base, a quarter per phase; a full ring lights up and scores. Both squads in a zone each keep their own ring. No round limit, first to 5 wins. The east Visa Stairs and Storage are now one zone, every door and window starts open, and the two sides are better balanced',''];})();</script>
 <script id="news436">(function(){const t='「佔領」：門窗開局全開，橘隊和藍隊都可以走到門窗旁邊把它封起來（1 個行動）；拿掉原本不能衝刺的幹員可以衝刺的調整';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v436',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v436');NEWS[0].i.unshift(t);I18X[t]=['Occupy: every door and window starts open, and both squads can barricade one from an adjacent square (1 action). Operators who cannot sprint no longer get to sprint in this mode',''];})();</script>
+<script id="news437">(function(){const t='「佔領」：所有道具和幹員技能在對戰中都能用，但只能放在幹員 3 格內、看得到的格子（鐵絲網、可部署盾牌、防彈攝影機、Jäger、Castle、Maestro 等原本只能部署時放的都一樣）；本來就有距離的照舊。兩隊電腦也會用道具和技能了';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v437',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v437');NEWS[0].i.unshift(t);I18X[t]=['Occupy: every gadget and operator skill works during the match, but only on a square within 3 squares of the operator that it can see (barbed wire, deployable shields, bulletproof cameras, and setup-only skills such as Jäger, Castle and Maestro). Gadgets that already had a range keep it. Both computer squads now use their gadgets and skills too',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
