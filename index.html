@@ -9182,6 +9182,7 @@ function endPhase(){
   if(G.phaseIdx>=4){
     G.phaseIdx=0;
     if(G.ctl&&ctlRound427())return;
+    if(G.occ&&occRound434())return;
     if(G.round>=G.maxRounds&&!G.defuser){render();return finish('D',G.mission==='hostage'?'時間耗盡，人質沒有被救出':'時間耗盡，進攻方沒有完成任務');}
     G.round++;G.units.forEach(u=>{u._k=0;u.activated=false;if(!(G.tut2&&u.side==='D')){u.spotted=0;u.wmark=0;}u.hitFrom=null;u.owHit=null;u.owShot=0;u.stun=false;if(u.defusing&&u.alive)u.activated=true;});G.gadgets.forEach(g=>{if(g.type==='smk')g.alive=false;});
     log(`—— 第 ${G.round} 輪開始 ——`,'ks');SFX.round();{const rn=G.round,mx=G.maxRounds;setTimeout(()=>bigNote(`第 ${rn} 輪`,rn===mx?'最後一輪':`共 ${mx} 輪`,'r',1300),1250);}if(G.clock)clockReset();
@@ -9399,8 +9400,9 @@ async function aiDefender(u){
         if(r&&r.p.length>1&&!blocks(cell(...r.p[1]))&&!unitAt(...r.p[1])&&u.mp>=stepNeed(...r.p[1])){await BH(u,'step'),await step(u,...r.p[1]);continue;}
         if(r&&r.p.length>1&&cell(...r.p[1]).t==='bar'&&canDo(u,'destroy')){await BH(u,'aiBreach'),await aiBreach(u,...r.p[1]);continue;}}
     }
-    if(u.anchor&&man(u.x,u.y,u.anchor[0],u.anchor[1])>1&&u.mp>0){
+    if(u.anchor&&man(u.x,u.y,u.anchor[0],u.anchor[1])>1&&(u.mp>0||G.occ&&u.run&&canDo(u,'run'))){
       const r=findPath(u,(x,y)=>x===u.anchor[0]&&y===u.anchor[1]);
+      if(G.occ&&r&&r.p.length>1&&u.run&&canDo(u,'run')&&u.ap>=2&&r.cost>u.mp){sprint(u);await afterAct(u);continue;}
       if(r&&r.p.length>1&&!blocks(cell(...r.p[1]))&&!unitAt(...r.p[1])&&u.mp>=stepNeed(...r.p[1])){await BH(u,'step'),await step(u,...r.p[1]);continue;}
     }
     break;
@@ -9626,11 +9628,11 @@ function newGame(){
   apicks.forEach((op,i)=>G.units.push(mkUnit(op,'A',i)));
   dpicks.forEach((op,i)=>G.units.push(mkUnit(op,'D',i)));
   if(dpicks.includes('rook'))alive('D').forEach(u=>{u.max++;u.hp++;});
-  m.cams.forEach(([x,y])=>G.gadgets.push({type:'cam',x,y,side:'D',alive:true,fixed:true}));
-  if(G.mission==='hostage')placeHostage();else if(G.mission==='control')ctlSetup427();else placeBombsSafe();
-  if(cfg.side==='A')autoDefSetup(true);
+  if(G.mission!=='occupy')m.cams.forEach(([x,y])=>G.gadgets.push({type:'cam',x,y,side:'D',alive:true,fixed:true}));
+  if(G.mission==='hostage')placeHostage();else if(G.mission==='control')ctlSetup427();else if(G.mission==='occupy')occSetup434();else placeBombsSafe();
+  if(cfg.side==='A'&&!G.occ)autoDefSetup(true);
   if(G.ctl)ctlPost427();
-  if(cfg.side==='D')placeAttackers(aiSpawn421());
+  if(cfg.side==='D'&&!G.occ)placeAttackers(aiSpawn421());
   G.sel=alive(cfg.side)[0];
   log(cfg.side==='A'?'部署階段：點幹員，再點橘框出生格放下他。全員就位後開始行動。':'部署階段：點幹員，再點建築內的空格放下他，也可以放鐵絲網、盾牌與攝影機。全員就位後開始。','ks');
   render();
@@ -13380,6 +13382,7 @@ function update3D(){
   if(G.phase==='setup'&&G.player==='A'&&!step388())G.map.spawns.forEach((z,i)=>dg.add(spawn3D(z,i,i===G.spawn||G.spawn==null)));
   if(G.hostage&&hostSeen())dg.add(hostage3D(G.hostage));
   if(G.ctl)try{ctl3D427(dg);}catch(e){console.warn('ctl3D',e);}
+  if(G.occ)try{occ3D434(dg);}catch(e){console.warn('occ3D',e);}
   for(const u of G.units)if(u.alive&&u.overwatch&&u.x>=0&&pub(u))dg.add(owArc(u));
   if(G.phase==='play'||G.phase==='setup')dg.add(zones3D());
   if(G.defuser){const grp=new THREE.Group();grp.position.set(cwx(G.defuser.x,G.defuser.y),0,cwz(G.defuser.x,G.defuser.y));
@@ -15920,7 +15923,7 @@ function owqTap(x,y){const u=G.owq&&G.owq[0];if(!u)return;const a=owqActor(u);if
   if(a&&a!==u){a.fd=[x-a.x,y-a.y];G._wv=(G._wv||0)+1;camDiscover();revealCheck();}else if(a)overwatch(u,false,[x-u.x,y-u.y]);G.owq.shift();if(G.owq.length)return owqNext();G.owq=null;G.mode='move';G.sel=null;G.owqDone=true;endPhase();}
 // cameras start hidden from the attackers: an operator who sees one, or a drone rolling into its room, finds it
 // v112: a bomb site stays hidden from the attacking player until a drone or an attacker lays eyes on the bomb itself
-const bombHid=s=>!!(G&&(G.mission==='hostage'||G.mission==='control'))||!!(G&&G.mission==='bomb'&&G.player==='A'&&!G.over&&!G.tut&&!G.tut2&&G.bombC&&G.bombC[s]&&!(G.bombSeen&&G.bombSeen[s]));
+const bombHid=s=>!!(G&&(G.mission==='hostage'||G.mission==='control'||G.mission==='occupy'))||!!(G&&G.mission==='bomb'&&G.player==='A'&&!G.over&&!G.tut&&!G.tut2&&G.bombC&&G.bombC[s]&&!(G.bombSeen&&G.bombSeen[s]));
 function bombDiscover(){if(!G||G.mission!=='bomb'||!G.bombC||G.over)return;G.bombSeen=G.bombSeen||{};const atk=alive('A').filter(u=>u.x>=0),dr=G.gadgets.filter(g=>g.alive&&g.type==='drone'&&!g.moving);let got=[];
   for(const s of ['A','B']){const b=G.bombC[s];if(!b||G.bombSeen[s])continue;const [bx,by]=b;let R=null;try{R=roomCells(bx,by);}catch(e){}
     if(atk.some(u=>inFan(u,bx,by)&&los(u.x,u.y,bx,by,false,true))||dr.some(d=>d.side==='A'&&(remoteDrone(d)?twSight(d,bx,by):(R&&R.has(d.y*G.W+d.x))||(Math.hypot(d.x-bx,d.y-by)<=8&&los(d.x,d.y,bx,by,false,true))))){G.bombSeen[s]=1;got.push(s);}}
@@ -18776,6 +18779,110 @@ function fsMerge432(){const m=new Map();(LB.list||[]).forEach(r=>{if(r&&!r.fs)m.
 </script>
 <script id="news432">(function(){const t='排行榜和好友代碼改存到 Firebase：用 Google 登入的玩家，排名和代碼不再受公共連線伺服器影響；沒登入的玩家照舊也看得到';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v432',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v432');NEWS[0].i.unshift(t);I18X[t]=['The leaderboard and friend codes now live on Firebase: players signed in with Google no longer depend on the public relay servers, and players who are not signed in still show up',''];})();</script>
 <script id="news433">(function(){const t='「控制」任務先拿掉了，之後會換成新的「佔領」玩法';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v433',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v433');NEWS[0].i.unshift(t);I18X[t]=['The Control mission has been taken out; a new Occupy mode replaces it soon',''];})();</script>
+<script id="occjs434">
+/* v434: Occupy (vs computer, Consulate). Both squads start outside on opposite sides (orange from the west yellow door, blue from the east visa door),
+   no defender setup, no cameras, no hidden defenders. Three zones: lobby 2 in the middle, and a small room 1 near each spawn, one high and one low (west back corridor at the top, east visa stairs at the bottom; 9 steps from their own spawn each). At the end of every round each zone held by one squad alone
+   scores its points. First to 5 wins; wiping the other squad wins; after round 8 most points wins, a tie plays one more round (up to 3). No respawns. */
+const OCC434={consulate:{sp:{A:0,D:2},z:[{n:'後走廊',v:1,r:[9,13,7,8]},{n:'大廳',v:2,r:[15,22,11,14]},{n:'簽證樓梯',v:1,r:[26,28,18,20]}],plan:{A:[1,1,0,1,2],D:[1,1,2,1,0]}}};
+const OCCWIN434=5,OCCRND434=8;
+function occSetup434(){const d=OCC434[cfg.map]||OCC434.consulate;G.bombC={};G.maxRounds=OCCRND434;
+  for(const [x,y] of allCells()){const c=cell(x,y);if(c.t==='bar'&&c.kind==='door'){c.t='floor';c.unbar=true;c.opened=true;}} // every door starts open for both squads; windows keep their barricades
+  const z=d.z.map(q=>{const cells=[],[x0,x1,y0,y1]=q.r;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=cell(x,y);if(c&&c.t!=='out'&&!blocks(c))cells.push([x,y]);}
+    return {n:q.n,v:q.v,cells,set:new Set(cells.map(([x,y])=>y*G.W+x))};});
+  G.occ={z,sc:{A:0,D:0},plan:d.plan,win:OCCWIN434,ot:0};
+  const place=(side,zi)=>{const cs=G.map.spawns[zi].cells;G.units.filter(u=>u.side===side&&u.alive).forEach((u,i)=>{const c=cs[i%cs.length];u.x=c[0];u.y=c[1];u.hidden=false;u.anchor=null;u.fd=side==='A'?[1,0]:[-1,0];});};
+  place('A',d.sp.A);G.spawn=d.sp.A;place('D',d.sp.D);G.decoys=[];occAnchor434();}
+function occOwner434(z,onlySeen){const S=new Set();for(const u of G.units)if(u.alive&&u.x>=0&&z.set.has(u.y*G.W+u.x)&&(!onlySeen||seenBy(G.player,u)))S.add(u.side);return S.size===1?[...S][0]:S.size?'both':null;}
+function occZoneFor434(u){const L=alive(u.side).filter(v=>v.x>=0),i=Math.max(0,L.indexOf(u)),P=G.occ.plan[u.side]||[1];return G.occ.z[P[i%P.length]];}
+function occGoal434(u){const z=occZoneFor434(u);return (x,y)=>z.set.has(y*G.W+x);}
+// the computer's defenders walk to an anchor cell inside their zone (aiDefender); a fresh cell every round so they don't stack up at the door
+function occAnchor434(){if(!G.occ)return;for(const u of alive('D')){if(u.side===G.player)continue;const z=occZoneFor434(u);
+  const free=z.cells.filter(([x,y])=>{const c=cell(x,y);return !c.obst&&!G.units.some(v=>v!==u&&v.alive&&v.anchor&&v.anchor[0]===x&&v.anchor[1]===y);});
+  if(u.anchor&&z.set.has(u.anchor[1]*G.W+u.anchor[0]))continue;const p=free[Math.floor(Math.random()*free.length)];if(p)u.anchor=[p[0],p[1]];}}
+function occRound434(){const o=G.occ,N=G.round,got=[];
+  for(const z of o.z){const w=occOwner434(z);if(w==='A'||w==='D'){o.sc[w]+=z.v;got.push([z,w]);}}
+  got.forEach(([z,w])=>log(`${tt('佔領')} ${tt(z.n)} → ${w==='A'?tt('進攻方'):tt('防守方')} +${z.v}`,w==='A'?'ka':'kd'));
+  const sc=`${tt('進攻方')} ${o.sc.A} : ${o.sc.D} ${tt('防守方')}`;
+  if(got.length)try{bigNote(`${tt('佔領')} ${got.map(g=>tt(g[0].n)).join('、')}`,sc,got[0][1]==='A'?'a':'d',1800);SFX.ui&&SFX.ui();}catch(e){}
+  const why=`${tt('佔領')} ${sc}`,A=o.sc.A,D=o.sc.D;
+  if((A>=o.win||D>=o.win)&&A!==D){render();finish(A>D?'A':'D',why);return true;}
+  if(N>=G.maxRounds){if(A!==D){render();finish(A>D?'A':'D',why);return true;}
+    if(o.ot<3){o.ot++;G.maxRounds++;log(tt('同分，加賽一輪'),'ks');}
+    else{const a=alive('A').length,d=alive('D').length;render();finish(a>d?'A':'D',why);return true;}}
+  occAnchor434();return false;}
+{const _po=plantOK;plantOK=function(u){if(G&&G.occ)return false;return _po.apply(this,arguments);};}
+{const _sd=seedDecoys;seedDecoys=function(){if(G&&G.occ)return;return _sd.apply(this,arguments);};}
+{const _ag=aiGoal;aiGoal=function(u){if(G&&G.occ)return occGoal434(u);return _ag.apply(this,arguments);};}
+// the computer's defenders were built to wait indoors; in Occupy they march to their zone the way attackers do (sprint, step, shoot what they see), then hold it with the normal defender AI
+async function occMarch434(u){beginAct(u);let guard=0;const goal=occGoal434(u);
+  while(u.alive&&!G.over&&(u.ap>0||u.mp>0)&&guard++<40){G._vis=sees(u.side);aiTurn(u);
+    const tg=shootables(u).filter(t=>t.kind==='unit'&&!crosses317(u,t));
+    if(tg.length&&canDo(u,'shoot')){tg.sort((a,b)=>a.t.hp-b.t.hp);await BH(u,'shoot');await doShoot(u,tg[0]);continue;}
+    if(goal(u.x,u.y))break;const r=findPath(u,goal);if(!r||r.p.length<2)break;const [nx,ny]=r.p[1],c=cell(nx,ny);
+    if(blocks(c)){if(c.t==='bar'&&canDo(u,'destroy')){await BH(u,'aiBreach');await aiBreach(u,nx,ny);continue;}break;}
+    if(unitAt(nx,ny))break;
+    if(u.run&&canDo(u,'run')&&u.ap>=2&&r.cost>u.mp){sprint(u);await afterAct(u);continue;}
+    if(u.mp>=stepNeed(nx,ny,u.x,u.y)){await BH(u,'step');if(!(await step(u,nx,ny)))break;continue;}
+    break;}
+  if(u.alive&&!G.over&&!aiTurn(u)&&!knownFoe(u))u.fd=bestFace(u);
+  if(u.alive&&u.ap>0&&!G.over){overwatch(u);await afterAct(u);}
+  endAct(u);}
+{const _ad=aiDefender;aiDefender=async function(u){if(G&&G.occ&&!occGoal434(u)(u.x,u.y)&&!alive('A').some(a=>a.x>=0&&sees('D').has(a.id)))return occMarch434(u);return _ad.apply(this,arguments);};}
+// no setup phase: both squads are already on their spawns, the match starts right away
+{const _ng=newGame;newGame=function(){if(cfg.mission==='occupy'){cfg.map='consulate';if(WZ&&WZ.coop)cfg.mission='bomb';}const r=_ng.apply(this,arguments);
+  try{if(G&&G.occ&&G.phase==='setup'){G.sel=null;startPlay();setTimeout(()=>{try{if(G&&G.occ)bigNote(tt('佔領'),tt('先拿 5 分的贏'),'r',1800);}catch(e){}},300);}}catch(e){console.warn('occ start',e);}return r;};}
+function occTex434(z){R3.occTex434=R3.occTex434||{};const k=z.n+z.v;if(R3.occTex434[k])return R3.occTex434[k];const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d');
+  g.fillStyle='rgba(10,14,20,.86)';g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(128+54*Math.cos(a),62+54*Math.sin(a));}g.closePath();g.fill();g.lineWidth=6;g.strokeStyle='#ffd166';g.stroke();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 64px "Saira Condensed",sans-serif';g.fillText(String(z.v),128,66);
+  g.font='700 30px "Noto Sans TC",sans-serif';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.8)';const n=tt(z.n);g.strokeText(n,128,140);g.fillText(n,128,140);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return R3.occTex434[k]=t;}
+function occ3D434(dg){for(const z of G.occ.z){const own=occOwner434(z,true)||'n',col=CTLC427[own];
+  const im=new THREE.InstancedMesh(gm('occP',()=>{const g=new THREE.PlaneGeometry(.94,.94);g.rotateX(-Math.PI/2);return g;}),gm('occM'+own,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:own==='n'?.28:.4,depthWrite:false,toneMapped:false})),z.cells.length);
+  const m=new THREE.Matrix4();z.cells.forEach(([x,y],i)=>{m.makeTranslation(cwx(x,y),.08,cwz(x,y));im.setMatrixAt(i,m);});im.renderOrder=13;im.raycast=()=>{};dg.add(im);
+  const ed=[];for(const [x,y] of z.cells)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!z.set.has((y+dy)*G.W+x+dx))ed.push([x,y,dx,dy]);
+  const em=new THREE.InstancedMesh(gm('occE',()=>new THREE.PlaneGeometry(1,.09).rotateX(-Math.PI/2)),gm('occEM'+own,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95,depthWrite:false,toneMapped:false})),ed.length);
+  const q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);ed.forEach(([x,y,dx,dy],i)=>{q.setFromAxisAngle(Y,dx?Math.PI/2:0);V.set(cwx(x,y)+dx*.46,.09,cwz(x,y)+dy*.46);m.compose(V,q,S);em.setMatrixAt(i,m);});em.renderOrder=14;em.raycast=()=>{};dg.add(em);
+  const cx=z.cells.reduce((a,c)=>a+c[0],0)/z.cells.length,cy=z.cells.reduce((a,c)=>a+c[1],0)/z.cells.length,c0=z.cells.slice().sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy))[0];
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:occTex434(z),depthTest:false,transparent:true}));sp.scale.set(2.6,1.62,1);sp.position.set(cwx(c0[0],c0[1]),1.6,cwz(c0[0],c0[1]));sp.renderOrder=7;sp.raycast=()=>{};dg.add(sp);}}
+function occHud434(){let h=document.getElementById('occHud434');const on=G&&G.occ&&typeof SCREEN!=='undefined'&&SCREEN==='game'&&G.phase==='play'&&!G.over;
+  if(!on){if(h)h.remove();return;}if(!h){h=document.createElement('div');h.id='occHud434';h.setAttribute('role','status');document.body.appendChild(h);}
+  const o=G.occ;h.innerHTML='';const a=document.createElement('b');a.className='a';a.textContent=o.sc.A;const m=document.createElement('span');m.textContent=`${tt('佔領')} · ${tt('先拿 5 分')}`;const d=document.createElement('b');d.className='d';d.textContent=o.sc.D;
+  const zs=document.createElement('small');o.z.forEach(z=>{const w=occOwner434(z,true),i=document.createElement('i');i.className=w==='A'?'a':w==='D'?'d':w?'x':'';i.textContent=`${tt(z.n)} ${z.v}`;zs.appendChild(i);});
+  h.append(a,m,d,zs);const ob=document.getElementById('opsBar');if(ob&&!ob.hidden){const r=ob.getBoundingClientRect();if(r.height)h.style.top=Math.round(r.bottom+6)+'px';}}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{occHud434();}catch(e){}return x;};}
+{const _cn=cellName;cellName=function(x,y){if(G&&G.occ){const z=G.occ.z.find(z=>z.set.has(y*G.W+x));if(z)return `${_cn.apply(this,arguments)} · ${tt('佔領')} ${tt(z.n)} ${z.v}`;}return _cn.apply(this,arguments);};}
+/* wizard: Occupy card after Hostage; picking it locks the map to Consulate */
+{const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{occWiz434();}catch(e){console.warn('occWiz',e);}return r;};}
+function occArt434(){if(occArt434.u)return occArt434.u;const hex=(cx,cy,r,col,n)=>{let d='';for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy+r*Math.sin(a)*.55).toFixed(1);}
+    return `<ellipse cx="${cx}" cy="${cy+4}" rx="${r*1.6}" ry="${r*.7}" fill="${col}" opacity=".22"/><path d="${d}Z" fill="#0b1118" stroke="${col}" stroke-width="5"/><text x="${cx}" y="${cy-r*.75}" text-anchor="middle" font-family="Saira Condensed,Arial" font-weight="800" font-size="${r*.9}" fill="#fff" stroke="${col}" stroke-width="2">${n}</text>`;};
+  let g='';for(let i=0;i<=16;i++)g+=`<path d="M${i*60-200} 520 L${i*60+100} 180" stroke="#2a3a4c" stroke-width="1"/>`;for(let j=0;j<8;j++)g+=`<path d="M0 ${200+j*45} L800 ${200+j*45}" stroke="#2a3a4c" stroke-width="1"/>`;
+  const ar2=(x,col,dir)=>`<path d="M${x-dir*130} 213 h${dir*80} v-14 l${dir*44} 26 l${-dir*44} 26 v-14 h${-dir*80}z" fill="${col}" opacity=".9"/>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><radialGradient id="b" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#27384a"/><stop offset="1" stop-color="#070b10"/></radialGradient></defs><rect width="800" height="450" fill="url(#b)"/>${g}${hex(540,110,34,'#ffd166',1)}${hex(540,225,52,'#ffd166',2)}${hex(540,335,34,'#ffd166',1)}${ar2(300,'#ef7f3e',1)}${ar2(780,'#4aa8e2',-1)}</svg>`;
+  return occArt434.u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}
+function occWiz434(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined')return;
+  if(WZ.coop&&cfg.mission==='occupy')cfg.mission='bomb';
+  if(cfg.mission==='occupy'){if(cfg.map!=='consulate')cfg.map='consulate';el.querySelectorAll('[data-wz-map]:not([data-wz-map="consulate"])').forEach(b=>{b.disabled=true;b.classList.add('tuOff');b.onclick=null;b.title=tt('佔領只開放領事館');});
+    el.querySelectorAll('[data-wz-edit="1"] b, .pvSummary311 b:nth-child(2), .smTile b, .pvRecap b').forEach(b=>{if(/^(炸彈|Bomb)$/.test(b.textContent.trim()))b.textContent=tt('佔領');});}
+  if(WZ.step===1&&!WZ.coop){const h=el.querySelector('[data-wz-mis="hostage"]');if(!h||el.querySelector('[data-wz-mis="occupy"]'))return;
+    const c=h.cloneNode(true);c.dataset.wzMis='occupy';c.removeAttribute('onclick');const on=cfg.mission==='occupy';
+    c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const em=c.querySelector('em');if(em&&!on)em.remove();
+    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('佔領');if(sm)sm.textContent=tt('雙方從屋外兩邊出發，搶大廳和兩側小房間，先拿 5 分的贏');
+    const i=c.querySelector('.pvChoiceLabel i');if(i)i.innerHTML='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V3"/><path d="M5 4h12l-3 4 3 4H5"/></svg>';
+    c.querySelectorAll('img,video,canvas,picture').forEach((m,k)=>{if(k===0&&m.tagName==='IMG'){m.src=occArt434();m.removeAttribute('srcset');m.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:none;z-index:0;filter:none;opacity:1';}else m.remove();});
+    if(!c.querySelector('img')){const im=document.createElement('img');im.src=occArt434();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0';c.prepend(im);}
+    c.querySelectorAll('.misph').forEach(e=>e.remove());const ic=c.querySelector('.ic');if(ic)ic.innerHTML='<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V3"/><path d="M5 4h12l-3 4 3 4H5"/></svg>';
+    c.onclick=()=>{cfg.mission='occupy';cfg.map='consulate';renderWiz();};h.parentNode.appendChild(c);
+    if(on){el.querySelectorAll('[data-wz-mis="bomb"],[data-wz-mis="hostage"]').forEach(bm=>{bm.classList.remove('on');bm.setAttribute('aria-pressed','false');const e=bm.querySelector('em');if(e)e.remove();});}}}
+Object.assign(I18X,{'佔領':['Occupy',''],'先拿 5 分':['First to 5',''],'先拿 5 分的贏':['First to 5 points wins',''],'同分，加賽一輪':['Tied: one more round',''],'佔領只開放領事館':['Occupy is played on Consulate',''],'雙方從屋外兩邊出發，搶大廳和兩側小房間，先拿 5 分的贏':['Both squads start outside on opposite sides. Hold the lobby and the two small rooms; first to 5 points wins','']});
+</script>
+<style id="occcss434">
+#occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
+#occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
+#occHud434 small{flex-basis:100%;display:flex;gap:6px;justify-content:center;font-size:11px;color:#c9d4de}
+#occHud434 small i{font-style:normal;padding:1px 6px;border-radius:3px;border:1px solid #556}#occHud434 small i.a{border-color:#ef7f3e;color:#ffb98c}#occHud434 small i.d{border-color:#4aa8e2;color:#9fd2f5}#occHud434 small i.x{border-color:#ddd}
+body.desktop247 #occHud434{top:76px}
+</style>
+<script id="news434">(function(){const t='新任務「佔領」（對戰電腦，領事館）：雙方從屋外兩邊出發，大廳 2 分，兩邊出生點附近的小房間（西邊上方的後走廊、東邊下方的簽證樓梯）各 1 分，每輪結束時區域裡只有一方的人就拿分，先到 5 分的贏，不重生';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v434',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v434');NEWS[0].i.unshift(t);I18X[t]=['New mission Occupy (vs computer, Consulate): both squads start outside on opposite sides. The lobby is worth 2, and a small room near each spawn (Back Hallway at the top in the west, Visa Stairs at the bottom in the east) 1 each. At the end of each round a zone held by one squad alone scores; first to 5 wins, no respawns',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
