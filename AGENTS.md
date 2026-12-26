@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v436**（2026-12-26）。下一版是 **v437**。
+- **目前版本：v437**（2026-12-26）。下一版是 **v438**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v437：使用者：佔領裡所有道具和技能在對戰中都能用，但只在幹員附近。`<script id="occgear437">`：`OCCR437=3`，`occNear437` 只留 3 格內看得到的格子（牆格看它的空側）。原本只能部署時放的 `OCCSK437`（castle、maestro、kaid、goyo、wamai、melusi、jager）用 `GT[op](u,true)` 再過濾，並在 `G.occ` 時不受 `NOBTN` 擋；防守方面板多了鐵絲網／可部署盾牌／防彈攝影機（`occDep437`，`curTargets` 包裝）。本來就有對戰距離的照舊。電腦：兩隊在佔領中全程用 `occMarch434`（區域內也是，錨點 `occAnchor434` 兩隊都給），`occFight437` 丟閃光／破片／C4／衝擊與 `AIG` 技能，`occKit437` 在區域內沒看到敵人時每次啟動擺一次（技能道具、盾牌朝對方出生點、鐵絲網在區域邊緣、攝影機、闊刀），進攻方會派無人機看區域。測試：`tests/occupy-gear-v437.cjs`；36 場電腦對電腦 22:14（橘：12 場殲滅、10 場拿分）。
 - v436：使用者：佔領拿掉 run=2 的衝刺加成；門窗開局全開，但兩隊都能封。`barTargets` 在 `G.occ` 時不限防守方（v104 的封路障按鈕 `#barBtn`／`rebar`，1 行動），紀錄顏色依陣營。電腦對電腦 36 場 23:13，多數橘隊勝場是全滅藍隊（打架強弱，不是走位）。
 - v435：佔領改規則（使用者）＋平衡。得分改成幹員腳下轉圈：`occPhase434()` 在 `endPhase` 每個階段結束跑（`G.phaseIdx++` 之後），`G.occ.pr[區域][A|D]` 在區域內就 +1、離開歸零，滿 4（一輪）得分、`G.occ.lit` 發亮 1.5 秒；兩隊都在各自轉、都能得分。`occRing434` 在區域內每名看得到的幹員底座外畫進度弧（.62–.76，DoubleSide，負 thetaLength）。沒有回合上限（`OCCRND434=99`，`occRound434` 不再結束比賽；`maxRounds>=90` 時上方輪數、結算、輪次提示不顯示「/N」）。區域：大廳 [15,22,15,19]、東邊簽證樓梯＋儲藏室合一 [24,28,18,20]。平衡：門和窗的路障全開（v435 曾讓 run=0 的幹員 run=2，v436 使用者要求拿掉）、雙方電腦離開區域時都走 `occMarch434`（被隊友擋住會用 reach 繞過），`runAI` 選人在佔領裡兩邊都用路徑成本。電腦對電腦 60 場 36:24（原本 6:0）。
 - v434：佔領任務（`occjs434`，只在對戰電腦、只開領事館；精靈選了就鎖地圖，組隊改回炸彈）。`G.mission==='occupy'`、`G.occ={z:[{n,v,cells,set}],sc,plan,win:5,ot}`、`G.maxRounds=8`。區域定義在 `OCC434.consulate`：後走廊 1（西上）、大廳 2、簽證樓梯 1（東下），兩個 1 分區離自己出生點都 9 步。`newGame` 內：不放固定攝影機、不跑 `autoDefSetup`/`placeAttackers`，改 `occSetup434()`（所有門的路障打開、窗戶保留，雙方放在西側黃門／東側簽證門、`hidden=false`），包裝 `newGame` 直接 `startPlay()` 跳過部署。`endPhase` 每輪結束 `occRound434()`（只有一方在區域內才得分；先到 5 分且領先就贏；第 8 輪後分高者贏，同分最多加 3 輪）。AI：`aiGoal` 包裝讓電腦進攻方去 `occZoneFor434`；電腦防守方沒看到敵人又不在區域時走 `occMarch434`（衝刺、移動、射擊），到了再用原本 aiDefender 守 anchor。3D `occ3D434`（地板色塊＋邊框＋標籤），HUD `#occHud434`。電腦對電腦測試進攻方（橘）明顯較強（6 場 6 勝，分數 5:3～7:4）。測試 `tests/occupy-mission-v434.cjs`、`tests/occupy-ai-v434.cjs`。
