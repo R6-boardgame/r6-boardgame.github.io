@@ -12766,7 +12766,7 @@ function rollDice3D(pool,idx,caption,fast,faces,locked){
       if(sc<bs){bs=sc;best=sim;}if(sc===0)break;}
     const {frames,ends}=best;
     [...pool].forEach((L,i)=>{const base=dieMats(L,faces),mats=base.slice(),u=ends[i].up,want=idx[i];mats[u]=base[want];mats[want]=base[u];
-      const m=new THREE.Mesh(D.geo,mats);m.castShadow=true;m.receiveShadow=true;D.sc.add(m);D.dice.push({m});});
+      const m=new THREE.Mesh(D.geo,mats);m.castShadow=true;m.receiveShadow=true;try{if(base.set446)cosDress446(m,base);}catch(e){}D.sc.add(m);D.dice.push({m});});
     const place=f=>{frames[f].forEach(([p,q],i)=>{D.dice[i].m.position.copy(p);D.dice[i].m.quaternion.copy(q);});};
     const t0=performance.now();
     const frame=now=>{
@@ -18761,27 +18761,53 @@ function cosLift445(f,dy){const on=dy>0;f.cosLift445=dy;f.body.position.y=dy;if(
   const r=-f.grp.rotation.y,x=d.x*Math.cos(r)-d.z*Math.sin(r),z=d.x*Math.sin(r)+d.z*Math.cos(r);ch.scale.setScalar(.42);ch.userData.b445=1;ch.position.set(x*.36,COSH445+.012,z*.36);};}
 // dice: real texture photos under the die colour frame and bullets
 const COSIMG443={};
-function cosImg443(n){let i=COSIMG443[n];if(!i){i=COSIMG443[n]=new Image();i.ok=false;i.wait=[];i.onload=()=>{i.ok=true;i.wait.splice(0).forEach(f=>{try{f();}catch(e){}});};i.src=COSDIR445+n+'.jpg?v=445';}return i;}
+function cosImg443(n){let i=COSIMG443[n];if(!i){i=COSIMG443[n]=new Image();i.ok=false;i.wait=[];i.onload=()=>{i.ok=true;i.wait.splice(0).forEach(f=>{try{f();}catch(e){}});};i.src=COSDIR446+n+'.jpg?v=446';}return i;}
 function cosWhen443(names,fn){const L=names.map(cosImg443);let left=L.filter(i=>!i.ok).length;if(!left){fn();return;}L.forEach(i=>{if(!i.ok)i.wait.push(()=>{if(--left===0)fn();});});}
-const COSDS443={d_relic:{set:'relic',p:{roughness:.42,metalness:.25,clearcoat:.4,clearcoatRoughness:.2}},d_polar:{set:'polar',p:{roughness:.32,clearcoat:.5,clearcoatRoughness:.1,envMapIntensity:.55}},
-  d_sector:{set:'sector',p:{roughness:.5,metalness:.35,clearcoat:.2}},d_jade:{set:'jade',p:{roughness:.3,clearcoat:.6,clearcoatRoughness:.08,envMapIntensity:.6}}};
+/* v446: each set is a real 3D die after the concept sheet (img/cos446/dd_<set>.glb, made in Blender by tools/cos446/build_dice.py).
+   The GLB's 'core' (six panels, materials F0..F5 in box order) replaces the rounded box so the rolling/top-face code is unchanged;
+   everything else in it (frames, caps, bolts, pipes, ice skeleton, key frets...) rides on the die as children. ring = the die-colour line on each panel. */
+const COSDIR446='img/cos446/';
+const COSDS443={d_relic:{set:'relic',ring:[44,0],p:{roughness:.42,metalness:.25,clearcoat:.4,clearcoatRoughness:.2}},d_polar:{set:'polar',ring:[70,110],p:{roughness:.12,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.1}},
+  d_sector:{set:'sector',ring:[26,0],p:{roughness:.5,metalness:.35,clearcoat:.2}},d_jade:{set:'jade',ring:[52,0],p:{roughness:.25,clearcoat:.8,clearcoatRoughness:.06,envMapIntensity:.7}}};
 const COSENAMEL445={Y:'#f2c840',O:'#ef8030',R:'#e04034'};
 function cosFace443(sk,col,v,bolt,i,U){const S=COSDS443[sk],N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),nm='d_'+S.set+'_'+v;
   const draw=()=>{const src=cosImg443(nm);if(src.ok)g.drawImage(src,0,0,N,N);else{g.fillStyle='#555';g.fillRect(0,0,N,N);}
     // enamel line in the die colour, inset like a cloisonné rim
-    const e=COSENAMEL445[U]||col;g.save();g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=11;g.strokeRect(40,40,N-80,N-80);g.strokeStyle=e;g.lineWidth=7;g.strokeRect(40,40,N-80,N-80);
-    g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.strokeRect(38.5,38.5,N-77,N-77);g.restore();
-    if(bolt){g.save();g.translate(52,52);g.scale(1.3,1.3);g.fillStyle=e;g.strokeStyle='#000b';g.lineWidth=3;g.beginPath();[[14,0],[0,36],[16,36],[6,66],[36,22],[20,22],[30,0]].forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke();g.restore();}};
+    const e=COSENAMEL445[U]||col,[q,rr]=S.ring||[40,0],path=d=>{g.beginPath();if(g.roundRect&&rr)g.roundRect(q-d,q-d,N-2*q+2*d,N-2*q+2*d,rr);else g.rect(q-d,q-d,N-2*q+2*d,N-2*q+2*d);};
+    g.save();g.lineJoin='round';path(0);g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=11;g.stroke();g.strokeStyle=e;g.lineWidth=7;g.stroke();
+    path(1.5);g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.stroke();g.restore();
+    if(bolt){g.save();g.translate(q+48,q+40);g.scale(1.3,1.3);g.fillStyle=e;g.strokeStyle='#000b';g.lineWidth=3;g.beginPath();[[14,0],[0,36],[16,36],[6,66],[36,22],[20,22],[30,0]].forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke();g.restore();}};
   draw();return {c,draw,nm};}
 function cosImgDir445(n){return COSDIR445+n+'.jpg?v=445';}
 function cosMap443(n,i,col){const t=new THREE.Texture(cosImg443(n));if(col)t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.5,.5);t.offset.set(((i*137)%256)/512,1-.5-((i*89)%256)/512);cosWhen443([n],()=>{t.needsUpdate=true;});return t;}
 function cosDie431(base,sk,L,faces){const S=COSDS443[sk];if(!sk||!S)return base;const U=String(L).toUpperCase(),col=DIEC[U];if(!col)return base;const key=sk+'|'+L+'|'+(faces?faces.join(''):'');if(DICE.cos431[key])return DICE.cos431[key];
   const vals=faces||DIE[U];if(faces||vals.some(v=>typeof v==='string'))return base;
-  return DICE.cos431[key]=vals.map((v,i)=>{const f=cosFace443(sk,col,v,L!==U,i,U),t=new THREE.CanvasTexture(f.c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+  try{cosDD446(S.set);}catch(e){}
+  return DICE.cos431[key]=Object.assign(vals.map((v,i)=>{const f=cosFace443(sk,col,v,L!==U,i,U),t=new THREE.CanvasTexture(f.c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
     const m=new THREE.MeshPhysicalMaterial(Object.assign({map:t},S.p));const nt=new THREE.Texture(cosImg443(f.nm+'_n'));m.normalMap=nt;m.normalScale=new THREE.Vector2(1,1);
-    cosWhen443([f.nm],()=>{f.draw();t.needsUpdate=true;});cosWhen443([f.nm+'_n'],()=>{nt.needsUpdate=true;});return m;});}
-// card pictures are made ahead (img/cos443/th_<id>.png)
-function cosThumb443(k,id){return COSDIR445+'th_'+(id||(k==='base'?'b_std':'d_std'))+'.png?v=445';}
+    cosWhen443([f.nm],()=>{f.draw();t.needsUpdate=true;});cosWhen443([f.nm+'_n'],()=>{nt.needsUpdate=true;});return m;}),{set446:S.set});}
+const COSDD446={},COSDDR446={};
+// load a set's 3D die once: merged core geometry (groups 0..5) + the solid parts as one group to clone onto each die
+function cosDD446(set){if(!COSDD446[set])COSDD446[set]=new Promise(res=>{if(!THREE.GLTFLoader)return res(null);new THREE.GLTFLoader().load(COSDIR446+'dd_'+set+'.glb?v=446',g=>{try{
+  const parts=[],deco=new THREE.Group();g.scene.updateMatrixWorld(true);
+  g.scene.traverse(o=>{if(!o.isMesh)return;const k=/^F(\d)$/.exec(o.material&&o.material.name||''),gg=o.geometry.clone();gg.applyMatrix4(o.matrixWorld);
+    if(k)parts[+k[1]]=gg;else{const m=new THREE.Mesh(gg,o.material);m.castShadow=true;m.receiveShadow=true;deco.add(m);}});
+  if(parts.filter(Boolean).length!==6)return res(null);
+  const pos=[],nor=[],uv=[],idx=[],geo=new THREE.BufferGeometry();let off=0;
+  parts.forEach((p,i)=>{const s0=idx.length,P=p.attributes.position,N=p.attributes.normal,U=p.attributes.uv;
+    for(let j=0;j<P.count;j++){pos.push(P.getX(j),P.getY(j),P.getZ(j));nor.push(N.getX(j),N.getY(j),N.getZ(j));uv.push(U.getX(j),1-U.getY(j));}
+    const I=p.index;for(let j=0;j<I.count;j++)idx.push(I.getX(j)+off);off+=P.count;geo.addGroup(s0,idx.length-s0,i);});
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+  res(COSDDR446[set]={geo,deco});}catch(e){console.warn('cos446',e);res(null);}},undefined,()=>res(null));});return COSDD446[set];}
+// fetch the equipped set's model early so the first roll already has its shape
+setTimeout(()=>{try{const S=COSDS443[cosS431().dice];if(S&&window.THREE){cosDD446(S.set);[0,1,2,3].forEach(v=>{cosImg443('d_'+S.set+'_'+v);cosImg443('d_'+S.set+'_'+v+'_n');});}}catch(e){}},2500);
+// put a set's shape on a die mesh (or take it off when mats is a plain set)
+function cosDress446(m,mats){const set=mats&&mats.set446,old=m.userData.dd446;if(old&&old.set===set)return;
+  if(old){m.remove(old.deco);m.geometry=old.geo;m.userData.dd446=null;}if(!set)return;
+  const put=D=>{if(!D||m.userData.dd446)return;const deco=D.deco.clone();m.userData.dd446={set,geo:m.geometry,deco};m.geometry=D.geo;m.add(deco);};
+  m.userData.want446=mats;if(COSDDR446[set])put(COSDDR446[set]);else cosDD446(set).then(D=>{if(m.userData.want446===mats)put(D);});}
+// card pictures are made ahead (img/cos445/th_b_*.png, img/cos446/th_d_*.png)
+function cosThumb443(k,id){return k==='base'?COSDIR445+'th_'+(id||'b_std')+'.png?v=445':COSDIR446+'th_'+(id||'d_std')+'.png?v=446';}
 function cosOpen431(){let o=document.getElementById('cos431');if(o)o.remove();o=document.createElement('div');o.id='cos431';o.setAttribute('role','dialog');o.setAttribute('aria-label',tt('外觀'));document.body.appendChild(o);cosDraw431();}
 /* v442: the cosmetics page previews before buying. Tapping a card only previews it on a turning 3D piece with dice at the top;
    the button under the preview equips an owned item, and buying asks "are you sure" first. COSP431.sel = {k,id} being previewed. */
@@ -18799,7 +18825,7 @@ function cosPv3D431(){const R=COSP431.r;if(R)return R;
   paper308(u).then(p=>{if(!p||COSP431.r!==R2)return;original.forEach(m=>m.visible=false);const sh=p.piece.clone();sh.scale.setScalar(1/f.body.scale.x);sh.position.y=.065/f.body.scale.x;sh.rotation.y=-Math.PI/2;f.body.add(sh);
     cosApplyCfg431(f,cosCfg431());}).catch(()=>{});
   const geo=THREE.RoundedBoxGeometry?new THREE.RoundedBoxGeometry(DIE_S,DIE_S,DIE_S,4,.13):new THREE.BoxGeometry(DIE_S,DIE_S,DIE_S);
-  const dice=['Y','O','R'].map((L,i)=>{const m=new THREE.Mesh(geo,dieMats(L));m.scale.setScalar(.3);m.position.set(.16+i*.3,.135,.75-i*.12);m.rotation.set(.35,.5+i*.7,.1);m.userData.L=L;sc.add(m);return m;});
+  const dice=['Y','O','R'].map((L,i)=>{const m=new THREE.Mesh(geo,dieMats(L));try{cosDress446(m,m.material);}catch(e){}m.scale.setScalar(.3);m.position.set(.16+i*.3,.135,.75-i*.12);m.rotation.set(.35,.5+i*.7,.1);m.userData.L=L;sc.add(m);return m;});
     const R2=COSP431.r={cv,renderer,sc,cam,f,dice,t0:performance.now()};
   const loop=()=>{if(COSP431.r!==R2)return;if(!document.getElementById('cos431')){cosPvEnd431();return;}
     if(cv.isConnected){const w=cv.clientWidth|0,h=cv.clientHeight|0;if(w&&h&&(w!==R2.w||h!==R2.h)){R2.w=w;R2.h=h;renderer.setSize(w,h,false);cam.aspect=w/h;
@@ -18807,7 +18833,7 @@ function cosPv3D431(){const R=COSP431.r;if(R)return R;
       const t=(performance.now()-R2.t0)/1000;f.grp.rotation.y=COSP431.face+Math.sin(t*.7)*.6;dice.forEach((d,i)=>d.rotation.y=.5+i*.7+t*.5);renderer.render(sc,cam);}
     R2.raf=requestAnimationFrame(loop);};R2.raf=requestAnimationFrame(loop);return R2;}
 function cosPvEnd431(){const R=COSP431.r;COSP431.r=null;if(!R||R.bad)return;cancelAnimationFrame(R.raf);try{R.renderer.dispose();R.renderer.forceContextLoss();}catch(e){}}
-function cosPvSet431(){const R=COSP431.r;if(!R||R.bad)return;const cfg=cosCfg431();try{cosApplyCfg431(R.f,cfg);R.dice.forEach(d=>d.material=cosDie431(dieMats(d.userData.L),cfg.dice,d.userData.L));}catch(e){console.warn('cos442',e);}}
+function cosPvSet431(){const R=COSP431.r;if(!R||R.bad)return;const cfg=cosCfg431();try{cosApplyCfg431(R.f,cfg);R.dice.forEach(d=>{d.material=cosDie431(dieMats(d.userData.L),cfg.dice,d.userData.L);cosDress446(d,d.material);});}catch(e){console.warn('cos442',e);}}
 function cosItem431(k,id){return COS431[k].find(x=>x[0]===id);}
 function cosAsk431(k,id){const o=document.getElementById('cos431');if(!o)return;const [,name,price]=cosItem431(k,id),left=(ECO.rn|0)-price;
   const m=document.createElement('div');m.className='cf';m.innerHTML=`<div class="cfb" role="alertdialog"><b></b><p></p><div class="cfr"><button type="button" class="no">${tt('取消')}</button><button type="button" class="ok">${tt('確定購買')}</button></div></div>`;
@@ -19127,6 +19153,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news442">(function(){const t='商店的「外觀」移到「技能」右邊，四個分頁一樣寬；點外觀先在上方 3D 預覽換上的樣子，按「購買」會先問你確定再扣聲望';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v442',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v442');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics is now a shop tab right of Skills, all four tabs the same width. Tapping an item previews it in 3D first, and Buy asks you to confirm before spending renown',''];})();</script>
 <script id="news443">(function(){const t='外觀改成換材質：底座有鋼鐵齒輪、冰晶、熔岩岩石、全息投影、烈焰，形狀都不一樣；骰子有鋼鐵、木紋、大理石、黃金、冰晶、熔岩，黃橘紅外框保留。幹員塗裝和舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v443',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v443');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now materials: bases come as steel gear, ice crystal, lava rock, hologram and inferno, each with its own shape; dice come in steel, wood, marble, gold, ice and lava, keeping the yellow / orange / red frame. Operator finishes and the old cosmetics are retired and fully refunded',''];})();</script>
 <script id="news444">(function(){const t='外觀改用真實材質：底座是 Blender 做的模型（鋼鐵齒輪、大理石金邊、冰晶、熔岩岩石、全息投影、烈焰），骰子換成拉絲鋼、黃金、大理石、紅木、熔岩、冰晶';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v444',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v444');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics now use real materials: bases are Blender models (steel gear, marble & gold, ice crystal, lava rock, hologram, inferno) and dice come in brushed steel, gold, marble, mahogany, lava and ice',''];})();</script>
+<script id="news446">(function(){const t='四款外觀骰子照概念圖重做成真正的立體骰：戰場遺物有黃銅邊框、星紋角蓋和鉚釘；冰封前線是不規則冰塊加銀色骨架；封鎖工區有鐵籠框、銅管、格柵、六角螺栓和警示條紋角；翡翠王庭有金邊、回紋角飾和大理石角';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v446',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v446');NEWS[0].i.unshift(t);I18X[t]=['The four cosmetic dice are rebuilt as real 3D dice after the concept art: Battlefield Relic has a brass frame, star corner caps and rivets; Frozen Front is an uneven ice block in a silver skeleton; Lockdown Sector has a steel cage, copper pipes, grilles, hex bolts and hazard-striped corners; Jade Court has gold trim, key-fret corners and marble corners',''];})();</script>
 <script id="news445">(function(){const t='外觀換成四套收藏戰棋：戰場遺物、冰封前線、封鎖工區、翡翠王庭，每套有立體底座和同主題骰子（骰面子彈全部擺正，黃橘紅用琺瑯線區分）。舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v445',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v445');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now four collector sets: Battlefield Relic, Frozen Front, Lockdown Sector and Jade Court, each with a sculpted base and matching dice (every bullet straight; yellow / orange / red shown by an enamel line). Old cosmetics are retired and fully refunded',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>

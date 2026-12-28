@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v445**（2026-12-28）。下一版是 **v446**。
+- **目前版本：v446**（2026-12-28）。下一版是 **v447**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v446：四款骰子照使用者概念圖做成真的立體骰（不只是方塊貼圖）。`tools/cos446/build_dice.py`（Blender）輸出 `img/cos446/dd_<set>.glb`：`core`＝六片骰面（材質 F0..F5＝+x,-x,+y,-y,+z,-z，UV 在遊戲裡翻 v），其他網格是框、角、螺栓、銅管、冰骨架、回紋等。`cosDD446` 載入並合併成有 groups 的幾何，`cosDress446(m,mats)` 換掉圓角方塊並掛上零件（擲骰 `rollDice3D` 與商店預覽都用；`cosDie431` 回傳的陣列帶 `set446`）。骰面圖 `tools/cos446/make_panels.py` → `img/cos446/d_<set>_<v>.jpg`＋`_n`；骰色琺瑯線位置在 `COSDS443[..].ring`。骰子縮圖改在 `img/cos446/th_d_*.png`（底座仍在 cos445）。
 - v445：使用者自己在 GPT 做的四套（relic／polar／sector／jade）換掉 v444。底座：使用者的 Set0–3.blend 用 `tools/cos445/bake_bases.py` 烘焙成 `img/cos445/b_<set>.glb`（半徑 .44，插槽頂 `COSH445`=.172）；套上時 `cosLift445` 把 f.body 抬高（主更新迴圈 body.y 目標加了 `f.cosLift445`），隱藏標準頂盤與隊伍環，`chip315` 包裝把頭像縮成 .42 放在朝鏡頭的邊緣。骰子：概念圖正面做透視校正、擦掉子彈、重畫筆直子彈（`tools/cos445/make_dice_faces.py`），`img/cos445/d_<set>_<0-3>.jpg`＋`_n` 法線；遊戲內 `cosFace443` 畫骰色琺瑯線。`cosMig445` 退還 v443/v444 款。
 - v444：使用者：要很酷的真實材質，用 Blender 做。底座改成 `img/cos443/<id>.glb`（Blender 5.3 `pip install bpy`，腳本 `tools/cos444/build_bases.py`），`cosGlb443` 載入、`cosBase443` 回傳群組＋`g.ready`，載好才隱藏原底座。烈焰、全息另加 `cosFx443` 著色器圓筒（GLSL fbm，左右接縫用 `wf` 混合）。新增 `b_marb2`（大理石金邊，不能用 b_marble，那是 v431 已退款的舊 id）。骰子 `COSDS443` 用貼圖照片＋法線／粗糙度（`cosImg443` 非同步載入後重畫），外框細到 28px。卡片圖是事先算好的 `th_<id>.png`（重算見 HISTORY）。
 - v443：使用者：外觀太無聊，底座要換材質連形狀都變、人物塗裝拿掉、骰子換材質。`COS431` 只剩 base／dice。底座 `cosBase443(id)` 建模型群組（快取後 clone，火焰／全息動畫用 onBeforeRender），`cosApplyCfg431` 把 `f.base` 隱藏、掛 `f.cosB443`（`f.cos443`=id）。骰子 `cosTex443` 材質底圖＋`cosFace443` 畫骰色外框與子彈，`COSDP443` 材質參數；手榴彈等特殊骰面不換。卡片圖 `cosThumb443` 用臨時 renderer 算成 dataURL。`cosMig443` 一次性退還舊款（`COSOLD443` 價目）並清掉 tint，`c.m443` 旗標，頁面顯示退還金額。
