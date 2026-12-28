@@ -1,4 +1,4 @@
-// v431: renown cosmetics (bases, operator finishes, dice finishes).
+// v431: renown cosmetics (bases and dice; v443 changed them to materials and shapes, operator finishes removed).
 // python3 -m http.server 8016 & node tests/cosmetics-v431.cjs   (R6_VIEW=phone|desktop)
 const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
 const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp',view=process.env.R6_VIEW||'phone';
@@ -16,21 +16,21 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
   const card=t=>[...document.querySelectorAll('#cos431 .g button')].find(x=>x.textContent.includes(t));
   // v442: a tap previews; the preview button equips or buys (buying asks first)
   const find=t=>({click(){card(t).click();const a=document.querySelector('#cos431 .pi .act');if(a&&!a.disabled)a.click();const ok=document.querySelector('#cos431 .cf .ok');if(ok)ok.click();}});
-  find('鍍金底座').click();await w(200);find('金色塗裝').click();await w(200);find('霓虹骰子').click();await w(200);
+  find('冰晶底座').click();await w(200);find('熔岩骰子').click();await w(200);
   out.rn=ECO.rn;out.cos=JSON.stringify(ECO.cos431);out.saved=JSON.parse(localStorage.getItem('r6bg.eco')).cos431.base;
-  find('標準黑底座').click();await w(150);out.baseBack=ECO.cos431.base;find('鍍金底座').click();await w(150);out.rn2=ECO.rn;return out;});
+  find('標準底座').click();await w(150);out.baseBack=ECO.cos431.base;find('冰晶底座').click();await w(150);out.rn2=ECO.rn;return out;});
  await tab.screenshot({path:`${shots}/v431-${view}-外觀.png`});
  const r2=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));document.getElementById('cos431').remove();closeShop();
   mkBoard('bank','bomb','A');addTeams(['sledge','ash'],['rook','mute'],INV_DEF.A,INV_DEF.D,true,false);G.phase='play';SCREEN='game';G.player='A';CINE.on=false;
   const fl=allCells().filter(([x,y])=>setupIndoor(x,y)&&!blocks(cell(x,y)));G.units.forEach((u,i)=>{[u.x,u.y]=fl[20+i*9];});render();await w(1500);
   const me=G.units.find(u=>u.side==='A'),en=G.units.find(u=>u.side==='D'),fm=R3.figs[me.id],fe=R3.figs[en.id];
-  let tinted=0;fm.body.traverse(m=>{if(m.isMesh&&m.userData.cos431t==='t_gold')tinted++;});
+  
   G.active=me;const dm=dieMats('y');G.active=en;const de=dieMats('y');G.active=null;
   try{R3.camGoal=null;const c=R3.controls,T=new THREE.Vector3(cwx(me.x,me.y),0,cwz(me.x,me.y)),off=c.object.position.clone().sub(c.target).multiplyScalar(.45);c.target.copy(T);c.object.position.copy(T.clone().add(off));c.update();}catch(e){}
-  await w(500);return {myBase:fm.base.material.color.getHexString(),enBase:fe.base.material.color.getHexString(),tinted,neon:dm[0].emissive.getHex(),enNeon:de[0].emissive.getHex()};});
+  await w(500);return {myBase:fm.cos443||'',myStdHidden:!fm.base.visible,enBase:fe.cos443||'',enStd:fe.base.visible,neon:dm[0].emissive.getHex(),enNeon:de[0].emissive.getHex()};});
  await tab.screenshot({path:`${shots}/v431-${view}-棋子.png`});
  console.log(JSON.stringify({r,r2,errors}));
- assert(r.btn);assert.equal(r.rn,20000-3000-4000-4000);assert.equal(r.saved,'b_gold');assert.equal(r.baseBack,'');assert.equal(r.rn2,r.rn,'re-equipping owned item is free');
- assert.notEqual(r2.myBase,r2.enBase,'my base differs');assert(r2.tinted>0,'tint applied');assert(r2.neon>0&&!r2.enNeon,'neon dice only for me');
+ assert(r.btn);assert.equal(r.rn,20000-4000-5000);assert.equal(r.saved,'b_ice');assert.equal(r.baseBack,'');assert.equal(r.rn2,r.rn,'re-equipping owned item is free');
+ assert.equal(r2.myBase,'b_ice');assert(r2.myStdHidden);assert.equal(r2.enBase,'');assert(r2.enStd,'enemy keeps the standard base');assert(r2.neon>0&&!r2.enNeon,'lava dice only for me');
  assert.deepEqual(errors,[]);console.log('PASS: cosmetics v431 '+view);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v442**（2026-12-28）。下一版是 **v443**。
+- **目前版本：v443**（2026-12-28）。下一版是 **v444**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v443：使用者：外觀太無聊，底座要換材質連形狀都變、人物塗裝拿掉、骰子換材質。`COS431` 只剩 base／dice。底座 `cosBase443(id)` 建模型群組（快取後 clone，火焰／全息動畫用 onBeforeRender），`cosApplyCfg431` 把 `f.base` 隱藏、掛 `f.cosB443`（`f.cos443`=id）。骰子 `cosTex443` 材質底圖＋`cosFace443` 畫骰色外框與子彈，`COSDP443` 材質參數；手榴彈等特殊骰面不換。卡片圖 `cosThumb443` 用臨時 renderer 算成 dataURL。`cosMig443` 一次性退還舊款（`COSOLD443` 價目）並清掉 tint，`c.m443` 旗標，頁面顯示退還金額。
 - v442：使用者：外觀按鈕位置怪、點了就買。外觀改成商店第四個分頁（`renderShop` 包裝加 `.cosTab` 到 `.shTabs`，加 `.four` 四欄等寬），標題列按鈕拿掉。`#cos431` 頂端黏著預覽區：自己的 three.js renderer（`cosPv3D431`，Ash 紙板＋底座＋三顆骰，關頁時 `cosPvEnd431` 釋放），`COSP431.sel={k,id}` 是預覽中的項目，`cosCfg431()` 合成預覽設定；`cosApplyCfg431` 從 `cosApply431` 拆出（可還原標準底座），骰子換皮拆成 `cosDie431`。點卡片只預覽，按鈕「換上」或「購買」→ `cosAsk431` 確認框。測試 `tests/cosmetics-preview-v442.cjs`，v431 測試改走新流程。
 - v441：使用者：幹員圖鑑不需要搜尋。`libHTML` 的 `.ixSearch` 拿掉文字輸入框，只留類型下拉；`intelBind` 不再用 `input`／`term` 篩選。公告 `news441`。
 - v440：使用者：Twitch 的頭還是太大。`HEAD340.twitch` 原本 [180,65,100] 只量到頭頂到鼻子（頭套遮住下半臉），重量成頭頂 1、下巴 147 → [188,74,146]；`IX_HEAD` 清空，作戰檔案和商店共用同一個值。
