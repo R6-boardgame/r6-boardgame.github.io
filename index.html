@@ -13217,7 +13217,7 @@ function tick3D(){
     if(!f.placed){f.grp.position.copy(f.target);f.placed=true;f.hq380=null;f.hop380=null;}else hop380(f,shieldUnit&&shieldUnit.dashT>Date.now());
     if(duel308?.f===f&&duel308.angle!=null){f.face=duel308.angle;if(f.paper)f.paper.rotation.z=duel308.pitch||0;}
     let d=f.face-f.body.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));f.body.rotation.y+=d*.25;
-    const lying=f.dead?-Math.PI/2:0;f.body.rotation.x+=(lying-f.body.rotation.x)*.15;f.body.position.y+=((f.dead?.1:f.vault?.42:0)-f.body.position.y)*.25;f.rz380=(f.rz380||0)+((f.vault?.6:0)-(f.rz380||0))*.25;f.body.rotation.z=f.rz380+(f.sway380||0);
+    const lying=f.dead?-Math.PI/2:0;f.body.rotation.x+=(lying-f.body.rotation.x)*.15;f.body.position.y+=((f.dead?.1:f.vault?.42:0)+(f.cosLift445||0)-f.body.position.y)*.25;f.rz380=(f.rz380||0)+((f.vault?.6:0)-(f.rz380||0))*.25;f.body.rotation.z=f.rz380+(f.sway380||0);
     f.badge.visible=false;// v346: no floating icon over the figures, in every mode
     f.ring.visible=!f.dead;fade315(f);chip315(f);
     if(f.sel.visible)f.sel.material.opacity=.6+.4*Math.sin(t*5);}
@@ -18696,9 +18696,9 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ambStop430(
 /* v431: renown cosmetics. Bases, operator tints and dice finishes, bought with renown in the shop ("外觀" button) and shown on your own pieces.
    Saved in ECO.cos431 {own:[ids], base, dice} (tint removed in v443). Dice keep their yellow / orange / red so strength still reads at a glance. */
 const COS431={
-  base:[['','標準底座',0],['b_gear','鋼鐵齒輪底座',3000],['b_marb2','大理石金邊底座',3000],['b_ice','冰晶底座',4000],['b_lava','熔岩岩石底座',4000],['b_holo','全息投影底座',5000],['b_fire','烈焰底座',6000]],
-  dice:[['','標準骰子',0],['d_metal','鋼鐵骰子',2500],['d_wood','紅木骰子',2500],['d_marble','大理石骰子',3000],['d_gold','黃金骰子',4000],['d_ice','冰晶骰子',4000],['d_lava','熔岩骰子',5000]]};
-function cosS431(){const c=ECO.cos431=ECO.cos431&&typeof ECO.cos431==='object'?ECO.cos431:{own:[],base:'',dice:''};if(!Array.isArray(c.own))c.own=[];cosMig443(c);return c;}
+  base:[['','標準底座',0],['b_relic','戰場遺物底座',5000],['b_polar','冰封前線底座',5000],['b_sector','封鎖工區底座',5000],['b_jade','翡翠王庭底座',6000]],
+  dice:[['','標準骰子',0],['d_relic','戰場遺物骰子',4000],['d_polar','冰封前線骰子',4000],['d_sector','封鎖工區骰子',4000],['d_jade','翡翠王庭骰子',5000]]};
+function cosS431(){const c=ECO.cos431=ECO.cos431&&typeof ECO.cos431==='object'?ECO.cos431:{own:[],base:'',dice:''};if(!Array.isArray(c.own))c.own=[];cosMig443(c);cosMig445(c);return c;}
 const cosOwn431=id=>!id||cosS431().own.includes(id);
 function cosMine431(u){return G&&u&&(u.side===G.player)&&!u.proj&&!u.gem&&(!G.coop||!u.own||u.own===coopRole());}
 function cosApply431(f,u){if(!f||!cosMine431(u))return;cosApplyCfg431(f,cosS431());}
@@ -18716,8 +18716,17 @@ const cosRnd443=s=>{let x=Math.sin(s*12.9898)*43758.5453;return x-Math.floor(x);
 /* v444: real materials. Each base is a model made in Blender with Poly Haven CC0 PBR textures (img/cos443/<id>.glb); fire and
    hologram add a moving shader on top. Dice faces are drawn on real texture photos (steel, gold, marble, walnut, lava rock, ice)
    with normal and roughness maps; the yellow / orange / red frame and bullets stay. */
-const COSDIR443='img/cos443/',COSGLB443={},COSFX443={};
-function cosGlb443(id){if(!COSGLB443[id])COSGLB443[id]=new Promise(res=>{if(!THREE.GLTFLoader)return res(null);new THREE.GLTFLoader().load(COSDIR443+id+'.glb?v=444',g=>{const s=g.scene;
+/* v445: the four collector sets the player designed (戰場遺物 relic, 冰封前線 polar, 封鎖工區 sector, 翡翠王庭 jade).
+   Bases are the player's Blender models with their materials baked to textures (img/cos445/b_<set>.glb); the piece stands on the
+   model's slot (COSH445 high) and its operator icon becomes a small badge on the rim facing the camera. Dice faces are the concept
+   art squared up, with every bullet redrawn straight and centred (one bullet at 45°, two or three upright); the die colour is an
+   enamel line inside the face so yellow / orange / red still read. All v443 / v444 items are retired and refunded once (cosMig445). */
+const COSDIR445='img/cos445/',COSH445=.172;
+const COSOLD445={b_gear:3000,b_marb2:3000,b_ice:4000,b_lava:4000,b_holo:5000,b_fire:6000,d_metal:2500,d_wood:2500,d_marble:3000,d_gold:4000,d_ice:4000,d_lava:5000};
+function cosMig445(c){if(c.m445)return;let back=0;c.own=c.own.filter(id=>{if(COSOLD445[id]){back+=COSOLD445[id];return false;}return true;});
+  if(COSOLD445[c.base])c.base='';if(COSOLD445[c.dice])c.dice='';c.m445=1;if(back){ecoAdd(back);c.back443=(c.back443seen?0:(c.back443||0))+back;c.back443seen=0;}try{ecoSave();}catch(e){}}
+const COSGLB443={},COSFX443={};
+function cosGlb443(id){if(!COSGLB443[id])COSGLB443[id]=new Promise(res=>{if(!THREE.GLTFLoader)return res(null);new THREE.GLTFLoader().load(COSDIR445+id+'.glb?v=445',g=>{const s=g.scene;
   s.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;if(mt){if(mt.transmission>0){mt.transparent=true;mt.thickness=mt.thickness||.4;mt.envMapIntensity=1.2;m.castShadow=false;}if(mt.emissiveMap)mt.emissiveIntensity=Math.max(mt.emissiveIntensity||1,1);}});res(s);},undefined,()=>res(null));});return COSGLB443[id];}
 const COSGLSL443=`vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h2(i).x,b=h2(i+vec2(1,0)).x,c=h2(i+vec2(0,1)).x,d=h2(i+vec2(1,1)).x;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
@@ -18739,38 +18748,40 @@ function cosBase443(id){const g=new THREE.Group();g.userData.cos443=id;
     m.onBeforeRender=()=>{const t=performance.now()/1000;m.position.y=y+.015*Math.sin(t*2+i*2);m.material.opacity=.5+.3*Math.sin(t*3+i);};g.add(m);});}
   g.ready=cosGlb443(id).then(s=>{if(s)g.add(s.clone());return !!s;});return g;}
 function cosApplyCfg431(f,c){if(!f||!f.base)return;const id=c.base||'';if((f.cos443||'')===id)return;
-  if(f.cosB443){f.grp.remove(f.cosB443);f.cosB443=null;}f.base.visible=true;f.cos443=id;if(!id)return;
+  if(f.cosB443){f.grp.remove(f.cosB443);f.cosB443=null;}f.base.visible=true;cosLift445(f,0);f.cos443=id;if(!id)return;
   const g=cosBase443(id),uid=f.base.userData.unit;f.grp.add(g);f.cosB443=g;
-  g.ready.then(ok=>{if(f.cosB443!==g)return;if(ok)f.base.visible=false;g.traverse(o=>{if(uid!=null)o.userData.unit=uid;});});}
+  g.ready.then(ok=>{if(f.cosB443!==g||!ok)return;f.base.visible=false;cosLift445(f,COSH445-.06);g.traverse(o=>{if(uid!=null)o.userData.unit=uid;});});}
+// the standard top disc and ring hide under a model base; the figure stands on the model's slot
+function cosLift445(f,dy){const on=dy>0;f.cosLift445=dy;f.body.position.y=dy;if(f.ring)f.ring.visible=!on;
+  f.grp.children.forEach(m=>{if(m.isMesh&&m!==f.base&&m.geometry&&m.geometry.type==='CylinderGeometry'&&Math.abs(m.position.y-.061)<.002)m.visible=!on;});}
+{const _c=chip315;chip315=function(f){_c.apply(this,arguments);const ch=f.chip315;if(!ch)return;const dy=f.cosLift445||0;
+  if(!dy){if(ch.userData.b445){ch.scale.setScalar(1);ch.userData.b445=0;}return;}
+  const d=R3.camera.position.clone().sub(f.grp.position);d.y=0;if(d.lengthSq()<1e-6)return;d.normalize();
+  // the icon becomes a badge on the rim, on the side facing the camera (undo the group's own turn)
+  const r=-f.grp.rotation.y,x=d.x*Math.cos(r)-d.z*Math.sin(r),z=d.x*Math.sin(r)+d.z*Math.cos(r);ch.scale.setScalar(.42);ch.userData.b445=1;ch.position.set(x*.36,COSH445+.012,z*.36);};}
 // dice: real texture photos under the die colour frame and bullets
 const COSIMG443={};
-function cosImg443(n){let i=COSIMG443[n];if(!i){i=COSIMG443[n]=new Image();i.ok=false;i.wait=[];i.onload=()=>{i.ok=true;i.wait.splice(0).forEach(f=>{try{f();}catch(e){}});};i.src=COSDIR443+n+'.jpg?v=444';}return i;}
+function cosImg443(n){let i=COSIMG443[n];if(!i){i=COSIMG443[n]=new Image();i.ok=false;i.wait=[];i.onload=()=>{i.ok=true;i.wait.splice(0).forEach(f=>{try{f();}catch(e){}});};i.src=COSDIR445+n+'.jpg?v=445';}return i;}
 function cosWhen443(names,fn){const L=names.map(cosImg443);let left=L.filter(i=>!i.ok).length;if(!left){fn();return;}L.forEach(i=>{if(!i.ok)i.wait.push(()=>{if(--left===0)fn();});});}
-const COSDS443={d_metal:{d:'steel_diff',r:'brushed_rough',n:'brushed_nor',p:{metalness:1,roughness:1,envMapIntensity:1.4},ns:.7},
-  d_gold:{d:'gold_diff',r:'brushed_rough',n:'brushed_nor',p:{metalness:1,roughness:1,envMapIntensity:1.6},ns:.6},
-  d_marble:{d:'marble_diff',r:'marble_rough',n:'marble_nor',p:{roughness:1,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.9},ns:.5},
-  d_wood:{d:'dark_wood_diff',r:'dark_wood_rough',n:'dark_wood_nor',p:{roughness:1,clearcoat:.8,clearcoatRoughness:.12},ns:.8},
-  d_lava:{d:'lava_diff',e:'lava_emit',r:'rock_boulder_cracked_rough',n:'rock_boulder_cracked_nor',p:{roughness:1,emissive:0xffffff,emissiveIntensity:2},ns:1.2},
-  d_ice:{d:'ice_diff',n:'ice_nor',p:{color:0xa9dcff,roughness:.06,transmission:.3,attenuationColor:new THREE.Color(0x4aa8e8),attenuationDistance:.6,thickness:.6,ior:1.31,transparent:true,clearcoat:1,clearcoatRoughness:.03,envMapIntensity:1.3},ns:.6}};
-function cosFace443(sk,col,v,bolt,i){const S=COSDS443[sk],N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');let e=null;if(S.e){e=document.createElement('canvas');e.width=e.height=N;}
-  const draw=()=>{g.clearRect(0,0,N,N);const sx=(i*137)%256,sy=(i*89)%256,src=cosImg443(S.d);
-    if(src.ok)g.drawImage(src,sx,sy,256,256,0,0,N,N);else{g.fillStyle='#888';g.fillRect(0,0,N,N);}
-    g.strokeStyle=col;g.lineWidth=28;g.strokeRect(14,14,N-28,N-28);g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=4;g.strokeRect(30,30,N-60,N-60);
-    g.save();g.scale(2,2);
-    if(bolt){g.fillStyle=col;g.strokeStyle='#000a';g.lineWidth=3;g.beginPath();[[44,30],[30,66],[46,66],[36,96],[66,52],[50,52],[60,30]].forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke();}
-    if(v){const B=v===1?[[128,128,Math.PI/4,64,176]]:v===2?[[100,128,0,46,150],[156,128,0,46,150]]:[[84,128,0,36,140],[128,128,0,36,140],[172,128,0,36,140]];for(const [x,y,a,w,h] of B)dieBullet(g,x,y,a,w,h,col);}
-    else{g.fillStyle=col;g.font="700 64px 'Saira Condensed',sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('—',128,132);}g.restore();
-    if(e){const x=e.getContext('2d'),em=cosImg443(S.e);x.fillStyle='#000';x.fillRect(0,0,N,N);if(em.ok)x.drawImage(em,sx,sy,256,256,0,0,N,N);x.globalCompositeOperation='lighter';x.globalAlpha=.35;x.strokeStyle=col;x.lineWidth=28;x.strokeRect(14,14,N-28,N-28);x.globalAlpha=1;x.globalCompositeOperation='source-over';}};
-  draw();return {c,e,draw};}
+const COSDS443={d_relic:{set:'relic',p:{roughness:.42,metalness:.25,clearcoat:.4,clearcoatRoughness:.2}},d_polar:{set:'polar',p:{roughness:.32,clearcoat:.5,clearcoatRoughness:.1,envMapIntensity:.55}},
+  d_sector:{set:'sector',p:{roughness:.5,metalness:.35,clearcoat:.2}},d_jade:{set:'jade',p:{roughness:.3,clearcoat:.6,clearcoatRoughness:.08,envMapIntensity:.6}}};
+const COSENAMEL445={Y:'#f2c840',O:'#ef8030',R:'#e04034'};
+function cosFace443(sk,col,v,bolt,i,U){const S=COSDS443[sk],N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),nm='d_'+S.set+'_'+v;
+  const draw=()=>{const src=cosImg443(nm);if(src.ok)g.drawImage(src,0,0,N,N);else{g.fillStyle='#555';g.fillRect(0,0,N,N);}
+    // enamel line in the die colour, inset like a cloisonné rim
+    const e=COSENAMEL445[U]||col;g.save();g.lineJoin='round';g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=11;g.strokeRect(40,40,N-80,N-80);g.strokeStyle=e;g.lineWidth=7;g.strokeRect(40,40,N-80,N-80);
+    g.strokeStyle='rgba(255,255,255,.45)';g.lineWidth=1.5;g.strokeRect(38.5,38.5,N-77,N-77);g.restore();
+    if(bolt){g.save();g.translate(52,52);g.scale(1.3,1.3);g.fillStyle=e;g.strokeStyle='#000b';g.lineWidth=3;g.beginPath();[[14,0],[0,36],[16,36],[6,66],[36,22],[20,22],[30,0]].forEach(([x,y],k)=>k?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();g.stroke();g.restore();}};
+  draw();return {c,draw,nm};}
+function cosImgDir445(n){return COSDIR445+n+'.jpg?v=445';}
 function cosMap443(n,i,col){const t=new THREE.Texture(cosImg443(n));if(col)t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(.5,.5);t.offset.set(((i*137)%256)/512,1-.5-((i*89)%256)/512);cosWhen443([n],()=>{t.needsUpdate=true;});return t;}
 function cosDie431(base,sk,L,faces){const S=COSDS443[sk];if(!sk||!S)return base;const U=String(L).toUpperCase(),col=DIEC[U];if(!col)return base;const key=sk+'|'+L+'|'+(faces?faces.join(''):'');if(DICE.cos431[key])return DICE.cos431[key];
   const vals=faces||DIE[U];if(faces||vals.some(v=>typeof v==='string'))return base;
-  return DICE.cos431[key]=vals.map((v,i)=>{const f=cosFace443(sk,col,v,L!==U,i),t=new THREE.CanvasTexture(f.c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
-    const m=new THREE.MeshPhysicalMaterial(Object.assign({map:t},S.p));if(S.n){m.normalMap=cosMap443(S.n,i);m.normalScale=new THREE.Vector2(S.ns,S.ns);}if(S.r)m.roughnessMap=cosMap443(S.r,i);
-    let et=null;if(f.e){et=new THREE.CanvasTexture(f.e);et.encoding=THREE.sRGBEncoding;m.emissiveMap=et;}
-    cosWhen443([S.d].concat(S.e?[S.e]:[]),()=>{f.draw();t.needsUpdate=true;if(et)et.needsUpdate=true;});return m;});}
+  return DICE.cos431[key]=vals.map((v,i)=>{const f=cosFace443(sk,col,v,L!==U,i,U),t=new THREE.CanvasTexture(f.c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;
+    const m=new THREE.MeshPhysicalMaterial(Object.assign({map:t},S.p));const nt=new THREE.Texture(cosImg443(f.nm+'_n'));m.normalMap=nt;m.normalScale=new THREE.Vector2(1,1);
+    cosWhen443([f.nm],()=>{f.draw();t.needsUpdate=true;});cosWhen443([f.nm+'_n'],()=>{nt.needsUpdate=true;});return m;});}
 // card pictures are made ahead (img/cos443/th_<id>.png)
-function cosThumb443(k,id){return COSDIR443+'th_'+(id||(k==='base'?'b_std':'d_std'))+'.png?v=444';}
+function cosThumb443(k,id){return COSDIR445+'th_'+(id||(k==='base'?'b_std':'d_std'))+'.png?v=445';}
 function cosOpen431(){let o=document.getElementById('cos431');if(o)o.remove();o=document.createElement('div');o.id='cos431';o.setAttribute('role','dialog');o.setAttribute('aria-label',tt('外觀'));document.body.appendChild(o);cosDraw431();}
 /* v442: the cosmetics page previews before buying. Tapping a card only previews it on a turning 3D piece with dice at the top;
    the button under the preview equips an owned item, and buying asks "are you sure" first. COSP431.sel = {k,id} being previewed. */
@@ -18822,7 +18833,7 @@ function cosDraw431(){const o=document.getElementById('cos431');if(!o)return;con
   pv.append(pc,pi);box.appendChild(pv);
   const note=document.createElement('p');note.className='nt';note.textContent=tt('只有你自己的棋子和骰子會換外觀；骰子換材質後，黃、橘、紅的外框和子彈還在，強度一樣看得出來。');box.appendChild(note);
   if(c.back443&&!c.back443seen){COSP431.back=c.back443;c.back443seen=1;try{ecoSave();}catch(e){}}
-  if(COSP431.back){const bk=document.createElement('p');bk.className='back';bk.innerHTML=`${tt('幹員塗裝和舊款外觀下架了，已退還')} ${RNI}<b>${fmtN(COSP431.back)}</b>`;box.appendChild(bk);}
+  if(COSP431.back){const bk=document.createElement('p');bk.className='back';bk.innerHTML=`${tt('舊款外觀下架了，已退還')} ${RNI}<b>${fmtN(COSP431.back)}</b>`;box.appendChild(bk);}
   [['base','底座'],['dice','骰子']].forEach(([k,lab])=>{const sec=document.createElement('section');const t=document.createElement('h4');t.textContent=tt(lab);sec.appendChild(t);const g=document.createElement('div');g.className='g';
     COS431[k].forEach(([id,name,price,col])=>{const b=document.createElement('button');b.type='button';const on=(c[k]||'')===id,own=cosOwn431(id),sel=S&&S.k===k&&S.id===id;b.className=(on?'on ':'')+(own?'own ':'')+(sel?'sel':'');
       const sw=document.createElement('i');sw.className='sw th';const th=cosThumb443(k,id);if(th)sw.style.backgroundImage=`url(${th})`;
@@ -18835,7 +18846,7 @@ function cosCount431(){const c=cosS431(),all=['base','dice'].flatMap(k=>COS431[k
 {const _rs=renderShop;renderShop=function(){const r=_rs.apply(this,arguments);try{const tb=document.querySelector('#shop .shTabs');if(tb&&!tb.querySelector('.cosTab')){const [o,n]=cosCount431(),b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.className='cosTab';
     b.innerHTML=`<i class="cosI"></i><span><b>${tt('外觀')}</b><small>${o}/${n}</small></span>`;b.onclick=()=>{COSP431.sel=null;cosOpen431();};tb.appendChild(b);tb.classList.add('four');}}catch(e){console.warn('cos442 tab',e);}return r;};}
 Object.assign(I18X,{'外觀':['Cosmetics',''],'底座':['Bases',''],'幹員塗裝':['Operator finish',''],'骰子':['Dice',''],'使用中':['Equipped',''],'已擁有・點一下換上':['Owned · tap to equip',''],'已擁有':['Owned',''],'預覽':['Preview',''],'預覽中':['Previewing',''],'換上':['Equip',''],'購買':['Buy',''],'取消預覽':['Stop preview',''],'目前外觀':['Current look',''],'點下面任一個外觀，先在這裡預覽換上的樣子':['Tap any item below to preview it here first',''],'取消':['Cancel',''],'確定購買':['Buy',''],'購買「':['Buy "',''],'」？':['"?',''],'花費':['Costs',''],'，買完剩':[', leaving',''],'聲望不夠':['Not enough renown',''],'只有你自己的棋子和骰子會換外觀；骰子顏色保留黃、橘、紅，強度一樣看得出來。':['Only your own pieces and dice change. Dice keep yellow / orange / red, so strength still reads.',''],
-  '標準黑底座':['Standard black',''],'鍍金底座':['Gold-plated',''],'黑曜石底座':['Obsidian',''],'大理石底座':['Marble',''],'霓虹底座':['Neon',''],'原色':['Original',''],'金色塗裝':['Gold',''],'冷銀塗裝':['Cold silver',''],'暗影塗裝':['Shadow',''],'沙漠塗裝':['Desert',''],'標準底座':['Standard',''],'鋼鐵齒輪底座':['Steel gear',''],'冰晶底座':['Ice crystal',''],'熔岩岩石底座':['Lava rock',''],'全息投影底座':['Hologram',''],'烈焰底座':['Inferno',''],'鋼鐵骰子':['Steel',''],'紅木骰子':['Mahogany',''],'大理石金邊底座':['Marble & gold',''],'大理石骰子':['Marble',''],'黃金骰子':['Gold',''],'冰晶骰子':['Ice',''],'熔岩骰子':['Lava',''],'幹員塗裝和舊款外觀下架了，已退還':['Operator finishes and the old cosmetics were retired. Refunded',''],'只有你自己的棋子和骰子會換外觀；骰子換材質後，黃、橘、紅的外框和子彈還在，強度一樣看得出來。':['Only your own pieces and dice change. Material dice keep a yellow / orange / red frame and bullets, so strength still reads.',''],'標準骰子':['Standard',''],'金屬骰子':['Metal',''],'磨砂骰子':['Matte',''],'霓虹骰子':['Neon',''],'玻璃骰子':['Glass','']});
+  '標準黑底座':['Standard black',''],'鍍金底座':['Gold-plated',''],'黑曜石底座':['Obsidian',''],'大理石底座':['Marble',''],'霓虹底座':['Neon',''],'原色':['Original',''],'金色塗裝':['Gold',''],'冷銀塗裝':['Cold silver',''],'暗影塗裝':['Shadow',''],'沙漠塗裝':['Desert',''],'標準底座':['Standard',''],'鋼鐵齒輪底座':['Steel gear',''],'冰晶底座':['Ice crystal',''],'熔岩岩石底座':['Lava rock',''],'全息投影底座':['Hologram',''],'烈焰底座':['Inferno',''],'鋼鐵骰子':['Steel',''],'紅木骰子':['Mahogany',''],'戰場遺物底座':['Battlefield Relic',''],'冰封前線底座':['Frozen Front',''],'封鎖工區底座':['Lockdown Sector',''],'翡翠王庭底座':['Jade Court',''],'戰場遺物骰子':['Battlefield Relic',''],'冰封前線骰子':['Frozen Front',''],'封鎖工區骰子':['Lockdown Sector',''],'翡翠王庭骰子':['Jade Court',''],'大理石金邊底座':['Marble & gold',''],'大理石骰子':['Marble',''],'黃金骰子':['Gold',''],'冰晶骰子':['Ice',''],'熔岩骰子':['Lava',''],'舊款外觀下架了，已退還':['The old cosmetics were retired. Refunded',''],'只有你自己的棋子和骰子會換外觀；骰子換材質後，黃、橘、紅的外框和子彈還在，強度一樣看得出來。':['Only your own pieces and dice change. Material dice keep a yellow / orange / red frame and bullets, so strength still reads.',''],'標準骰子':['Standard',''],'金屬骰子':['Metal',''],'磨砂骰子':['Matte',''],'霓虹骰子':['Neon',''],'玻璃骰子':['Glass','']});
 </script>
 <style id="coscss431">
 #shop .cosBtn431{min-height:36px;padding:4px 14px;margin-right:8px;border-radius:6px;background:#2a2112;border:1px solid #f1c484;color:#f1c484;font:700 14px 'Noto Sans TC',sans-serif}
@@ -19116,6 +19127,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news442">(function(){const t='商店的「外觀」移到「技能」右邊，四個分頁一樣寬；點外觀先在上方 3D 預覽換上的樣子，按「購買」會先問你確定再扣聲望';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v442',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v442');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics is now a shop tab right of Skills, all four tabs the same width. Tapping an item previews it in 3D first, and Buy asks you to confirm before spending renown',''];})();</script>
 <script id="news443">(function(){const t='外觀改成換材質：底座有鋼鐵齒輪、冰晶、熔岩岩石、全息投影、烈焰，形狀都不一樣；骰子有鋼鐵、木紋、大理石、黃金、冰晶、熔岩，黃橘紅外框保留。幹員塗裝和舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v443',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v443');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now materials: bases come as steel gear, ice crystal, lava rock, hologram and inferno, each with its own shape; dice come in steel, wood, marble, gold, ice and lava, keeping the yellow / orange / red frame. Operator finishes and the old cosmetics are retired and fully refunded',''];})();</script>
 <script id="news444">(function(){const t='外觀改用真實材質：底座是 Blender 做的模型（鋼鐵齒輪、大理石金邊、冰晶、熔岩岩石、全息投影、烈焰），骰子換成拉絲鋼、黃金、大理石、紅木、熔岩、冰晶';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v444',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v444');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics now use real materials: bases are Blender models (steel gear, marble & gold, ice crystal, lava rock, hologram, inferno) and dice come in brushed steel, gold, marble, mahogany, lava and ice',''];})();</script>
+<script id="news445">(function(){const t='外觀換成四套收藏戰棋：戰場遺物、冰封前線、封鎖工區、翡翠王庭，每套有立體底座和同主題骰子（骰面子彈全部擺正，黃橘紅用琺瑯線區分）。舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v445',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v445');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now four collector sets: Battlefield Relic, Frozen Front, Lockdown Sector and Jade Court, each with a sculpted base and matching dice (every bullet straight; yellow / orange / red shown by an enamel line). Old cosmetics are retired and fully refunded',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
