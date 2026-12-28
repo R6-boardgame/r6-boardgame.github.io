@@ -1,5 +1,223 @@
 {
  "v": 1,
- "rules": [],
+ "rules": [
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_recruit",
+   "x": -6.0,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_hs",
+   "x": -11.4,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_sh",
+   "x": 5.7,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_sg",
+   "x": -5.3,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_smg",
+   "x": 36.1,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_rf",
+   "x": 43.1,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_sn",
+   "x": 45.9,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "f_mg",
+   "x": 12.2,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_recruit",
+   "x": -6.7,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_hs",
+   "x": 56.4,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_sh",
+   "x": -21.2,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_sg",
+   "x": 13.8,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_smg",
+   "x": 19.7,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_rf",
+   "x": 21.4,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_sn",
+   "x": 53.2,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "m",
+   "w": "m_mg",
+   "x": 29.6,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_hs",
+   "x": -45.5,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_sh",
+   "x": -0.8,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_sg",
+   "x": -1.0,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_smg",
+   "x": 49.0,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_rf",
+   "x": 89.6,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_sn",
+   "x": 95.8,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "f_mg",
+   "x": 15.6,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_recruit",
+   "x": -46.2,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_hs",
+   "x": 131.3,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_sh",
+   "x": -58.9,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_sg",
+   "x": 32.3,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_smg",
+   "x": 11.2,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_rf",
+   "x": 46.0,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_sn",
+   "x": 104.0,
+   "y": 0
+  },
+  {
+   "sel": "#cop .cpArt",
+   "dev": "d",
+   "w": "m_mg",
+   "x": 63.7,
+   "y": 0
+  }
+ ],
  "ts": 1794366861248
 }
