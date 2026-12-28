@@ -10,7 +10,7 @@ await p.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#t
   mkBoard('bank','bomb','A');addTeams(['sledge','ash'],['rook','mute'],INV_DEF.A,INV_DEF.D,true,false);G.phase='play';SCREEN='game';G.player='A';CINE.on=true;render();});
 for(const s of sets){
   const r=await p.evaluate(async s=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const c=cosS431();c.own=[...new Set([...c.own,s])];c.dice=s;
-    G.active=G.units.find(u=>u.side==='A');DICE.cos431={};const st=COSDS443[s].set,mx=COSDS443[s].maps;await cosDD446(st);await new Promise(r=>cosWhen443([0,1,2,3,4,5].map(k=>'d_polar_ice'+k).concat([1,2,3].map(v=>'d_polar_b'+v),[0,1,2,3].flatMap(v=>['d_polar_'+v+'_n','d_polar_'+v+'_m']),'d_polar_line'),r));
+    G.active=G.units.find(u=>u.side==='A');DICE.cos431={};const st=COSDS443[s].set,mx=COSDS443[s].maps;await cosDD446(st);await new Promise(r=>cosWhen443([0,1,2,3,4,5].map(k=>'d_polar_ice'+k).concat(['Y','O','R'].flatMap(L=>[1,2,3].map(v=>'d_polar_b'+v+L)),[0,1,2,3].map(v=>'d_polar_'+v+'_n')),r));
     window.DICE_SLOW=.05;rollDice3D(['Y','O','R'],[5,3,4],'',true);const D=DICE.r;for(let i=0;i<200&&!D.box.classList.contains('done');i++)await w(100);
     const dressed=D.dice.map(d=>d.m.userData.dd446?1:0).join('');
     // close-up: three dice side by side like the concept sheet
@@ -20,7 +20,8 @@ for(const s of sets){
     D.renderer.render(D.sc,D.cam);const url=cv.toDataURL('image/png');
     // single die, three-quarter view like the concept sheet
     D.dice.forEach((d,i)=>{d.m.visible=i===1;});D.dice[1].m.position.set(0,DIE_S/2,0);D.dice[1].m.rotation.set(0,.72,0);
-    D.renderer.setSize(640,640,false);D.cam.aspect=1;D.cam.fov=30;D.dice[1].m.rotation.set(0,-.42,0);D.cam.fov=20;D.cam.position.set(0,2.15,3.1);D.cam.lookAt(0,.42,0);D.cam.updateProjectionMatrix();D.renderer.setSize(1500,500,false);D.cam.aspect=3;D.cam.updateProjectionMatrix();D.dice.forEach((d,i)=>{d.m.visible=true;d.m.material=dieMats('O');d.m.position.set((i-1)*1.2,DIE_S/2,0);d.m.rotation.set(i===1?Math.PI:0,[-.42,-.42,Math.PI-.42][i],0);});D.cam.lookAt(0,.42,0);D.renderer.render(D.sc,D.cam);const one=cv.toDataURL('image/png');
-    D.dice.forEach(d=>d.m.visible=true);D.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));D.box.querySelector('.dskip').click();window.DICE_SLOW=1;await w(400);return {dressed,url,one};},s);
-  fs.writeFileSync(`/tmp/game-${s}.png`,Buffer.from(r.url.split(',')[1],'base64'));fs.writeFileSync(`/tmp/one-${s}.png`,Buffer.from(r.one.split(',')[1],'base64'));console.log(s,r.dressed);}
+    D.renderer.setSize(640,640,false);D.cam.aspect=1;D.cam.fov=30;D.dice[1].m.rotation.set(0,-.42,0);D.cam.fov=20;D.cam.position.set(0,2.15,3.1);D.cam.lookAt(0,.42,0);D.cam.updateProjectionMatrix();D.renderer.render(D.sc,D.cam);const one=cv.toDataURL('image/png');
+    D.renderer.setSize(1500,500,false);D.cam.aspect=3;D.cam.updateProjectionMatrix();D.dice.forEach((d,i)=>{d.m.visible=true;d.m.position.set((i-1)*1.2,DIE_S/2,0);d.m.rotation.set(i===1?Math.PI:0,[-.42,-.42,Math.PI-.42][i],0);});D.renderer.render(D.sc,D.cam);const all=cv.toDataURL('image/png');
+    D.dice.forEach(d=>d.m.visible=true);D.renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));D.box.querySelector('.dskip').click();window.DICE_SLOW=1;await w(400);return {dressed,url,one,all};},s);
+  fs.writeFileSync(`/tmp/game-${s}.png`,Buffer.from(r.url.split(',')[1],'base64'));fs.writeFileSync(`/tmp/all-${s}.png`,Buffer.from(r.all.split(',')[1],'base64'));fs.writeFileSync(`/tmp/one-${s}.png`,Buffer.from(r.one.split(',')[1],'base64'));console.log(s,r.dressed);}
 console.log(errs);await b.close();})();
