@@ -13645,7 +13645,7 @@ return `<section id="intelX"><header><button id="t-home" aria-label="返回大�
 </div>
 <div class="ixTitle">幹員圖鑑 <small>OPERATOR INDEX</small><span>已擁有　<b>${n}</b> / ${all.length}</span></div><div class="ixLine"><i style="width:${100*n/all.length}%"></i></div>
 <div class="ixTabs"><button data-side="all">全部</button><button data-side="A">${emblem('A')} 進攻</button><button data-side="D">${emblem('D')} 防守</button><button data-lock>未擁有</button></div>
-<div class="ixSearch"><input type="search" placeholder="搜尋幹員、技能或定位" aria-label="搜尋幹員、技能或定位"><select aria-label="類型"><option value="">全部類型</option>${['破牆','情報','火力','支援','控制'].map((n,i)=>'<option value="'+['breach','intel','combat','support','control'][i]+'">'+n+'</option>').join('')}</select></div>
+<div class="ixSearch"><select aria-label="類型"><option value="">全部類型</option>${['破牆','情報','火力','支援','控制'].map((n,i)=>'<option value="'+['breach','intel','combat','support','control'][i]+'">'+n+'</option>').join('')}</select></div>
 <div class="ixGrid"></div></section>`;}
 const IX_HEAD={};// v367 archive-only Twitch crop; v440: HEAD340 twitch re-measured (crown 1 to chin 147), shared again
 // v367: tag beside the gadget name, read from the "次數：" line (本局 N 次 / 每輪 N 次 / 被動 / ∞)
@@ -13662,16 +13662,15 @@ function ixCost(desc,cnt){
 }
 function intelBind(el){
  const root=el.querySelector('#intelX');if(!root)return;
- const q=s=>root.querySelector(s),grid=q('.ixGrid'),input=q('input'),cat=q('select'),lock=q('[data-lock]');
+ const q=s=>root.querySelector(s),grid=q('.ixGrid'),cat=q('select'),lock=q('[data-lock]');
  let side='all',missing=false,list=[],selected;
  const art=k=>{const f=IX_HEAD[artBase(k)]||HEAD340[artBase(k)]||[180,85,135];return `<img class="ixFace" alt="" src="${opArt(k)||libFace(k)}" style="--ratio:${360/f[2]};--x:${f[0]/360};--y:${f[1]/360}">`};
  function draw(){
- const term=input.value.trim().toLowerCase();
- list=OPBASE.filter(k=>{const c=OPC[k];return !k.startsWith('recruit_')&&(side==='all'||side===c.side)&&(!missing||!owned(k))&&(!cat.value||opCat(c)===cat.value)&&[c.name,c.zh.g,c.zh.role,c.org,GSH[k]].join(' ').toLowerCase().includes(term)});
+ list=OPBASE.filter(k=>{const c=OPC[k];return !k.startsWith('recruit_')&&(side==='all'||side===c.side)&&(!missing||!owned(k))&&(!cat.value||opCat(c)===cat.value)});
  root.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.side===side));lock.setAttribute('aria-pressed',missing);
  grid.innerHTML=list.map(k=>`<button data-key="${k}" class="${OPC[k].side}" aria-label="${esc(OPC[k].name)} ${owned(k)?'已擁有':'未擁有'}">${art(k)}${owned(k)?'':'<i aria-hidden="true"></i>'}<span>${esc(OPC[k].name)}</span></button>`).join('')||'<p>沒有符合條件的幹員</p>';grid.scrollTop=0;
  }
- root.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;draw()});lock.onclick=()=>{missing=!missing;draw()};input.oninput=cat.onchange=draw;draw();
+ root.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;draw()});lock.onclick=()=>{missing=!missing;draw()};cat.onchange=draw;draw();
  grid.onclick=e=>{
  const b=e.target.closest('[data-key]');if(!b)return;
  const d=document.createElement('dialog');d.className='ixSheet';d.setAttribute('aria-label','幹員檔案');root.append(d);
@@ -18984,6 +18983,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news436">(function(){const t='「佔領」：門窗開局全開，橘隊和藍隊都可以走到門窗旁邊把它封起來（1 個行動）；拿掉原本不能衝刺的幹員可以衝刺的調整';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v436',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v436');NEWS[0].i.unshift(t);I18X[t]=['Occupy: every door and window starts open, and both squads can barricade one from an adjacent square (1 action). Operators who cannot sprint no longer get to sprint in this mode',''];})();</script>
 <script id="news437">(function(){const t='「佔領」：所有道具和幹員技能在對戰中都能用，但只能放在幹員 3 格內、看得到的格子（鐵絲網、可部署盾牌、防彈攝影機、Jäger、Castle、Maestro 等原本只能部署時放的都一樣）；本來就有距離的照舊。兩隊電腦也會用道具和技能了';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v437',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v437');NEWS[0].i.unshift(t);I18X[t]=['Occupy: every gadget and operator skill works during the match, but only on a square within 3 squares of the operator that it can see (barbed wire, deployable shields, bulletproof cameras, and setup-only skills such as Jäger, Castle and Maestro). Gadgets that already had a range keep it. Both computer squads now use their gadgets and skills too',''];})();</script>
 <script id="news440">(function(){const t='商店和作戰檔案裡 Twitch 的頭縮小到跟其他幹員一樣大';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v440',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v440');NEWS[0].i.unshift(t);I18X[t]=["Twitch's head in the shop and the archive is now the same size as everyone else's",''];})();</script>
+<script id="news441">(function(){const t='作戰檔案的幹員圖鑑拿掉搜尋欄';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v441',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v441');NEWS[0].i.unshift(t);I18X[t]=['Removed the search box from the operator index in the Intel Archive',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
