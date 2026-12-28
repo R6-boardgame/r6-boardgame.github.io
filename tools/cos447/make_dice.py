@@ -114,52 +114,6 @@ def box_mask(bs):
     m=np.zeros((N,N),np.float32)
     for x0,y0,x1,y1 in bs:m[int(y0*N):int(y1*N),int(x0*N):int(x1*N)]=1
     return m
-def cells(n,seed):
-    # small crystal flakes: random brightness per cell with thin bright seams
-    r=np.random.default_rng(seed);z=np.full((N,N),255,np.uint8);p=(r.random((n,2))*N).astype(int);z[p[:,0],p[:,1]]=0
-    _,lb=cv2.distanceTransformWithLabels(z,cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL);t=r.normal(0,1,lb.max()+1)[lb].astype(np.float32)
-    e=(np.abs(cv2.Laplacian(lb.astype(np.float32),cv2.CV_32F))>0).astype(np.float32);return blur(t,1)+blur(e,1)*2.2
-@lru_cache(None)
-def ice_sheet(k=0):
-    # crystal from the concept's front face: the painted bullets are masked by their own navy colour, the gap is closed,
-    # then clean speckle and large overlapping crystal planes run across everything so no patch shows
-    # six different sheets: the concept's front, top and right faces, each used twice (the second time turned round) with its own planes
-    Q=[[(690,206),(980,262),(978,488),(694,436)],[(850,38),(1100,88),(985,222),(755,170)],[(1018,262),(1160,170),(1148,345),(1022,470)]]
-    q=quad(Q[k%3]);mk=k;b,g,r=q[...,0],q[...,1],q[...,2]
-    m=((b>r+16)&(q.mean(2)<92)).astype(np.uint8)*(box_mask([(.08,.04,.92,.98)])>0);m=cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((41,41),np.uint8));m=cv2.dilate(m,np.ones((37,37),np.uint8))
-    if mk>2:q=q[::-1,::-1];m=m[::-1,::-1].copy()
-    k=256;low=cv2.inpaint(cv2.resize(q,(k,k),interpolation=cv2.INTER_AREA).clip(0,255).astype(np.uint8),cv2.resize(m,(k,k),interpolation=cv2.INTER_NEAREST),12,cv2.INPAINT_TELEA)
-    low=blur(cv2.resize(low,(N,N),interpolation=cv2.INTER_CUBIC),7);f=blur(m,8)[...,None]
-    sp=sum(cells(n,sd)*w for n,sd,w in((420,1+mk*7,13),(1500,2+mk*7,9)))[...,None]
-    c=q*(1-f)+(low+sp)*f+sp*.35*(1-f)
-    rg=np.random.default_rng(8+mk);pl=np.zeros((N,N),np.float32);ln=np.zeros((N,N),np.float32)
-    for i in range(34):
-        x,y=rg.uniform(-.95,.95,2);a=rg.uniform(0,np.pi);L=rg.uniform(.35,.95);W=rg.uniform(.10,.34);t=np.array([np.cos(a),np.sin(a)]);o=np.array([-t[1],t[0]])
-        tri=[np.array([x,y])-t*L/2,np.array([x,y])+t*L/2+o*W*.3,np.array([x,y])+o*W+t*rg.uniform(-.2,.2)*L]
-        d=poly(tri,U,V);g=np.clip(.5+((U-x)*t[0]+(V-y)*t[1])/L,0,1);pl+=cover(d)*g*rg.choice([-1,1,1.2])*rg.uniform(10,30);ln=np.maximum(ln,np.clip(1.2-np.abs(d)/PX/1.3,0,1)*g*rg.uniform(.2,.9))
-    if mk%3:   # the calmer sheets get a few bright splinters near the rim, like the front face has
-        for i in range(6):
-            a=rg.uniform(0,2*np.pi);x,y=.66*np.cos(a),.66*np.sin(a);b_=rg.uniform(.6,1.4)*rg.choice([-1,1]);L=rg.uniform(.4,.75);W=rg.uniform(.10,.2);t=np.array([np.cos(b_),np.sin(b_)]);o=np.array([-t[1],t[0]]);e=np.array([x,y])
-            d=poly([e-t*L/2,e+t*L*.3+o*W*.2,e+t*L/2+o*W,e-t*L*.2+o*W*.9],U,V);g=np.clip(.5+((U-x)*t[0]+(V-y)*t[1])/L,0,1)**1.4;pl+=cover(d)*(g*105+12);ln=np.maximum(ln,np.clip(1.2-np.abs(d)/PX/1.3,0,1)*g)
-    w=(.45+.55*f[...,0]);c=c+(pl*w)[...,None]*np.array([1.,.98,.93])+(ln*34)[...,None]
-    c[...,0]+=2.5*noise(5,3,31+mk);c[...,2]+=2.5*noise(5,3,62+mk)    # faint warm/cool dispersion
-    mean=blur(c,150);c=(c-mean*.5+np.array([176,173,164],np.float32)*.5).clip(1,255)/255;return (.84*c**1.6+.085)*np.array([250,246,234],np.float32),pl
-def polar(v,sheet=0):
-    ice,pl=ice_sheet(sheet);P=2.55
-    # the small windows at the die corners show a different piece of the crystal
-    zoom=cv2.remap(ice.astype(np.float32),((-V*.55+1)/2*N).astype(np.float32),((U*.55+1)/2*N).astype(np.float32),cv2.INTER_LINEAR)
-    out=cover(1.0-(A**P+Bv**P)**(1/P))[...,None];ice=ice*(1-out)+zoom*.92*out
-    f=Face(ice,.12,0.)
-    fn=(A**P+Bv**P)**(1/P);gy,gx=np.gradient(fn,PX);d=(fn-1.0)/np.maximum(np.hypot(gx,gy),.35)
-    wv=.058+.016*np.sin(3.1*U*np.pi*.5)*np.cos(2.3*V*np.pi*.5)+.05*ss(.62,.9,np.minimum(A,Bv))*ss(.09,.0,np.abs(d))*.5
-    s=np.abs(d)-wv
-    sil=np.array([112,120,134],np.float32)*(1+.07*noise(4,3,9)+.03*noise(30,3,10))[...,None]
-    k=cover(s);f.put(k,sil,.27,1.)
-    f.h-=.05*ss(1.0,1.2,fn)                 # the corner windows sink in
-    f.c*=(1-.55*np.exp(-np.maximum(s,0)/.022)*(s>0))[...,None]
-    add_bullets(f,v,.95,swatch(782,322,24,80,5)*1.0,.45,.1,flat=True);shade(f,.8,.5)
-    return f,s+0,-1
-HZ=lambda sx,sy:(U*sx-V*sy)
 def sector(v):
     gun=swatch(170,1030,60,28,5)*.5+swatch(140,930,34,60,5)*.55;gun*=(1+.05*noise(8,5,2))[...,None]
     f=Face(gun*1.18,.5,.55);copper=np.array([44,72,150],np.float32);steel=np.array([128,126,124],np.float32)
@@ -225,43 +179,19 @@ def jade(v):
     f.c*=(1-.55*np.exp(-(mi/.008)**2))[...,None]
     add_bullets(f,v,.98,swatch(782,900,28,86,3.4)*1.12,.3,.85);shade(f,.9,.9)
     return f,np.maximum(np.maximum(A,Bv)-.90,-pl-.0)+.0
-R=dict(relic=.20,polar=.44,sector=.16,jade=.13);SIZE=dict(relic=.425,polar=.432,sector=.43,jade=.427)
+R=dict(relic=.20,sector=.16,jade=.13);SIZE=dict(relic=.425,sector=.43,jade=.427)
 FACES=[((1,0,0),(0,0,-1),(0,1,0)),((-1,0,0),(0,0,1),(0,1,0)),((0,1,0),(1,0,0),(0,0,-1)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(1,0,0),(0,1,0)),((0,0,-1),(-1,0,0),(0,1,0))]
 def macro(h):
     # the part of the relief carried by the mesh, sampled on its grid; edges are symmetrised so neighbours meet
     g=np.linspace(-1,1,GRID+1);c=((g+1)/2*N-.5).clip(0,N-1).astype(np.float32);b=blur(h,N/GRID*.42);mx,my=np.meshgrid(c,N-1-c)
     m=cv2.remap(b,mx,my,cv2.INTER_LINEAR)      # m[row v][col u]
     e=(m[0]+m[-1]+m[:,0]+m[:,-1])/4;e=(e+e[::-1])/2;m[0]=m[-1]=e;m[:,0]=m[:,-1]=e;return m
-def wob(q):
-    # the uneven ice block: a low, smooth swell depending only on direction, so faces stay joined
-    k=q/np.linalg.norm(q,axis=-1,keepdims=True);x,y,z=k[...,0],k[...,1],k[...,2]
-    return .034*np.sin(x*3.1+.6)*np.cos(y*2.7+1.1)+.026*np.sin(z*4.3+x*2.2)+.014*np.sin(y*7.1+z*5.3+.4)
-def skeleton():
-    # silver strands: a swept tube around every window; neighbours fuse along the die edges and part round the corner windows
-    r0,s0=R['polar'],SIZE['polar'];M,K,Pw=120,9,2.55;V3,N3,I3=[],[],[];o=0
-    for n,u,v in FACES:
-        n,u,v=[np.array(a,float) for a in(n,u,v)];t=np.linspace(0,2*np.pi,M,endpoint=False);c,s=np.cos(t),np.sin(t)
-        a=np.sign(c)*np.abs(c)**(2/Pw);b=np.sign(s)*np.abs(s)**(2/Pw)
-        for _ in range(3):   # even spacing along the curve
-            pts=np.stack([np.append(a,a[0]),np.append(b,b[0])],1);l=np.concatenate([[0],np.cumsum(np.hypot(*np.diff(pts,axis=0).T))]);g=np.linspace(0,l[-1],M,endpoint=False);a=np.interp(g,l,pts[:,0]);b=np.interp(g,l,pts[:,1])
-        q=n+a[:,None]*u+b[:,None]*v;inn=np.clip(q,-(1-r0),1-r0);d=q-inn;d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9
-        p=(inn+d*r0)*s0;p=p*(1+wob(q))[:,None];mn=np.minimum(np.abs(a),np.abs(b))
-        rad=.0185+.0135*np.exp(-((mn-.52)/.15)**2)+.0035*np.sin(q@np.array([5.1,3.7,4.3]))
-        T=np.roll(p,-1,0)-np.roll(p,1,0);T/=np.linalg.norm(T,axis=1,keepdims=True);nn=d-(d*T).sum(1,keepdims=True)*T;nn/=np.linalg.norm(nn,axis=1,keepdims=True);bi=np.cross(T,nn)
-        for i in range(M):
-            for j in range(K):
-                w=2*np.pi*j/K;e=nn[i]*np.cos(w)+bi[i]*np.sin(w);V3.append(p[i]+nn[i]*rad[i]*.25+(nn[i]*np.cos(w)*1.0+bi[i]*np.sin(w)*1.15)*rad[i]);N3.append(e)
-                A0,B0=o+i*K+j,o+i*K+(j+1)%K;C0,D0=o+((i+1)%M)*K+j,o+((i+1)%M)*K+(j+1)%K;I3+=[A0,B0,C0,B0,D0,C0]
-        o+=M*K
-    return np.array(V3),np.array(N3),I3
 def mesh(name,m):
     r,s=R[name],SIZE[name];g=np.linspace(-1,1,GRID+1);prim=[]
     for n,u,v in FACES:
         n,u,v=[np.array(a,float) for a in(n,u,v)];uu,vv=np.meshgrid(g,g);q=n+uu[...,None]*u+vv[...,None]*v
         inn=np.clip(q,-(1-r),1-r);d=q-inn;d/=np.linalg.norm(d,axis=2,keepdims=True)
         p=(inn+d*r)*s+d*(m[...,None]*.5)
-        if name=='polar':
-            fl=.25+.75*ss(.55,1,np.maximum(np.abs(uu),np.abs(vv)));p=p*(1+wob(q)*fl)[...,None]+n*.020*((1-uu**2)*(1-vv**2))[...,None]
         prim.append((p,n))
     # normals from the finished surface, averaged where faces meet
     acc={};nor=[]
@@ -295,8 +225,8 @@ def glb(path,P,Nn,extra=None):
         pr.append(dict(attributes=dict(POSITION=add(P[k].reshape(-1,3).astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(Nn[k].reshape(-1,3).astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=ut),indices=ii,material=k))
     parts=[];mats=[dict(name='F%d'%k) for k in range(6)]
     if extra:
-        a,b,i3=extra;parts=[dict(name='skeleton',primitives=[dict(attributes=dict(POSITION=add(a.astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(b.astype(np.float32),5126,'VEC3',34962)),indices=add(np.array(i3,np.uint16),5123,'SCALAR',34963),material=6)])]
-        mats.append(dict(name='silver',pbrMetallicRoughness=dict(baseColorFactor=[.185,.145,.12,1],metallicFactor=1,roughnessFactor=.27)))
+        a,b,c3,i3=extra;parts=[dict(name='skeleton',primitives=[dict(attributes=dict(POSITION=add(a.astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(b.astype(np.float32),5126,'VEC3',34962),COLOR_0=add(c3.astype(np.float32),5126,'VEC3',34962)),indices=add(np.asarray(i3,np.uint16).ravel(),5123,'SCALAR',34963),material=6)])]
+        mats.append(dict(name='silver',pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=1,roughnessFactor=.19)))
     while len(blob)%4:blob+=b'\0'
     j=dict(asset=dict(version='2.0',generator='tools/cos447'),scene=0,scenes=[dict(nodes=list(range(1+len(parts))))],nodes=[dict(mesh=0,name='core')]+[dict(mesh=1,name='skeleton')]*len(parts),meshes=[dict(name='core',primitives=pr)]+parts,
         materials=mats,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
@@ -305,9 +235,9 @@ def glb(path,P,Nn,extra=None):
 def main():
     global CON
     CON=cv2.imread(sys.argv[1]);out=sys.argv[2].rstrip('/')+'/'
-    for name in sys.argv[3:] or ['relic','polar','sector','jade']:
+    for name in sys.argv[3:] or ['relic','sector','jade']:
         res=[globals()[name](v) for v in range(4)];m=macro(res[0][0].h)   # the mesh leaves the bullets out, so they never bend
-        P,Nn=mesh(name,m);glb(out+f'dd_{name}.glb',P,Nn,skeleton() if name=='polar' else None)
+        P,Nn=mesh(name,m);glb(out+f'dd_{name}.glb',P,Nn)
         up=cv2.resize(m[::-1].astype(np.float32),(N,N),interpolation=cv2.INTER_LINEAR)
         for v,r in enumerate(res):
             f=r[0];rel=blur(f.h-up,.8)*.5/SIZE[name];gx=np.gradient(rel,PX,axis=1);gy=np.gradient(rel,PX,axis=0)
@@ -316,14 +246,4 @@ def main():
             w(f'd_{name}_{v}.jpg',f.c,86);w(f'd_{name}_{v}_n.jpg',(n[...,::-1]*.5+.5)*255,88);w(f'd_{name}_{v}_m.jpg',np.dstack([f.m,f.r,np.zeros_like(f.r)])*255,80)
         d=res[0][1];ln=np.clip(1.5-np.abs(d+.0)/.009,0,1) if len(res[0])==2 else np.clip(1.5-np.abs(d-.026)/.015,0,1)*((A**2.55+Bv**2.55)<1)
         im=np.full((512,512,4),255,np.uint8);im[...,3]=cv2.resize(ln*255,(512,512),interpolation=cv2.INTER_AREA);cv2.imwrite(out+f'd_{name}_line.png',im);print(name,'ok')
-def polar_layers(out):
-    # the game lays one of six ice sheets under a bullet layer, so no two faces of a die share a pattern
-    sz=lambda a:cv2.resize(a.astype(np.float32),(OUTN,OUTN),interpolation=cv2.INTER_AREA).clip(0,255).astype(np.uint8)
-    blank=[polar(0,k)[0].c for k in range(6)]
-    for k,c in enumerate(blank):cv2.imwrite(f'{out}d_polar_ice{k}.jpg',sz(c),[cv2.IMWRITE_JPEG_QUALITY,86])
-    for v in (1,2,3):
-        d=bullets(v,.95);a=np.maximum(cover(d),.62*np.exp(-np.maximum(d,0)/.02)*(d>-.004));c=polar(v)[0].c*cover(d)[...,None]
-        cv2.imwrite(f'{out}d_polar_b{v}.png',np.dstack([sz(c),sz(a*255)]))
-if __name__=='__main__':
-    main()
-    if len(sys.argv)<4 or 'polar' in sys.argv[3:]:polar_layers(sys.argv[2].rstrip('/')+'/')
+if __name__=='__main__':main()

@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v448**（2026-12-29）。下一版是 **v449**。
+- **目前版本：v449**（2026-12-29）。下一版是 **v450**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v449：冰封前線骰子材質照概念圖。`tools/cos447/make_polar.py <概念圖> <輸出> [ice|mesh]`：把概念圖三個面的冰原樣攤平（不加自己的紋路），原子彈用旁邊的冰補掉，並預先反算 ACES，所以 `glow` 1.9 的自發光在畫面上就是概念圖原色；`cosDepth449` 讓冰面比表面深一點、隨視角位移；銀框是六圈融成一體的網格＋頂點色，反射用 `cosEnv449`。使用者指示：骰子上不要畫框線，黃橘紅用子彈顏色分（`d_polar_b<點數><Y|O|R>.png`）。骰子正面比對用 `tools/cos447/closeup.cjs`。
 - v448：冰封前線骰子六面冰紋都不同：`d_polar_ice0–5.jpg` 是冰面、`d_polar_b1–3.png` 是子彈層，`cosFace443` 用 `COSDS443.d_polar.sheets` 依面號疊圖（三種骰色錯開）。
 - v447：冰封前線骰子重做（使用者說 v446 不像概念圖，要求「先做一個」給他看）。`tools/cos447/make_dice.py <概念圖> <輸出> polar`：冰面直接取自概念圖並清掉原子彈，畫高度圖＋顏色／法線／粗糙金屬圖；`dd_polar.glb`＝不規則冰塊 `core`＋掃出來的銀骨架。素材在 `img/cos447/`，`COSDS443.d_polar.maps` 開啟 `_m` 圖與骰色線 `d_polar_line.png`，`glow` 是冰的內光。同一支工具裡 relic／sector／jade 是草稿，還沒上線，等使用者看過冰封前線再做。
 - v446：四款骰子照使用者概念圖做成真的立體骰（不只是方塊貼圖）。`tools/cos446/build_dice.py`（Blender）輸出 `img/cos446/dd_<set>.glb`：`core`＝六片骰面（材質 F0..F5＝+x,-x,+y,-y,+z,-z，UV 在遊戲裡翻 v），其他網格是框、角、螺栓、銅管、冰骨架、回紋等。`cosDD446` 載入並合併成有 groups 的幾何，`cosDress446(m,mats)` 換掉圓角方塊並掛上零件（擲骰 `rollDice3D` 與商店預覽都用；`cosDie431` 回傳的陣列帶 `set446`）。骰面圖 `tools/cos446/make_panels.py` → `img/cos446/d_<set>_<v>.jpg`＋`_n`；骰色琺瑯線位置在 `COSDS443[..].ring`。骰子縮圖改在 `img/cos446/th_d_*.png`（底座仍在 cos445）。
