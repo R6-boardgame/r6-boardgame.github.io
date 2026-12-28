@@ -12,8 +12,10 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
  await page.waitForFunction(()=>typeof cosOpen431==='function'&&typeof R3==='object'&&R3&&R3.renderer,null,{timeout:90000});
  const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
   const w=ms=>new Promise(r=>setTimeout(r,ms));const out={};ECO.rn=20000;delete ECO.cos431;openShop('A');await w(400);
-  const b=document.querySelector('#shop .cosBtn431');out.btn=!!b;b.click();await w(300);
-  const find=t=>[...document.querySelectorAll('#cos431 .g button')].find(x=>x.textContent.includes(t));
+  const b=document.querySelector('#shop .cosTab');out.btn=!!b;b.click();await w(300);
+  const card=t=>[...document.querySelectorAll('#cos431 .g button')].find(x=>x.textContent.includes(t));
+  // v442: a tap previews; the preview button equips or buys (buying asks first)
+  const find=t=>({click(){card(t).click();const a=document.querySelector('#cos431 .pi .act');if(a&&!a.disabled)a.click();const ok=document.querySelector('#cos431 .cf .ok');if(ok)ok.click();}});
   find('鍍金底座').click();await w(200);find('金色塗裝').click();await w(200);find('霓虹骰子').click();await w(200);
   out.rn=ECO.rn;out.cos=JSON.stringify(ECO.cos431);out.saved=JSON.parse(localStorage.getItem('r6bg.eco')).cos431.base;
   find('標準黑底座').click();await w(150);out.baseBack=ECO.cos431.base;find('鍍金底座').click();await w(150);out.rn2=ECO.rn;return out;});

@@ -1,0 +1,33 @@
+// v442: 外觀 is the fourth shop tab (right of 技能, equal widths); tapping an item previews it, buying asks first.
+// python3 -m http.server 8016 & node tests/cosmetics-preview-v442.cjs   (R6_VIEW=phone|desktop)
+const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
+const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp',view=process.env.R6_VIEW||'phone';
+(async()=>{const browser=await chromium.launch({...(process.env.R6_CHROME?{executablePath:process.env.R6_CHROME}:{}),headless:true});
+try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],viewport:{width:390,height:844}}:{viewport:{width:1400,height:900}});
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapis|apis\.google/,r=>r.abort());
+ const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});let page=tab;await tab.waitForTimeout(800);
+ if(/portrait\.html/.test(tab.url()))page=await (await tab.waitForSelector('#r6PortraitFrame')).contentFrame();
+ await page.waitForFunction(()=>typeof cosOpen431==='function'&&typeof R3==='object'&&R3&&R3.renderer,null,{timeout:90000});
+ const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
+  const w=ms=>new Promise(r=>setTimeout(r,ms));const out={};ECO.rn=20000;delete ECO.cos431;openShop('A');await w(400);
+  const tabs=[...document.querySelectorAll('#shop .shTabs>button')];out.tabs=tabs.map(b=>b.querySelector('span>b').textContent);out.widths=tabs.map(b=>Math.round(b.getBoundingClientRect().width));
+  out.hdBtn=!!document.querySelector('#shop .shHd .cosBtn431,#shop .shHd .cosTab');
+  tabs[3].click();await w(300);const card=t=>[...document.querySelectorAll('#cos431 .g button')].find(x=>x.textContent.includes(t));
+  card('鍍金底座').click();await w(400);out.rnAfterTap=ECO.rn;out.ownAfterTap=cosS431().own.length;out.sel=!!card('鍍金底座').classList.contains('sel');
+  out.pvBase=COSP431.r&&!COSP431.r.bad?COSP431.r.f.base.material.color.getHexString():'nogl';out.act=document.querySelector('#cos431 .pi .act').textContent;
+  document.querySelector('#cos431 .pi .act').click();await w(100);out.ask=!!document.querySelector('#cos431 .cf');document.querySelector('#cos431 .cf .no').click();await w(100);out.rnCancel=ECO.rn;
+  document.querySelector('#cos431 .pi .act').click();await w(100);document.querySelector('#cos431 .cf .ok').click();await w(200);out.rnBuy=ECO.rn;out.base=cosS431().base;
+  card('霓虹骰子').click();await w(300);out.dieNeon=COSP431.r.dice[0].material[0].emissive.getHex();card('金色塗裝').click();await w(300);out.dieBack=COSP431.r.dice[0].material[0].emissive.getHex();
+  out.saved=cosS431().dice;ECO.rn=1000;card('沙漠塗裝').click();await w(200);out.poor=document.querySelector('#cos431 .pi .act').disabled;
+  card('冷銀塗裝').click();await w(1500);return out;});
+ await tab.screenshot({path:`${shots}/v442-${view}-外觀預覽.png`});
+ await page.evaluate(()=>{document.querySelector('#cos431 .x').click();});await tab.waitForTimeout(300);
+ const gone=await page.evaluate(()=>({o:!!document.getElementById('cos431'),r:COSP431.r}));
+ console.log(JSON.stringify({r,gone,errors}));
+ assert.deepEqual(r.tabs,['進攻方','防守方','技能','外觀']);assert(Math.max(...r.widths)-Math.min(...r.widths)<=2,'equal tab widths '+r.widths);assert(!r.hdBtn);
+ assert.equal(r.rnAfterTap,20000,'tap does not buy');assert.equal(r.ownAfterTap,0);assert(r.sel);assert.equal(r.pvBase,'d4a63a','preview shows the gold base');
+ assert(r.ask,'asks first');assert.equal(r.rnCancel,20000,'cancel keeps renown');assert.equal(r.rnBuy,17000);assert.equal(r.base,'b_gold');
+ assert(r.dieNeon>0&&!r.dieBack,'dice preview follows selection');assert.equal(r.saved,'','preview does not equip');assert(r.poor);
+ assert(!gone.o&&gone.r===null,'closed and 3D freed');assert.deepEqual(errors,[]);console.log('PASS: cosmetics preview v442 '+view);
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});
