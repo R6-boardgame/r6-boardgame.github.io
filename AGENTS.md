@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v444**（2026-12-28）。下一版是 **v445**。
+- **目前版本：v445**（2026-12-28）。下一版是 **v446**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v445：使用者自己在 GPT 做的四套（relic／polar／sector／jade）換掉 v444。底座：使用者的 Set0–3.blend 用 `tools/cos445/bake_bases.py` 烘焙成 `img/cos445/b_<set>.glb`（半徑 .44，插槽頂 `COSH445`=.172）；套上時 `cosLift445` 把 f.body 抬高（主更新迴圈 body.y 目標加了 `f.cosLift445`），隱藏標準頂盤與隊伍環，`chip315` 包裝把頭像縮成 .42 放在朝鏡頭的邊緣。骰子：概念圖正面做透視校正、擦掉子彈、重畫筆直子彈（`tools/cos445/make_dice_faces.py`），`img/cos445/d_<set>_<0-3>.jpg`＋`_n` 法線；遊戲內 `cosFace443` 畫骰色琺瑯線。`cosMig445` 退還 v443/v444 款。
 - v444：使用者：要很酷的真實材質，用 Blender 做。底座改成 `img/cos443/<id>.glb`（Blender 5.3 `pip install bpy`，腳本 `tools/cos444/build_bases.py`），`cosGlb443` 載入、`cosBase443` 回傳群組＋`g.ready`，載好才隱藏原底座。烈焰、全息另加 `cosFx443` 著色器圓筒（GLSL fbm，左右接縫用 `wf` 混合）。新增 `b_marb2`（大理石金邊，不能用 b_marble，那是 v431 已退款的舊 id）。骰子 `COSDS443` 用貼圖照片＋法線／粗糙度（`cosImg443` 非同步載入後重畫），外框細到 28px。卡片圖是事先算好的 `th_<id>.png`（重算見 HISTORY）。
 - v443：使用者：外觀太無聊，底座要換材質連形狀都變、人物塗裝拿掉、骰子換材質。`COS431` 只剩 base／dice。底座 `cosBase443(id)` 建模型群組（快取後 clone，火焰／全息動畫用 onBeforeRender），`cosApplyCfg431` 把 `f.base` 隱藏、掛 `f.cosB443`（`f.cos443`=id）。骰子 `cosTex443` 材質底圖＋`cosFace443` 畫骰色外框與子彈，`COSDP443` 材質參數；手榴彈等特殊骰面不換。卡片圖 `cosThumb443` 用臨時 renderer 算成 dataURL。`cosMig443` 一次性退還舊款（`COSOLD443` 價目）並清掉 tint，`c.m443` 旗標，頁面顯示退還金額。
 - v442：使用者：外觀按鈕位置怪、點了就買。外觀改成商店第四個分頁（`renderShop` 包裝加 `.cosTab` 到 `.shTabs`，加 `.four` 四欄等寬），標題列按鈕拿掉。`#cos431` 頂端黏著預覽區：自己的 three.js renderer（`cosPv3D431`，Ash 紙板＋底座＋三顆骰，關頁時 `cosPvEnd431` 釋放），`COSP431.sel={k,id}` 是預覽中的項目，`cosCfg431()` 合成預覽設定；`cosApplyCfg431` 從 `cosApply431` 拆出（可還原標準底座），骰子換皮拆成 `cosDie431`。點卡片只預覽，按鈕「換上」或「購買」→ `cosAsk431` 確認框。測試 `tests/cosmetics-preview-v442.cjs`，v431 測試改走新流程。
