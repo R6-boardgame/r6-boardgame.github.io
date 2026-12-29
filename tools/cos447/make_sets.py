@@ -50,10 +50,13 @@ def atlas(name,out):
     for k in ORD:f=cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32);f=f if k<3 else f[::-1,::-1] if k!=4 else f[:,::-1];c.append(cv2.resize(I.precomp(f),(640,640),interpolation=cv2.INTER_AREA))
     cv2.imwrite(f'{out}d_{name}_ice0.jpg',np.vstack([np.hstack(c[:3]),np.hstack(c[3:])]).clip(0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,88])
 def paintmask(name,out):
-    # where the die colour repaints the picture: the relic's metal frame, the sector's warning stripes (same 3 x 2 layout, small)
+    # where the die colour repaints the picture: the relic's metal frame, the sector's warning stripes, the jade itself (same 3 x 2 layout, small)
     c=[]
     for k in ORD:
         if name=='relic':m=np.ones((n0,n0),np.uint8);cv2.fillPoly(m,[np.int32(OCT[k%3])],0);m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.5)
+        elif name=='jade':
+            f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);f=cv2.GaussianBlur(f,(0,0),1.2);m=(f[...,1]>f[...,2]*1.10).astype(np.uint8)
+            m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)
         else:
             f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);b,g,r_=[f[...,i] for i in range(3)];y,x=np.mgrid[0:n0,0:n0]
             m=((g>.50*r_)&(b<.52*g)&(r_>50)&(np.abs(x-256)>120)&(np.abs(y-256)>95)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(m);m=np.isin(lb,[i for i in range(1,cnt) if st[i,4]>120]).astype(np.uint8)
@@ -62,10 +65,10 @@ def paintmask(name,out):
     cv2.imwrite(f'{out}d_{name}_mask.jpg',(np.vstack([np.hstack(c[:3]),np.hstack(c[3:])])*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,88])
 # ---- bullets: the concept's own front bullet, straight, in three colours ----
 BOX=dict(relic=(143,88,224,424),sector=(158,97,234,386),jade=(145,90,226,398))
-# colours from each set's own world (BGR base, highlight): gold, silver and red copper; yellow, orange and red warning paint; gold, white jade and cinnabar
-COL=dict(relic=dict(Y=((60,186,246),(190,240,255)),O=((214,210,202),(255,254,250)),R=((66,104,238),(190,212,255))),
- sector=dict(Y=((30,206,252),(150,240,255)),O=((8,122,250),(110,190,255)),R=((36,30,222),(130,130,255))),
- jade=dict(O=((214,232,232),(255,255,255)),R=((34,44,222),(140,150,255))))
+# bullet colours from each set's own world (BGR base, highlight), weakest die first: black iron, silver and gold; yellow, orange and red
+# warning paint. Jade Court keeps the concept's gold bullets: there the stone itself changes (white jade, green jade, emerald)
+COL=dict(relic=dict(Y=((40,36,35),(150,142,138)),O=((214,210,202),(255,254,250)),R=((60,186,246),(190,240,255))),
+ sector=dict(Y=((30,206,252),(150,240,255)),O=((8,122,250),(110,190,255)),R=((36,30,222),(130,130,255))),jade={})
 def bullets(con,name,out):
     K=3;big=rect(con,name,0,n0*K).astype(np.float32);x0,y0,x1,y1=[i*K for i in BOX[name]];sp=big[y0:y1,x0:x1];m=metalmask(name,sp).astype(np.uint8)
     m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(m);m=np.zeros_like(m)
@@ -78,6 +81,7 @@ def bullets(con,name,out):
     pics=dict(Y=sp*dict(relic=1.32,sector=1.15,jade=1.25)[name])
     for c,(b,h) in COL[name].items():
         b,h=np.array(b,np.float32),np.array(h,np.float32);t=np.clip(L-1.12,0,1)[...,None];pics[c]=b*np.clip(L,0,1.2)[...,None]**1.1*(1-t)+h*t
+    if name=='jade':pics.update(O=pics['Y'],R=pics['Y'])
     for v in range(4):
         S={0:[],1:[(0,0,1.0,45)],2:[(-58,0,1.,0),(58,0,1.,0)],3:[(-96,0,.93,0),(0,0,.93,0),(96,0,.93,0)]}[v];A=np.zeros((N,N),np.float32);H=A.copy();C={c:np.zeros((N,N,3),np.float32) for c in 'YOR'}
         for dx,dy,s,a in S:
@@ -86,7 +90,11 @@ def bullets(con,name,out):
             for c in C:C[c]+=w(q(np.clip(pics[c],0,255).astype(np.float32),(0,0),1.0))*(aa>.002)[...,None]
         if v:
             sh=np.clip(cv2.GaussianBlur(cv2.dilate(A,np.ones((7,7))),(0,0),5),0,1)*.72;T=np.maximum(A,sh)
+            if name=='relic':   # black iron gets a polished steel rim, or it is lost on dark red
+                rim=cv2.GaussianBlur(cv2.dilate(A,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))),(0,0),.9);sh2=np.clip(cv2.GaussianBlur(cv2.dilate(rim,np.ones((5,5))),(0,0),4),0,1)*.6;q2=np.maximum(rim,sh2)
+                col=(C['Y']+np.array([226,220,216],np.float32)*np.clip(rim-A,0,1)[...,None])/np.maximum(q2,1e-3)[...,None];iron=np.dstack([I.precomp(np.clip(col,0,255)),q2*255])
             for c in C:cv2.imwrite(f'{out}d_{name}_b{v}{c}.png',np.dstack([I.precomp(C[c]*(A/np.maximum(T,1e-3))[...,None]),T*255]).clip(0,255).astype(np.uint8))
+            if name=='relic':cv2.imwrite(f'{out}d_{name}_b{v}Y.png',iron.clip(0,255).astype(np.uint8))
         h=cv2.GaussianBlur(H*(2-H),(0,0),1.6)*.030;px=2/N;gx,gy=np.gradient(h,px,axis=1),np.gradient(h,px,axis=0);nn=np.dstack([-gx,gy,np.ones_like(gx)]);nn/=np.linalg.norm(nn,axis=2,keepdims=True)
         cv2.imwrite(f'{out}d_{name}_{v}_n.jpg',(nn[...,::-1]*.5+.5)*255,[cv2.IMWRITE_JPEG_QUALITY,90])
 # ---- relief ----
@@ -141,7 +149,7 @@ def main():
         with ProcessPoolExecutor(min(9,os.cpu_count())) as ex:print(list(ex.map(sheet,[(con,s,k,out) for s in sets for k in range(3)])))
     for s in sets:
         if 'sheets' in what or 'atlas' in what:atlas(s,out)
-        if s!='jade' and ('sheets' in what or 'mask' in what):paintmask(s,out)
+        if 'sheets' in what or 'mask' in what:paintmask(s,out)
         if 'bullets' in what:bullets(con,s,out)
         if 'mesh' in what:mesh(s,out)
 if __name__=='__main__':main()
