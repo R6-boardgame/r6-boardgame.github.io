@@ -57,9 +57,9 @@ def ice(con,out,only=False):
         if v_:
             c=D.cover(d);sh=np.roll(np.roll(c,5,0),5,1);lip=np.clip(np.roll(np.roll(c,3,0),3,1)-c,0,1)*.22;inner=np.clip(c-sh,0,1)
             a=np.maximum(c,lip);q=lambda x:cv2.resize(x.astype(np.float32),(640,640),interpolation=cv2.INTER_AREA)
-            # same engraved grain as the concept's dark blue; light, mid and navy blue tell yellow, orange and red dice apart
+            # same engraved grain as the concept's dark blue; bright cyan, deep blue and purple tell yellow, orange and red dice apart
             g=(t.mean(2)/t.mean()-1)
-            for L,(base,hi) in dict(Y=((238,168,48),(255,224,140)),O=((186,84,14),(236,150,70)),R=((70,30,10),(150,84,34))).items():
+            for L,(base,hi) in dict(Y=((246,196,30),(255,240,150)),O=((128,48,8),(214,120,40)),R=((196,26,132),(255,110,214))).items():
                 col=np.array(base,np.float32)*(.86+.34*np.clip(g,-1,.4))[...,None]+(np.array(hi,np.float32)-np.array(base,np.float32))*np.clip(g-.22,0,1)[...,None]*.55
                 col=col*(1-.70*cv2.GaussianBlur(inner,(0,0),1.5))[...,None];rgb=col*c[...,None]+np.array([238,234,226])*(1-c[...,None])
                 cv2.imwrite(f'{out}d_polar_b{v_}{L}.png',np.dstack([precomp(q(rgb)),q(a)*255]).clip(0,255).astype(np.uint8))
