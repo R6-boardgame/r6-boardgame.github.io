@@ -62,11 +62,29 @@ def corners(con,f,im):
     n=im.shape[0];w=solid('relic',facepix(f,n))[2];m=np.clip((w.min(-1)+.0)/.012,0,1)*(w.max(-1)>=0);xy=(np.clip(w,0,1)@PLATE).astype(np.float32);pic=cv2.remap(con,xy[...,0],xy[...,1],cv2.INTER_CUBIC).astype(np.float32)
     pic=pic+.5*(pic-cv2.GaussianBlur(pic,(0,0),3));h=star(np.clip(w,0,1));x=np.clip((1-h)/.65,0,1)*(w.min(-1)>.08);pic=pic*(1-.50*x)[...,None]*1.02
     line=np.exp(-((w.min(-1))/.022)**2)*(w.max(-1)>=0);pic=pic*(1-.55*line)[...,None];k=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8)[...,None];return im*(1-k)+pic*k,np.where(m>0,h,1.)
+def goldcorners(a,front):
+    # no white marble: every corner takes the all-gold key fret from the front face's upper right corner, a little larger so it covers what was there
+    n=a.shape[0];w=int(n*.30);W=int(w*1.17);t=front[:w,n-w:]
+    g=(t[...,1]<t[...,2]*1.06).astype(np.uint8);g=cv2.morphologyEx(cv2.morphologyEx(g,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),cv2.MORPH_CLOSE,np.ones((13,13),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(g);g=(lb==1+st[1:,4].argmax()).astype(np.uint8)
+    c,_=cv2.findContours(g,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);cv2.drawContours(g,c,-1,1,-1);t=cv2.resize(t,(W,W),interpolation=cv2.INTER_CUBIC);g=(cv2.resize(g.astype(np.float32),(W,W))>.5).astype(np.float32);out=a.copy()
+    # one even gold bar along all four edges, with the cross-section and grain of the fret's own bar
+    B=int(n*.032);bar=cv2.resize(t[2:int(W*.135),int(W*.30):int(W*.62)],(n//2,B),interpolation=cv2.INTER_AREA);bar=np.concatenate([bar,bar[:,::-1]],1)*np.float32([.42,.86,.96])
+    if bar.shape[1]!=n:bar=cv2.resize(bar,(n,B))
+    for q in range(4):   # rotate the face so that each edge is on top once
+        o=np.rot90(out,q).copy();z=np.arange(B*3)[:,None,None];o[:B*3]*=1-.5*np.exp(-np.maximum(z-B,0)/5.);o[:B]=bar;out=np.rot90(o,-q).copy()
+    for fx in (0,1):
+        for fy in (0,1):
+            sl=np.s_[n-W:n] if fy else np.s_[0:W],np.s_[n-W:n] if fx else np.s_[0:W];tt=t[::-1] if fy else t;gg=g[::-1] if fy else g;tt,gg=(tt,gg) if fx else (tt[:,::-1],gg[:,::-1]);o=out[sl]
+            old=(cv2.GaussianBlur(o,(0,0),1)[...,1]<cv2.GaussianBlur(o,(0,0),1)[...,2]*1.12).astype(np.uint8);yy,xx=np.mgrid[0:W,0:W];yy=W-1-yy if fy else yy;xx=W-1-xx if fx else xx;old[(yy<n*.022)|(xx<n*.022)]=0   # keep the edge bars
+            old=cv2.dilate(old,np.ones((9,9),np.uint8));fill=cv2.inpaint(o.clip(0,255).astype(np.uint8),(old*(gg<.5)|(gg>.5)).astype(np.uint8),7,cv2.INPAINT_TELEA).astype(np.float32);left=cv2.GaussianBlur((old*(gg<.5)).astype(np.float32),(0,0),2)[...,None]
+            o=o*(1-left)+fill*left;sh=cv2.GaussianBlur(cv2.dilate(gg,np.ones((7,7))),(0,0),4)[...,None]*.45;k=cv2.GaussianBlur(gg,(0,0),1)[...,None];out[sl]=(o*(1-sh))*(1-k)+tt*k
+    return out
 def face(name,f,out):
     k=ORD[f];a=cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32)
     if name=='relic' and k%3==1:   # the top's two rivets make room for star plates
         n=a.shape[0];y,x=np.mgrid[0:n,0:n];u=(x+.5)/n*2-1;v=1-(y+.5)/n*2
         for sg in (1,-1):q=np.clip(((u+v)*sg-1.17)/.03,0,1)[...,None];a=a*(1-q)+a[:,::-1]*q
+    if name=='jade':a=goldcorners(a,cv2.imread(f'{out}raw_jade0.png').astype(np.float32))
     return a if k<3 else a[::-1,::-1] if k!=4 else a[:,::-1]
 def atlas(name,out,con):
     # one picture for all six faces, 3 x 2, in box-face order +x -x +y -y +z -z
@@ -83,13 +101,13 @@ def paintmask(name,out):
     for i,k in enumerate(ORD):
         if name=='relic':m=np.ones((n0,n0),np.uint8);cv2.fillPoly(m,[np.int32(OCT[k%3])],0);m=cv2.dilate(m,np.ones((15,15),np.uint8));m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.5)
         elif name=='jade':
-            f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);f=cv2.GaussianBlur(f,(0,0),1.2);m=(f[...,1]>f[...,2]*1.10).astype(np.uint8)
+            f=cv2.resize(face(name,i,out),(n0,n0),interpolation=cv2.INTER_AREA);f=cv2.GaussianBlur(f,(0,0),1.2);m=(f[...,1]>f[...,2]*1.10).astype(np.uint8)
             m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)
         else:
             f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);b,g,r_=[f[...,i] for i in range(3)];y,x=np.mgrid[0:n0,0:n0]
             m=((g>.50*r_)&(b<.52*g)&(r_>50)&(np.abs(x-256)>120)&(np.abs(y-256)>95)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(m);m=np.isin(lb,[i for i in range(1,cnt) if st[i,4]>120]).astype(np.uint8)
             m=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),1.2)
-        m=m if k<3 else m[::-1,::-1] if k!=4 else m[:,::-1];h=np.zeros((n0,n0),np.float32)
+        m=m if k<3 or name=='jade' else m[::-1,::-1] if k!=4 else m[:,::-1];h=np.zeros((n0,n0),np.float32)
         if name=='relic':h=corners(np.zeros((400,600,3),np.float32),i,np.zeros((n0,n0,3),np.float32))[1]
         if name=='jade':h=np.clip((cv2.GaussianBlur(face(name,i,out)[...,1],(0,0),2.2)-60)/170,0,1);h=cv2.resize(h,(n0,n0),interpolation=cv2.INTER_AREA)
         c.append(cv2.resize(np.dstack([np.zeros_like(m),h.astype(np.float32),m]),(384,384),interpolation=cv2.INTER_AREA))
@@ -171,7 +189,7 @@ def relief(name,k,raw):
 def mesh(name,out):
     G=48;D.GRID=G;r,s=D.R[name],D.SIZE[name];t=np.linspace(-1,1,G+1);prim=[];hs=[]
     for f in range(6):
-        k=ORD[f];h=relief(name,k%3,cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32));h=h if k<3 else h[::-1,::-1] if k!=4 else h[:,::-1];hs.append(cv2.GaussianBlur(h.astype(np.float32),(0,0),4.2))
+        k=ORD[f];raw=cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32);raw=goldcorners(raw,cv2.imread(f'{out}raw_jade0.png').astype(np.float32)) if name=='jade' else raw;h=relief(name,k%3,raw);h=h if k<3 else h[::-1,::-1] if k!=4 else h[:,::-1];hs.append(cv2.GaussianBlur(h.astype(np.float32),(0,0),4.2))
     for f,(n,u,v) in enumerate(D.FACES):
         n,u,v=[np.array(a,float) for a in(n,u,v)];uu,vv=np.meshgrid(t,t);q=n+uu[...,None]*u+vv[...,None]*v;p0,d,w=solid(name,q)
         m=cv2.remap(hs[f],((uu+1)/2*n0-.5).astype(np.float32),((1-vv)/2*n0-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
