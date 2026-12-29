@@ -179,7 +179,7 @@ def jade(v):
     f.c*=(1-.55*np.exp(-(mi/.008)**2))[...,None]
     add_bullets(f,v,.98,swatch(782,900,28,86,3.4)*1.12,.3,.85);shade(f,.9,.9)
     return f,np.maximum(np.maximum(A,Bv)-.90,-pl-.0)+.0
-R=dict(relic=.20,sector=.16,jade=.13);SIZE=dict(relic=.425,sector=.43,jade=.427)
+R=dict(relic=.13,sector=.16,jade=.13);SIZE=dict(relic=.425,sector=.43,jade=.427)
 FACES=[((1,0,0),(0,0,-1),(0,1,0)),((-1,0,0),(0,0,1),(0,1,0)),((0,1,0),(1,0,0),(0,0,-1)),((0,-1,0),(1,0,0),(0,0,1)),((0,0,1),(1,0,0),(0,1,0)),((0,0,-1),(-1,0,0),(0,1,0))]
 def macro(h):
     # the part of the relief carried by the mesh, sampled on its grid; edges are symmetrised so neighbours meet
@@ -206,11 +206,11 @@ def mesh(name,m):
                 if i in(0,GRID) or j in(0,GRID):
                     a=np.sum(acc[tuple(np.round(p[i,j],4))],0);w[i,j]=a/np.linalg.norm(a)
     return [p for p,_ in prim],nor
-def glb(path,P,Nn,extra=None):
+def glb(path,P,Nn,extra=None,fold=False):   # fold: split the quads so that creases across the corners stay straight
     G=GRID+1;idx=[]
     for i in range(GRID):
         for j in range(GRID):
-            a=i*G+j;idx+=[a,a+1,a+G+1,a,a+G+1,a+G]
+            a=i*G+j;idx+=[a,a+1,a+G,a+1,a+G+1,a+G] if fold and (i-GRID/2+.5)*(j-GRID/2+.5)>0 else [a,a+1,a+G+1,a,a+G+1,a+G]
     g=np.linspace(0,1,G);uu,vv=np.meshgrid(g,g);uv=np.stack([uu,1-vv],2)
     blob=b'';views=[];acc=[]
     def add(a,ct,ty,tg,mm=False):

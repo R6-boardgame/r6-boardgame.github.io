@@ -44,16 +44,44 @@ def sheet(a):
     f=I.up(f,768,.25)
     cv2.imwrite(f'{out}raw_{name}{k}.png',f.astype(np.uint8))
     return name,k
-def atlas(name,out):
+# relic corners: every corner of the die is cut flat and carries one plate with one sunken star. The plate is the concept's own front corner plate,
+# laid over the three faces that meet there, so the star is whole from any side.
+CUT=.5;PLATE=np.float32([(637,607),(868,845),(975,513)])/2.6+np.float32([70,0])   # its corners on the x, y and z edge; star in the middle
+def solid(name,q):
+    # rounded cube in units of its half size; q lies on the cube of half size 1
+    r=D.R[name];inn=np.clip(q,-(1-r),1-r);d=q-inn;d/=np.linalg.norm(d,axis=-1,keepdims=True)+1e-9;p=inn+d*r
+    if name!='relic':return p,d,None
+    over=(np.abs(p).sum(-1)-(3-CUT))/3;sg=np.sign(q);k=np.maximum(over,0)[...,None];p2=p-sg*k;w=(1-np.abs(p2))/CUT     # w: how near each plate corner
+    cut=over>0;d=np.where(cut[...,None],sg/3**.5,d);return p2,d,np.where(cut[...,None],w,-1)
+def facepix(f,n):
+    a,u,v=[np.array(i,float) for i in D.FACES[f]];y,x=np.mgrid[0:n,0:n];uu=(x+.5)/n*2-1;vv=1-(y+.5)/n*2;return a+uu[...,None]*u+vv[...,None]*v
+def star(w):
+    # height of a plate: bevelled border and a four-pointed star cut into it
+    xy=w@PLATE;c=np.float32([(829-0)/2.6+70,661/2.6]);x,y=np.abs((xy[...,0]-c[0])*2.6/60),np.abs((xy[...,1]-c[1])*2.6/64);s=1-(x**.6+y**.6);return np.clip(w.min(-1)/.07,0,1)*.35+.65-np.clip(s*2.1,0,1)*.65
+def corners(con,f,im):
+    n=im.shape[0];w=solid('relic',facepix(f,n))[2];m=np.clip((w.min(-1)+.0)/.012,0,1)*(w.max(-1)>=0);xy=(np.clip(w,0,1)@PLATE).astype(np.float32);pic=cv2.remap(con,xy[...,0],xy[...,1],cv2.INTER_CUBIC).astype(np.float32)
+    pic=pic+.5*(pic-cv2.GaussianBlur(pic,(0,0),3));h=star(np.clip(w,0,1));x=np.clip((1-h)/.65,0,1)*(w.min(-1)>.08);pic=pic*(1-.50*x)[...,None]*1.02
+    line=np.exp(-((w.min(-1))/.022)**2)*(w.max(-1)>=0);pic=pic*(1-.55*line)[...,None];k=cv2.GaussianBlur(m.astype(np.float32),(0,0),.8)[...,None];return im*(1-k)+pic*k,np.where(m>0,h,1.)
+def face(name,f,out):
+    k=ORD[f];a=cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32)
+    if name=='relic' and k%3==1:   # the top's two rivets make room for star plates
+        n=a.shape[0];y,x=np.mgrid[0:n,0:n];u=(x+.5)/n*2-1;v=1-(y+.5)/n*2
+        for sg in (1,-1):q=np.clip(((u+v)*sg-1.17)/.03,0,1)[...,None];a=a*(1-q)+a[:,::-1]*q
+    return a if k<3 else a[::-1,::-1] if k!=4 else a[:,::-1]
+def atlas(name,out,con):
     # one picture for all six faces, 3 x 2, in box-face order +x -x +y -y +z -z
     c=[]
-    for k in ORD:f=cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32);f=f if k<3 else f[::-1,::-1] if k!=4 else f[:,::-1];c.append(cv2.resize(I.precomp(f),(640,640),interpolation=cv2.INTER_AREA))
+    for i in range(6):
+        f=face(name,i,out)
+        if name=='relic':f=corners(con,i,f)[0]
+        c.append(cv2.resize(I.precomp(f),(640,640),interpolation=cv2.INTER_AREA))
     cv2.imwrite(f'{out}d_{name}_ice0.jpg',np.vstack([np.hstack(c[:3]),np.hstack(c[3:])]).clip(0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,88])
 def paintmask(name,out):
     # where the die colour repaints the picture: the relic's metal frame, the sector's warning stripes, the jade itself (same 3 x 2 layout, small)
+    # red: where; green: fine relief for the shader (star plates, jade clouds)
     c=[]
-    for k in ORD:
-        if name=='relic':m=np.ones((n0,n0),np.uint8);cv2.fillPoly(m,[np.int32(OCT[k%3])],0);m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.5)
+    for i,k in enumerate(ORD):
+        if name=='relic':m=np.ones((n0,n0),np.uint8);cv2.fillPoly(m,[np.int32(OCT[k%3])],0);m=cv2.dilate(m,np.ones((15,15),np.uint8));m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.5)
         elif name=='jade':
             f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);f=cv2.GaussianBlur(f,(0,0),1.2);m=(f[...,1]>f[...,2]*1.10).astype(np.uint8)
             m=cv2.morphologyEx(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8)),cv2.MORPH_CLOSE,np.ones((5,5),np.uint8));m=cv2.GaussianBlur(m.astype(np.float32),(0,0),1.2)
@@ -61,14 +89,18 @@ def paintmask(name,out):
             f=cv2.resize(cv2.imread(f'{out}raw_{name}{k%3}.png'),(n0,n0),interpolation=cv2.INTER_AREA).astype(np.float32);b,g,r_=[f[...,i] for i in range(3)];y,x=np.mgrid[0:n0,0:n0]
             m=((g>.50*r_)&(b<.52*g)&(r_>50)&(np.abs(x-256)>120)&(np.abs(y-256)>95)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(m);m=np.isin(lb,[i for i in range(1,cnt) if st[i,4]>120]).astype(np.uint8)
             m=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3),np.uint8)).astype(np.float32),(0,0),1.2)
-        m=m if k<3 else m[::-1,::-1] if k!=4 else m[:,::-1];c.append(cv2.resize(m,(256,256),interpolation=cv2.INTER_AREA))
-    cv2.imwrite(f'{out}d_{name}_mask.jpg',(np.vstack([np.hstack(c[:3]),np.hstack(c[3:])])*255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,88])
+        m=m if k<3 else m[::-1,::-1] if k!=4 else m[:,::-1];h=np.zeros((n0,n0),np.float32)
+        if name=='relic':h=corners(np.zeros((400,600,3),np.float32),i,np.zeros((n0,n0,3),np.float32))[1]
+        if name=='jade':h=np.clip((cv2.GaussianBlur(face(name,i,out)[...,1],(0,0),2.2)-60)/170,0,1);h=cv2.resize(h,(n0,n0),interpolation=cv2.INTER_AREA)
+        c.append(cv2.resize(np.dstack([np.zeros_like(m),h.astype(np.float32),m]),(384,384),interpolation=cv2.INTER_AREA))
+    cv2.imwrite(f'{out}d_{name}_mask.jpg',(np.vstack([np.hstack(c[:3]),np.hstack(c[3:])])*255).clip(0,255).astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,93,cv2.IMWRITE_JPEG_SAMPLING_FACTOR,cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 # ---- bullets: the concept's own front bullet, straight, in three colours ----
 BOX=dict(relic=(143,88,224,424),sector=(158,97,234,386),jade=(145,90,226,398))
 # bullet colours from each set's own world (BGR base, highlight), weakest die first: black iron, silver and gold; yellow, orange and red
 # warning paint. On Jade Court the stone itself changes (white jade, green jade, emerald) and the bullets are carved from it
 COL=dict(relic=dict(Y=((108,101,98),(226,218,212)),O=((214,210,202),(255,254,250)),R=((60,186,246),(190,240,255))),
  sector=dict(Y=((30,206,252),(150,240,255)),O=((8,122,250),(110,190,255)),R=((36,30,222),(130,130,255))),jade={})
+JADE=dict(Y=((.74,.74,.66),(.08,.086,.062)),O=((.24,.46,.20),(.010,.050,.010)),R=((.02,.32,.13),(0.,.012,.006)));JT=dict(Y=.78,O=.74,R=.76)
 def bullets(con,name,out):
     K=3;big=rect(con,name,0,n0*K).astype(np.float32);x0,y0,x1,y1=[i*K for i in BOX[name]];sp=big[y0:y1,x0:x1];m=metalmask(name,sp).astype(np.uint8)
     m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((9,9),np.uint8));cnt,lb,st,_=cv2.connectedComponentsWithStats(m);m=np.zeros_like(m)
@@ -81,22 +113,36 @@ def bullets(con,name,out):
     pics=dict(Y=sp*dict(relic=1.32,sector=1.15,jade=1.25)[name])
     for c,(b,h) in COL[name].items():
         b,h=np.array(b,np.float32),np.array(h,np.float32);t=np.clip(L-1.12,0,1)[...,None];pics[c]=b*np.clip(L,0,1.2)[...,None]**1.1*(1-t)+h*t
-    if name=='jade':   # carved from the die's own stone in its light tone: soft milky veins, a lit upper-left bevel and a shaded lower-right one
-        hh,ww=dt.shape;rg=np.random.default_rng(4);vein=cv2.resize(rg.random((9,4)).astype(np.float32),(ww,hh),interpolation=cv2.INTER_CUBIC)+.5*cv2.resize(rg.random((22,9)).astype(np.float32),(ww,hh),interpolation=cv2.INTER_CUBIC);vein=(vein-vein.mean())/vein.std()
-        cut=(.3+.7*np.clip((cv2.GaussianBlur(L,(0,0),1.6)-.18)/.3,0,1))[...,None]   # keep the cut between tip, case and rim
-        b=cv2.GaussianBlur(np.clip(dt/5,0,1).astype(np.float32),(0,0),2.2);li=(np.gradient(b,axis=0)+np.gradient(b,axis=1)*.8)*9
-        for c,(lo,hi) in dict(Y=((206,226,230),(255,255,255)),O=((160,238,204),(226,255,240)),R=((128,206,62),(222,255,190))).items():
-            t=np.clip(.22+.13*vein+np.clip(li,0,1)*.9,0,1)[...,None];pics[c]=(np.array(lo,np.float32)*(1-t)+np.array(hi,np.float32)*t)*(1-.55*np.clip(-li,0,1))[...,None]*cut
+    if name=='jade':
+        # low relief in the die's own stone: a round body per row, engraved bands and cuts, lit from the upper left. The tone t runs through the same
+        # dark-to-light gradient as the stone in the game (COSDS443.d_jade.tint), so bullet, clouds and ground are one material
+        FL=np.float32([[-1,0,2*cx],[0,1,0]]);sym=lambda i:(i.astype(np.float32)+cv2.warpAffine(i.astype(np.float32),FL,(i.shape[1],i.shape[0])))/2   # clean, even outline
+        m=(cv2.GaussianBlur(sym(m),(0,0),2)>.5).astype(np.uint8);al=np.clip((cv2.GaussianBlur(m.astype(np.float32),(0,0),3)-.5)*2+.5,0,1)*.9;dt=cv2.distanceTransform(m,cv2.DIST_L2,5)/K
+        hh,ww=dt.shape;xx=np.arange(ww);h=np.zeros((hh,ww),np.float32)
+        for y in range(hh):
+            on=np.nonzero(m[y])[0]
+            if len(on)>2:c0,hw=(on[0]+on[-1])/2,(on[-1]-on[0])/2+1;h[y]=np.sqrt(np.clip(1-((xx-c0)/hw)**2,0,1))*min(hw/60,1)**.7
+        span=ys.max()-ys.min()
+        h*=np.clip(dt/3.,0,1)**.5
+        for f in (.44,.47,.80):y0=ys.min()+f*span;h*=(1-.24*np.exp(-((np.arange(hh)-y0)/2.6)**2))[:,None]
+        h=cv2.GaussianBlur(h.astype(np.float32),(0,0),2.4);jh=h*m;gx,gy=np.gradient(h*62,axis=1),np.gradient(h*62,axis=0);nz=1/np.sqrt(1+gx**2+gy**2);nx,ny=-gx*nz,-gy*nz
+        lam=nx*-.50+ny*-.58+nz*.64;sp_=np.clip(nx*-.55+ny*-.10+nz*.83,0,1)**60
+        rg=np.random.default_rng(4);vein=sum(a*cv2.resize(rg.random((k*3,k)).astype(np.float32),(ww,hh),interpolation=cv2.INTER_CUBIC) for k,a in((3,1.),(7,.6),(16,.35)));vein=(vein-vein.mean())/vein.std()
+        thin=np.exp(-dt/5)   # light shines through the thin edge, most on the side away from the lamp
+        glow=np.clip(nx*.55+ny*.62,0,1)
+        for c,(hi,lo) in JADE.items():
+            t=np.clip(JT[c]+.42*(lam-.64)+.085*vein+.30*thin+.55*glow-.42*np.clip(h,0,1)**2,0,1)[...,None];lin=np.float32(lo)*(1-t)+np.float32(hi)*t;lin=lin+(np.float32([.95,.97,.93])-lin)*(sp_*np.clip(.75+.2*vein,.25,1)*.85)[...,None]
+            pics[c]=np.where(lin<=.0031308,lin*12.92,1.055*np.maximum(lin,1e-6)**(1/2.4)-.055)[...,::-1]*255
     for v in range(4):
         S={0:[],1:[(0,0,1.0,45)],2:[(-58,0,1.,0),(58,0,1.,0)],3:[(-96,0,.93,0),(0,0,.93,0),(96,0,.93,0)]}[v];A=np.zeros((N,N),np.float32);H=A.copy();C={c:np.zeros((N,N,3),np.float32) for c in 'YOR'}
         for dx,dy,s,a in S:
             f=N/n0;M=cv2.getRotationMatrix2D((cx,cy),-a,s*f/K);M[:,2]+=np.array([N/2+dx*f-cx,N/2+dy*f-cy]);w=lambda i:cv2.warpAffine(i,M,(N,N),flags=cv2.INTER_AREA if 0 else cv2.INTER_LINEAR)
-            q=cv2.GaussianBlur;aa=w(q(al,(0,0),1.1));A=np.maximum(A,aa);H=np.maximum(H,w(np.clip(dt/7,0,1).astype(np.float32)))
+            q=cv2.GaussianBlur;aa=w(q(al,(0,0),1.1));A=np.maximum(A,aa);H=np.maximum(H,w((jh if name=='jade' else np.clip(dt/7,0,1)).astype(np.float32)))
             for c in C:C[c]+=w(q(np.clip(pics[c],0,255).astype(np.float32),(0,0),1.0))*(aa>.002)[...,None]
         if v:
-            sh=np.clip(cv2.GaussianBlur(cv2.dilate(A,np.ones((7,7))),(0,0),5),0,1)*.72;T=np.maximum(A,sh)
-            for c in C:cv2.imwrite(f'{out}d_{name}_b{v}{c}.png',np.dstack([I.precomp(C[c]*(A/np.maximum(T,1e-3))[...,None]),T*255]).clip(0,255).astype(np.uint8))
-        h=cv2.GaussianBlur(H*(2-H),(0,0),1.6)*.030;px=2/N;gx,gy=np.gradient(h,px,axis=1),np.gradient(h,px,axis=0);nn=np.dstack([-gx,gy,np.ones_like(gx)]);nn/=np.linalg.norm(nn,axis=2,keepdims=True)
+            sh=np.clip(cv2.GaussianBlur(cv2.dilate(A,np.ones((7,7))),(0,0),5),0,1)*(.5 if name=='jade' else .72);T=np.maximum(A,sh)
+            for c in C:cv2.imwrite(f'{out}d_{name}_b{v}{c}.png',np.dstack([(C[c]*(A/np.maximum(T,1e-3))[...,None] if name=='jade' else I.precomp(C[c]*(A/np.maximum(T,1e-3))[...,None])),T*255]).clip(0,255).astype(np.uint8))
+        h=cv2.GaussianBlur(H if name=='jade' else H*(2-H),(0,0),1.6)*(.035 if name=='jade' else .030);px=2/N;gx,gy=np.gradient(h,px,axis=1),np.gradient(h,px,axis=0);nn=np.dstack([-gx,gy,np.ones_like(gx)]);nn/=np.linalg.norm(nn,axis=2,keepdims=True)
         cv2.imwrite(f'{out}d_{name}_{v}_n.jpg',(nn[...,::-1]*.5+.5)*255,[cv2.IMWRITE_JPEG_QUALITY,90])
 # ---- relief ----
 Y,X=np.mgrid[0:n0,0:n0].astype(np.float32)
@@ -110,12 +156,6 @@ def relief(name,k,raw):
     h=np.zeros((n0,n0),np.float32)
     if name=='relic':
         p=np.float32(OCT[k]);d=D.poly([tuple(i) for i in p],X,Y);h-=.024*step(d,9)
-        for i in (1,3,5,7):   # corner plates stand proud of the bars
-            a,b=p[i],p[(i+1)%8];t=(b-a)/np.linalg.norm(b-a);nx,ny=t[1],-t[0];s=(X-a[0])*nx+(Y-a[1])*ny
-            if (n0/2-a[0])*nx+(n0/2-a[1])*ny>0:s=-s
-            h+=.009*step(12-s,14)
-        if k==1:
-            for c,r in (((430,18),44),((48,418),46)):h+=.013*step(disc(c,r),9)
     elif name=='sector':
         S=HOLES[k]
         if 'plate' in S:h+=.012*step(box(S['plate']),8)
@@ -133,23 +173,25 @@ def mesh(name,out):
     for f in range(6):
         k=ORD[f];h=relief(name,k%3,cv2.imread(f'{out}raw_{name}{k%3}.png').astype(np.float32));h=h if k<3 else h[::-1,::-1] if k!=4 else h[:,::-1];hs.append(cv2.GaussianBlur(h.astype(np.float32),(0,0),4.2))
     for f,(n,u,v) in enumerate(D.FACES):
-        n,u,v=[np.array(a,float) for a in(n,u,v)];uu,vv=np.meshgrid(t,t);q=n+uu[...,None]*u+vv[...,None]*v;inn=np.clip(q,-(1-r),1-r);d=q-inn;d/=np.linalg.norm(d,axis=2,keepdims=True)
+        n,u,v=[np.array(a,float) for a in(n,u,v)];uu,vv=np.meshgrid(t,t);q=n+uu[...,None]*u+vv[...,None]*v;p0,d,w=solid(name,q)
         m=cv2.remap(hs[f],((uu+1)/2*n0-.5).astype(np.float32),((1-vv)/2*n0-.5).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-        e=np.clip((1-np.maximum(np.abs(uu),np.abs(vv)))/.07,0,1);prim.append((inn+d*r)*s+d*(m*e)[...,None])
+        e=np.clip((1-np.maximum(np.abs(uu),np.abs(vv)))/.07,0,1);m=m*e
+        if w is not None:t2=w.min(-1);m=np.where(t2>=0,.012*np.clip(t2/.14,0,1),m)   # plates stand a little proud
+        prim.append(p0*s+d*m[...,None])
     acc={};nor=[];E=[(i,j) for i in range(G+1) for j in range(G+1) if i in(0,G) or j in(0,G)]
     for p in prim:
         w=np.cross(np.gradient(p,axis=1),np.gradient(p,axis=0));w/=np.linalg.norm(w,axis=2,keepdims=True)+1e-9;nor.append(w)
         for i,j in E:acc.setdefault(tuple(np.round(p[i,j],4)),[]).append(w[i,j])
     for p,w in zip(prim,nor):
         for i,j in E:a=np.sum(acc[tuple(np.round(p[i,j],4))],0);w[i,j]=a/np.linalg.norm(a)
-    D.glb(f'{out}dd_{name}.glb',prim,nor)
+    D.glb(f'{out}dd_{name}.glb',prim,nor,fold=name=='relic')
 ORD=[2,5,1,4,0,3]   # sheet on each box face +x -x +y -y +z -z: right, top and front as on the concept
 def main():
     con=cv2.imread(sys.argv[1]);out=sys.argv[2].rstrip('/')+'/';what=sys.argv[3:] or ['sheets','bullets','mesh'];sets=['relic','sector','jade']
     if 'sheets' in what:
         with ProcessPoolExecutor(min(9,os.cpu_count())) as ex:print(list(ex.map(sheet,[(con,s,k,out) for s in sets for k in range(3)])))
     for s in sets:
-        if 'sheets' in what or 'atlas' in what:atlas(s,out)
+        if 'sheets' in what or 'atlas' in what:atlas(s,out,con)
         if 'sheets' in what or 'mask' in what:paintmask(s,out)
         if 'bullets' in what:bullets(con,s,out)
         if 'mesh' in what:mesh(s,out)
