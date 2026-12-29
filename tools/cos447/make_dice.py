@@ -225,8 +225,8 @@ def glb(path,P,Nn,extra=None,fold=False):   # fold: split the quads so that crea
         pr.append(dict(attributes=dict(POSITION=add(P[k].reshape(-1,3).astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(Nn[k].reshape(-1,3).astype(np.float32),5126,'VEC3',34962),TEXCOORD_0=ut),indices=ii,material=k))
     parts=[];mats=[dict(name='F%d'%k) for k in range(6)]
     if extra:
-        a,b,c3,i3=extra;parts=[dict(name='skeleton',primitives=[dict(attributes=dict(POSITION=add(a.astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(b.astype(np.float32),5126,'VEC3',34962),COLOR_0=add(c3.astype(np.float32),5126,'VEC3',34962)),indices=add(np.asarray(i3,np.uint16).ravel(),5123,'SCALAR',34963),material=6)])]
-        mats.append(dict(name='silver',pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=1,roughnessFactor=.19)))
+        a,b,c3,i3=extra[:4];parts=[dict(name='skeleton',primitives=[dict(attributes=dict(POSITION=add(a.astype(np.float32),5126,'VEC3',34962,True),NORMAL=add(b.astype(np.float32),5126,'VEC3',34962),COLOR_0=add(c3.astype(np.float32),5126,'VEC3',34962)),indices=add(np.asarray(i3,np.uint16).ravel(),5123,'SCALAR',34963),material=6)])]
+        mats.append(dict(name=extra[4] if len(extra)>4 else 'silver',pbrMetallicRoughness=dict(baseColorFactor=[1,1,1,1],metallicFactor=1,roughnessFactor=.19)))
     while len(blob)%4:blob+=b'\0'
     j=dict(asset=dict(version='2.0',generator='tools/cos447'),scene=0,scenes=[dict(nodes=list(range(1+len(parts))))],nodes=[dict(mesh=0,name='core')]+[dict(mesh=1,name='skeleton')]*len(parts),meshes=[dict(name='core',primitives=pr)]+parts,
         materials=mats,accessors=acc,bufferViews=views,buffers=[dict(byteLength=len(blob))])
