@@ -12,7 +12,7 @@ const out=await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)
  if(0)for(const [id] of COS431.base){let o;if(id){o=cosBase443(id);await o.ready;}else{o=new THREE.Group();const m=new THREE.Mesh(new THREE.CylinderGeometry(.37,.4,.06,48),new THREE.MeshStandardMaterial({color:0x141618,roughness:.38,metalness:.1}));m.position.y=.03;o.add(m);}
   const d=new THREE.Mesh(new THREE.CylinderGeometry(.355,.355,.004,48),new THREE.MeshStandardMaterial({color:0x26292c,roughness:.85}));d.position.y=.062;if(!id)o.add(d);
   await shot(o,'th_'+(id||'b_std'),[0,.85,1.45],[0,.12,0]);}
- for(const id of ['d_polar']){const geo=new THREE.RoundedBoxGeometry(DIE_S,DIE_S,DIE_S,4,.13);const mats=id?cosDie431(dieMats('O'),id,'O'):dieMats('O');await new Promise(res=>id?cosWhen443([0,1,2,3,4,5].map(k=>'d_polar_ice'+k).concat(['Y','O','R'].flatMap(L=>[1,2,3].map(v=>'d_polar_b'+v+L)),[0,1,2,3].map(v=>'d_polar_'+v+'_n')),res):res());await w(300);
+ for(const id of ['d_relic','d_polar','d_sector','d_jade']){const geo=new THREE.RoundedBoxGeometry(DIE_S,DIE_S,DIE_S,4,.13);const mats=id?cosDie431(dieMats('O'),id,'O'):dieMats('O');await new Promise(res=>id?cosWhen443([0,1,2,3,4,5].slice(0,COSDS443[id].sheets).map(k=>id+'_ice'+k).concat(['Y','O','R'].flatMap(L=>[1,2,3].map(v=>id+'_b'+v+L)),[0,1,2,3].map(v=>id+'_'+v+'_n')),res):res());await w(300);
   const m=new THREE.Mesh(geo,mats);if(id){await cosDD446(COSDS443[id].set);cosDress446(m,mats);}m.rotation.set(.5,.78,0);const g=new THREE.Group();g.add(m);await shot(g,'th_'+(id||'d_std'),[0,.3,id?2.85:2.6],[0,0,0]);}
  return res;});
 for(const [k,v] of Object.entries(out))fs.writeFileSync(`img/cos447/${k}.png`,Buffer.from(v.split(',')[1],'base64'));

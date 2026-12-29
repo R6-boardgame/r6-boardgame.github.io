@@ -17,10 +17,10 @@ def unwrap(con,k,n=S0):
     y,x=np.mgrid[0:n,0:n];u=(x+.5)/n*2-1;v=1-(y+.5)/n*2;rho=((np.abs(u)**P+np.abs(v)**P)**(1/P))/W;rho=np.where(rho>1,np.maximum(2-rho,.80),rho)
     t=np.arctan2(v,u);r=np.interp(t,an,ra)*rho*.955;can=1/((np.abs(np.cos(t))**P+np.abs(np.sin(t))**P)**(1/P))*rho*.90;w=(np.clip(rho,0,1)**4);r=r*w+can*(1-w);p=(np.stack([r*np.cos(t),r*np.sin(t)],-1)*s)@np.stack([ex,ey],1).T+c
     m=(p/Z+np.array([OX,OY])).astype(np.float32);return cv2.remap(con,m[...,0],m[...,1],cv2.INTER_LANCZOS4)
-def exemplar(im,mask,p=17):
+def exemplar(im,mask,p=17,keep=None):
     # copy whole patches of real ice into the hole, always at its best-supported border point
     h=p//2;im=im.astype(np.float32).copy();hole=mask>0;ban=cv2.dilate(hole.astype(np.uint8),np.ones((p,p)))>0;y,x=np.mgrid[0:S0,0:S0];u=(x+.5)/S0*2-1;v=(y+.5)/S0*2-1
-    ban|=(np.abs(u)**P+np.abs(v)**P)**(1/P)>W*.93;conf=(~hole).astype(np.float32);rg=np.random.default_rng(1);orig=im.copy()
+    ban|=(np.abs(u)**P+np.abs(v)**P)**(1/P)>W*.93 if keep is None else keep==0;conf=(~hole).astype(np.float32);rg=np.random.default_rng(1);orig=im.copy()
     while hole.any():
         edge=hole&(cv2.erode(hole.astype(np.uint8),np.ones((3,3)))==0);c=cv2.boxFilter(conf,-1,(p,p));g=cv2.cvtColor(im,cv2.COLOR_BGR2GRAY);gr=np.hypot(cv2.Sobel(g,5,1,0),cv2.Sobel(g,5,0,1));gr=cv2.boxFilter(np.where(cv2.dilate(hole.astype(np.uint8),np.ones((3,3)))>0,0,gr),-1,(p,p))
         pr=np.where(edge,c*(1+gr/(gr.max()+1)),-1);cy,cx=np.unravel_index(pr.argmax(),pr.shape);y0,x0=np.clip(cy-h,0,S0-p),np.clip(cx-h,0,S0-p);sl=np.s_[y0:y0+p,x0:x0+p]
