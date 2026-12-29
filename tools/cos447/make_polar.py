@@ -1,7 +1,7 @@
 # Frozen Front die (v449). The ice is the concept sheet's own ice: each window of the painted die is unwrapped as it is,
 # the painted bullets are replaced by neighbouring ice (exemplar fill, no invented pattern), and the pictures are stored so
 # that the game's tone mapping shows them in the concept's colours. The silver frame is one fused solid.
-#   python3 make_polar.py <concept.png> <out dir> [ice|mesh ...]
+#   python3 make_polar.py <concept.png> <out dir> [ice|bullets|mesh ...]
 import cv2,numpy as np,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import make_dice as D
@@ -37,9 +37,9 @@ def precomp(bgr,exposure=.95):
     l=np.clip(l,0,1);o=np.where(l<=.0031308,l*12.92,1.055*l**(1/2.4)-.055);return (o*255)[...,::-1]
 def up(a,n=768,crisp=0.):
     b=cv2.resize(a.astype(np.float32),(n,n),interpolation=cv2.INTER_LANCZOS4);return np.clip(b+.55*(b-cv2.GaussianBlur(b,(0,0),1.5))+crisp*(b-cv2.GaussianBlur(b,(0,0),4)),0,255)
-def ice(con,out):
+def ice(con,out,only=False):
     con=con.astype(np.float32);sheets=[]
-    for k in range(3):
+    for k in range(0 if only else 3):
         im=unwrap(con,k);b,g,r=im[...,0],im[...,1],im[...,2];l=im.mean(2)
         m=((b>r+12)&(l<98)).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((5,5),np.uint8));n,lb,st,_=cv2.connectedComponentsWithStats(m);yy,xx=np.mgrid[0:S0,0:S0]
         keep=np.isin(lb,[i for i in range(1,n) if st[i,4]>420])&(np.hypot(xx-S0/2,yy-S0/2)<S0*.43);m=cv2.morphologyEx(keep.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((9,9),np.uint8));m=cv2.dilate(m,np.ones((13,13),np.uint8))
@@ -48,7 +48,7 @@ def ice(con,out):
     # the small corner windows show ice from further in on the same sheet
     f=np.where(rho>1.0,np.clip(2-rho,.70,1)/rho,1).astype(np.float32);mx=((u*f+1)/2*S0-.5).astype(np.float32);my=((1-v*f)/2*S0-.5).astype(np.float32);sheets=[cv2.remap(a,mx,my,cv2.INTER_CUBIC) for a in sheets]
     rim=1-.32*np.exp(-(np.abs(rho-1)/.035)**2)
-    for k in range(6):
+    for k in range(0 if only else 6):
         im=sheets[k%3];im=im if k<3 else im[::-1,::-1] if k!=4 else im[:,::-1];cv2.imwrite(f'{out}d_polar_ice{k}.jpg',precomp(up(im*rim[...,None],crisp=.9 if k%3==2 else 0)),[cv2.IMWRITE_JPEG_QUALITY,90])
     # bullets: engraved, filled with the concept's own dark blue; clean cut edge with a thin bright lower lip
     nv=con[int(960/Z):int(1130/Z),int(OX+335/Z):int(OX+425/Z)];m=nv.mean((0,1));nv=nv-cv2.GaussianBlur(nv,(0,0),9)+m;t=np.concatenate([nv,nv[:,::-1]],1);t=np.concatenate([t,t[::-1]],0);t=cv2.resize(t,None,fx=5.5,fy=5.5,interpolation=cv2.INTER_CUBIC);k=D.N//min(t.shape[:2])+2;t=np.tile(t,(k,k,1))[:D.N,:D.N]
@@ -57,9 +57,9 @@ def ice(con,out):
         if v_:
             c=D.cover(d);sh=np.roll(np.roll(c,5,0),5,1);lip=np.clip(np.roll(np.roll(c,3,0),3,1)-c,0,1)*.22;inner=np.clip(c-sh,0,1)
             a=np.maximum(c,lip);q=lambda x:cv2.resize(x.astype(np.float32),(640,640),interpolation=cv2.INTER_AREA)
-            # same engraved grain as the concept's dark blue; the colour tells yellow, orange and red dice apart
+            # same engraved grain as the concept's dark blue; light, mid and navy blue tell yellow, orange and red dice apart
             g=(t.mean(2)/t.mean()-1)
-            for L,(base,hi) in dict(Y=((8,150,226),(120,226,255)),O=((6,74,214),(70,160,255)),R=((14,12,150),(60,64,236))).items():
+            for L,(base,hi) in dict(Y=((238,168,48),(255,224,140)),O=((186,84,14),(236,150,70)),R=((70,30,10),(150,84,34))).items():
                 col=np.array(base,np.float32)*(.86+.34*np.clip(g,-1,.4))[...,None]+(np.array(hi,np.float32)-np.array(base,np.float32))*np.clip(g-.22,0,1)[...,None]*.55
                 col=col*(1-.70*cv2.GaussianBlur(inner,(0,0),1.5))[...,None];rgb=col*c[...,None]+np.array([238,234,226])*(1-c[...,None])
                 cv2.imwrite(f'{out}d_polar_b{v_}{L}.png',np.dstack([precomp(q(rgb)),q(a)*255]).clip(0,255).astype(np.uint8))
@@ -108,6 +108,7 @@ def frame():
 def main():
     out=sys.argv[2].rstrip('/')+'/';what=sys.argv[3:] or ['ice','mesh']
     if 'ice' in what:ice(cv2.imread(sys.argv[1]),out)
+    if 'bullets' in what:ice(cv2.imread(sys.argv[1]),out,True)
     if 'mesh' in what:
         PR,NR=core();D.GRID=32;fr=frame();D.glb(out+'dd_polar.glb',PR,NR,fr);print('frame tris',len(fr[3]),'extent',np.abs(fr[0]).max(0))
 if __name__=='__main__':main()
