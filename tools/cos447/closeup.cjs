@@ -10,7 +10,7 @@ await p.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#t
   mkBoard('bank','bomb','A');addTeams(['sledge','ash'],['rook','mute'],INV_DEF.A,INV_DEF.D,true,false);G.phase='play';SCREEN='game';G.player='A';CINE.on=true;render();});
 for(const s of sets){
   const r=await p.evaluate(async s=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const c=cosS431();c.own=[...new Set([...c.own,s])];c.dice=s;
-    G.active=G.units.find(u=>u.side==='A');DICE.cos431={};const st=COSDS443[s].set,mx=COSDS443[s].maps;await cosDD446(st);await new Promise(r=>cosWhen443([0,1,2,3,4,5].slice(0,COSDS443[s].sheets).map(k=>s+'_ice'+k).concat(['Y','O','R'].flatMap(L=>[1,2,3].map(v=>s+'_b'+v+L)),[0,1,2,3].map(v=>s+'_'+v+'_n')),r));
+    G.active=G.units.find(u=>u.side==='A');DICE.cos431={};const st=COSDS443[s].set,mx=COSDS443[s].maps;await cosDD446(st);await new Promise(r=>cosWhen443([0,1,2,3,4,5].slice(0,COSDS443[s].sheets).map(k=>s+'_ice'+k).concat(['Y','O','R'].flatMap(L=>[1,2,3].map(v=>s+'_b'+v+L)),[0,1,2,3].map(v=>s+'_'+v+'_n'),COSDS443[s].tint?[s+'_mask']:[]),r));
     window.DICE_SLOW=.05;rollDice3D(['Y','O','R'],[5,3,4],'',true);const D=DICE.r;for(let i=0;i<200&&!D.box.classList.contains('done');i++)await w(100);
     const dressed=D.dice.map(d=>d.m.userData.dd446?1:0).join('');
     // close-up: three dice side by side like the concept sheet
