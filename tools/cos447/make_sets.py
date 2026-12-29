@@ -66,8 +66,8 @@ def paintmask(name,out):
 # ---- bullets: the concept's own front bullet, straight, in three colours ----
 BOX=dict(relic=(143,88,224,424),sector=(158,97,234,386),jade=(145,90,226,398))
 # bullet colours from each set's own world (BGR base, highlight), weakest die first: black iron, silver and gold; yellow, orange and red
-# warning paint. Jade Court keeps the concept's gold bullets: there the stone itself changes (white jade, green jade, emerald)
-COL=dict(relic=dict(Y=((40,36,35),(150,142,138)),O=((214,210,202),(255,254,250)),R=((60,186,246),(190,240,255))),
+# warning paint. On Jade Court the stone itself changes (white jade, green jade, emerald) and the bullets are carved from it
+COL=dict(relic=dict(Y=((108,101,98),(226,218,212)),O=((214,210,202),(255,254,250)),R=((60,186,246),(190,240,255))),
  sector=dict(Y=((30,206,252),(150,240,255)),O=((8,122,250),(110,190,255)),R=((36,30,222),(130,130,255))),jade={})
 def bullets(con,name,out):
     K=3;big=rect(con,name,0,n0*K).astype(np.float32);x0,y0,x1,y1=[i*K for i in BOX[name]];sp=big[y0:y1,x0:x1];m=metalmask(name,sp).astype(np.uint8)
@@ -81,7 +81,12 @@ def bullets(con,name,out):
     pics=dict(Y=sp*dict(relic=1.32,sector=1.15,jade=1.25)[name])
     for c,(b,h) in COL[name].items():
         b,h=np.array(b,np.float32),np.array(h,np.float32);t=np.clip(L-1.12,0,1)[...,None];pics[c]=b*np.clip(L,0,1.2)[...,None]**1.1*(1-t)+h*t
-    if name=='jade':pics.update(O=pics['Y'],R=pics['Y'])
+    if name=='jade':   # carved from the die's own stone in its light tone: soft milky veins, a lit upper-left bevel and a shaded lower-right one
+        hh,ww=dt.shape;rg=np.random.default_rng(4);vein=cv2.resize(rg.random((9,4)).astype(np.float32),(ww,hh),interpolation=cv2.INTER_CUBIC)+.5*cv2.resize(rg.random((22,9)).astype(np.float32),(ww,hh),interpolation=cv2.INTER_CUBIC);vein=(vein-vein.mean())/vein.std()
+        cut=(.3+.7*np.clip((cv2.GaussianBlur(L,(0,0),1.6)-.18)/.3,0,1))[...,None]   # keep the cut between tip, case and rim
+        b=cv2.GaussianBlur(np.clip(dt/5,0,1).astype(np.float32),(0,0),2.2);li=(np.gradient(b,axis=0)+np.gradient(b,axis=1)*.8)*9
+        for c,(lo,hi) in dict(Y=((206,226,230),(255,255,255)),O=((160,238,204),(226,255,240)),R=((128,206,62),(222,255,190))).items():
+            t=np.clip(.22+.13*vein+np.clip(li,0,1)*.9,0,1)[...,None];pics[c]=(np.array(lo,np.float32)*(1-t)+np.array(hi,np.float32)*t)*(1-.55*np.clip(-li,0,1))[...,None]*cut
     for v in range(4):
         S={0:[],1:[(0,0,1.0,45)],2:[(-58,0,1.,0),(58,0,1.,0)],3:[(-96,0,.93,0),(0,0,.93,0),(96,0,.93,0)]}[v];A=np.zeros((N,N),np.float32);H=A.copy();C={c:np.zeros((N,N,3),np.float32) for c in 'YOR'}
         for dx,dy,s,a in S:
@@ -90,11 +95,7 @@ def bullets(con,name,out):
             for c in C:C[c]+=w(q(np.clip(pics[c],0,255).astype(np.float32),(0,0),1.0))*(aa>.002)[...,None]
         if v:
             sh=np.clip(cv2.GaussianBlur(cv2.dilate(A,np.ones((7,7))),(0,0),5),0,1)*.72;T=np.maximum(A,sh)
-            if name=='relic':   # black iron gets a polished steel rim, or it is lost on dark red
-                rim=cv2.GaussianBlur(cv2.dilate(A,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))),(0,0),.9);sh2=np.clip(cv2.GaussianBlur(cv2.dilate(rim,np.ones((5,5))),(0,0),4),0,1)*.6;q2=np.maximum(rim,sh2)
-                col=(C['Y']+np.array([226,220,216],np.float32)*np.clip(rim-A,0,1)[...,None])/np.maximum(q2,1e-3)[...,None];iron=np.dstack([I.precomp(np.clip(col,0,255)),q2*255])
             for c in C:cv2.imwrite(f'{out}d_{name}_b{v}{c}.png',np.dstack([I.precomp(C[c]*(A/np.maximum(T,1e-3))[...,None]),T*255]).clip(0,255).astype(np.uint8))
-            if name=='relic':cv2.imwrite(f'{out}d_{name}_b{v}Y.png',iron.clip(0,255).astype(np.uint8))
         h=cv2.GaussianBlur(H*(2-H),(0,0),1.6)*.030;px=2/N;gx,gy=np.gradient(h,px,axis=1),np.gradient(h,px,axis=0);nn=np.dstack([-gx,gy,np.ones_like(gx)]);nn/=np.linalg.norm(nn,axis=2,keepdims=True)
         cv2.imwrite(f'{out}d_{name}_{v}_n.jpg',(nn[...,::-1]*.5+.5)*255,[cv2.IMWRITE_JPEG_QUALITY,90])
 # ---- relief ----
