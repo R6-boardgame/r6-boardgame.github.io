@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v460**（2026-12-29）。下一版是 **v461**。
+- **目前版本：v461**（2026-12-30）。下一版是 **v462**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -144,6 +144,8 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 | 編輯器 | `lobby-editor.html`、`data/lobby.json`、`data/ui.json`、`UICFG`、`cpPv281`（培養頁預覽） |
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
+
+- v461（2026-12-30）四款收藏底座與縮圖改用 img/rim20261230/，COSH445=.065，圖示維持半徑 .355。保留原商品、價格與骰子。回歸測試 tests/cosmetics-v431.cjs。
 
 - v460：四款收藏底座重做（使用者：icon 維持原本大大的，造型只做外圈、可以往上延伸）。`tools/cos460/build_rims.py`（bpy，讀使用者的 Set0–3.blend，保留色帶和材質、清空中間、外圈長出造型，烘焙沿用 `tools/cos445/bake_bases.py`）→ `img/cos460/b_<set>.glb`，縮圖 `tools/cos460/thumbs.cjs`。`COSH445`=.13 是中間平面高度，icon 半徑 .355 不縮小；模型不能伸進 icon 圓內。金屬欄杆不要做成圓管（使用者嫌像水管）。舊 `img/cos445` 已刪。
 - v459：翡翠王庭骰子整組退回 v457（使用者：v458 的立體金條「像水管」，直接用上一版）。素材、`make_sets.py`、`index.html` 都是 v457 的內容，下一條 v458 的 `goldwork` 已不存在；四款骰子全部定案，不要再改。

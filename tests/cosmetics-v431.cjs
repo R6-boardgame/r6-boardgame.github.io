@@ -31,6 +31,6 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
  await tab.screenshot({path:`${shots}/v431-${view}-棋子.png`});
  console.log(JSON.stringify({r,r2,errors}));
  assert(r.btn);assert.equal(r.rn,20000-5000-4000);assert.equal(r.saved,'b_polar');assert.equal(r.baseBack,'');assert.equal(r.rn2,r.rn,'re-equipping owned item is free');
- assert.equal(r2.myBase,'b_polar');assert(r2.lift>.05&&!r2.enLift,'piece stands on the model base');assert(r2.icon&&r2.icon[0]===1&&r2.icon[1]>.13,'v460: icon keeps its full size on top of the base');assert(r2.myStdHidden);assert.equal(r2.enBase,'');assert(r2.enStd,'enemy keeps the standard base');assert(r2.neon>0&&!r2.enNeon,'set dice only for me');
+ assert.equal(r2.myBase,'b_polar');assert(Math.abs(r2.lift-.005)<.0001&&!r2.enLift,'piece stands on the model base');assert(r2.icon&&r2.icon[0]===1&&Math.abs(r2.icon[1]-.068)<.0001,'v461: icon keeps its full size on top of the base');assert(r2.myStdHidden);assert.equal(r2.enBase,'');assert(r2.enStd,'enemy keeps the standard base');assert(r2.neon>0&&!r2.enNeon,'set dice only for me');
  assert.deepEqual(errors,[]);console.log('PASS: cosmetics v431 '+view);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

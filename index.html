@@ -18721,12 +18721,12 @@ const cosRnd443=s=>{let x=Math.sin(s*12.9898)*43758.5453;return x-Math.floor(x);
    the outer rim (tools/cos460/build_rims.py); the piece and its full-size operator icon sit on the flat middle (COSH445 high). Dice faces are the concept
    art squared up, with every bullet redrawn straight and centred (one bullet at 45°, two or three upright); the die colour is an
    enamel line inside the face so yellow / orange / red still read. All v443 / v444 items are retired and refunded once (cosMig445). */
-const COSDIR445='img/cos460/',COSH445=.13;
+const COSDIR445='img/cos460/',COSH445=.065;
 const COSOLD445={b_gear:3000,b_marb2:3000,b_ice:4000,b_lava:4000,b_holo:5000,b_fire:6000,d_metal:2500,d_wood:2500,d_marble:3000,d_gold:4000,d_ice:4000,d_lava:5000};
 function cosMig445(c){if(c.m445)return;let back=0;c.own=c.own.filter(id=>{if(COSOLD445[id]){back+=COSOLD445[id];return false;}return true;});
   if(COSOLD445[c.base])c.base='';if(COSOLD445[c.dice])c.dice='';c.m445=1;if(back){ecoAdd(back);c.back443=(c.back443seen?0:(c.back443||0))+back;c.back443seen=0;}try{ecoSave();}catch(e){}}
 const COSGLB443={},COSFX443={};
-function cosGlb443(id){if(!COSGLB443[id])COSGLB443[id]=new Promise(res=>{if(!THREE.GLTFLoader)return res(null);new THREE.GLTFLoader().load(COSDIR445+id+'.glb?v=460',g=>{const s=g.scene;
+function cosGlb443(id){if(!COSGLB443[id])COSGLB443[id]=new Promise(res=>{if(!THREE.GLTFLoader)return res(null);new THREE.GLTFLoader().load('img/rim20261230/'+id+'.glb?v=1',g=>{const s=g.scene;
   s.traverse(m=>{if(!m.isMesh)return;m.castShadow=m.receiveShadow=true;const mt=m.material;if(mt){if(mt.transmission>0){mt.transparent=true;mt.thickness=mt.thickness||.4;mt.envMapIntensity=1.2;m.castShadow=false;}if(mt.emissiveMap)mt.emissiveIntensity=Math.max(mt.emissiveIntensity||1,1);}});res(s);},undefined,()=>res(null));});return COSGLB443[id];}
 const COSGLSL443=`vec2 h2(vec2 p){p=vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3)));return fract(sin(p)*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h2(i).x,b=h2(i+vec2(1,0)).x,c=h2(i+vec2(0,1)).x,d=h2(i+vec2(1,1)).x;return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
@@ -18823,7 +18823,7 @@ function cosDress446(m,mats){const set=mats&&mats.set446,old=m.userData.dd446;if
   const put=D=>{if(!D||m.userData.dd446)return;const deco=D.deco.clone();m.userData.dd446={set,geo:m.geometry,deco};m.geometry=D.geo;m.add(deco);};
   m.userData.want446=mats;if(COSDDR446[set])put(COSDDR446[set]);else cosDD446(set).then(D=>{if(m.userData.want446===mats)put(D);});}
 // card pictures are made ahead (img/cos460/th_b_*.png, img/cos447/th_d_*.png)
-function cosThumb443(k,id){return k==='base'?COSDIR445+'th_'+(id||'b_std')+'.png?v=460':(id?'img/cos447/th_'+id+'.png?v=459':COSDIR446+'th_d_std.png?v=446');}
+function cosThumb443(k,id){return k==='base'?(id?'img/rim20261230/th_'+id+'.png?v=1':COSDIR445+'th_b_std.png?v=460'):(id?'img/cos447/th_'+id+'.png?v=459':COSDIR446+'th_d_std.png?v=446');}
 function cosOpen431(){let o=document.getElementById('cos431');if(o)o.remove();o=document.createElement('div');o.id='cos431';o.setAttribute('role','dialog');o.setAttribute('aria-label',tt('外觀'));document.body.appendChild(o);cosDraw431();}
 /* v442: the cosmetics page previews before buying. Tapping a card only previews it on a turning 3D piece with dice at the top;
    the button under the preview equips an owned item, and buying asks "are you sure" first. COSP431.sel = {k,id} being previewed. */
@@ -19183,6 +19183,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news447">(function(){const t='冰封前線骰子重做：冰塊有真的晶面和裂紋，銀色骨架是立體的，會在角落分岔包出小冰窗，深藍子彈筆直。黃橘紅看窗邊那圈細線';if(!NEWS[0]||NEWS[0].d!=='2026-12-29')NEWS.unshift({d:'2026-12-29',v:'v447',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v447');NEWS[0].i.unshift(t);I18X[t]=['The Frozen Front dice are remade: faceted, cracked ice, a solid silver skeleton that forks around small ice windows at the corners, and straight navy bullets. The thin line around each window shows yellow, orange or red',''];})();</script>
 <script id="news446">(function(){const t='四款外觀骰子照概念圖重做成真正的立體骰：戰場遺物有黃銅邊框、星紋角蓋和鉚釘；冰封前線是不規則冰塊加銀色骨架；封鎖工區有鐵籠框、銅管、格柵、六角螺栓和警示條紋角；翡翠王庭有金邊、回紋角飾和大理石角';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v446',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v446');NEWS[0].i.unshift(t);I18X[t]=['The four cosmetic dice are rebuilt as real 3D dice after the concept art: Battlefield Relic has a brass frame, star corner caps and rivets; Frozen Front is an uneven ice block in a silver skeleton; Lockdown Sector has a steel cage, copper pipes, grilles, hex bolts and hazard-striped corners; Jade Court has gold trim, key-fret corners and marble corners',''];})();</script>
 <script id="news445">(function(){const t='外觀換成四套收藏戰棋：戰場遺物、冰封前線、封鎖工區、翡翠王庭，每套有立體底座和同主題骰子（骰面子彈全部擺正，黃橘紅用琺瑯線區分）。舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v445',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v445');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now four collector sets: Battlefield Relic, Frozen Front, Lockdown Sector and Jade Court, each with a sculpted base and matching dice (every bullet straight; yellow / orange / red shown by an enamel line). Old cosmetics are retired and fully refunded',''];})();</script>
+<script id="news461">(()=>{const t='四款收藏底座換上立體戰場、冰川、封鎖線和玉龍造景，已擁有的底座直接更新。';NEWS.unshift({d:'2026-12-30',v:'v461',i:[t]});I18X[t]=['All four collector bases have new miniature scenery. Owned bases update automatically.',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
