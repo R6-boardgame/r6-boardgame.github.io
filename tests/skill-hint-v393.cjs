@@ -14,7 +14,7 @@ try{const ctx=await browser.newContext({viewport:{width:1100,height:700}});
   for(const [k,op,type] of [['grz','ela','grz'],['eye','maestro','eye'],['argusHit','zero','argus'],['gate','aruni',null]])for(const side of ['A','D']){
    const byA=op==='zero',[A,D]=setup(byA?'zero':'sledge',byA?'rook':op,side),v=byA?D:A,o=byA?A:D,R=roomOf(...rooms().find(([x,y])=>roomOf(x,y).length>12)).filter(([x,y])=>!blocks(cell(x,y)));
    let to=R[4],from=R[4],g=null;if(type){g=R.find(p=>cheb(...p,...to)===2)||R[0];G.gadgets.push({type,x:g[0],y:g[1],side:o.side,alive:true});}
-   else{const gt=gateOpenings246()[0],S=gt.hz?[[gt.x,gt.y-1],[gt.x,gt.y+1]]:[[gt.x-1,gt.y],[gt.x+1,gt.y]];to=S.find(p=>objRoom(...p));from=S.find(p=>!objRoom(...p));if(!objRoom(gt.x,gt.y))from=[gt.x,gt.y];}
+   else{/* v467: Aruni places her gates at setup; walk onto one */G.gadgets=G.gadgets.filter(q=>q.type!=='gate');const L=GT.aruni(o,true),sp=L.find(([x,y])=>!blocks(cell(x,y))&&!cell(x,y).pair)||L[0],c=cell(...sp);if(blocks(c)){c.t='floor';c.wasBar=true;}PLACE.aruni(o,...sp);to=sp;from=adj4(...sp).find(q=>!blocks(cell(...q)));}
    [v.x,v.y]=to;[o.x,o.y]=rooms().reverse()[0];v.hp=v.max=9;G.sel=null;render();await wait(60);seen=[];const t0=performance.now(),ok=await Promise.race([stepHooks(v,...to,...from).then(()=>true),wait(8000).then(()=>false)]);
    const e=seen.find(q=>q.k==='skill392'&&q.s===k);out.trap[k+side]={ok,ev:!!e&&e.tid===v.id,rule:k==='grz'||k==='gate'?v.stun:!!v.spotted,ms:Math.round(performance.now()-t0)};}
   const said=()=>seen.filter(e=>e.k==='hint393').map(e=>[e.op,e.txt,e.own,e.ids.length].join('|'));
