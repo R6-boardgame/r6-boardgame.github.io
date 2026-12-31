@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v467**（2026-12-31）。下一版是 **v468**。
+- **目前版本：v468**（2026-12-31）。下一版是 **v469**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v468（2026-12-31）雷射門可被技能摧毀（使用者：任何房間都能放、可以被技能破壞、沒有「多花行動無視」）。`<script id="gatehit468">` 包 `useGadget`：IQ、Kali 清房間道具時，門窗格貼著那個房間的雷射門也算（`gateNear468`），Buck 打那道門窗也會拆；Kali 被 Wamai／Jäger 攔下時不算（包 `catchThrow` 記 `CT468`）。原本就會的：Thatcher EMP、爆炸類（Ash、Hibana、Ace、Fuze、破片）、Twitch 電擊（`GSTR.gate`）。測試 `tests/gate-skills-v468.cjs`。
 - v467（2026-12-31）Aruni 雷射門改成佈防時自己選 2 道門窗（使用者指定，取代 v246 的「目標房間每個入口自動畫」）。`<script id="aruni467">`：`GT.aruni`／`PLACE.aruni`／`SAI.aruni`，道具 `{type:'gate',x,y,hz,sp,owner}`（雙格門存在錨點格），每道 1 次數；`stepHooks` 進攻方踩上雷射門格才觸發（`gateAt467`），觸發後該道失效。`gateOpenings246` 只回傳場上的 gate；`depScore389` 和 Kapkan 同評分；Castle 不能封有雷射門的門窗。部署按鈕圖 `img/ui/gadget-v395/aruni.webp`。測試 `tests/aruni-gates-v467.cjs`，`skill-hint-v393` 改成先放門。
 
 - v465（2026-12-31）Glaz 被動「熱成像瞄準鏡」：煙霧擋不住他（`thermSmk(u)`，`inSight`／`seenBy`／`shootables0`／`visRays`／`twCanHit`／`gadgetVisibleTo` 都看它；2D/3D 畫敵人改成只看 `vis`）。卡片本來就寫可穿透，之前沒做。使用者確認。測試 glaz-smoke-v465。
