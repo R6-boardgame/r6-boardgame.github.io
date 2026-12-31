@@ -9007,8 +9007,8 @@ function overwatch(u,silent,dir){
 // v111: overwatch faces any of the 8 directions (diagonals included)
 const DIR8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],dir8=v=>DIR8[((Math.round(Math.atan2(v[1],v[0])/(Math.PI/4))%8)+8)%8].slice();
 const dirName=([dx,dy])=>{const a=Math.atan2(dy,dx)*180/Math.PI;return ['東','東南','南','西南','西','西北','北','東北'][((Math.round(a/45)%8)+8)%8];};
-async function useCsk(u){if(!hasClassSkill(u))return;const w=u.w,s=u.side==='A'?'ka':'kd';if(w==='hs'){u.heavyGuard=!u.heavyGuard;u.overwatch=false;u.mgOw=0;G.mode='move';note(u,u.heavyGuard?'此路不通':'解除重盾防禦');render();await afterAct(u);return;}if(!CSK[w]||u.csk===G.round)return;u.csk=G.round;
-  if(w==='rf'){u.aim=1;note(u,'精準射擊');log(`${nm(u)} 穩住準心：下一槍無視掩護`,s);}
+async function useCsk(u){if(!hasClassSkill(u))return;const w=u.w,s=u.side==='A'?'ka':'kd';if(w==='hs'){u.heavyGuard=!u.heavyGuard;u.overwatch=false;u.mgOw=0;G.mode='move';note(u,u.heavyGuard?'此路不通':'解除重盾防禦');render();await afterAct(u);return;}if(!CSK[w]||u.csk===G.round)return;if(w==='rf'&&G.active===u&&!canDo(u,'cls'))return;u.csk=G.round;
+  if(w==='rf'){useAct(u,'cls');u.aim=1;note(u,'精準射擊');log(`${nm(u)} 穩住準心：下一槍無視掩護`,s);}
   else if(w==='smg'){useAct(u,'cls');u.mp+=escortMP317(u,u.run);note(u,'衝刺');log(`${nm(u)} 額外奔跑，增加 ${escortMP317(u,u.run)} 移動點`,s);}
   render();await afterAct(u);}
 async function machineSweep(u,v){if(!hasClassSkill(u))return;if(u.csk===G.round)return;u.csk=G.round;useAct(u,'cls');note(u,'機槍掃射');const f=Math.abs(v[0])>=Math.abs(v[1])?[Math.sign(v[0])||1,0]:[0,Math.sign(v[1])];u.fd=f.slice();const cells=[];for(let i=1;i<=10;i++){const x=u.x+f[0]*i,y=u.y+f[1]*i,c=cell(x,y);if(!c||blocks(c))break;cells.push([x,y]);}for(let i=1;i<=cells.length;i++){G.scanFx={cells:cells.slice(0,i),until:performance.now()+180,c:0xffc23c};render();await sleep(70);}const K=new Map(cells.map((p,i)=>[p.join(),i])),t=G.units.filter(a=>a.alive&&a.side!==u.side&&K.has([a.x,a.y].join())).sort((a,b)=>K.get([a.x,a.y].join())-K.get([b.x,b.y].join()))[0];SFX.shoot();if(cells.length&&await collateral317(u,t||{x:cells.at(-1)[0],y:cells.at(-1)[1]}))return;if(t){if(t.hidden)reveal(t,'被機槍掃射，');if(!heavyShieldBlocks(t,u))await damage(t,2,'機槍掃射');log(`${nm(u)} 朝${dirName(f)}方掃射，第一個目標 ${nm(t)} ${heavyShieldBlocks(t,u)?'以重盾擋下攻擊':'受到 2 傷'}`,u.side==='A'?'ka':'kd');}else log(`${nm(u)} 朝${dirName(f)}方掃射，路徑上沒有目標`,u.side==='A'?'ka':'kd');G.mode='move';render();await afterAct(u);}
@@ -16108,7 +16108,7 @@ for(const [w,[x,y,width,height]] of Object.entries(CLASS_ART_BOX)){
 // class skills (職業技能): one use per round, button in the action panel
 const CSK={mg:{n:'掃射',ap:'1 行動',d:'不用指定目標；選擇一個方位後沿直線掃射。路徑上的第一名敵人受到 2 點傷害，後方目標不受傷。'},
   hs:{n:'此路不通',ap:'免費',d:'點擊切換模式：免疫正面 120° 的武器攻擊；仍可被道具鎖定及範圍攻擊波及。啟用時可以移動、轉向，但不能攻擊或使用道具；關閉後恢復。'},
-  rf:{n:'精準射擊',ap:'免費',d:'下一次射擊無視掩護減傷。'},
+  rf:{n:'精準射擊',ap:'1 行動',d:'下一次射擊無視掩護減傷。'},
   sn:{n:'熱感瞄準',ap:'1 行動',d:'選一個方向，視野範圍內隔著牆也能看到敵人的位置（看不出是誰），標記留到這回合結束。'},
   smg:{n:'衝刺',ap:'1 行動',d:'額外奔跑一次，增加等同奔跑值的移動點；不影響射擊。'},
   sh:{n:'鎮壓暴徒',ap:'1 行動',d:'朝一個方向衝刺三格，沿路撞爆軟牆、路障、掩護和可部署盾牌。撞到敵人會推著他走，不扣血；把敵人推到牆上或別人身上時，夾擊造成 2 傷並暈眩（軟牆會撞破，硬牆不會）。'},
@@ -19254,6 +19254,7 @@ GT.lesion=(u,s)=>(s?allCells().filter(([x,y])=>setupIndoor(x,y)):thrown(u,6)).fi
 try{GDX.lesion[0]='〔佈防／行動〕蠱毒地雷：佈防時放在室內，對戰中丟在自身 6 格內，一次行動最多丟 2 顆（每顆 1 行動點）。每輪補 1 顆，最多存 2 顆。進攻方看不到，踩到被標記並受 1 傷。';}catch(e){}
 </script>
 <script id="news471">(()=>{const t='手機選角：數值移到卡片下方滿版，「加入小隊」和「只看已解鎖」同一排；道具頁、作戰檔案的圖片開遊戲時先載好；拿掉對戰長度和電腦難度（固定最難）；部署換到道具時視角不跳；放盾牌時鏡頭拉近選方向；Lesion 一次行動可丟 2 顆蠱毒地雷、距離 6 格';NEWS.unshift({d:'2026-12-31',v:'v471',i:[t]});I18X[t]=['Phone pick: stats moved under the card edge to edge, Add to squad on the Unlocked-only row; gear and Field Files pictures preload at start; match length and AI difficulty removed (always hardest); deployment camera stays put when switching to gadgets; placing a shield zooms in to pick its facing; Lesion can throw 2 Gu mines per activation, up to 6 squares away',''];})();</script>
+<script id="news472">(()=>{const t='步槍兵的「精準射擊」改成花 1 行動點';NEWS.unshift({d:'2026-12-31',v:'v472',i:[t]});I18X[t]=['Rifleman Precise Shot now costs 1 action point',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
