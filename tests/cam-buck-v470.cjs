@@ -1,0 +1,23 @@
+// v470: Occupy on a phone opens on the upright board fit (like deployment, v399); after the 完成 button the next operator who can act is selected and followed;
+// Buck's pick-screen card shows unlimited uses. python3 -m http.server 8016 & node tests/cam-buck-v470.cjs
+const {chromium,devices}=require(process.env.R6_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict');
+const base=process.env.R6_TEST_URL||'http://127.0.0.1:8016/',shots=process.env.R6_SHOT_DIR||'/tmp';
+(async()=>{const browser=await chromium.launch({headless:true});
+try{const ctx=await browser.newContext({...devices['iPhone 13'],viewport:{width:390,height:844}});
+ await ctx.route(/fonts\.(googleapis|gstatic)\.com|emqx|hivemq|firebase|googleapis|apis\.google/,r=>r.abort());
+ const tab=await ctx.newPage(),errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.goto(new URL('index.html',base).href,{waitUntil:'domcontentloaded'});let page=tab;await tab.waitForTimeout(800);
+ if(/portrait\.html/.test(tab.url()))page=await (await tab.waitForSelector('#r6PortraitFrame')).contentFrame();
+ await page.waitForFunction(()=>typeof occFit470==='function'&&typeof R3==='object'&&R3&&R3.renderer&&OPC&&OPC.buck,null,{timeout:90000});
+ const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading,#achT').forEach(e=>e.remove());
+  const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};const d=document.createElement('div');d.innerHTML=wzOpDetail(OPC.buck);o.buck=d.innerText.replace(/\s+/g,' ');
+  cfg.mission='occupy';cfg.side='A';cfg.picks.A=Object.keys(OPS).filter(k=>OPS[k].side==='A'&&owned(k)).slice(0,5);SCREEN='setup';WZ.step=6;WZ.seen=6;render();await w(300);document.getElementById('wzNext').click();await w(2500);
+  await w(1500);const g=R3.camGoal,p=g?g.p:R3.camera.position,t=g?g.t:R3.controls.target;o.cam=[p.x,p.y,p.z,t.x,t.z].map(v=>+v.toFixed(1)).join();o.upright=Math.abs(p.x-t.x)<.2&&Math.abs(p.z-t.z)<.2&&p.y>20&&Math.abs(t.x-G.W/2)<4;
+  const a=alive('A')[0];await onCell(a.x,a.y);await w(200);const m=reach({...a,mp:a.mp||escortMP317(a)});const to=[...m].filter(([k,v])=>!v.pass&&v.d>0).map(([k])=>[k%G.W,(k/G.W)|0]).find(([x,y])=>!unitAt(x,y));
+  await onCell(...to);await w(400);if(a.x!==to[0]||a.y!==to[1])await onCell(...to);await w(900);while(G.busy)await w(100);
+  o.mv=[a.x,a.y,to.join(),G.active&&G.active.op,G.sel&&G.sel.op,a.mp,a.ap].join();render();await w(200);const b=document.getElementById('doneBtn');o.done=!!b;if(b)b.click();await w(1200);while(G.busy)await w(100);
+  o.next=G.sel&&G.sel!==a&&!G.sel.activated&&G.sel.side==='A';o.follow=!!(G.sel&&R3.followId===G.sel.id);return o;});
+ await tab.screenshot({path:`${shots}/v470-完成後鏡頭.png`});console.log(JSON.stringify({r,errors}));
+ assert(/裝置 ∞/.test(r.buck)&&!/次數：3|消耗充能/.test(r.buck),'buck card');assert(r.upright,'upright start');assert(r.done,'done button');assert(r.next,'next operator selected');assert(r.follow,'camera follows');
+ assert.deepEqual(errors,[]);console.log('PASS: cam buck v470');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

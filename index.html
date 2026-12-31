@@ -14322,7 +14322,7 @@ function wzOpDetail(c){c=copCard(c);const vars=OPCARDS.filter(v=>v.base===c.base
   ${vars.length>1?`<div class="osVar${copSlot(c.id)!=null?' cop':''}">${vars.map(vb).join('')}</div>`:''}
   <div class="odL"><div class="g"><b>${c.zh.g||'（無特殊裝置）'}</b>${SCRIPTED.has(c.id)?'<span class="osImp ok">遊戲內已實作</span>':c.g.ab&&c.g.ab.some(a=>a.k!=='PASSIVE')?'<span class="osImp">尚未實作</span>':''}<p>${cardText(c)}</p></div></div><div class="odR">
   <div class="osW">${['1-3','4-6','7+'].map((r,i)=>`<div><span>${['近','中','遠'][i]} ${r}</span>${hexDice(c.w[i])}</div>`).join('')}</div>
-  <div class="st"><span>耐力 <b>${c.st??'—'}</b></span><span>${c.run?'奔跑 <b>+'+c.run+'</b>':'不能奔跑'}</span><span>破壞力 <b>${DZN[c.dz]}</b></span>${c.g.charges?`<span>裝置 <b>${c.g.charges}</b> 次</span>`:''}</div></div></div>`;}
+  <div class="st"><span>耐力 <b>${c.st??'—'}</b></span><span>${c.run?'奔跑 <b>+'+c.run+'</b>':'不能奔跑'}</span><span>破壞力 <b>${DZN[c.dz]}</b></span>${c.g.charges?`<span>裝置 <b>${chN470(c)}</b>${chN470(c)==='∞'?'':' 次'}</span>`:''}</div></div></div>`;}
 function wzCard(attr,on,inner,cls){return `<button class="wzCard ${cls||''} ${on?'on':''}" ${attr}>${inner}</button>`;}
 function wzStepHTML(){const s=cfg.side,st=WZ.step;
   switch(st){
@@ -15209,7 +15209,7 @@ function mfDet(k,PK,LK){if(!k||!OPC[k])return '';PK=PK||MF.picks;LK=LK===undefin
   // v115: one compact strip: small portrait, name + add button on one line, gadget in two lines, dice and stats on one line each
   return `<div class="mfDet"><img class="mfDA" src="${opArt(k)||opIcon(k)}" alt="" onerror="this.style.visibility='hidden'"><div class="mfDI">
     <div class="mfDN"><div><b>${esc(mfName(k))}</b><small>${c.zh.role||''}</small></div><button class="${i>=0?'':'primary'}" id="mfAdd"${LK||(i<0&&(PK.length>=5||clash))?' disabled':''}>${i>=0?'移出':clash?(copSlot(k)!=null?'已帶另一位':'已帶同名'):PK.length>=5?'已滿':'加入'}</button></div>
-    <div class="mfDG"><b>${c.zh.g||'沒有專屬道具'}${c.g&&c.g.charges?`<i>×${c.g.charges}</i>`:''}</b><p>${gx||''}</p></div>
+    <div class="mfDG"><b>${c.zh.g||'沒有專屬道具'}${c.g&&c.g.charges?`<i>×${chN470(c)}</i>`:''}</b><p>${gx||''}</p></div>
     <div class="mfDW">${['近','中','遠'].map((r,n)=>`<span>${r}<em>${hexDice(c.w[n]||[])}</em></span>`).join('')}</div>
     <div class="mfDS"><span>耐力 <b>${c.st??'—'}</b></span><span>${c.run?`奔跑 <b>+${c.run}</b>`:'不能奔跑'}</span><span>破壞 <b>${DZN[c.dz]||'—'}</b></span></div></div></div>`;}
 // v189: pick the column count that gives the biggest operator tiles that still fit the space left on screen
@@ -16026,7 +16026,10 @@ const DZN={Y:'輕',O:'中',R:'重'};
 const OSEL={side:'A',cur:null,en:false,cat:'all',faction:'all'};
 const opCat=c=>/破|突破|硬破|爆破/.test(c.zh.role||'')?'breach':/情報|偵|追蹤|反情報/.test(c.zh.role||'')?'intel':/醫|支援|盾|增益/.test(c.zh.role||'')?'support':/陷阱|封鎖|控制|拖延|反進攻/.test(c.zh.role||'')?'control':'combat';
 function osEco(c){const b=c.base,m=mxInfo(b),ok=ECO.rn>=OPPRICE;return `<div class="osEco">${OSEL.shop?(owned(b)?'<span class="osOwn">已擁有</span>':`<button class="primary" id="osBuy" ${ok?'':'disabled'}>購買 ${RNI}${fmtN(OPPRICE)}</button>${ok?'':`<small class="osNeed">聲望不足，還差 ${fmtN(OPPRICE-ECO.rn)}</small>`}`):''}<span class="osMx"><b>熟練度 ${mxLvT(m.lv)}</b><span class="tkBar"><i style="width:${m.pct}%"></i></span><small>${m.nx?`${fmtN(m.xp)}/${fmtN(m.nx)}${MXREW[m.lv+1]?' · 下一級'+MXREW[m.lv+1]:MXREW[m.lv+2]?' · '+mxLvT(m.lv+2)+MXREW[m.lv+2]:''}`:'已滿級'}</small></span></div>`;}
-function cardText(c){const lc=(ME.lang==='ja'?LX415.ja:ME.lang==='ko'?LX415.ko:null)?.c?.[c.id];if(lc)return esc(lc).replace(/\n/g,'<br>').replace(/〔([^〕]+)〕/g,'<em>〔$1〕</em>');const cE=/^(en|ja|ko)$/.test(ME.lang);if(c.base==='lion')return cE?'Mark enemies who changed spaces during the previous phase. Position markers last until this phase ends; identities remain hidden.':OPS.lion.gd;if(cE&&c.g&&c.g.ab&&c.g.ab.length)return c.g.ab.map(a=>`${a.k==='PASSIVE'?'':`<em>[${a.k}${a.t?' · '+esc(a.t):''}]</em> `}${esc(a.x).replace(/\[(\w+):(\w+)\]/g,'[$2 $1]')}`).join('<br>').replace(/[^.]*lean[^.]*\.?/gi,'');let zh=c.zh.x||'';zh=zh.replace(/[^。\n]*探身[^。\n]*[。\n]?/g,'').replace(/〔(?:橙色|黃色|紅色)(破壞)〕/g,'〔$1〕');return zh.replace(/〔([^〕]+)〕/g,'<em>〔$1〕</em>');}
+// v470: a gadget with 99+ uses in the digital rules (Sledge, Buck) shows ∞ instead of the card's charge count
+function chN470(c){const o=c&&OPS[c.base||c.id],n=o&&o.ch>=99?o.ch:(c&&c.g&&c.g.charges);return n>=99?'∞':n;}
+function cardText(c){const lc=(ME.lang==='ja'?LX415.ja:ME.lang==='ko'?LX415.ko:null)?.c?.[c.id];if(lc)return esc(lc).replace(/\n/g,'<br>').replace(/〔([^〕]+)〕/g,'<em>〔$1〕</em>');const cE=/^(en|ja|ko)$/.test(ME.lang);if(c.base==='buck'&&OPS.buck&&OPS.buck.gd)return tt(OPS.buck.gd); // v470: the card's ceiling-hole text is not the digital rule (blast a soft wall or barricade, unlimited)
+  if(c.base==='lion')return cE?'Mark enemies who changed spaces during the previous phase. Position markers last until this phase ends; identities remain hidden.':OPS.lion.gd;if(cE&&c.g&&c.g.ab&&c.g.ab.length)return c.g.ab.map(a=>`${a.k==='PASSIVE'?'':`<em>[${a.k}${a.t?' · '+esc(a.t):''}]</em> `}${esc(a.x).replace(/\[(\w+):(\w+)\]/g,'[$2 $1]')}`).join('<br>').replace(/[^.]*lean[^.]*\.?/gi,'');let zh=c.zh.x||'';zh=zh.replace(/[^。\n]*探身[^。\n]*[。\n]?/g,'').replace(/〔(?:橙色|黃色|紅色)(破壞)〕/g,'〔$1〕');return zh.replace(/〔([^〕]+)〕/g,'<em>〔$1〕</em>');}
 function openOpSelect(side,onDone,browse){OSEL.side=side;OSEL.done=onDone;OSEL.browse=!!browse;OSEL.shop=browse==='shop';OSEL.cat='all';OSEL.faction='all';OSEL.cur=cfg.picks[side][0]||OPBASE.find(b=>OPC[b].side===side);let el=$('#opsel');
   if(!el){el=document.createElement('div');el.id='opsel';el.className='opsel';document.body.appendChild(el);}el.hidden=false;renderOpSelect(true);}
 function closeOpSelect(){const el=$('#opsel');if(el)el.hidden=true;if(OSEL.done)OSEL.done();}
@@ -17961,9 +17964,9 @@ I18X['按「結束階段」後要幫幹員選監視方向時，下方會寫出�
 I18X['整場幾乎沒有自己行動的對戰，獎勵只剩三成，不加熟練度，贏了也不加獎盃，大部分成就不會解鎖。對戰結束的成就不再一個個跳通知，改在結算畫面一次列出名稱。']=['A match where you barely act gives only 30% of the reward, no mastery XP, no trophies on a win, and most achievements stay locked. Match-end achievements no longer pop up one by one; the result screen lists them all.',''];
 // v399: on a portrait phone the deployment view turns the board on its side (long side up the screen) and fits it into the space
 // between the top tabs and the bottom panel, whichever of the two orientations gives bigger squares. Pinch and drag still work.
-function depFit399(){if(!R3||!G||G.phase!=='setup'||!R3.camera||R3.camera.aspect>=1||desktop247())return null;
+function depFit399(){if(!R3||!G||(G.phase!=='setup'&&!G.fit470)||!R3.camera||R3.camera.aspect>=1||desktop247())return null;
   const cv=R3.renderer.domElement.getBoundingClientRect(),cw=cv.width,ch=cv.height;if(!cw||!ch)return null;
-  let top=cv.top+48;for(const s of ['#depTop394','.hudTop','#tbar']){const e=document.querySelector(s);if(e&&e.offsetParent!==null){const r=e.getBoundingClientRect();if(r.height&&r.bottom<ch*.4)top=Math.max(top,r.bottom+6);}}
+  let top=cv.top+48;for(const s of ['#depTop394','.hudTop','#tbar','#occHud434']){const e=document.querySelector(s);if(e&&e.offsetParent!==null){const r=e.getBoundingClientRect();if(r.height&&r.bottom<ch*.4)top=Math.max(top,r.bottom+6);}}
   let bot=cv.bottom-8;const pn=[...document.querySelectorAll('.panel')].filter(e=>e.offsetParent!==null).map(e=>e.getBoundingClientRect()).filter(r=>r.height&&r.top>ch*.45);
   if(pn.length)bot=Math.min(...pn.map(r=>r.top))-6;
   top-=cv.top;bot-=cv.top;const fh=Math.max(120,bot-top),fw=cw-12,tv=Math.tan(R3.camera.fov*Math.PI/360),W=G.W+.6,H=G.H+.6;
@@ -19174,6 +19177,20 @@ function occWiz469(){const el=document.getElementById('wiz');if(!el||el.hidden||
   if(WZ.step===0){const T={D:['藍隊','從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域'],A:['橘隊','從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域']};
     for(const s of ['A','D']){const c=el.querySelector(`[data-wz-side="${s}"]`);if(!c)continue;const sp=c.querySelector('.pvChoiceLabel small')||c.querySelector('b + span');if(sp)sp.textContent=tt(T[s][1]);}}}
 Object.assign(I18X,{'從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域':['Starts at the east visa door; holds zones with barbed wire, shields and cameras',''],'從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域':['Starts at the west yellow door; takes zones with drones, grenades and breaching gear',''],'你的橘隊階段':['Your turn (orange)',''],'你的藍隊階段':['Your turn (blue)',''],'橘隊行動中…':['Orange is moving…',''],'藍隊行動中…':['Blue is moving…','']});
+</script>
+<script id="news470">(()=>{const t='Buck 選角資料卡改成次數無限；佔領開局時手機會把地圖轉直放大；按「完成」後會自動選下一個還能行動的幹員，鏡頭跟著轉過去';NEWS.unshift({d:'2026-12-31',v:'v470',i:[t]});I18X[t]=['Buck\'s pick-screen card now shows unlimited uses; Occupy opens with the board upright and larger on phones; after 完成 (Done) the next operator who can still act is selected and the camera turns to them',''];})();</script>
+<script id="occfit470">
+/* v470 (user): Occupy has no deployment phase, so it never got the phone's upright deployment view (v399 depFit399: the board turned 90° to fill the screen).
+   At the start of an Occupy match on a portrait phone the camera now uses that same upright fit once; after that the camera works as usual. */
+function occFit470(){try{if(!G||!G.occ||G.over||!R3||!R3.camera||R3.camera.aspect>=1||desktop247())return;R3.intro=null;R3.followId=null;R3.turnPend=false;G.fit470=true;try{setView('top');}finally{G.fit470=false;}}catch(e){console.warn('occFit470',e);}}
+{const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(G&&G.occ){const g=G;[450,1200].forEach(ms=>setTimeout(()=>{if(G===g&&G.round===1&&G.phaseIdx===0&&!G.active)occFit470();},ms));}}catch(e){}return r;};}
+</script>
+<script id="nextcam470">
+/* v470 (user): after an operator's activation ends (the 完成 button, or out of points), select the nearest squadmate who can still act this phase and turn the camera to them. */
+{const _pa=playerAfterAct;playerAfterAct=function(){const prev=G&&G.active;const r=_pa.apply(this,arguments);
+  try{if(G&&!G.over&&G.phase==='play'&&!G.active&&myPh()&&G.acts<3){const L=myUnspent().filter(u=>u.alive);if(L.length){
+      const n=prev&&prev.x>=0?L.slice().sort((a,b)=>Math.hypot(a.x-prev.x,a.y-prev.y)-Math.hypot(b.x-prev.x,b.y-prev.y))[0]:L[0];
+      G.sel=n;G.mode='move';if(R3){R3.followId=n.id;followCam(n,true);}render();}}}catch(e){console.warn('nextcam470',e);}return r;};}
 </script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
