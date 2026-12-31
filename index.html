@@ -7728,7 +7728,7 @@ const OPS={
   ash:{name:'Ash',side:'A',armor:1,role:'遠程破壞',g:'破牆彈',gd:'摧毀 6 格內、視線可及的軟牆或路障，爆點相鄰格的幹員受 1 傷。',ch:2},
   thatcher:{name:'Thatcher',side:'A',armor:2,role:'反制',g:'EMP 手榴彈',gd:'投向 3 格內任一格（可越牆），摧毀半徑 2 內的攝影機、干擾器、陷阱並解除電擊線。',ch:2},
   iq:{name:'IQ',side:'A',armor:1,role:'偵查',g:'電子脈衝掃描',gd:'站在牆邊發動，摧毀牆另一側房間內、距離 5 格內的所有防守道具。',ch:2},
-  glaz:{name:'Glaz',side:'A',armor:2,role:'狙擊',passive:'熱成像瞄準鏡',pd:'被動：遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。'},
+  glaz:{name:'Glaz',side:'A',armor:2,role:'狙擊',passive:'熱成像瞄準鏡',pd:'被動：熱成像瞄準鏡讓煙霧擋不住他，看得見也打得到煙霧裡和煙霧後的敵人；遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。'},
   lion:{name:'Lion',side:'A',armor:2,role:'情報',g:'EE-ONE-D 掃描',gd:'標示上一個階段曾移動位置的敵人；只標示掃描當下的位置，不揭露角色，保留到本階段結束。',ch:1},
   fuze:{name:'Fuze',side:'A',armor:3,role:'清場',g:'集束炸彈',gd:'裝在相鄰牆面，牆後延伸 5×5 爆炸；每個目標擲 2 顆手榴彈骰（0、1、1、2、2、3）。',ch:2},
   mute:{name:'Mute',side:'D',armor:2,role:'反情報',g:'訊號干擾器',gd:'放在自己或相鄰格。半徑 2 內：爆破炸藥、放熱炸藥失效，無人機看不到防守方。',ch:2},
@@ -7972,6 +7972,8 @@ function segCells(x0,y0,x1,y1){const o=[],dx=x1-x0,dy=y1-y0,nx=Math.abs(dx),ny=M
   while(ix<nx||iy<ny){const d=(1+2*ix)*ny-(1+2*iy)*nx;if(d===0){o.push({c:[x+sx,y],c2:[x,y+sy]});x+=sx;y+=sy;ix++;iy++;}else if(d<0){x+=sx;ix++;}else{y+=sy;iy++;}
     if(!(x===x1&&y===y1))o.push({c:[x,y]});}return o;}
 const hardC=([x,y])=>{const c=cell(x,y);return !!c&&(c.t==='hard'||c.t==='reinf'||c.mirror)&&!c.mOpen&&!(c.mavHole&&c.hole&&!c.mirror);};
+// v464: Glaz's thermal scope — smoke never blocks his sight, shots or view of enemies standing in it
+const thermSmk=u=>!!u&&(u._op||u.op)==='glaz';
 function smokeBlocks(x0,y0,x1,y1){return smokeAt(x0,y0)||smokeAt(x1,y1)||lineCells(x0,y0,x1,y1).some(([x,y])=>smokeAt(x,y));}
 function mirSightPass(x,y,ox,oy){const c=cell(x,y);if(!c||!c.mirror||c.mOpen)return false;const g=G.gadgets.find(g=>g.alive&&g.type==='mirror'&&g.x===x&&g.y===y&&g.mi);return !!g&&((ox-x)*g.mi[0]+(oy-y)*g.mi[1]>0);}
 function los(x0,y0,x1,y1,located,noOps,ignoreSmoke=false,sight=false){
@@ -8085,13 +8087,13 @@ function viewers(side){return G.units.filter(u=>u.alive&&u.side===side&&u.x>=0).
 // v173: 入門 training levels have no fog of war
 const noFog=()=>!!(G&&G.lv&&!G.lv.set&&G.lv.t===0);
 const defenderOutside=u=>!!(G&&G.phase==='play'&&u&&u.alive&&u.side==='D'&&u.x>=0&&cell(u.x,u.y)?.t==='out');
-function seenBy(side,e){if(G.over)return true;if(noFog()&&side===G.player&&e.alive&&e.x>=0&&G.phase!=='setup')return true;if(smokeAt(e.x,e.y))return false;if(e.side===side)return true;if(!e.alive||e.x<0||G.phase==='setup')return false;if(defenderOutside(e))return true;if(e.exp&&e.exp[0]===e.x&&e.exp[1]===e.y&&G.units.some(a=>a.alive&&a.side===side&&a.x>=0&&!smokeBlocks(a.x,a.y,e.x,e.y)))return true;return G.units.some(a=>a.alive&&a.side===side&&a.x>=0&&inSight(a,e,true))||sharedCells(side).has(e.y*G.W+e.x);}
+function seenBy(side,e){if(G.over)return true;if(noFog()&&side===G.player&&e.alive&&e.x>=0&&G.phase!=='setup')return true;if(smokeAt(e.x,e.y))return e.side!==side&&e.alive&&e.x>=0&&G.phase!=='setup'&&G.units.some(a=>a.alive&&a.side===side&&a.x>=0&&thermSmk(a)&&inSight(a,e,true));if(e.side===side)return true;if(!e.alive||e.x<0||G.phase==='setup')return false;if(defenderOutside(e))return true;if(e.exp&&e.exp[0]===e.x&&e.exp[1]===e.y&&G.units.some(a=>a.alive&&a.side===side&&a.x>=0&&!smokeBlocks(a.x,a.y,e.x,e.y)))return true;return G.units.some(a=>a.alive&&a.side===side&&a.x>=0&&inSight(a,e,true))||sharedCells(side).has(e.y*G.W+e.x);}
 function sees(side){if(G.phase==='setup'&&!G.over)return new Set();const s=new Set();for(const e of G.units){if(!e.alive||e.side===side||e.x<0)continue;if(seenBy(side,e))s.add(e.id);}return s;}
 // v89: every operator sees a 120° fan in front of him (10 cells, snipers 14), straight-line distance, nothing behind; seeing an enemy is what lets you shoot him
 const SNIPE=new Set(['glaz','kali']),VR=u=>u.vr||(SNIPE.has(u.op)?14:10),edist=(a,b,c,d)=>Math.round(Math.hypot(a-c,b-d));
 function inFan(u,x,y,r,half){const dx=x-u.x,dy=y-u.y;if(!dx&&!dy)return true;const d=Math.hypot(dx,dy);if(d>(r??VR(u))+.01)return false;
   const f=u.fd||[0,1],l=Math.hypot(f[0],f[1])||1;return (dx*f[0]+dy*f[1])/(d*l)>=Math.cos((half??(u.fh||60))*Math.PI/180)-1e-6;}
-function inSight(a,b,sight=false){return inFan(a,b.x,b.y)&&los(a.x,a.y,b.x,b.y,false,false,false,sight);}
+function inSight(a,b,sight=false){return inFan(a,b.x,b.y)&&los(a.x,a.y,b.x,b.y,false,false,thermSmk(a),sight);}
 function fanCells(u){const s=new Set([u.y*G.W+u.x]),r=VR(u);
   for(let y=Math.max(0,u.y-r);y<=Math.min(G.H-1,u.y+r);y++)for(let x=Math.max(0,u.x-r);x<=Math.min(G.W-1,u.x+r);x++)if(inFan(u,x,y,r)&&los(u.x,u.y,x,y,false,false,false,true))s.add(y*G.W+x);return s;}
 // Shared sight comes from drones and cameras only; mirrors never act as sensors.
@@ -8123,7 +8125,7 @@ function visCells(side){const s=new Set(sharedCells(side));
   return s;}
 function gadgetVisibleTo(g,side){
   if(g.type==='drone'&&g.own==='echo'||g.type==='airjab')return g.side===side||G.over; // v384: the Airjab is hidden from the other side
-  if(remoteDrone(g))return g.side===side||G.over||(!smokeAt(g.x,g.y)&&(alive(side).some(u=>u.x>=0&&inSight(u,g,true))||sharedCells(side).has(g.y*G.W+g.x)));
+  if(remoteDrone(g))return g.side===side||G.over||alive(side).some(u=>u.x>=0&&(!smokeAt(g.x,g.y)||thermSmk(u))&&inSight(u,g,true))||(!smokeAt(g.x,g.y)&&sharedCells(side).has(g.y*G.W+g.x));
   if(g.side===side||G.over||['gas','smk','drone','fire'].includes(g.type))return true;
   if(g.found)return true;
   if(g.type==='cam'&&outCam(g))return true;
@@ -8703,7 +8705,7 @@ function shootables0(u,o){
   for(const d of G.gadgets)if(twCanHit(u,d))o.push({kind:'drone',t:d,x:d.x,y:d.y});
   for(const e of G.units)if(e.alive&&e.side!==u.side&&e.x>=0&&(!e.hidden||e.spotted>0)&&((G.tut2?los(u.x,u.y,e.x,e.y):inSight(u,e))||(e.spotted>0&&e.op!=='vigil'&&(G.tut2||inFan(u,e.x,e.y))&&los(u.x,u.y,e.x,e.y,true))))o.push({kind:'unit',t:e,x:e.x,y:e.y});
   // v192: an enemy the team can see, in this operator's line of sight but outside the way he faces, can still be shot: he turns to face it first (turning is free)
-  if(!G.tut2)for(const e of G.units)if(e.alive&&e.side!==u.side&&e.x>=0&&!o.some(a=>a.t===e)&&(!e.hidden||e.spotted>0)&&!smokeAt(e.x,e.y)&&seenBy(u.side,e)&&Math.hypot(e.x-u.x,e.y-u.y)<=VR(u)+.01&&los(u.x,u.y,e.x,e.y,true))o.push({kind:'unit',t:e,x:e.x,y:e.y,turn:true});
+  if(!G.tut2)for(const e of G.units)if(e.alive&&e.side!==u.side&&e.x>=0&&!o.some(a=>a.t===e)&&(!e.hidden||e.spotted>0)&&(!smokeAt(e.x,e.y)||thermSmk(u))&&seenBy(u.side,e)&&Math.hypot(e.x-u.x,e.y-u.y)<=VR(u)+.01&&los(u.x,u.y,e.x,e.y,true,false,thermSmk(u)))o.push({kind:'unit',t:e,x:e.x,y:e.y,turn:true});
   if(u.side==='A')for(const g of G.gadgets)if(g.alive&&g.type==='prisma'&&(G.tut2?los(u.x,u.y,g.x,g.y):inSight(u,g)))o.push({kind:'unit',t:projU(g),x:g.x,y:g.y});
   {const k=o.filter(a=>!o.some(b=>b!==a&&sameRay(u,a,b)&&cheb(u.x,u.y,b.x,b.y)<cheb(u.x,u.y,a.x,a.y)));o.length=0;o.push(...k);}
   return o;
@@ -9100,7 +9102,7 @@ async function twDeploy(u,x,y){if(!twCan(u)||!twDeployTargets(u).some(([a,b])=>a
   const d={type:'drone',own:u.sk||u.op,op:u.sk||u.op,id:'tw'+u.id+':'+(u.twSerial=(u.twSerial||0)+1),by:u.id,side:u.side,alive:true,hp:1,x,y,mp:5,vr:(u.sk||u.op)==='echo'?6:10,fh:90,fd:[x-u.x,y-u.y],twBudget:G.round};G.gadgets.push(d);if(u.side==='A')mozzieFeed();u.mp=0;G.mode='twmove';G._wv=(G._wv||0)+1;
   note(u,'部署'+remoteName(d));SFX.step();camDiscover();revealCheck();followCam(d);render();await twReact(d);return true;}
 function twSwitch(u){if(!twCan(u)||G.busy||twLock(u))return;const d=twDrone(u);if(!d){G.mode='twdeploy';render();return;}u.twControl=!u.twControl;if(u.twControl){twRefresh(u,d);G.mode='twmove';followCam(d);}else{G.mode='move';if(G.active===u)u.mp=escortMP317(u);followCam(u);}render();}
-function twCanHit(u,d){return !!(d&&d.alive&&remoteDrone(d)&&d.own!=='echo'&&u&&u.alive&&u.side!==d.side&&inSight(u,d)&&!smokeAt(d.x,d.y));}
+function twCanHit(u,d){return !!(d&&d.alive&&remoteDrone(d)&&d.own!=='echo'&&u&&u.alive&&u.side!==d.side&&inSight(u,d)&&(!smokeAt(d.x,d.y)||thermSmk(u)));}
 async function twReceive(sh,d,ow=false){if(!d||!d.alive)return;const i=Math.floor(Math.random()*6),hit=i>=3;
   if(sh){sh.fd=[d.x-sh.x,d.y-sh.y];ST(sh).shots++;if(sh.hidden)reveal(sh,'射擊電擊無人機');fxEv({k:'shot',x0:sh.x,y0:sh.y,x1:d.x,y1:d.y,side:sh.side});SFX.gadgetShot();}else SFX.shot(1);
   await rollDice3D('Y',[i],'電擊無人機 · '+(hit?'命中':'MISS'),!!G.ai,['miss','miss','miss','hit','hit','hit']);diceHide();
@@ -11153,7 +11155,7 @@ function render(){depSync388();trackMovement();try{syncElec();}catch(e){}try{con
     ctx.fillStyle=col;pts.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x*S+S/2,y*S+S/2,(i===0||i===pts.length-1)?S*.15:S*.08,0,7);ctx.fill();});}
   // units
   const vis=sees(G.player);
-  for(const u of G.units){if(!u.alive||u.x<0)continue;const smk=!G.over&&smokeAt(u.x,u.y);if(smk&&u.side!==G.player)continue;if(u.side!==G.player&&!vis.has(u.id)&&!G.over)continue;
+  for(const u of G.units){if(!u.alive||u.x<0)continue;const smk=!G.over&&smokeAt(u.x,u.y);if(smk&&u.side!==G.player&&!vis.has(u.id))continue;if(u.side!==G.player&&!vis.has(u.id)&&!G.over)continue;
     const cx=u.x*S+S/2,cy=u.y*S+S/2,r=S*.38;ctx.globalAlpha=((u.activated&&u!==G.active&&G.phase==='play')?.55:1)*(smk?.45:1);
     drawToken(u,cx,cy,r);
     ctx.globalAlpha=1;
@@ -12802,10 +12804,10 @@ const DIEV={Y:1,O:1.5,R:2};
 function wallSolid(x,y){const cx=Math.floor(x),cy=Math.floor(y),c=cell(cx,cy);if(!blocks(c)||c.mOpen||((c.t==='soft'||c.mavHole)&&c.hole&&!c.mirror))return false;
   const h=({hard:.4,soft:.3,reinf:.42}[c.t]||.3)/2+.02,fx=x-cx-.5,fy=y-cy-.5;if(Math.abs(fx)<=h&&Math.abs(fy)<=h)return true;
   return (Math.abs(fy)<=h&&(fx>0?wj(cell(cx+1,cy)):wj(cell(cx-1,cy))))||(Math.abs(fx)<=h&&(fy>0?wj(cell(cx,cy+1)):wj(cell(cx,cy-1))));}
-function visRays(u){const R=VR(u),f=u.fd||[0,1],a0=Math.atan2(f[1],f[0]),n=150,o=[u.x+.5,u.y+.5],pts=[],hit=[];if(smokeAt(u.x,u.y))return {o,pts:Array.from({length:n+1},()=>o.slice()),hit:Array(n+1).fill(false),R};
+function visRays(u){const R=VR(u),f=u.fd||[0,1],a0=Math.atan2(f[1],f[0]),n=150,o=[u.x+.5,u.y+.5],pts=[],hit=[],th=thermSmk(u);if(!th&&smokeAt(u.x,u.y))return {o,pts:Array.from({length:n+1},()=>o.slice()),hit:Array(n+1).fill(false),R};
   for(let i=0;i<=n;i++){const fh=u.fh||60,a=a0+(-fh+2*fh*i/n)*Math.PI/180,dx=Math.cos(a),dy=Math.sin(a);let t=0,px=o[0]+dx*R,py=o[1]+dy*R,h=false;
     while(t<R){t+=.03;const x=o[0]+dx*t,y=o[1]+dy*t,cx=Math.floor(x),cy=Math.floor(y);if(!inB(cx,cy)){px=x;py=y;break;}
-      if(cx===u.x&&cy===u.y)continue;if(wallSolid(x,y)&&!mirSightPass(cx,cy,u.x,u.y)){px=x;py=y;h=true;break;}if(smokeAt(cx,cy)){px=x;py=y;break;}}
+      if(cx===u.x&&cy===u.y)continue;if(wallSolid(x,y)&&!mirSightPass(cx,cy,u.x,u.y)){px=x;py=y;h=true;break;}if(!th&&smokeAt(cx,cy)){px=x;py=y;break;}}
     pts.push([px,py]);hit.push(h);}
   return {o,pts,hit,R};}
 // the stretch of wall the selected operator's sight lands on glows: a soft vertical ribbon along the hit points
@@ -13341,7 +13343,7 @@ function update3D(){
   const sig=staticSig();if(sig!==R3.sig){R3.sig=sig;buildStatic(G.map);if(R3.cine&&R3.cineClr)try{cineClear(...R3.cineClr);}catch(e){}}
   const vis=sees(G.player);
   for(const u of G.units){if(u.x<0){if(R3.figs[u.id])R3.figs[u.id].grp.visible=false;continue;}
-    const f=unit3D(u);const smk=u.alive&&!G.over&&u.side===G.player&&smokeAt(u.x,u.y);const seen=G.over||smk||(R3.cineShow&&R3.cineShow.has(u.id))||(!smokeAt(u.x,u.y)&&(u.side===G.player||vis.has(u.id)));void vis;if(u.alive)smokeA325(f,smk);
+    const f=unit3D(u);const smk=u.alive&&!G.over&&u.side===G.player&&smokeAt(u.x,u.y);const seen=G.over||smk||(R3.cineShow&&R3.cineShow.has(u.id))||(!smokeAt(u.x,u.y)&&u.side===G.player)||vis.has(u.id);void vis;if(u.alive)smokeA325(f,smk);
     if(u.alive&&seen)f.seenDead=true;
     const show=u.alive?seen:(f.seenDead||G.over);
     if(!f.grp.visible&&show)f.placed=false;
@@ -19187,6 +19189,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news461">(()=>{const t='四款收藏底座換上立體戰場、冰川、封鎖線和玉龍造景，已擁有的底座直接更新。';NEWS.unshift({d:'2026-12-30',v:'v461',i:[t]});I18X[t]=['All four collector bases have new miniature scenery. Owned bases update automatically.',''];})();</script>
 <script id="news462">(()=>{const t='Buck 的萬能鑰匙改成次數無限。';NEWS.unshift({d:'2026-12-31',v:'v462',i:[t]});I18X[t]=['Buck\'s Skeleton Key now has unlimited uses.',''];})();</script>
 <script id="news463">(()=>{const t='幹員被擊殺後，只要開槍的敵人還沒移動，隊友仍然看得到他的位置。';NEWS.unshift({d:'2026-12-31',v:'v463',i:[t]});I18X[t]=['After an operator is taken down, the team still sees the shooter until that enemy moves.',''];I18T.push(['{0} 開火位置暴露（移動前都看得到）','{0} gave away their firing position (visible until they move)','']);})();</script>
+<script id="glaz464">(()=>{const p='被動：熱成像瞄準鏡讓煙霧擋不住他，看得見也打得到煙霧裡和煙霧後的敵人；遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。';I18X[p]=['Passive: his thermal scope ignores smoke, so he sees and shoots enemies in or behind it; rolls red + orange at long range and two orange at medium range; better at long shots than others.','パッシブ：サーマルスコープで煙に視界を遮られず、煙の中や向こうの敵も見えて撃てる。遠距離で赤＋橙、中距離で橙2個を振る。遠距離射撃が得意。'];const ko='패시브: 열화상 조준경으로 연막에 시야가 막히지 않아 연막 속이나 너머의 적도 보고 쏠 수 있음. 원거리에서 빨강+주황, 중거리에서 주황 2개를 굴림. 원거리 사격에 유리.';const kx=()=>{if(LX415.ko&&LX415.ko.x)LX415.ko.x[p]=ko;};kx();if(LX415._ko&&LX415._ko.then)LX415._ko.then(kx);const b=lxLoad415;lxLoad415=function(l){return b.apply(this,arguments).then(r=>{if(l==='ko')kx();return r;});};const t='Glaz 的熱成像瞄準鏡現在真的有作用：煙霧擋不住他的視線，煙霧裡和煙霧後的敵人他都看得到、打得到（不用發動技能）。';NEWS[0].v='v463–v464';NEWS[0].i.unshift(t);I18X[t]=['Glaz\'s thermal scope now works as the card says: smoke never blocks his sight, so he can see and shoot enemies in or behind it (passive, no action needed).',''];})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
