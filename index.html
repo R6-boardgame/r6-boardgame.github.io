@@ -8420,6 +8420,7 @@ async function shootUnit(sh,t,ow,moving=false){
      if(holed)log(`子彈在牆上打出破洞（之後穿過這面牆射擊只扣 1）`,'ks');
      if(out)log(`牆被打穿崩掉了，現在可以通過，也不再提供掩護`,'ks');render();}}
   if(hits&&!t.alive){sh._k=(sh._k||0)+1;if(sh._k>=2)bigNote(['','','雙殺','三殺','四殺','王牌'][Math.min(5,sh._k)]+'！',`${OPS[sh.op].name}`,sh.side==='A'?'a':'d',1700);}
+  if(!t.proj&&t.side!==sh.side&&!tw&&sh.alive&&sh.x>=0&&!NOLOC.has(sh.op)){const was=sh.exp&&sh.exp[0]===sh.x&&sh.exp[1]===sh.y;sh.exp=[sh.x,sh.y];if(!t.alive&&!was)log(`${nm(sh)} 開火位置暴露（移動前都看得到）`,'ks');}// v463: firing at an enemy gives your spot away until you move, even if the victim dies
   if(t.alive&&!t.proj){if(!NOLOC.has(t.op)){if(!t.spotted)log(`${nm(t)} 被標記位置（到回合結束）`,'ks');t.spotted=1;if(tw)t.wmark=1;}else hint393([t],'不會被標記');if(tw);else if(t.hidden)reveal(t,'中彈後');}
   if(cine){await sleep(t.alive?650:1100);}
   }finally{diceHide();if(duel)end308(duel);else shotCamEnd();}
@@ -19185,6 +19186,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news445">(function(){const t='外觀換成四套收藏戰棋：戰場遺物、冰封前線、封鎖工區、翡翠王庭，每套有立體底座和同主題骰子（骰面子彈全部擺正，黃橘紅用琺瑯線區分）。舊款外觀下架，買過的聲望全額退還';if(!NEWS[0]||NEWS[0].d!=='2026-12-28')NEWS.unshift({d:'2026-12-28',v:'v445',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v445');NEWS[0].i.unshift(t);I18X[t]=['Cosmetics are now four collector sets: Battlefield Relic, Frozen Front, Lockdown Sector and Jade Court, each with a sculpted base and matching dice (every bullet straight; yellow / orange / red shown by an enamel line). Old cosmetics are retired and fully refunded',''];})();</script>
 <script id="news461">(()=>{const t='四款收藏底座換上立體戰場、冰川、封鎖線和玉龍造景，已擁有的底座直接更新。';NEWS.unshift({d:'2026-12-30',v:'v461',i:[t]});I18X[t]=['All four collector bases have new miniature scenery. Owned bases update automatically.',''];})();</script>
 <script id="news462">(()=>{const t='Buck 的萬能鑰匙改成次數無限。';NEWS.unshift({d:'2026-12-31',v:'v462',i:[t]});I18X[t]=['Buck\'s Skeleton Key now has unlimited uses.',''];})();</script>
+<script id="news463">(()=>{const t='幹員被擊殺後，只要開槍的敵人還沒移動，隊友仍然看得到他的位置。';NEWS.unshift({d:'2026-12-31',v:'v463',i:[t]});I18X[t]=['After an operator is taken down, the team still sees the shooter until that enemy moves.',''];I18T.push(['{0} 開火位置暴露（移動前都看得到）','{0} gave away their firing position (visible until they move)','']);})();</script>
 <script src="pve257.js?v=402"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>

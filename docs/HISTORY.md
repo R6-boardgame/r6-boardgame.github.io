@@ -1,3 +1,4 @@
+- v463（2026-12-31）開槍打敵人（非隔牆、非 NOLOC）後在 `shootUnit` 設 `sh.exp=[x,y]`，`seenBy` 既有的 exp 分支讓被打方整隊在射手移動前都看得到他（被擊殺後也不會失去視野）；只轉向不算移動，走動時 `u.exp=null`。擊殺時記一行「開火位置暴露」。使用者指定。回歸測試 tests/shooter-exposed-v463.cjs。
 - v462（2026-12-31）Buck 萬能鑰匙改成無限次數（GDX.buck 次數 3→99；99 以上一律顯示 ∞，和 Sledge 同規則）。使用者指定。
 - v461（2026-12-30）四款收藏底座與縮圖改用 img/rim20261230/，COSH445=.065，圖示維持半徑 .355。保留原商品、價格與骰子。回歸測試 tests/cosmetics-v431.cjs。
 - v432（2026-12-25）：排行榜與好友代碼搬到 Firestore（lb432、prof432），Google 登入者寫入、所有人讀取，仍合併 MQTT；規則在 docs/firestore-rules-v432.txt。
