@@ -17977,19 +17977,21 @@ function depFit399(){if(!R3||!G||(G.phase!=='setup'&&!G.fit470)||!R3.camera||R3.
   // screen-up is -x when the camera sits a hair east of straight above (rot), -z when it sits a hair south
   const t=rot?new THREE.Vector3(tx+shift,0,tz):new THREE.Vector3(tx,0,tz+shift),p=t.clone().add(rot?new THREE.Vector3(.02,d,0):new THREE.Vector3(0,d,.02));
   return {p,t,rot,px,d};}
-{const _sv399=setView;setView=function(kind,snap){if(kind==='top'){const f=depFit399();if(f){R3.scene.fog.near=f.d*2;R3.scene.fog.far=f.d*6;R3._dep399=depKey399();flyTo(f.p,f.t,snap);return;}}return _sv399.apply(this,arguments);};}
+{const _sv399=setView;setView=function(kind,snap){if(kind==='top'){const f=depFit399();if(f){R3.scene.fog.near=f.d*2;R3.scene.fog.far=f.d*6;R3._dep399=depKey399();if(!R3._dep399t||!G._depFit471){R3._dep399t=performance.now();G._depFit471=1;}flyTo(f.p,f.t,snap);return;}}return _sv399.apply(this,arguments);};}
 function depKey399(){const p=[...document.querySelectorAll('.panel')].filter(e=>e.offsetParent!==null).map(e=>Math.round(e.getBoundingClientRect().top/24)).join(',');return [G&&G.W,G&&G.H,p,!!document.querySelector('#depTop394'),innerWidth,innerHeight].join('|');}
-{const _r399=render;render=function(){const r=_r399.apply(this,arguments);try{if(G&&G.phase==='setup'&&R3&&R3.camera&&R3.camera.aspect<1&&!desktop247()&&R3._dep399&&depKey399()!==R3._dep399&&!R3.intro)setTimeout(()=>{if(G&&G.phase==='setup'&&depKey399()!==R3._dep399)setView('top');},60);}catch(e){}return r;};}
+{const _r399=render;render=function(){const r=_r399.apply(this,arguments);try{if(G&&G.phase==='setup'&&R3&&R3.camera&&R3.camera.aspect<1&&!desktop247()&&R3._dep399&&depKey399()!==R3._dep399&&!R3.intro&&performance.now()-(R3._dep399t||0)<2500) /* v471 (user): once deployment has settled, switching steps (operators → gadgets) no longer re-fits the camera */setTimeout(()=>{if(G&&G.phase==='setup'&&depKey399()!==R3._dep399)setView('top');},60);}catch(e){}return r;};}
 NEWS[0].v='v380–v399';NEWS[0].i.unshift('手機部署畫面把地圖轉成直的、塞滿上下按鈕之間的空間，格子大了三到四成，比較好點。兩指可以再放大、單指拖動。');I18X['手機部署畫面把地圖轉成直的、塞滿上下按鈕之間的空間，格子大了三到四成，比較好點。兩指可以再放大、單指拖動。']=['On phones the deployment map turns upright and fills the space between the top tabs and the bottom panel, so squares are 25–40% bigger. Pinch to zoom further, drag with one finger.',''];
 // v400: the computer no longer throws frags / nitro / Fuze clusters where the blast would reach the hostage (it used to lose on its own grenade),
 // and versus-AI matches have a difficulty: easy = the computer moves one operator fewer per phase and throws no frags or nitro cells; hard = its operators get +1 HP.
 const DIFF400=[['easy','簡單'],['normal','普通'],['hard','困難']];
-function diff400(){try{const v=localStorage.getItem('r6diff400');if(DIFF400.some(d=>d[0]===v))return v;}catch(e){}return 'normal';}
+function diff400(){return 'hard'; // v471 (user): no difficulty choice, the computer always plays on hard
+  try{const v=localStorage.getItem('r6diff400');if(DIFF400.some(d=>d[0]===v))return v;}catch(e){}return 'normal';}
 const aiEasy400=()=>!!(G&&G.diff400==='easy');
 function hostSafe400(x,y,r=1){const h=G&&G.mission==='hostage'&&G.hostage;if(!h||h.x==null)return true;return cheb(x,y,h.x,h.y)>r;}
 {const _sp400=startPlay;startPlay=function(){try{if(G&&!G._diff400&&G.phase==='setup'&&!G.net&&!G.bot&&!G.tut&&!G.tut2&&!G.lv&&!TU){G._diff400=1;G.diff400=diff400();
   if(G.diff400==='hard'){const en=G.player==='A'?'D':'A';G.units.filter(u=>u.side===en).forEach(u=>{u.max++;u.hp++;});}}}catch(e){}return _sp400.apply(this,arguments);};}
-function diffUI400(){const rc=document.querySelector('#wiz .pvRecap');if(!rc||rc.querySelector('.pvDiff400'))return;const cur=diff400(),d=DIFF400.find(x=>x[0]===cur);
+function diffUI400(){return; // v471: difficulty button removed (always hard)
+  const rc=document.querySelector('#wiz .pvRecap');if(!rc||rc.querySelector('.pvDiff400'))return;const cur=diff400(),d=DIFF400.find(x=>x[0]===cur);
   const b=document.createElement('button');b.className='pvUtility pvDiff400';b.type='button';
   b.innerHTML=`<i class="dIc400">${cur==='easy'?'◔':cur==='hard'?'●':'◑'}</i><span><small>${tt('電腦難度')}</small><b>${tt(d[1])}</b></span>`;
   b.onclick=e=>{e.preventDefault();e.stopPropagation();const i=DIFF400.findIndex(x=>x[0]===diff400()),n=DIFF400[(i+1)%3][0];try{localStorage.setItem('r6diff400',n);}catch(err){}try{SFX.ui&&SFX.ui();}catch(err){}b.remove();diffUI400();};
@@ -18454,9 +18456,10 @@ Object.assign(I18X,{'點一下繼續':['Tap to continue',''],'晉升':['Promoted
 <script id="news425">(function(){const t='升段和拿到傳說成就時，會有一個全螢幕的演出（段位徽章／成就圖示、光芒、粒子），點一下繼續';if(!NEWS[0]||NEWS[0].d!=='2026-12-25')NEWS.unshift({d:'2026-12-25',v:'v425',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v425');NEWS[0].i.unshift(t);I18X[t]=['Ranking up or unlocking a legendary achievement now plays a full-screen moment (badge, light rays, sparks); tap to continue',''];})();</script>
 <script id="short426">
 /* v426: short match option for games against the computer: 4 rounds instead of 6. Chosen on the timing step of the setup wizard; remembered. */
-cfg.short426=(()=>{try{return localStorage.getItem('r6short426')==='1';}catch(e){return false;}})();
+cfg.short426=false&&(()=>{try{return localStorage.getItem('r6short426')==='1';}catch(e){return false;}})();
 {const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{len426();}catch(e){console.warn('short426',e);}return r;};}
-function len426(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined'||WZ.step!==5||WZ.coop)return;
+function len426(){return; // v471 (user): match-length choice removed; every match is the standard 6 rounds
+  const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined'||WZ.step!==5||WZ.coop)return;
   const host=el.querySelector('.pvMain')||el.querySelector('.wzBody')||el;if(host.querySelector('.len426'))return;
   const box=document.createElement('div');box.className='len426';const h=document.createElement('b');h.textContent=tt('對戰長度');box.appendChild(h);
   [[0,'標準 6 輪','完整對戰'],[1,'短局 4 輪','節奏更快，更早交火']].forEach(([v,t,sub])=>{const b=document.createElement('button');b.type='button';b.dataset.len426=v;
@@ -19192,6 +19195,65 @@ function occFit470(){try{if(!G||!G.occ||G.over||!R3||!R3.camera||R3.camera.aspec
       const n=prev&&prev.x>=0?L.slice().sort((a,b)=>Math.hypot(a.x-prev.x,a.y-prev.y)-Math.hypot(b.x-prev.x,b.y-prev.y))[0]:L[0];
       G.sel=n;G.mode='move';if(R3){R3.followId=n.id;followCam(n,true);}render();}}}catch(e){console.warn('nextcam470',e);}return r;};}
 </script>
+<style id="pick471">
+/* v471 (user): phone pick screen. Health / move / sprint and the range dice sit in one full-width strip under the operator card, so they no longer cover the skill text;
+   the add-to-squad button sits on the 只看已解鎖 row. The originals stay in the card (hidden) so its click handling is unchanged. */
+#wiz.pv257 .pvDossier.pk471 .pvDossierContent>.pvVitals,#wiz.pv257 .pvDossier.pk471 .pvDossierContent>.pvDice,#wiz.pv257 .pvDossier.pk471 #mfAdd{display:none!important}
+#wiz.pv257 .pvDossier.pk471 .pvDossierContent{grid-template-rows:auto minmax(0,1fr)!important}
+#wiz.pv257 .pvDossier.pk471 .pvSkillDesc{overflow:auto;max-height:100%;-webkit-overflow-scrolling:touch}
+#wiz.pv257 .pvSquad:has(.pk471){grid-template-rows:minmax(0,205px) minmax(0,1fr)!important}
+#wiz.pv257 .pvRosterBox:has(.pkStats471){grid-template-rows:auto auto minmax(0,1fr)!important}
+#wiz.pv257 .pkStats471{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:0 0 6px;padding:5px 4px;background:linear-gradient(115deg,#1c2228,#11161a);border:1px solid var(--pv-edge,#2b3a48)}
+#wiz.pv257 .pkStats471>div{min-width:0;padding:1px 4px;border-left:2px solid #6bbf86;display:flex;flex-direction:column;justify-content:center;gap:1px}
+#wiz.pv257 .pkStats471>div:nth-child(2){border-color:#71bde4}#wiz.pv257 .pkStats471>div:nth-child(3){border-color:#e7b85a}#wiz.pv257 .pkStats471>div:nth-child(n+4){border-color:#9b8d6b88}
+#wiz.pv257 .pkStats471 small{font-size:10px;line-height:1.1;color:var(--pv-muted,#8fa0b0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wiz.pv257 .pkStats471 strong{font:700 15px/1.1 var(--mono,monospace);white-space:nowrap}#wiz.pv257 .pkStats471 strong span{font-size:.6em}
+#wiz.pv257 .pkStats471 .dc{display:flex;flex-wrap:nowrap;gap:0;min-width:0}#wiz.pv257 .pkStats471 .dc svg{width:12px;height:12px;flex:none}
+#wiz.pv257 .pvFind.pk471{display:flex;align-items:center;gap:8px;height:auto}#wiz.pv257 .pvFind.pk471 .pkAdd471{margin-left:auto;flex:1 1 auto;max-width:62%}
+</style>
+<script id="pick471js">
+function pick471(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined'||WZ.step!==3||!matchMedia('(max-width:760px)').matches)return;
+  const dos=el.querySelector('.pvDossier'),find=el.querySelector('.pvFind');if(!dos||!find)return;dos.classList.add('pk471');find.classList.add('pk471');
+  let box=el.querySelector('.pkStats471');if(!box){box=document.createElement('div');box.className='pkStats471';find.before(box);}
+  let add=find.querySelector('.pkAdd471');if(!add){add=document.createElement('button');add.type='button';add.className='pvUtility pkAdd471';find.appendChild(add);
+    add.onclick=e=>{e.stopPropagation();const o=dos.querySelector('#mfAdd');if(o&&!o.disabled)o.click();};}
+  const sync=()=>{const v=dos.querySelector('.pvVitals'),d=dos.querySelector('.pvDice'),o=dos.querySelector('#mfAdd');
+    box.innerHTML=(v?[...v.children].map(x=>x.outerHTML).join(''):'')+(d?[...d.children].map(x=>{const b=x.querySelector('b'),sp=x.querySelector('span');return `<div><small>${b?b.textContent.replace('距離',''):''} ${x.querySelector('small')?x.querySelector('small').textContent:''}</small><span class="dc">${sp?sp.innerHTML:''}</span></div>`;}).join(''):'');if(o){add.textContent=o.textContent;add.disabled=o.disabled;add.classList.toggle('on',o.classList.contains('on'));add.hidden=false;}else add.hidden=true;};
+  sync();if(!dos._pk471){dos._pk471=new MutationObserver(sync);dos._pk471.observe(dos,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','class']});}}
+{const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{pick471();}catch(e){console.warn('pick471',e);}return r;};}
+</script>
+<script id="preload471">
+/* v471 (user: no loading feel): the defender / attacker gear pages and the Field Files (作戰檔案) roster drew their pictures in as they decoded.
+   Shortly after the game opens, every one of those pictures is fetched and decoded in the background (a few per idle slice) and kept referenced. */
+const PRE471=[];
+function preload471(){const P='img/ui/pve-v257/',U=new Set([P+'room.jpg',P+'timer.jpg',P+'attack.jpg',P+'defend.jpg',P+'bomb.jpg',P+'hostage.jpg','img/ui/cultivation-v252/graphite.jpg','img/ui/cultivation-v252/gold.jpg','img/ach/first.webp']);
+  ['case','charges','clay','flash','frag','smk'].forEach(k=>U.add(P+'gear-v265/'+k+'.webp'));['bpcam','shield'].forEach(k=>U.add(P+'gear-v314/'+k+'.webp'));
+  ['bg','bpcam','impact','lip-bpcam','lip-impact','lip-nitro','nitro','shield-0','shield-1','shield-2','shield-shadow','wire'].forEach(k=>U.add(P+'gear-v383/'+k+'.webp'));
+  try{const ids=new Set([...(typeof OPBASE!=='undefined'?OPBASE:[]),...Object.keys(OPC||{})]);for(const k of ids){for(const f of [opFace,opIcon,opArt,typeof opArtU==='function'?opArtU:null]){try{const u=f&&f(k);if(u&&typeof u==='string')U.add(u);}catch(e){}}}}catch(e){}
+  const L=[...U];let i=0;const go=dl=>{const t=performance.now();while(i<L.length&&(dl&&dl.timeRemaining?dl.timeRemaining()>4:performance.now()-t<8)){const im=new Image();im.decoding='async';im.src=L[i++];PRE471.push(im);if(im.decode)im.decode().catch(()=>{});}
+    if(i<L.length)(window.requestIdleCallback||(f=>setTimeout(()=>f(null),40)))(go);};go(null);}
+window.addEventListener('load',()=>setTimeout(()=>{try{preload471();}catch(e){console.warn('preload471',e);}},1200));
+</script>
+<script id="shcam471">
+/* v471 (user): placing a deployable shield (G.mode 'shdir', choose which way it faces) flies the camera in close over the shield so the four direction bars are easy to tap;
+   when the direction is confirmed or cancelled the camera returns to where it was. Same for the other face pickers (Prisma 'pdir', camera 'cdir'). */
+function shCam471(){if(!G||!R3||!R3.camera||!R3.controls)return;const on=['shdir','pdir','cdir'].includes(G.mode),g=on?(G.mode==='shdir'?G.shdir:G.mode==='pdir'&&typeof pdirG==='function'?pdirG():G.mode==='cdir'&&typeof cdirG==='function'?cdirG():null):null;
+  if(on&&g&&!R3._sh471){const c=R3.controls,cam=R3.camera;R3._sh471={p:cam.position.clone(),t:c.target.clone(),k:g.x+','+g.y};
+    const t=new THREE.Vector3(cwx(g.x,g.y),0,cwz(g.x,g.y)),o=cam.position.clone().sub(c.target);o.y=0;if(o.length()<.01)o.set(0,0,1);o.normalize().multiplyScalar(2.2);
+    R3.intro=null;R3.followId=null;flyTo(t.clone().add(new THREE.Vector3(o.x,7.5,o.z)),t,false);}
+  else if(!on&&R3._sh471){const s=R3._sh471;R3._sh471=null;flyTo(s.p,s.t,false);}}
+{const _r=render;render=function(){const r=_r.apply(this,arguments);try{shCam471();}catch(e){console.warn('shCam471',e);}return r;};}
+</script>
+<script id="lesion471">
+/* v471 (user): Lesion's Gu mines. +1 a round, up to 2 held (unchanged); in one activation he may throw twice, each throw costs 1 action point;
+   the throw reaches any open cell he can see within 6 squares of himself (was 3). */
+GT.lesion=(u,s)=>(s?allCells().filter(([x,y])=>setupIndoor(x,y)):thrown(u,6)).filter(([x,y])=>stackOK(x,y,'gu')&&!unitAt(x,y));
+{const _b=beginAct;beginAct=function(u){const r=_b.apply(this,arguments);try{u.gu471=0;}catch(e){}return r;};}
+{const _ug=useGadget;useGadget=async function(u,x,y){const les=u&&skillOp(u)==='lesion'&&G.phase==='play',ch0=u&&u.ch;const r=await _ug.apply(this,arguments);
+  try{if(les&&u.ch<ch0){u.gu471=(u.gu471||0)+1;if(u.gu471<2&&u.used)u.used.delete('special');}}catch(e){}return r;};}
+try{GDX.lesion[0]='〔佈防／行動〕蠱毒地雷：佈防時放在室內，對戰中丟在自身 6 格內，一次行動最多丟 2 顆（每顆 1 行動點）。每輪補 1 顆，最多存 2 顆。進攻方看不到，踩到被標記並受 1 傷。';}catch(e){}
+</script>
+<script id="news471">(()=>{const t='手機選角：數值移到卡片下方滿版，「加入小隊」和「只看已解鎖」同一排；道具頁、作戰檔案的圖片開遊戲時先載好；拿掉對戰長度和電腦難度（固定最難）；部署換到道具時視角不跳；放盾牌時鏡頭拉近選方向；Lesion 一次行動可丟 2 顆蠱毒地雷、距離 6 格';NEWS.unshift({d:'2026-12-31',v:'v471',i:[t]});I18X[t]=['Phone pick: stats moved under the card edge to edge, Add to squad on the Unlocked-only row; gear and Field Files pictures preload at start; match length and AI difficulty removed (always hardest); deployment camera stays put when switching to gadgets; placing a shield zooms in to pick its facing; Lesion can throw 2 Gu mines per activation, up to 6 squares away',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
