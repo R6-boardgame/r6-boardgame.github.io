@@ -96,9 +96,10 @@
   :is(#wiz,#pk330).pv257 .pvSkillTitle i{display:grid;place-items:center;flex:0 0 auto;width:clamp(26px,calc(var(--pv-u)*3.7),67px);aspect-ratio:1}
   :is(#wiz,#pk330).pv257 .pvSkillTitle i :is(img,svg,.cpGi){display:block;width:100%;height:100%;object-fit:contain}
   :is(#wiz,#pk330).pv257 .pvSkillDesc{color:#dfdbd2;overflow-wrap:anywhere}
-  :is(#wiz,#pk330).pv257 .pvVitals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  :is(#wiz,#pk330).pv257 .pvVitals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   :is(#wiz,#pk330).pv257 .pvVitals>div{padding:4px 7px;background:#0b1117a0;border-left:2px solid #6bbf86}
   :is(#wiz,#pk330).pv257 .pvVitals>div+div{border-color:#71bde4}
+  :is(#wiz,#pk330).pv257 .pvVitals>div:nth-child(3){border-color:#e7b85a}
   :is(#wiz,#pk330).pv257 .pvVitals small{display:block;color:var(--pv-muted);font-size:clamp(10px,calc(var(--pv-u)*1.02),17px)}
   :is(#wiz,#pk330).pv257 .pvVitals strong{font:700 clamp(16px,calc(var(--pv-u)*2.04),34px)/1.1 var(--mono)}
   :is(#wiz,#pk330).pv257 .pvVitals strong span{font-size:.55em}

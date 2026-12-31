@@ -148,6 +148,7 @@ html.desk311 :is(#wiz,#pk330).pv257[data-pv-step="3"]{
  & .pvSkillDesc{color:#d5dfe9}
  & .pvVitals>div{background:#1d3041;border-color:#75ebc6}
  & .pvVitals>div+div{border-color:#77caff}
+ & .pvVitals>div:nth-child(3){border-color:#f0c46a}
  & .pvDice>div{border-color:#44566c}
  & #mfAdd{justify-self:stretch;font-weight:bold;min-height:4.7vh}
  & #mfAdd.on{background:#ffd078;color:#111c24}
