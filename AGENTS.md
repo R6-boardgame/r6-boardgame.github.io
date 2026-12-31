@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v471**（2026-12-31）。下一版是 **v472**。
+- **目前版本：v472**（2026-12-31）。下一版是 **v473**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v472（2026-12-31）使用者：步槍兵職業技能「精準射擊」改花 1 行動點（CSK.rf.ap='1 行動'，發動時 useAct(u,'cls')）。
 - v471（2026-12-31）使用者一批：(1) 手機選角 `pick471`：數值＋射程做成卡片下方 6 格滿版條 `.pkStats471`，「加入小隊」代理按鈕 `.pkAdd471` 放在「只看已解鎖」那排（點隱藏的 #mfAdd）。(2) `preload471`：開遊戲 1.2 秒後分批解碼道具頁、作戰檔案、幹員圖片，存在 PRE471。(3) `diff400()` 固定 hard、`diffUI400`/`len426` 不再顯示，`cfg.short426` 永遠 false。(4) 部署換步驟不再重新對焦：depFit399 的 render 包裝只在部署開始 2.5 秒內生效（`R3._dep399t`）。(5) `shcam471`：shdir/pdir/cdir 選方向時鏡頭飛到該格上方 7.5 高特寫，結束後飛回原位。(6) `lesion471`：蠱毒地雷對戰中投擲 6 格（thrown(u,6)），一次行動可丟 2 顆（第一顆後從 u.used 移除 special，`u.gu471` 計數），skills.csv 文字同步。測試：tests/pick-pre-v471.cjs、lesion-v471.cjs、shield-cam-v471.cjs。ai-difficulty-v400 已不適用。
 - v470（2026-12-31）使用者三件事：(1) Buck 說明：v462 只改了 GDX，`data/skills.csv` 還寫「次數：3」、最後一欄 3，載入後蓋掉說明；改成「次數：不限」／無限。選角資料卡 `wzOpDetail` 與 `mfDG` 的次數改用 `chN470`（OPS.ch≥99 顯示 ∞），`cardText` 對 buck 用遊戲規則文字（卡片原文是天花板破洞）。(2) `<script id="occfit470">`：佔領沒有部署階段，開局在手機直式用 v399 的 `depFit399` 轉 90° 置中一次（`G.fit470` 暫時放行，頂端多量 `#occHud434`）。(3) `<script id="nextcam470">`：`playerAfterAct` 之後若仍是我方階段，自動選離上一位最近、還沒行動的幹員並 `followCam`（所有模式）。測試 `tests/cam-buck-v470.cjs`。
 - v469（2026-12-31）使用者：佔領選單有用不到的選項、玩起來不順。`<script id="occflow469">`：(1) 從精靈開打的離線對戰 `SCREEN` 一直停在 'setup'，所有 `SCREEN==='game'` 擋住的功能（快轉 `ffBtn420`、佔領分數列 `occHud434`、wake lock、邊緣提示、長按、受傷回饋、環境音）在正式對戰都沒作用；測試都手動設 `SCREEN='game'` 所以沒抓到。`newGame` 包裝後改成 'game'；`occHud434` 改看 `body[data-scr]`。(2) 佔領精靈跳過地圖步驟（`WZ._occLast` 判斷方向）、拿掉 `.len426` 對戰長度、陣營卡說明改佔領版。(3) 佔領沒存過快轉設定時電腦預設 2×。另外佔領不顯示「安裝拆彈器」，狀態列寫橘隊／藍隊。既有失敗（與本版無關）：`pve-v257`、`phone311` 在 main 上也失敗。
