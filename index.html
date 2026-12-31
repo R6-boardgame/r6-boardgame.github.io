@@ -19212,6 +19212,20 @@ Object.assign(I18X,{'〔佈防〕Surya 雷射門：佈防時選 2 道門或窗�
   '佈防時裝在 2 道門或窗上；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。':['Put on 2 doors or windows during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent.','']});
 (()=>{const t='Aruni 的雷射門改成部署時自己選 2 道門或窗裝上，不會再自動出現在目標房間的每個入口。進攻方穿過其中一道就被震暈並受一顆橙骰傷害，那道門隨即失效。';NEWS.unshift({d:'2026-12-31',v:'v467',i:[t]});I18X[t]=['Aruni now picks 2 doors or windows for her Surya gates during setup, instead of gates appearing on every entrance to the objective rooms. An attacker who passes through one is stunned and takes one orange die; that gate is then spent.',''];})();
 </script>
+<script id="gatehit468">// v468: skills that clear gadgets in a room (IQ, Kali) also reach a Surya gate on that room's door/window; Buck's shotgun on the gated opening breaks it
+function gateNear468(R){return G.gadgets.filter(g=>g.alive&&g.type==='gate'&&gateCells467(g).some(([a,b])=>R.has(b*G.W+a)||adj4(a,b).some(([i,j])=>R.has(j*G.W+i))));}
+var CT468=null;{const b=catchThrow;catchThrow=async function(){const r=await b.apply(this,arguments);CT468=r;return r;};}
+{const base=useGadget;useGadget=async function(u,x,y){let pre=null;const op=u&&u.op;
+  try{if(u&&u.side==='A'&&x!=null&&G.gadgets.some(g=>g.alive&&g.type==='gate')){
+    if(op==='iq'){const bx=x+(x-u.x),by=y+(y-u.y),c=cell(bx,by);pre=c&&c.indoor?gateNear468(roomCells(bx,by)).filter(g=>cheb(u.x,u.y,g.x,g.y)<=5):[];}
+    else if(op==='kali'){const R=new Set([...roomCells(x,y)].filter(k=>cheb(k%G.W,(k/G.W)|0,x,y)<=3));pre=gateNear468(R);const g=gateAt467(x,y);if(g&&!pre.includes(g))pre.push(g);}
+    else if(op==='buck'){const g=gateAt467(x,y);pre=g?[g]:[];}}}catch(e){pre=null;}
+  CT468=null;const r=await base.apply(this,arguments);
+  if(pre&&pre.length&&!CT468){const L=pre.filter(g=>g.alive);L.forEach(g=>{g.alive=false;log(`${nm(u)} 摧毀了${GNAME.gate}`,'ka');});if(L.length){if(R3)R3.sig='';render();}}
+  return r;};}
+Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。會被 Thatcher、IQ、Kali、Twitch 和炸開門窗的技能摧毀。':['Put on 2 doors or windows in any room during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent. Thatcher, IQ, Kali, Twitch and skills that blow open the opening destroy it.','']});
+(()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
+</script>
 <script src="pve257.js?v=464"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
