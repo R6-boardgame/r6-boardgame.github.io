@@ -19255,6 +19255,42 @@ try{GDX.lesion[0]='〔佈防／行動〕蠱毒地雷：佈防時放在室內，�
 </script>
 <script id="news471">(()=>{const t='手機選角：數值移到卡片下方滿版，「加入小隊」和「只看已解鎖」同一排；道具頁、作戰檔案的圖片開遊戲時先載好；拿掉對戰長度和電腦難度（固定最難）；部署換到道具時視角不跳；放盾牌時鏡頭拉近選方向；Lesion 一次行動可丟 2 顆蠱毒地雷、距離 6 格';NEWS.unshift({d:'2026-12-31',v:'v471',i:[t]});I18X[t]=['Phone pick: stats moved under the card edge to edge, Add to squad on the Unlocked-only row; gear and Field Files pictures preload at start; match length and AI difficulty removed (always hardest); deployment camera stays put when switching to gadgets; placing a shield zooms in to pick its facing; Lesion can throw 2 Gu mines per activation, up to 6 squares away',''];})();</script>
 <script id="news472">(()=>{const t='步槍兵的「精準射擊」改成花 1 行動點';NEWS.unshift({d:'2026-12-31',v:'v472',i:[t]});I18X[t]=['Rifleman Precise Shot now costs 1 action point',''];})();</script>
+<style id="lbfull473">
+/* v473 (user): phone leaderboard is a full page: covers the lobby header down to the bottom nav, slim #1 banner and compact rows so about 10 operators show at once */
+@media (max-width:760px){
+html body #title[data-s=board] #tmenu{inset:max(6px,env(safe-area-inset-top)) 0 calc(var(--gnH,64px) + env(safe-area-inset-bottom))!important;z-index:30!important;background:#0e1620!important;border:0!important}
+html body #title[data-s=board] #tmenu .champA{padding:6px 10px 8px!important;gap:8px!important}
+html body #title[data-s=board] #tmenu .champA header{flex-wrap:nowrap!important;gap:8px!important}
+html body #title[data-s=board] #tmenu .champA header>div{flex:none!important}
+html body #title[data-s=board] #tmenu .champA h1{font-size:19px!important;letter-spacing:1px!important;white-space:nowrap!important}
+html body #title[data-s=board] #tmenu .champA header small{font-size:8px!important}
+html body #title[data-s=board] #tmenu .champA .logo{font-size:22px!important;padding:2px 10px!important;flex:none!important}
+html body #title[data-s=board] #tmenu .champA nav{width:auto!important;flex:1!important;margin-left:4px!important}
+html body #title[data-s=board] #tmenu .champA nav button{padding:7px 0!important;font-size:12px!important;letter-spacing:1px!important;white-space:nowrap!important}
+html body #title[data-s=board] #tmenu .champA section{padding-top:5px!important;font-size:10px!important}
+html body #title[data-s=board] #tmenu .champA article{gap:6px!important}
+html body #title[data-s=board] #tmenu .champA .hero{height:74px!important;min-height:74px!important;flex:none!important;padding:6px 12px 6px 64px!important;justify-content:center!important}
+html body #title[data-s=board] #tmenu .champA .hero em{font-size:38px!important;top:50%!important;transform:translateY(-50%)!important;left:10px!important;letter-spacing:-2px!important}
+html body #title[data-s=board] #tmenu .champA .hero b{font-size:19px!important}
+html body #title[data-s=board] #tmenu .champA .hero sub{margin-top:1px!important}
+html body #title[data-s=board] #tmenu .champA .hero .stats{margin-top:3px!important;gap:14px!important}
+html body #title[data-s=board] #tmenu .champA .hero .stats span{font-size:17px!important}
+html body #title[data-s=board] #tmenu .champA .hero img{left:52%!important;width:56%!important;height:240%!important;top:0!important}
+html body #title[data-s=board] #tmenu .champA .cols{padding:0 12px 4px!important}
+html body #title[data-s=board] #tmenu .champA .rank{width:40px!important}
+html body #title[data-s=board] #tmenu .champA .row{height:46px!important;padding:0 12px!important}
+html body #title[data-s=board] #tmenu .champA .row .rank{font-size:17px!important}
+html body #title[data-s=board] #tmenu .champA .row img{width:38px!important;height:44px!important}
+html body #title[data-s=board] #tmenu .champA .id{gap:8px!important}
+html body #title[data-s=board] #tmenu .champA b{font-size:15px!important}
+html body #title[data-s=board] #tmenu .champA sub{margin-top:1px!important;font-size:11px!important}
+html body #title[data-s=board] #tmenu .champA .row .stats{font-size:16px!important}
+html body #title[data-s=board] #tmenu .champA .stats span{width:52px!important}
+html body #title[data-s=board] #tmenu .champA footer{padding-left:12px!important;font-size:12px!important}
+html body #title[data-s=board] #tmenu .champA footer .rank{margin-left:8px!important}
+}
+</style>
+<script id="news473">(()=>{const t='手機排行榜改成整頁：蓋過上方列到底部選單，第一名改成細長橫幅，每行變矮，一次看到約十位';NEWS.unshift({d:'2026-12-31',v:'v473',i:[t]});I18X[t]=['Phone leaderboard is now a full page with a slim #1 banner and compact rows, about ten at once',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
