@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v464**（2026-12-31）。下一版是 **v465**。
+- **目前版本：v465**（2026-12-31）。下一版是 **v466**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v465（2026-12-31）Glaz 被動「熱成像瞄準鏡」：煙霧擋不住他（`thermSmk(u)`，`inSight`／`seenBy`／`shootables0`／`visRays`／`twCanHit`／`gadgetVisibleTo` 都看它；2D/3D 畫敵人改成只看 `vis`）。卡片本來就寫可穿透，之前沒做。使用者確認。測試 glaz-smoke-v465。
 - v463（2026-12-31）開槍後射手位置暴露到他移動為止（`shootUnit` 設 `sh.exp`），幹員被打死也不會失去對射手的視野。測試 shooter-exposed-v463。
 - v464（2026-12-31）選角資料卡（`pvDossier257`）的 `.pvVitals` 從兩格改三格：血量、移動步數、奔跑（`unit.run`，0 顯示「—」）。
 - v462（2026-12-31）Buck 萬能鑰匙改成無限次數（GDX.buck 次數 3→99；99 以上一律顯示 ∞，和 Sledge 同規則）。使用者指定。
