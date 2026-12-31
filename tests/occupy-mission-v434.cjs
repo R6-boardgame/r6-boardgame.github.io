@@ -12,7 +12,7 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
  const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading').forEach(e=>e.remove());
   const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};cfg.map='bank';WZ.step=1;WZ.coop=null;renderWiz();await w(300);
   const c=document.querySelector('#wiz [data-wz-mis="occupy"]');o.card=!!c;o.ctlCard=!!document.querySelector('#wiz [data-wz-mis="control"]');if(c)c.click();await w(300);o.mis=cfg.mission;o.map=cfg.map;
-  WZ.step=2;renderWiz();await w(200);o.bankOff=!!document.querySelector('#wiz [data-wz-map="bank"]')&&document.querySelector('#wiz [data-wz-map="bank"]').disabled;
+  WZ.step=2;renderWiz();await w(200);o.bankOff=WZ.step===3&&cfg.map==='consulate'; // v469: the map step is skipped in Occupy (Consulate only)
   document.getElementById('wiz').hidden=true;CINE.on=false;cfg.side='A';cfg.picks.A=['sledge','ash','thermite','thatcher','twitch'];SCREEN='game';newGame();await w(400);
   o.phase=G.phase;o.zones=G.occ.z.map(z=>z.n+z.v).join(',');o.cams=G.gadgets.filter(g=>g.type==='cam').length;o.bars=allCells().filter(([x,y])=>cell(x,y).t==='bar'&&cell(x,y).kind==='door').length;
   o.outside=G.units.every(u=>cell(u.x,u.y).t==='out');o.hidden=G.units.some(u=>u.hidden);o.plant=G.units.some(u=>plantOK(u));o.max=G.maxRounds;
@@ -26,7 +26,7 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
   G.round=40;o.tie=occRound434();o.over=!!G.over;G.occ.sc={A:4,D:3};put(A[0],z1,0);G.occ.pr[1].A=3;o.fin=occPhase434();o.win=G.win;return o;});
  await tab.screenshot({path:`${shots}/v434-${view}-佔領.png`});
  console.log(JSON.stringify({r,errors}));
- assert(r.card&&!r.ctlCard&&r.mis==='occupy'&&r.map==='consulate','wizard card');assert.equal(r.bankOff,true,'other maps locked');
+ assert(r.card&&!r.ctlCard&&r.mis==='occupy'&&r.map==='consulate','wizard card');assert.equal(r.bankOff,true,'map step skipped, Consulate only');
  assert.equal(r.phase,'play');assert.equal(r.zones,'後走廊1,大廳2,簽證樓梯1');assert.equal(r.cams,0);assert.equal(r.bars,0);assert(r.outside,'both squads outside');assert.equal(r.hidden,false);assert.equal(r.plant,false);assert.equal(r.max,99);
  assert(/佔領/.test(r.hud),'hud');assert.equal(r.p3,'false|false|false|{"A":0,"D":0}');assert.equal(r.p4,false);assert.equal(r.sc1,'{"A":3,"D":2}');assert.equal(r.reset,0);
  assert.equal(r.tie,false);assert.equal(r.over,false);assert.equal(r.fin,true);assert.equal(r.win,'A');

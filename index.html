@@ -11255,7 +11255,7 @@ function renderPanel(){{const r=document.getElementById('actsR');if(r)r.replaceC
       <button class="primary" id="go" ${unplaced().length?'disabled':''}>開始行動<span class="sub">${unplaced().length?`還有 ${unplaced().length} 名幹員沒放`:'進攻方先動'}</span></button></div>`;
   } else {
     const mine=s===G.player&&(!G.coop||coopMyTurn()),mateT=G.coop&&s===G.player&&!mine;
-    h+=`<div class="box"><div class="status">${G.over?'對戰結束':mine?`<span class="${s==='A'?'a':'d'}">你的${s==='A'?'進攻':'防守'}階段</span><span class="clock" id="clock"></span>`:mateT?`<span class="${s==='A'?'a':'d'}">${esc(coopMateName())} 行動中…</span>`:`<span class="${s==='A'?'a':'d'}">${s==='A'?'進攻方':'防守方'}行動中…</span>`}</div>
+    h+=`<div class="box"><div class="status">${G.over?'對戰結束':mine?`<span class="${s==='A'?'a':'d'}">你的${G.occ?(s==='A'?'橘隊':'藍隊'):s==='A'?'進攻':'防守'}階段</span><span class="clock" id="clock"></span>`:mateT?`<span class="${s==='A'?'a':'d'}">${esc(coopMateName())} 行動中…</span>`:`<span class="${s==='A'?'a':'d'}">${G.occ?(s==='A'?'橘隊':'藍隊'):s==='A'?'進攻方':'防守方'}行動中…</span>`}</div>
       <p class="hint">${mine&&!G.over?`本階段還能啟動 ${G.coop?Math.min(Math.max(0,3-G.acts),myUnspent().length):Math.max(0,3-G.acts)} 名幹員${G.active?'（點其他幹員會結束目前的行動）':'。點選幹員，再點綠色格子看路線，點同一格就移動。'}`:mateT?'等隊友動完，接著輪到電腦。':G.coop?'電腦行動中。':'等待對手。'}</p>
       <p class="hint mono">${G.mission==='hostage'?(G.player==='A'?'任務：救出人質，帶到任一出生區':'任務：別讓人質被帶走'):(G.player==='A'?'任務：在 A 或 B 點安裝拆彈器':'任務：守住 A、B 點')}${G.player==='A'?` · 破牆 ${G.charges} · 無人機 ${G.drones} · 破片 ${G.frag} · 閃光 ${G.flash} · 煙霧 ${G.smk}`:` · 加固 ${G.reinf} · 鐵絲網 ${G.wire} · 可部署盾牌 ${G.shield}`}${G.player==='A'?` · 隱藏標記 ${alive('D').filter(d=>d.hidden).length+(G.decoys||[]).filter(k=>k.alive).length}`:''}</p>
       ${mine&&!G.over?`<button id="endphase">結束階段<i class="chev">»</i>${(G.acts<3&&myUnspent().length)||(G.active&&G.active.alive&&(G.active.ap>0||G.active.mp>0))?'<em class="moreAct">還有幹員可以動作</em>':''}</button>`:''}</div>`;
@@ -11340,7 +11340,7 @@ function renderActs(){setTimeout(hudTop,0);GB=null;
       tac('charge','爆破炸藥',gq(u,'charges'),chargeTargets(u));
       const th=throwTargets(u);tac('frag','破片手榴彈',gq(u,'frag'),th);tac('flash','閃光彈',gq(u,'flash'),th);tac('smk','煙霧彈',gq(u,'smk'),th);tac('clay','闊刀地雷',gq(u,'clay'),clayTargets(u));
       if(G.mission==='hostage'){if(G.tut2)L.push(btn('護送人質',sub('obj','相鄰人質'),false,!can('obj')||!escortOK(u),wrap(()=>escort(u)),'primary'));}
-      else L.push(btn('安裝拆彈器',sub('obj','必須站在 A/B 炸彈點'),false,!can('obj')||!plantOK(u),wrap(async()=>{plant(u);await afterAct(u);}),'primary'));
+      else if(!G.occ)L.push(btn('安裝拆彈器',sub('obj','必須站在 A/B 炸彈點'),false,!can('obj')||!plantOK(u),wrap(async()=>{plant(u);await afterAct(u);}),'primary'));
     } else {
       {const mg=mirOpenable(u);if(mg.length)L.push(btn('打開黑鏡',sub('mirror','1 行動 · 洞口變透明'),false,!can('mirror'),()=>setMode('miropen'),'',`<img class="bic" src="${opIcon('mira')}" alt="">`));}
       tac('impact','衝擊手榴彈',gq(u,'impact'),impactTargets(u));tac('nitro','C4 遙控炸藥',gq(u,'nitro'),throwTargets(u));if(G.occ){tac('wire','鐵絲網',G.wire|0,occDep437(u,'wire'));tac('shield','可部署盾牌',gq(u,'shield'),occDep437(u,'shield'));tac('bpcam','防彈攝影機',gq(u,'bpcam'),occDep437(u,'bpcam'));}
@@ -19044,7 +19044,7 @@ function occRing434(dg,u,n,lit){const col=CTLC427[u.side],g=new THREE.Group();g.
   const k=lit?4:n;if(k>0){const arc=new THREE.Mesh(gm('occRa'+k,()=>new THREE.RingGeometry(.62,.76,40,1,Math.PI/2,-k*Math.PI/2).rotateX(-Math.PI/2)),gm('occRaM'+u.side+(lit?'L':''),()=>new THREE.MeshBasicMaterial({color:lit?0xffffff:col,transparent:true,opacity:1,depthWrite:false,toneMapped:false,side:THREE.DoubleSide})));arc.renderOrder=16;g.add(arc);}
   if(lit){const gl=new THREE.Mesh(gm('occRg',()=>new THREE.RingGeometry(.76,.96,40).rotateX(-Math.PI/2)),gm('occRgM'+u.side,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false,toneMapped:false})));gl.renderOrder=16;g.add(gl);}
   g.traverse(m=>{m.raycast=()=>{};});dg.add(g);}
-function occHud434(){let h=document.getElementById('occHud434');const on=G&&G.occ&&typeof SCREEN!=='undefined'&&SCREEN==='game'&&G.phase==='play'&&!G.over;
+function occHud434(){let h=document.getElementById('occHud434');const on=G&&G.occ&&document.body.dataset.scr==='game'&&G.phase==='play'&&!G.over; // v469: SCREEN stays 'setup' during a match started from the wizard; body[data-scr] is the real screen
   if(!on){if(h)h.remove();return;}if(!h){h=document.createElement('div');h.id='occHud434';h.setAttribute('role','status');document.body.appendChild(h);}
   const o=G.occ;h.innerHTML='';const a=document.createElement('b');a.className='a';a.textContent=o.sc.A;const m=document.createElement('span');m.textContent=`${tt('佔領')} · ${tt('先拿 5 分')}`;const d=document.createElement('b');d.className='d';d.textContent=o.sc.D;
   const zs=document.createElement('small');o.z.forEach(z=>{const w=occOwner434(z,true),i=document.createElement('i');i.className=w==='A'?'a':w==='D'?'d':w?'x':'';const P=(o.pr||[])[o.z.indexOf(z)]||{A:0,D:0},q=n=>'◔◑◕'[n-1]||'';i.textContent=`${tt(z.n)} ${z.v}`+(P.A?` ${q(P.A)}`:'')+(P.D?` ${q(P.D)}`:'');zs.appendChild(i);});
@@ -19155,6 +19155,25 @@ occAnchor434=function(){if(!G.occ)return;for(const u of G.units){if(!u.alive||u.
   if(u.anchor&&z.set.has(u.anchor[1]*G.W+u.anchor[0]))continue;
   const free=z.cells.filter(([x,y])=>{const c=cell(x,y);return !c.obst&&!G.units.some(v=>v!==u&&v.alive&&v.anchor&&v.anchor[0]===x&&v.anchor[1]===y);});
   const p=free[Math.floor(Math.random()*free.length)];if(p)u.anchor=[p[0],p[1]];}};
+</script>
+<script id="news469">(()=>{const t='「佔領」更順：選單不再出現用不到的地圖和對戰長度，陣營說明改成佔領的；分數列和快轉按鈕現在開局就會出現（電腦回合預設 2 倍速）；拿掉用不到的「安裝拆彈器」按鈕';NEWS.unshift({d:'2026-12-31',v:'v469',i:[t]});I18X[t]=['Occupy plays more smoothly: the setup menu skips the map and match-length choices it never uses and describes the two squads; the score bar and the fast-forward button now show up in the match (the computer plays at 2x by default); the unused plant button is gone',''];})();</script>
+<script id="occflow469">
+/* v469 (user: Occupy's setup menu had options it never uses, and the match didn't play smoothly).
+   1. Offline matches started from the setup wizard left SCREEN at 'setup', so everything gated on SCREEN==='game' stayed off during the match:
+      the fast-forward button, the Occupy score bar, wake lock, edge alerts, long-press, damage feedback, ambient sound. newGame now switches SCREEN to 'game'.
+   2. Occupy's wizard skips the map step (Consulate only), drops the match-length choice (no round limit), and describes the two squads instead of bomb / hostage.
+   3. In Occupy the computer's turns run at 2x unless the player picked a speed on the fast-forward button. */
+{const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(G&&SCREEN==='setup'){SCREEN='game';render();}}catch(e){}
+  try{if(G&&G.occ&&!localStorage.getItem('r6ff420')){FF420.lv=2;}}catch(e){}return r;};}
+{const _rw=renderWiz;renderWiz=function(){
+  try{if(typeof WZ!=='undefined'&&cfg.mission==='occupy'&&!WZ.coop&&WZ.step===2){cfg.map='consulate';WZ.step=WZ._occLast===3?1:3;WZ.seen=Math.max(WZ.seen||0,WZ.step);}}catch(e){}
+  const r=_rw.apply(this,arguments);try{if(typeof WZ!=='undefined')WZ._occLast=WZ.step;occWiz469();}catch(e){console.warn('occWiz469',e);}return r;};}
+function occWiz469(){const el=document.getElementById('wiz');if(!el||el.hidden||WZ.coop||cfg.mission!=='occupy')return;
+  el.querySelectorAll('[data-wz-go="2"]').forEach(b=>{b.hidden=true;});
+  if(WZ.step===5)el.querySelectorAll('.len426').forEach(b=>b.remove());
+  if(WZ.step===0){const T={D:['藍隊','從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域'],A:['橘隊','從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域']};
+    for(const s of ['A','D']){const c=el.querySelector(`[data-wz-side="${s}"]`);if(!c)continue;const sp=c.querySelector('.pvChoiceLabel small')||c.querySelector('b + span');if(sp)sp.textContent=tt(T[s][1]);}}}
+Object.assign(I18X,{'從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域':['Starts at the east visa door; holds zones with barbed wire, shields and cameras',''],'從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域':['Starts at the west yellow door; takes zones with drones, grenades and breaching gear',''],'你的橘隊階段':['Your turn (orange)',''],'你的藍隊階段':['Your turn (blue)',''],'橘隊行動中…':['Orange is moving…',''],'藍隊行動中…':['Blue is moving…','']});
 </script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
