@@ -13391,6 +13391,7 @@ function update3D(){
   if(G.occ)try{occ3D434(dg);}catch(e){console.warn('occ3D',e);}
   for(const u of G.units)if(u.alive&&u.overwatch&&u.x>=0&&pub(u))dg.add(owArc(u));
   if(G.phase==='play'||G.phase==='setup')dg.add(zones3D());
+  try{if(typeof roomMark474==='function')roomMark474(dg);}catch(e){console.warn('roomMark474',e);}
   if(G.defuser){const grp=new THREE.Group();grp.position.set(cwx(G.defuser.x,G.defuser.y),0,cwz(G.defuser.x,G.defuser.y));
     const b=new THREE.Mesh(BOX3,gm('def',()=>std(0x2a2f35,{metalness:.5})));b.scale.set(.34,.16,.24);b.position.y=.08;b.castShadow=true;grp.add(b);
     const l=new THREE.Mesh(SPH3,new THREE.MeshStandardMaterial({color:0xe3aa3e,emissive:0xe3aa3e,emissiveIntensity:1.5}));l.scale.setScalar(.06);l.position.set(0,.2,0);grp.add(l);grp.userData.pulse=l;
@@ -19291,6 +19292,45 @@ html body #title[data-s=board] #tmenu .champA footer .rank{margin-left:8px!impor
 }
 </style>
 <script id="news473">(()=>{const t='手機排行榜改成整頁：蓋過上方列到底部選單，第一名改成細長橫幅，每行變矮，一次看到約十位';NEWS.unshift({d:'2026-12-31',v:'v473',i:[t]});I18X[t]=['Phone leaderboard is now a full page with a slim #1 banner and compact rows, about ten at once',''];})();</script>
+<script id="roommark474">
+/* v474 (user): the mission rooms stand out on the board during deployment, readable even fully zoomed out:
+   the whole room floor is tinted (red = bomb site, yellow = hostage room), a glowing thick outline runs along the room's edge,
+   and a big floating label (the site name / 人質) keeps the same size on screen however far the camera is. Strong in deployment, faint once play starts.
+   Attackers only see a bomb room once it is known (bombHid), and the hostage room once the hostage is seen (hostSeen). */
+// a room bounded by its walls: the flood does not pass doorways, windows or hatches (roomOf walks through open doors)
+function room474(sx,sy){const W=G.W,ok=c=>c&&c.indoor&&!blocks(c)&&!c.kind&&!c.wasBar&&!c.hatch,s0=cell(sx,sy);if(!ok(s0))return roomCells(sx,sy);const seen=new Set([sy*W+sx]),q=[[sx,sy]];
+  while(q.length){const [x,y]=q.shift();for(const [nx,ny] of adj4(x,y)){const k=ny*W+nx;if(seen.has(k))continue;if(!ok(cell(nx,ny)))continue;seen.add(k);q.push([nx,ny]);}}return seen;}
+function roomSets474(){const out=[];if(!G||!G.grid)return out;
+  if(G.mission==='bomb'){const by={};for(const [i,j] of allCells()){const c=cell(i,j);if(c&&c.site&&!bombHid(c.site)){(by[c.site]=by[c.site]||new Set());if(!by[c.site].has(j*G.W+i))room474(i,j).forEach(k=>by[c.site].add(k));}}
+    for(const k of Object.keys(by).sort())out.push({lab:String(k),col:0xff0a0a,css:'#c80000',set:by[k]});}
+  else if(G.mission==='hostage'&&G.hostage&&G.hostage.x>=0&&(typeof hostSeen!=='function'||hostSeen())&&!G.hostage.by){out.push({lab:'人質',col:0xffd400,css:'#d29a00',set:room474(G.hostage.x,G.hostage.y)});}
+  return out;}
+function edgeMesh474(set,col,w,op,y){const W=G.W,seg=[];for(const k of set){const x=k%W,z=(k-x)/W;
+    if(!set.has(k-W)||z===0)seg.push([x,z,x+1,z,0,1]);if(!set.has(k+W))seg.push([x,z+1,x+1,z+1,0,-1]);
+    if(!set.has(k-1)||x===0)seg.push([x,z,x,z+1,1,0]);if(!set.has(k+1)||x===W-1)seg.push([x+1,z,x+1,z+1,-1,0]);}
+  const pos=new Float32Array(seg.length*18);let i=0;
+  for(const [a,b,c,d,nx,nz] of seg){const ox=nx*w,oz=nz*w;const P=[[a,b],[c,d],[c+ox,d+oz],[a,b],[c+ox,d+oz],[a+ox,b+oz]];for(const [px,pz] of P){pos[i++]=px;pos[i++]=y;pos[i++]=pz;}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));m.renderOrder=6;return m;}
+function label474(t,css){const cv=document.createElement('canvas'),big=t.length>1;cv.width=big?320:200;cv.height=160;const g=cv.getContext('2d');
+  g.fillStyle=css;g.strokeStyle='#fff';g.lineWidth=10;const r=34,W=cv.width-12,H=cv.height-12;g.beginPath();g.roundRect?g.roundRect(6,6,W,H,r):g.rect(6,6,W,H);g.fill();g.stroke();
+  g.fillStyle='#fff';g.font='900 '+(big?92:112)+'px "Noto Sans TC",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,cv.width/2,cv.height/2+6);
+  const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false,fog:false,toneMapped:false}));
+  sp.renderOrder=20;sp.userData.k=cv.width/cv.height;return sp;}
+function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.phase!=='setup'&&G.phase!=='play')return;
+  const R=roomSets474();const dep=G.phase==='setup';const key=(dep?'s':'p')+'|'+(G._wv||0)+'|'+R.map(r=>r.lab+':'+[...r.set].sort((a,b)=>a-b).join(',')).join(';');
+  if(R3._rmK474!==key){if(R3._rmG474)R3._rmG474.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
+    const grp=new THREE.Group();R3._rmK474=key;R3._rmG474=grp;grp.userData.keep474=1;
+    for(const r of R){const cells=[...r.set].map(k=>[k%G.W,(k-k%G.W)/G.W]);
+      const f=cellsMesh(cells,r.col,dep?.46:.1);f.material.depthTest=false;f.material.fog=false;f.material.toneMapped=false;f.renderOrder=4;grp.add(f);
+      grp.add(edgeMesh474(r.set,r.col,dep?.4:.18,dep?.45:.14,.05));grp.add(edgeMesh474(r.set,r.col,dep?.14:.07,dep?1:.45,.06));
+      if(dep){const cx=cells.reduce((a,c)=>a+c[0]+.5,0)/cells.length,cz=cells.reduce((a,c)=>a+c[1]+.5,0)/cells.length;const sp=label474(r.lab,r.css);sp.position.set(cx,1.8,cz);grp.add(sp);grp.userData.sp=(grp.userData.sp||[]).concat(sp);}}}
+  const grp=R3._rmG474;if(!grp)return;
+  // the label keeps one size on screen: about 4% of the screen height
+  const h=R3.camera&&R3.camera.aspect<1?.04:.035;for(const sp of grp.userData.sp||[])sp.scale.set(h*sp.userData.k,h,1);
+  dg.add(grp);}
+</script>
+<script id="news474">(()=>{const t='部署時任務房間在地圖上更明顯：整間上色（紅色是炸彈點、黃色是人質房），沿牆一圈亮框，上方有大標籤（A、B、人質），縮到最小也看得到；開打後變淡';NEWS.unshift({d:'2026-12-31',v:'v474',i:[t]});I18X[t]=['Mission rooms stand out during deployment: tinted floor (red bomb sites, yellow hostage room), a bright outline and a big label that stays readable fully zoomed out; fainter once play starts',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}

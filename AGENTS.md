@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v473**（2026-12-31）。下一版是 **v474**。
+- **目前版本：v474**（2026-12-31）。下一版是 **v475**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v474（2026-12-31）使用者：部署時任務房間標示 `roommark474`：update3D 在 zones3D 後呼叫 roomMark474(dg)。房間用 room474()（不穿過門、窗、天窗的 flood，roomOf 會穿過開著的門），炸彈點紅、人質房黃；cellsMesh 地板上色＋edgeMesh474 兩層邊框＋sizeAttenuation:false 的 Sprite 標籤（螢幕高 4%）。部署時強、開打後淡且無標籤；進攻方照 bombHid/hostSeen。群組快取在 R3._rmG474。測試 tests/room-mark-v474.cjs。
 - v473（2026-12-31）使用者：手機排行榜整頁（`<style id="lbfull473">`，max-width 760px：#tmenu 從頂端蓋到底部選單，第一名 74px 橫幅、列高 46px，iPhone 13 一次 11 列，原本 5 列）。
 - v472（2026-12-31）使用者：步槍兵職業技能「精準射擊」改花 1 行動點（CSK.rf.ap='1 行動'，發動時 useAct(u,'cls')）。
 - v471（2026-12-31）使用者一批：(1) 手機選角 `pick471`：數值＋射程做成卡片下方 6 格滿版條 `.pkStats471`，「加入小隊」代理按鈕 `.pkAdd471` 放在「只看已解鎖」那排（點隱藏的 #mfAdd）。(2) `preload471`：開遊戲 1.2 秒後分批解碼道具頁、作戰檔案、幹員圖片，存在 PRE471。(3) `diff400()` 固定 hard、`diffUI400`/`len426` 不再顯示，`cfg.short426` 永遠 false。(4) 部署換步驟不再重新對焦：depFit399 的 render 包裝只在部署開始 2.5 秒內生效（`R3._dep399t`）。(5) `shcam471`：shdir/pdir/cdir 選方向時鏡頭飛到該格上方 7.5 高特寫，結束後飛回原位。(6) `lesion471`：蠱毒地雷對戰中投擲 6 格（thrown(u,6)），一次行動可丟 2 顆（第一顆後從 u.used 移除 special，`u.gu471` 計數），skills.csv 文字同步。測試：tests/pick-pre-v471.cjs、lesion-v471.cjs、shield-cam-v471.cjs。ai-difficulty-v400 已不適用。
