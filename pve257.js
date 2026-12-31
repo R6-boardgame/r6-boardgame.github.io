@@ -115,7 +115,7 @@ function pvDossier257(k,picks,btn){ // btn {t,on}: the timed screens have their 
       <div class="pvSkillTitle">${ability&&equipped?`<i>${skillIcon(equipped)}</i>`:''}<div><small>技能</small><b>${esc(ability||'沒有裝備技能')}</b></div></div>
       ${desc?`<div class="pvSkillDesc">${desc}</div>`:''}
     </section>
-    <div class="pvVitals"><div><small>血量</small><strong>${hp} <span>HP</span></strong></div><div><small>移動步數</small><strong>${steps} <span>步</span></strong></div></div>
+    <div class="pvVitals"><div><small>血量</small><strong>${hp} <span>HP</span></strong></div><div><small>移動步數</small><strong>${steps} <span>步</span></strong></div><div><small>奔跑</small><strong>${unit.run?`+${unit.run} <span>步</span>`:'—'}</strong></div></div>
     <div class="pvDice">${['近距離','中距離','遠距離'].map((r,i)=>`<div><b>${r}</b><small>${['1–3','4–6','7+'][i]}</small><span>${hexDice(c.w[i]||[])}</span></div>`).join('')}</div>
     <button id="mfAdd" class="pvUtility${(btn?btn.on:can)?' on':''}" ${(btn?btn.on:can)?'':'disabled'}>${btn?btn.t:part?'移出小隊':!owned(k)?'尚未解鎖':picks.length>=5?'小隊已滿':!can?'已帶另一位':'加入小隊'}</button>
   </div><div class="pvHeroStage">${img?`<img class="pvHero" src="${esc(img)}" alt="">`:''}</div>`;
