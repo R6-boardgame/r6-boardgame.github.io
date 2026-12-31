@@ -1,3 +1,4 @@
+- v466（2026-12-31）手機選角 `.pvVitals` 三格寬只有約 67px，「移動步數」被擠成兩行；phone311 區塊改成 block（標籤一行、數字一行），標籤 nowrap。
 - v465：Glaz 被動熱成像瞄準鏡＝煙霧對他無效（卡片 zh「Glaz 的視線可穿透煙霧與毒氣覆蓋物」，原本沒實作；毒氣本來就不擋視線）。新增 `thermSmk(u)`（看 `u._op||u.op==='glaz'`）。`inSight` 對 Glaz 傳 `ignoreSmoke`；`seenBy` 原本敵人站在煙裡一律看不到，改成只要有活著的 Glaz `inSight` 到就看得到；`shootables0` 轉向射擊那條、`visRays`（Glaz 在煙裡或光線碰到煙都不截斷）、`twCanHit`、`gadgetVisibleTo` 遙控無人機一起改。畫面：2D 單位迴圈與 3D `seen` 原本煙裡的敵人硬藏，改成只看 `vis`。Glaz 的 `pd` 說明改寫，韓文用 `glaz465` 區塊包 `lxLoad415` 補進 `LX415.ko.x`（沒改 ko-v416.js）。回歸測試 tests/glaz-smoke-v465.cjs。
 - v464（2026-12-31）選角資料卡 `pvDossier257` 的 `.pvVitals` 改成三格：血量、移動步數、奔跑（`unit.run`；不能奔跑顯示「—」）。`pve257.css` 三欄、gap 4px，第三格琥珀色邊線（desk311 也加）。使用者指定。
 - v463（2026-12-31）開槍打敵人（非隔牆、非 NOLOC）後在 `shootUnit` 設 `sh.exp=[x,y]`，`seenBy` 既有的 exp 分支讓被打方整隊在射手移動前都看得到他（被擊殺後也不會失去視野）；只轉向不算移動，走動時 `u.exp=null`。擊殺時記一行「開火位置暴露」。使用者指定。回歸測試 tests/shooter-exposed-v463.cjs。

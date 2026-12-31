@@ -391,8 +391,9 @@ html.desk311 :is(#wiz,#pk330).pv257.phone311[data-pv-step]{
  & .pvSkillTitle{margin-bottom:4px;padding:0;border:0}
  & .pvSkillTitle i{width:31px}
  & .pvSkillTitle small,& .pvRosterHead,& .pvDice small{display:none}
- & .pvVitals>div{display:flex;justify-content:space-between;align-items:center;padding:3px}
- & .pvVitals strong{font-size:14px}
+ & .pvVitals>div{display:block;padding:2px 5px}
+ & .pvVitals small{white-space:nowrap;line-height:1.2}
+ & .pvVitals strong{font-size:14px;line-height:1.15}
  & .pvDice{grid-template-columns:repeat(3,1fr)}
  & .pvDice>div{display:block;padding:2px 0;font-size:11px}
  & .pvDice>div>span{gap:1px;justify-content:start}
