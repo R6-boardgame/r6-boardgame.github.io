@@ -1,5 +1,5 @@
-// v464: Glaz's thermal scope (passive) — smoke never blocks his sight. He sees and can shoot an enemy behind or inside smoke; other operators still can't.
-// python3 -m http.server 8016 & node tests/glaz-smoke-v464.cjs
+// v465: Glaz's thermal scope (passive) — smoke never blocks his sight. He sees and can shoot an enemy behind or inside smoke; other operators still can't.
+// python3 -m http.server 8016 & node tests/glaz-smoke-v465.cjs
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.R6_PLAYWRIGHT||'playwright');
 (async()=>{

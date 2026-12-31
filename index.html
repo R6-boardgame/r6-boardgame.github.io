@@ -4425,7 +4425,7 @@ html body #title[data-s=board] #tmenu{inset:78px 3% 3vh;max-width:none;width:aut
 @media(max-width:1100px){#cop>.cpBox .cpTt:before{height:28px}#cop>.cpBox .cpTt small{font-size:14px}}
 }
 </style>
-<link rel="stylesheet" href="pve257.css?v=374">
+<link rel="stylesheet" href="pve257.css?v=464">
 <style id="cultivation254">
 .cpName254{display:contents}
 @media(min-width:1000px) and (min-height:620px){
@@ -7972,7 +7972,7 @@ function segCells(x0,y0,x1,y1){const o=[],dx=x1-x0,dy=y1-y0,nx=Math.abs(dx),ny=M
   while(ix<nx||iy<ny){const d=(1+2*ix)*ny-(1+2*iy)*nx;if(d===0){o.push({c:[x+sx,y],c2:[x,y+sy]});x+=sx;y+=sy;ix++;iy++;}else if(d<0){x+=sx;ix++;}else{y+=sy;iy++;}
     if(!(x===x1&&y===y1))o.push({c:[x,y]});}return o;}
 const hardC=([x,y])=>{const c=cell(x,y);return !!c&&(c.t==='hard'||c.t==='reinf'||c.mirror)&&!c.mOpen&&!(c.mavHole&&c.hole&&!c.mirror);};
-// v464: Glaz's thermal scope — smoke never blocks his sight, shots or view of enemies standing in it
+// v465: Glaz's thermal scope — smoke never blocks his sight, shots or view of enemies standing in it
 const thermSmk=u=>!!u&&(u._op||u.op)==='glaz';
 function smokeBlocks(x0,y0,x1,y1){return smokeAt(x0,y0)||smokeAt(x1,y1)||lineCells(x0,y0,x1,y1).some(([x,y])=>smokeAt(x,y));}
 function mirSightPass(x,y,ox,oy){const c=cell(x,y);if(!c||!c.mirror||c.mOpen)return false;const g=G.gadgets.find(g=>g.alive&&g.type==='mirror'&&g.x===x&&g.y===y&&g.mi);return !!g&&((ox-x)*g.mi[0]+(oy-y)*g.mi[1]>0);}
@@ -16691,7 +16691,7 @@ const DESK247={tab:'action',game:null,mod:null,saved:null,clickMode:null,held:ne
 const preview311=new URLSearchParams(location.search).get('desk')!=='0';
 if(preview311){
   document.documentElement.classList.add('desk311');
-  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=383';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='desk311.css?v=464';
   css.media=new URLSearchParams(location.search).get('phone')!=='0'?'all':'(min-width:1000px) and (min-height:620px)';document.head.appendChild(css);
 }
 function desktop247(){return !!(G&&G.phase==='play'&&!G.over&&!G.tut2&&!(TU&&TU.ph==='game')&&innerWidth>=1000&&innerHeight>=620);}
@@ -19189,7 +19189,8 @@ body.desktop247 #occHud434{top:76px}
 <script id="news461">(()=>{const t='四款收藏底座換上立體戰場、冰川、封鎖線和玉龍造景，已擁有的底座直接更新。';NEWS.unshift({d:'2026-12-30',v:'v461',i:[t]});I18X[t]=['All four collector bases have new miniature scenery. Owned bases update automatically.',''];})();</script>
 <script id="news462">(()=>{const t='Buck 的萬能鑰匙改成次數無限。';NEWS.unshift({d:'2026-12-31',v:'v462',i:[t]});I18X[t]=['Buck\'s Skeleton Key now has unlimited uses.',''];})();</script>
 <script id="news463">(()=>{const t='幹員被擊殺後，只要開槍的敵人還沒移動，隊友仍然看得到他的位置。';NEWS.unshift({d:'2026-12-31',v:'v463',i:[t]});I18X[t]=['After an operator is taken down, the team still sees the shooter until that enemy moves.',''];I18T.push(['{0} 開火位置暴露（移動前都看得到）','{0} gave away their firing position (visible until they move)','']);})();</script>
-<script id="glaz464">(()=>{const p='被動：熱成像瞄準鏡讓煙霧擋不住他，看得見也打得到煙霧裡和煙霧後的敵人；遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。';I18X[p]=['Passive: his thermal scope ignores smoke, so he sees and shoots enemies in or behind it; rolls red + orange at long range and two orange at medium range; better at long shots than others.','パッシブ：サーマルスコープで煙に視界を遮られず、煙の中や向こうの敵も見えて撃てる。遠距離で赤＋橙、中距離で橙2個を振る。遠距離射撃が得意。'];const ko='패시브: 열화상 조준경으로 연막에 시야가 막히지 않아 연막 속이나 너머의 적도 보고 쏠 수 있음. 원거리에서 빨강+주황, 중거리에서 주황 2개를 굴림. 원거리 사격에 유리.';const kx=()=>{if(LX415.ko&&LX415.ko.x)LX415.ko.x[p]=ko;};kx();if(LX415._ko&&LX415._ko.then)LX415._ko.then(kx);const b=lxLoad415;lxLoad415=function(l){return b.apply(this,arguments).then(r=>{if(l==='ko')kx();return r;});};const t='Glaz 的熱成像瞄準鏡現在真的有作用：煙霧擋不住他的視線，煙霧裡和煙霧後的敵人他都看得到、打得到（不用發動技能）。';NEWS[0].v='v463–v464';NEWS[0].i.unshift(t);I18X[t]=['Glaz\'s thermal scope now works as the card says: smoke never blocks his sight, so he can see and shoot enemies in or behind it (passive, no action needed).',''];})();</script>
-<script src="pve257.js?v=402"></script>
+<script id="news464">(()=>{const t='選角畫面的血量、步數旁邊加上奔跑，三格並排。';NEWS.unshift({d:'2026-12-31',v:'v464',i:[t]});I18X[t]=['The operator pick screen now shows Sprint next to Health and Movement.',''];})();</script>
+<script id="glaz465">(()=>{const p='被動：熱成像瞄準鏡讓煙霧擋不住他，看得見也打得到煙霧裡和煙霧後的敵人；遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。';I18X[p]=['Passive: his thermal scope ignores smoke, so he sees and shoots enemies in or behind it; rolls red + orange at long range and two orange at medium range; better at long shots than others.','パッシブ：サーマルスコープで煙に視界を遮られず、煙の中や向こうの敵も見えて撃てる。遠距離で赤＋橙、中距離で橙2個を振る。遠距離射撃が得意。'];const ko='패시브: 열화상 조준경으로 연막에 시야가 막히지 않아 연막 속이나 너머의 적도 보고 쏠 수 있음. 원거리에서 빨강+주황, 중거리에서 주황 2개를 굴림. 원거리 사격에 유리.';const kx=()=>{if(LX415.ko&&LX415.ko.x)LX415.ko.x[p]=ko;};kx();if(LX415._ko&&LX415._ko.then)LX415._ko.then(kx);const b=lxLoad415;lxLoad415=function(l){return b.apply(this,arguments).then(r=>{if(l==='ko')kx();return r;});};const t='Glaz 的熱成像瞄準鏡現在真的有作用：煙霧擋不住他的視線，煙霧裡和煙霧後的敵人他都看得到、打得到（不用發動技能）。';NEWS[0].v='v464–v465';NEWS[0].i.unshift(t);I18X[t]=['Glaz\'s thermal scope now works as the card says: smoke never blocks his sight, so he can see and shoot enemies in or behind it (passive, no action needed).',''];})();</script>
+<script src="pve257.js?v=464"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
