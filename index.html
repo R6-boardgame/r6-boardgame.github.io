@@ -19303,7 +19303,7 @@ function room474(sx,sy){const W=G.W,ok=c=>c&&c.indoor&&!blocks(c)&&!c.kind&&!c.w
 function roomSets474(){const out=[];if(!G||!G.grid)return out;
   if(G.mission==='bomb'){const by={};for(const [i,j] of allCells()){const c=cell(i,j);if(c&&c.site&&!bombHid(c.site)){(by[c.site]=by[c.site]||new Set());if(!by[c.site].has(j*G.W+i))room474(i,j).forEach(k=>by[c.site].add(k));}}
     for(const k of Object.keys(by).sort())out.push({lab:String(k),col:0xff1a1a,css:'#ff1e1e',set:by[k]});}
-  else if(G.mission==='hostage'&&G.hostage&&G.hostage.x>=0&&(typeof hostSeen!=='function'||hostSeen())&&!G.hostage.by){out.push({lab:'人質',col:0xffcc00,css:'#ffcc00',set:room474(G.hostage.x,G.hostage.y)});}
+  else if(G.mission==='hostage'&&G.hostage&&G.hostage.x>=0&&(typeof hostSeen!=='function'||hostSeen())&&!G.hostage.by){out.push({lab:'人質',col:0xff1a1a,css:'#ff1e1e',set:room474(G.hostage.x,G.hostage.y)});}
   return out;}
 function edgeMesh474(set,col,w,op,y){const W=G.W,seg=[];for(const k of set){const x=k%W,z=(k-x)/W;
     if(!set.has(k-W)||z===0)seg.push([x,z,x+1,z,0,1]);if(!set.has(k+W))seg.push([x,z+1,x+1,z+1,0,-1]);
@@ -19345,6 +19345,7 @@ function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.p
 </script>
 <script id="news474">(()=>{const t='部署時任務房間在地圖上更明顯：整間上色（紅色是炸彈點、黃色是人質房），沿牆一圈亮框，上方有大標籤（A、B、人質），縮到最小也看得到；開打後變淡';NEWS.unshift({d:'2026-12-31',v:'v474',i:[t]});I18X[t]=['Mission rooms stand out during deployment: tinted floor (red bomb sites, yellow hostage room), a bright outline and a big label that stays readable fully zoomed out; fainter once play starts',''];})();</script>
 <script id="news475">(()=>{const t='任務房間標示改版：拿掉整間上色和大標籤，改成沿房間外牆一圈流動的光（紅色是炸彈點、黃色是人質房），不擋視線';NEWS.unshift({d:'2026-12-31',v:'v475',i:[t]});I18X[t]=['Mission room marking reworked: no floor tint or big labels, just a band of light flowing along the room walls (red bomb sites, yellow hostage room)',''];})();</script>
+<script id="news476">(()=>{const t='人質房的流動光也改成紅色，和炸彈點一樣';NEWS.unshift({d:'2027-01-01',v:'v476',i:[t]});I18X[t]=['The hostage room light is now red too, same as bomb sites',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
