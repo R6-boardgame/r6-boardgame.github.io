@@ -101,6 +101,10 @@ function pvDrawMap257(el,mk){
 
 const pvCanAdd257=(k,picks)=>owned(k)&&picks.length<5&&!picks.some(p=>mfBase(p)===mfBase(k));
 
+// v485 (user): skill text in two columns, label left of the colon and the text right of it, wrapped lines stay on the right
+function pvSkRows485(desc){const L=String(desc).split(/<br\s*\/?>|\n/).map(x=>x.trim()).filter(Boolean);let rows=0;
+  const h=L.map(x=>{const m=x.match(/^(次數|距離|效果)[：:]\s*(.*)$/);if(!m)return `<span class="skAll485">${x}</span>`;rows++;return `<b>${m[1]}</b><span>${m[2]}</span>`;}).join('');
+  return rows?`<div class="skRows485">${h}</div>`:desc;}
 function pvDossier257(k,picks,btn){ // btn {t,on}: the timed screens have their own squad limits
   const c=copCard(OPC[k]),slot=copSlot(k),custom=slot==null?null:copAll()[slot];
   const img=custom?opArt(k):opArtU(k)||opArt(k)||opFace(k);
@@ -113,7 +117,7 @@ function pvDossier257(k,picks,btn){ // btn {t,on}: the timed screens have their 
     <header>${preview311?`<img src="${esc(opIcon(k))}" alt="">`:''}<b>${esc(pvName257(k))}</b><small>幹員定位 <strong>${esc(c.zh.role||OPS[k]?.role||'幹員')}</strong></small></header>
     <section class="pvSkill" aria-label="技能">
       <div class="pvSkillTitle">${ability&&equipped?`<i>${skillIcon(equipped)}</i>`:''}<div><small>技能</small><b>${esc(ability||'沒有裝備技能')}</b></div></div>
-      ${desc?`<div class="pvSkillDesc">${desc}</div>`:''}
+      ${desc?`<div class="pvSkillDesc">${pvSkRows485(desc)}</div>`:''}
     </section>
     <div class="pvVitals"><div><small>血量</small><strong>${hp} <span>HP</span></strong></div><div><small>移動步數</small><strong>${steps} <span>步</span></strong></div><div><small>奔跑</small><strong>${unit.run?`+${unit.run} <span>步</span>`:'—'}</strong></div></div>
     <div class="pvDice">${['近距離','中距離','遠距離'].map((r,i)=>`<div><b>${r}</b><small>${['1–3','4–6','7+'][i]}</small><span>${hexDice(c.w[i]||[])}</span></div>`).join('')}</div>
