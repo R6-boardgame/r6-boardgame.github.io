@@ -15767,7 +15767,7 @@ window.__warm=(()=>{const W={done:false,n:0,tot:1,keep:[]};setTimeout(()=>{try{
   const U=new Set();Object.keys(OPART).forEach(b=>{const u=opArtU(b);if(u)U.add(u);});
   Object.keys(OPC).forEach(b=>{try{U.add(libFace(b));}catch(e){}});
   try{copAll().forEach((c,i)=>U.add(copArt(c,i)));}catch(e){COPART.forEach(u=>U.add(u));}// v348: the full-body art is HD now (3072 px): warm only your own two operators, not all 32
-  Object.keys(MAPS).forEach(k=>U.add(`img/map/${k}_bg.webp`));if(!lobMob()){U.add('img/ui/lobby-bank-v249.jpg');U.add('img/ui/occupy-v478.webp');U.add('img/ui/lobby-operator-v249-hd.webp');}
+  Object.keys(MAPS).forEach(k=>U.add(`img/map/${k}_bg.webp`));if(!lobMob()){U.add('img/ui/lobby-bank-v249.jpg');U.add('img/ui/occupy-v478.webp');["img/ui/clock-v311/watch.png"].forEach(u=>U.add(u));U.add('img/ui/lobby-operator-v249-hd.webp');}
   const L=[...U].filter(Boolean);W.tot=L.length||1;let i=0;
   const one=()=>{if(i>=L.length)return Promise.resolve();const im=new Image();im.decoding='async';W.keep.push(im);const u=L[i++];
     return new Promise(r=>{im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(r);};im.onerror=r;im.src=u;}).then(()=>{W.n++;return one();});};
@@ -19359,6 +19359,7 @@ function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.p
 <script id="news476">(()=>{const t='人質房的流動光也改成紅色，和炸彈點一樣';NEWS.unshift({d:'2027-01-01',v:'v476',i:[t]});I18X[t]=['The hostage room light is now red too, same as bomb sites',''];})();</script>
 <script id="news477">(()=>{const t='圖片不再點了才出現：作戰檔案、商店、選幹員的幹員圖原本每次開頁都重新解碼，改成開遊戲時解碼一次、之後共用；排名徽章、選單圖也一起先載好，而且遊戲一打開就開始載';NEWS.unshift({d:'2027-01-01',v:'v478',i:[t,'佔領任務換上新旗幟圖示與據點背景。']});I18X['佔領任務換上新旗幟圖示與據點背景。']=['Occupy now has a new flag icon and objective artwork.',''];I18X[t]=['Pictures no longer pop in: operator art in Field Files, the shop and the pick screens was re-decoded every time a page opened; it is now decoded once at startup and shared. Rank badges and menu pictures also preload, starting as soon as the game opens',''];})();</script>
 <script id="news480">(()=>{const t='每一頁檢查過一遍：成就、規則、訓練、個人頁、頭像的圖片也改成開遊戲時先載好';NEWS.unshift({d:'2027-01-01',v:'v480',i:[t]});I18X[t]=['Checked every page: achievement, rules, training, profile and face pictures also preload when the game opens',''];})();</script>
+<script id="news481">(()=>{const t='計時頁的時鐘圖也改成開遊戲時先載好';NEWS.unshift({d:'2027-01-01',v:'v481',i:[t]});I18X[t]=['The timer page clock picture also preloads',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
