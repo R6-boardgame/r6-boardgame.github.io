@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v482**（2027-01-01）。下一版是 **v483**。
+- **目前版本：v483**（2027-01-01）。下一版是 **v484**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v483（2027-01-01）使用者：58 位幹員技能說明全部改寫成白話短句（次數／距離／效果，效果一句話），只改 `data/skills.csv` 的「技能說明」欄，規則不動；英文在 index.html `<script id="skilltext483">` 的 I18X。草稿在專案檔案 skill-text-v480/。
 - v482（2027-01-01）v480/v481 的 occupy-v478、clock-v311/watch.png 被誤加到大廳預載器的 `if(!lobMob())` 裡（桌機才跑），移回 preload471。
 - v481（2027-01-01）線上 allpages-v480 抓到計時頁 img/ui/clock-v311/* 沒預載，補上。
 - v480（2027-01-01）使用者要每一頁都檢查：tests/allpages-v480.cjs 逐頁（大廳、作戰檔案＋規則／成就／幹員、商店＋幹員、培養、訓練、排行榜、任務、公告、段位、個人、好友、贊助、對戰電腦各步驟含雙方道具頁）在開頁第二個畫格檢查可見 img 與 CSS 背景是否都已載好。補進預先載入：img/ach、img/ui/mission-v329、img/cop/p、img/ui/menus-v251、img/face、img/face_s、img/av 全部檔案（清單寫死在 preload471 裡，加新圖要更新）、map-v361 選圖、lobby-bank-v249。注意：PR 335（贊助頁 Ko-fi）也標 v477 但沒加 news，不衝突。
