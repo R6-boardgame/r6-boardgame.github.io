@@ -26,7 +26,8 @@ for(let g=+(process.env.OCC_G0||0);g<N+(+(process.env.OCC_G0||0));g++){
   let lr=0;
   while(!G.over&&Date.now()-T0<600000){await w(150);
     if(G.defuser)st.def=1;if(G.hostage&&G.hostage.by)st.esc=1;
-    if(G.round!==lr){lr=G.round;st.sc.push(G.occ.sc.A+':'+G.occ.sc.D+' D@'+alive('D').map(u=>u.x+','+u.y).join('|'));const oc=G.occ.z[1].cells;const A=G.units.filter(u=>u.side==='A'&&u.alive!==false&&u.hp>0&&u.x>=0);
+    if(G.round!==lr){lr=G.round;if(lr>1)occTick491(45000); // nobody is the player here, so the clock is moved 45 s a round
+      st.sc.push(G.occ.z.map(z=>z.own||'-').join('')+Math.round(G.occ.left/1000));const oc=G.occ.z[1].cells;const A=G.units.filter(u=>u.side==='A'&&u.alive!==false&&u.hp>0&&u.x>=0);
       st.minD.push(A.length?Math.min(...A.map(u=>Math.min(...oc.map(([x,y])=>Math.max(Math.abs(u.x-x),Math.abs(u.y-y)))))):-1);}}
   const ST2=u=>(typeof ST==='function'?ST(u):{})||{};
   return {map,mis,win:G.win,why:G.why,round:G.round,secs:Math.round((Date.now()-T0)/1000),aA:G.units.filter(u=>u.side==='A'&&u.alive!==false&&u.hp>0).length,aD:G.units.filter(u=>u.side==='D'&&u.alive!==false&&u.hp>0).length,

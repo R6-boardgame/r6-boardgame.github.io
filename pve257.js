@@ -430,7 +430,7 @@ function pvRender257(el){
     if(last){SFX.play('briefing-start',1,0);WZ.ret=null;el.hidden=true;newGame();return;}
     const dest=returning()?6:st+1;
     go(dest);
-    if(st===4&&dest===5)wzTimingFlash(el);
+    if(st===4&&dest===5&&cfg.mission!=='occupy')wzTimingFlash(el);
   });
   on('[data-wz-go]',b=>{const i=+b.dataset.wzGo;if(i!==st&&canStep(i))go(i);});
   on('[data-wz-edit]',b=>go(+b.dataset.wzEdit,6));

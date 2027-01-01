@@ -16,15 +16,16 @@ try{const ctx=await browser.newContext(view==='phone'?{...devices['iPhone 13'],v
   o.side=W().querySelector('[data-wz-side="A"] .pvChoiceLabel small').textContent;o.mapTab=!!W().querySelector('[data-wz-go="2"]:not([hidden])');
   WZ.step=1;renderWiz();await w(200);document.getElementById('wzNext').click();await w(400);o.next=WZ.step;
   document.getElementById('wzBack').click();await w(400);o.back=WZ.step;
-  WZ.step=5;renderWiz();await w(300);o.len=!!W().querySelector('.len426');
-  cfg.picks.A=Object.keys(OPS).filter(k=>OPS[k].side==='A'&&owned(k)).slice(0,5);WZ.step=6;WZ.seen=6;renderWiz();await w(300);document.getElementById('wzNext').click();await w(3000);
-  o.scr=SCREEN;o.phase=G.phase;o.hud=!!document.getElementById('occHud434');o.lv=FF420.lv;
+  WZ.step=4;WZ._occLast=4;WZ.seen=4;renderWiz();await w(200);document.getElementById('wzNext').click();await w(500);o.tm=WZ.step;o.recap=(W().querySelector('[data-wz-edit="5"]')||{}).innerText||'';document.getElementById('wzBack').click();await w(400);o.tmBack=WZ.step;o.len=!!W().querySelector('.len426');
+  cfg.timer=60;cfg.picks.A=Object.keys(OPS).filter(k=>OPS[k].side==='A'&&owned(k)).slice(0,5);WZ.step=6;WZ.seen=6;renderWiz();await w(300);document.getElementById('wzNext').click();await w(3000);
+  o.clk=(document.querySelector('#opsBar .obMid')||{}).innerText;o.scr=SCREEN;o.phase=G.phase;o.hud=!!document.getElementById('occHud434');o.lv=FF420.lv;
   const txt=[...document.querySelectorAll('button')].map(b=>b.innerText).join('|');o.plant=/安裝拆彈器/.test(txt);o.status=(document.querySelector('.status')||{}).innerText||'';
   // bomb mode from the wizard is on the game screen too, and keeps its saved speed
   return o;});
  await tab.screenshot({path:`${shots}/v469-${view}-佔領開局.png`});
  console.log(JSON.stringify({r,errors}));
  assert(/西側黃門/.test(r.side),'occupy side text');assert.equal(r.mapTab,false,'map tab hidden');assert.equal(r.next,3,'mission -> operators');assert.equal(r.back,1,'operators -> mission');
+ assert.equal(r.tm,6,'gear -> confirm, no time choice');assert.equal(r.tmBack,4);assert(/5 分鐘/.test(r.recap),'recap');assert(/^0[45]:/.test(r.clk),'5-minute clock '+r.clk);
  assert.equal(r.len,false,'no match length');assert.equal(r.scr,'game');assert.equal(r.phase,'play');assert(r.hud,'score bar');assert.equal(r.lv,2,'2x');assert.equal(r.plant,false,'no plant button');if(view==='phone')assert(/橘隊/.test(r.status),'status');
  assert.deepEqual(errors,[]);console.log('PASS: occupy flow v469 '+view);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

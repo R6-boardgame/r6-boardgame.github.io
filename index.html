@@ -11257,7 +11257,7 @@ function renderPanel(){{const r=document.getElementById('actsR');if(r)r.replaceC
     const mine=s===G.player&&(!G.coop||coopMyTurn()),mateT=G.coop&&s===G.player&&!mine;
     h+=`<div class="box"><div class="status">${G.over?'對戰結束':mine?`<span class="${s==='A'?'a':'d'}">你的${G.occ?(s==='A'?'橘隊':'藍隊'):s==='A'?'進攻':'防守'}階段</span><span class="clock" id="clock"></span>`:mateT?`<span class="${s==='A'?'a':'d'}">${esc(coopMateName())} 行動中…</span>`:`<span class="${s==='A'?'a':'d'}">${G.occ?(s==='A'?'橘隊':'藍隊'):s==='A'?'進攻方':'防守方'}行動中…</span>`}</div>
       <p class="hint">${mine&&!G.over?`本階段還能啟動 ${G.coop?Math.min(Math.max(0,3-G.acts),myUnspent().length):Math.max(0,3-G.acts)} 名幹員${G.active?'（點其他幹員會結束目前的行動）':'。點選幹員，再點綠色格子看路線，點同一格就移動。'}`:mateT?'等隊友動完，接著輪到電腦。':G.coop?'電腦行動中。':'等待對手。'}</p>
-      <p class="hint mono">${G.mission==='hostage'?(G.player==='A'?'任務：救出人質，帶到任一出生區':'任務：別讓人質被帶走'):(G.player==='A'?'任務：在 A 或 B 點安裝拆彈器':'任務：守住 A、B 點')}${G.player==='A'?` · 破牆 ${G.charges} · 無人機 ${G.drones} · 破片 ${G.frag} · 閃光 ${G.flash} · 煙霧 ${G.smk}`:` · 加固 ${G.reinf} · 鐵絲網 ${G.wire} · 可部署盾牌 ${G.shield}`}${G.player==='A'?` · 隱藏標記 ${alive('D').filter(d=>d.hidden).length+(G.decoys||[]).filter(k=>k.alive).length}`:''}</p>
+      <p class="hint mono">${G.occ?'任務：佔領最多區域':G.mission==='hostage'?(G.player==='A'?'任務：救出人質，帶到任一出生區':'任務：別讓人質被帶走'):(G.player==='A'?'任務：在 A 或 B 點安裝拆彈器':'任務：守住 A、B 點')}${G.player==='A'?` · 破牆 ${G.charges} · 無人機 ${G.drones} · 破片 ${G.frag} · 閃光 ${G.flash} · 煙霧 ${G.smk}`:` · 加固 ${G.reinf} · 鐵絲網 ${G.wire} · 可部署盾牌 ${G.shield}`}${G.player==='A'?` · 隱藏標記 ${alive('D').filter(d=>d.hidden).length+(G.decoys||[]).filter(k=>k.alive).length}`:''}</p>
       ${mine&&!G.over?`<button id="endphase">結束階段<i class="chev">»</i>${(G.acts<3&&myUnspent().length)||(G.active&&G.active.alive&&(G.active.ap>0||G.active.mp>0))?'<em class="moreAct">還有幹員可以動作</em>':''}</button>`:''}</div>`;
   }
   if(G.sel)h+=`<div class="box">${opCard(G.sel)}<div class="row" id="acts"></div></div>`;
@@ -11569,7 +11569,7 @@ function setupPost(){
   const rt=new THREE.WebGLRenderTarget(sz.x*r.getPixelRatio(),sz.y*r.getPixelRatio(),{type:THREE.HalfFloatType,samples:r.capabilities.isWebGL2?4:0});
   const comp=new THREE.EffectComposer(r,rt);
   comp.addPass(new THREE.RenderPass(R3.scene,R3.camera));
-  const ssao=new THREE.SSAOPass(R3.scene,R3.camera,sz.x,sz.y);{const ro=ssao.renderOverride.bind(ssao);ssao.renderOverride=function(r,mat,...a){const z=mat===this.normalMaterial&&R3.zoneG&&R3.zoneG.visible;if(z)R3.zoneG.visible=false;ro(r,mat,...a);if(z)R3.zoneG.visible=true;};}ssao.kernelRadius=.45;ssao.minDistance=.00008;ssao.maxDistance=.004;comp.addPass(ssao);
+  const ssao=new THREE.SSAOPass(R3.scene,R3.camera,sz.x,sz.y);{const ro=ssao.renderOverride.bind(ssao);ssao.renderOverride=function(r,mat,...a){const z=mat===this.normalMaterial&&R3.zoneG&&R3.zoneG.visible;if(z)R3.zoneG.visible=false;const oc=mat===this.normalMaterial&&R3.occS491||[];oc.forEach(m=>{m.visible=false;});ro(r,mat,...a);oc.forEach(m=>{m.visible=true;});if(z)R3.zoneG.visible=true;};}ssao.kernelRadius=.45;ssao.minDistance=.00008;ssao.maxDistance=.004;comp.addPass(ssao);
   // v322: SSAOPass draws the final colour into its own beauty target, whose default depth buffer is 16-bit in three r147.
   // Thin floor items (the consulate rug) then fought the floor and showed red stripes. Give it a 24-bit depth texture.
   {const dt=new THREE.DepthTexture(sz.x,sz.y);dt.type=THREE.UnsignedIntType;ssao.beautyRenderTarget.depthTexture=dt;}
@@ -14392,7 +14392,7 @@ function wzPick(el){const s=cfg.side,P=cfg.picks[s],inv=cfg.inv[s],used=invUsed(
     if(!full)return;
     if(tab==='op')SFX.play('briefing-roster',1,0);
     WZ.step=WZ.ret??5;WZ.ret=null;WZ.arm=null;re();
-    if(tab==='inv'&&WZ.step===5)wzTimingFlash(el);
+    if(tab==='inv'&&WZ.step===5&&cfg.mission!=='occupy')wzTimingFlash(el);
   };
   el.querySelectorAll('[data-wz-go]').forEach(b=>b.onclick=()=>{WZ.ret=null;WZ.step=+b.dataset.wzGo;WZ.arm=null;re();});}
 // v116: re-rendering a screen with innerHTML must not throw its scroll areas back to the top (avatar list, operator pick…)
@@ -16740,7 +16740,7 @@ function renderDesktop247(){const p=$('#panel'),u=G.sel;document.getElementById(
   }
   sq.querySelectorAll('[data-unit247]').forEach(b=>b.onclick=()=>deskSelect247(team.find(t=>t.id===b.dataset.unit247)));sq.querySelector('#dsLogToggle247').onclick=()=>{const l=$('#dsLog247');if(l)l.hidden=!l.hidden;};
   const own=u&&u.side===G.player,actor=own&&twSelected()||u,ap=u?(G.active===u?u.ap:u.activated?0:2):0,mp=actor?(actor!==u?actor.mp:G.active===u?u.mp:u.activated?0:escortMP317(u)):0,prevLog=$('#dsLog247')&&!$('#dsLog247').hidden;
-  p.classList.remove('open','dep');p.innerHTML='<div class="dsMission247"><span>'+tt(G.mission==='hostage'?(G.player==='A'?'救出人質':'保護人質'):(G.player==='A'?'安裝拆彈器':'守住 A／B 點'))+'</span><small>'+tt('本階段可啟動')+' '+Math.max(0,3-G.acts)+'</small></div>'+(u?'<div class="dsProfile247"><div class="dsPortrait247"><img src="'+portraitURL(u.op)+'" alt=""><img class="dsOpIcon247" src="'+opIcon(u.op)+'" alt=""></div><div><h2>'+esc(OPS[u.op].name)+'</h2><p>'+tt(actor!==u?remoteName(actor):OPS[u.op].role)+'</p><small>HP '+u.hp+' / '+u.max+'</small>'+hpBar(u)+'<div class="dsBudget247"><span>'+tt('行動點')+' <b>'+[0,1].map(i=>'<i class="'+(i<ap?'filled':'')+'">◆</i>').join('')+'</b></span><span>'+tt('移動')+' <strong>'+mp+'</strong></span></div></div></div>'+deskDice247(u):'<div class="dsEmpty247">'+tt('選擇左側幹員')+'</div>')+'<nav class="dsTabs247" aria-label="'+tt('操作分頁')+'">'+[['action','行動','M'],['gear','道具','G'],['info','情報','I']].map(([k,n,h])=>'<button data-tab247="'+k+'" class="'+(DESK247.tab===k?'on':'')+'">'+tt(n)+'<kbd>'+h+'</kbd></button>').join('')+'</nav><div class="dsContent247"><div id="dsActions247" '+(DESK247.tab!=='action'?'hidden':'')+'></div><div id="dsGear247" '+(DESK247.tab!=='gear'?'hidden':'')+'></div><div id="dsInfo247" '+(DESK247.tab!=='info'?'hidden':'')+'>'+(u?deskInfo247(u):'')+'</div></div><footer class="dsFooter247"><button id="dsDone247">✓ '+tt('完成動作')+'<kbd>Space</kbd></button><button id="endphase" aria-keyshortcuts="Space"><span>'+tt('結束階段')+' »</span><kbd>Space · 2s</kbd></button></footer><div id="acts" hidden></div><section id="dsLog247" '+(!prevLog?'hidden':'')+'><header><b>'+tt('戰鬥紀錄')+'</b><button id="dsLogClose247" aria-label="'+tt('關閉')+'">×</button></header><div id="log"></div><div id="moves"></div></section>';
+  p.classList.remove('open','dep');p.innerHTML='<div class="dsMission247"><span>'+tt(G.occ?'佔領區域':G.mission==='hostage'?(G.player==='A'?'救出人質':'保護人質'):(G.player==='A'?'安裝拆彈器':'守住 A／B 點'))+'</span><small>'+tt('本階段可啟動')+' '+Math.max(0,3-G.acts)+'</small></div>'+(u?'<div class="dsProfile247"><div class="dsPortrait247"><img src="'+portraitURL(u.op)+'" alt=""><img class="dsOpIcon247" src="'+opIcon(u.op)+'" alt=""></div><div><h2>'+esc(OPS[u.op].name)+'</h2><p>'+tt(actor!==u?remoteName(actor):OPS[u.op].role)+'</p><small>HP '+u.hp+' / '+u.max+'</small>'+hpBar(u)+'<div class="dsBudget247"><span>'+tt('行動點')+' <b>'+[0,1].map(i=>'<i class="'+(i<ap?'filled':'')+'">◆</i>').join('')+'</b></span><span>'+tt('移動')+' <strong>'+mp+'</strong></span></div></div></div>'+deskDice247(u):'<div class="dsEmpty247">'+tt('選擇左側幹員')+'</div>')+'<nav class="dsTabs247" aria-label="'+tt('操作分頁')+'">'+[['action','行動','M'],['gear','道具','G'],['info','情報','I']].map(([k,n,h])=>'<button data-tab247="'+k+'" class="'+(DESK247.tab===k?'on':'')+'">'+tt(n)+'<kbd>'+h+'</kbd></button>').join('')+'</nav><div class="dsContent247"><div id="dsActions247" '+(DESK247.tab!=='action'?'hidden':'')+'></div><div id="dsGear247" '+(DESK247.tab!=='gear'?'hidden':'')+'></div><div id="dsInfo247" '+(DESK247.tab!=='info'?'hidden':'')+'>'+(u?deskInfo247(u):'')+'</div></div><footer class="dsFooter247"><button id="dsDone247">✓ '+tt('完成動作')+'<kbd>Space</kbd></button><button id="endphase" aria-keyshortcuts="Space"><span>'+tt('結束階段')+' »</span><kbd>Space · 2s</kbd></button></footer><div id="acts" hidden></div><section id="dsLog247" '+(!prevLog?'hidden':'')+'><header><b>'+tt('戰鬥紀錄')+'</b><button id="dsLogClose247" aria-label="'+tt('關閉')+'">×</button></header><div id="log"></div><div id="moves"></div></section>';
   p.querySelectorAll('[data-tab247]').forEach(b=>b.onclick=()=>deskTab247(b.dataset.tab247));p.querySelector('#dsLogClose247').onclick=()=>$('#dsLog247').hidden=true;renderLog();renderMoves();
   const actBox=$('#dsActions247'),gearBox=$('#dsGear247');if(u&&own&&u.alive){renderActs();const buttons=[...($('#acts')?.children||[])],keys=deskGearKeys247();
     const add=(name,key,fn,dis,icon)=>{const b=document.createElement('button');b.innerHTML='<span class="dsActIcon247">'+(icon||'◇')+'</span><span><b>'+tt(name)+'</b></span><kbd>'+key+'</kbd>';b.disabled=!!dis||G.busy;b.onclick=fn;actBox.appendChild(b);return b;};
@@ -18976,37 +18976,53 @@ function fsMerge432(){const m=new Map();(LB.list||[]).forEach(r=>{if(r&&!r.fs)m.
 <script id="occjs434">
 /* v434: Occupy (vs computer, Consulate). Both squads start outside on opposite sides (orange from the west yellow door, blue from the east visa door),
    no defender setup, no cameras, no hidden defenders, every door and window open. Three zones: lobby 2 in the middle, and a 1-point room near each spawn,
-   one high and one low (west back hallway at the top, east visa stairs + storage at the bottom). Scoring: see occPhase434. First to 5 with the lead wins;
-   wiping the other squad wins. No round limit, no respawns. */
-const OCC434={consulate:{sp:{A:0,D:2},z:[{n:'後走廊',v:1,r:[9,13,7,8]},{n:'大廳',v:2,r:[15,22,15,19]},{n:'簽證樓梯',v:1,r:[24,28,18,20]}],plan:{A:[1,1,0,1,2],D:[1,1,2,1,0]}}};
-const OCCWIN434=5,OCCRND434=99; // no round limit (user): play until one squad has 5 points with the lead, or is wiped out
+   one high and one low (west back hallway at the top, east visa stairs + storage at the bottom). Wiping the other squad wins. No round limit, no respawns.
+   v491 (user): no points. A full ring turns the zone's floor the squad's colour (occPhase434); when the 5-minute clock is out the squad holding more zones wins (occJudge491). */
+const OCC434={consulate:{sp:{A:0,D:2},z:[{n:'後走廊',r:[9,13,7,8]},{n:'大廳',r:[15,22,15,19]},{n:'簽證樓梯',r:[24,28,18,20]}],plan:{A:[1,1,0,1,2],D:[1,1,2,1,0]}}};
+const OCCMS491=300000,OCCRND434=99; // no round limit: the match runs on one fixed 5-minute clock
 function occSetup434(){const d=OCC434[cfg.map]||OCC434.consulate;G.bombC={};G.maxRounds=OCCRND434;
   for(const [x,y] of allCells()){const c=cell(x,y);if(c.t==='bar'){c.t='floor';c.unbar=true;c.opened=true;}} // every door and window starts open for both squads (the computer's defenders don't clear barricades)
   const z=d.z.map(q=>{const cells=[],[x0,x1,y0,y1]=q.r;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const c=cell(x,y);if(c&&c.t!=='out'&&!blocks(c))cells.push([x,y]);}
-    return {n:q.n,v:q.v,cells,set:new Set(cells.map(([x,y])=>y*G.W+x))};});
-  G.occ={z,sc:{A:0,D:0},plan:d.plan,win:OCCWIN434,ot:0};
+    return {n:q.n,own:null,cells,set:new Set(cells.map(([x,y])=>y*G.W+x))};});
+  G.occ={z,pr:z.map(()=>({A:0,D:0})),hold:z.map(()=>false),plan:d.plan,left:OCCMS491,ot:0};
   const place=(side,zi)=>{const cs=G.map.spawns[zi].cells;G.units.filter(u=>u.side===side&&u.alive).forEach((u,i)=>{const c=cs[i%cs.length];u.x=c[0];u.y=c[1];u.hidden=false;u.anchor=null;u.fd=side==='A'?[1,0]:[-1,0];});};
   place('A',d.sp.A);G.spawn=d.sp.A;place('D',d.sp.D);G.decoys=[];occAnchor434();}
-function occOwner434(z,onlySeen){const S=new Set();for(const u of G.units)if(u.alive&&u.x>=0&&z.set.has(u.y*G.W+u.x)&&(!onlySeen||seenBy(G.player,u)))S.add(u.side);return S.size===1?[...S][0]:S.size?'both':null;}
-function occZoneFor434(u){const L=alive(u.side).filter(v=>v.x>=0),i=Math.max(0,L.indexOf(u)),P=G.occ.plan[u.side]||[1];return G.occ.z[P[i%P.length]];}
+// v491: a captured zone keeps its colour with nobody in it, so the computer leaves one guard there and sends the rest to the nearest zone it doesn't hold
+function occZoneFor434(u){const o=G.occ,L=alive(u.side).filter(v=>v.x>=0),i=Math.max(0,L.indexOf(u)),P=o.plan[u.side]||[1],hi=P[i%P.length],home=o.z[hi],open=o.z.filter(z=>z.own!==u.side);
+  if(home.own!==u.side||!open.length)return home;
+  if(G.units.some(e=>e.alive&&e.side!==u.side&&e.x>=0&&home.set.has(e.y*G.W+e.x)&&seenBy(u.side,e)))return home;
+  if(L.length>2&&!o.ot&&L.findIndex((v,j)=>P[j%P.length]===hi)===i)return home;
+  const ds=z=>Math.min(...z.cells.map(([x,y])=>man(u.x,u.y,x,y)));return open.reduce((a,z)=>ds(z)<ds(a)?z:a);}
 function occGoal434(u){const z=occZoneFor434(u);return (x,y)=>z.set.has(y*G.W+x);}
 // the computer's defenders walk to an anchor cell inside their zone (aiDefender); a fresh cell every round so they don't stack up at the door
 function occAnchor434(){if(!G.occ)return;for(const u of alive('D')){if(u.side===G.player)continue;const z=occZoneFor434(u);
   const free=z.cells.filter(([x,y])=>{const c=cell(x,y);return !c.obst&&!G.units.some(v=>v!==u&&v.alive&&v.anchor&&v.anchor[0]===x&&v.anchor[1]===y);});
   if(u.anchor&&z.set.has(u.anchor[1]*G.W+u.anchor[0]))continue;const p=free[Math.floor(Math.random()*free.length)];if(p)u.anchor=[p[0],p[1]];}}
-// v434 (user): an operator standing in a zone grows a ring around its base, a quarter per phase (four phases a round); a full ring lights up and scores, then starts again.
-// Both squads in the same zone each keep their own ring and both can score. Leaving the zone resets that squad's ring.
-function occPhase434(){const o=G.occ,got=[];o.pr=o.pr||o.z.map(()=>({A:0,D:0}));
-  o.z.forEach((z,i)=>{const S=new Set(G.units.filter(u=>u.alive&&u.x>=0&&z.set.has(u.y*G.W+u.x)).map(u=>u.side));
-    for(const s of ['A','D']){if(!S.has(s)){o.pr[i][s]=0;continue;}if(++o.pr[i][s]>=4){o.pr[i][s]=0;o.sc[s]+=z.v;got.push([z,s,i]);}}});
+// v491 (user): an operator in a zone its squad doesn't hold grows a ring, a quarter per phase (four phases a round). An enemy in the same zone pauses the ring; it goes on once they are gone.
+// A full ring turns the whole floor that squad's colour. An empty zone keeps its colour. Leaving the zone resets the ring. Nothing is scored.
+function occPhase434(){const o=G.occ,got=[];
+  o.z.forEach((z,i)=>{const U=G.units.filter(u=>u.alive&&u.x>=0&&z.set.has(u.y*G.W+u.x)),S=new Set(U.map(u=>u.side));o.hold[i]=S.size>1;
+    for(const s of ['A','D']){if(!S.has(s)||z.own===s){o.pr[i][s]=0;continue;}if(S.size>1)continue;
+      if(++o.pr[i][s]>=4){o.pr[i][s]=0;const u=U[0];z.cap={from:z.own,t:performance.now(),x:u.x,y:u.y};z.own=s;got.push([z,s,i]);}}});
   if(!got.length)return false;
-  got.forEach(([z,w])=>log(`${tt('佔領')} ${tt(z.n)} → ${w==='A'?tt('進攻方'):tt('防守方')} +${z.v}`,w==='A'?'ka':'kd'));
+  got.forEach(([z,w])=>log(`${tt(w==='A'?'橘隊':'藍隊')} ${tt('佔領')} ${tt(z.n)}`,w==='A'?'ka':'kd'));
   o.lit={t:Date.now(),k:new Set(got.map(g=>g[2]+g[1]))};setTimeout(()=>{try{if(G&&G.occ&&G.occ.lit&&Date.now()-G.occ.lit.t>=1500){G.occ.lit=null;render();}}catch(e){}},1600);
-  const sc=`${tt('進攻方')} ${o.sc.A} : ${o.sc.D} ${tt('防守方')}`;
-  try{bigNote(`${tt('佔領')} ${got.map(g=>tt(g[0].n)).join('、')}`,sc,got[0][1]==='A'?'a':'d',1800);SFX.ui&&SFX.ui();}catch(e){}
-  const A=o.sc.A,D=o.sc.D;if((A>=o.win||D>=o.win)&&A!==D){render();finish(A>D?'A':'D',`${tt('佔領')} ${sc}`);return true;}
-  return false;}
-function occRound434(){if(G.round>=G.maxRounds-1)G.maxRounds+=50;occAnchor434();return false;}
+  try{bigNote(`${tt(got[0][1]==='A'?'橘隊':'藍隊')} ${tt('佔領')}`,got.map(g=>tt(g[0].n)).join('、'),got[0][1]==='A'?'a':'d',1800);SFX.ui&&SFX.ui();}catch(e){}
+  return o.ot?occJudge491():false;}
+const occCnt491=s=>G.occ.z.filter(z=>z.own===s).length;
+// time is out: more zones wins; level -> extra time, the first squad to hold more zones wins
+function occJudge491(){const o=G.occ,A=occCnt491('A'),D=occCnt491('D');
+  if(A!==D){render();finish(A>D?'A':'D',`${tt('佔領區域')} ${tt('橘隊')} ${A} : ${D} ${tt('藍隊')}`);return true;}
+  if(!o.ot){o.ot=1;log(tt('佔領區域一樣多，進入延長'),'ks');try{bigNote(tt('延長'),tt('先多佔一區的獲勝'),'r',2000);}catch(e){}}return false;}
+function occRound434(){if(G.round>=G.maxRounds-1)G.maxRounds+=50;if(G.occ.left<=0&&!G.occ.ot&&occJudge491())return true;occAnchor434();return false;}
+// one 5-minute clock for the match. Like the round clock (v374) it stands still while the computer moves and while dice roll. At zero the round is played out, then judged.
+function occTick491(dt){const o=G&&G.occ;if(!o||G.over||G.phase!=='play'||o.left<=0)return;const a=Math.ceil(o.left/1000);o.left=Math.max(0,o.left-dt);const b=Math.ceil(o.left/1000);
+  if(b!==a&&b>0&&b<=10)try{SFX.tick();}catch(e){}
+  if(!o.left){log(tt('時間到，打完這一輪就結算'),'ks');try{bigNote(tt('時間到'),tt('打完這一輪就結算'),'r',2000);}catch(e){}render();}}
+{let last=performance.now();setInterval(()=>{const n=performance.now(),dt=n-last;last=n;if(!G||!G.occ||document.hidden||G.cPause||(G.ai&&curSide()!==G.player)||document.querySelector('.dicebox:not([hidden])'))return;occTick491(Math.min(dt,1000));},200);}
+{const _cr=clockReset;clockReset=function(){if(G&&G.occ){G.clock=null;G.clockOut={A:false,D:false};return;}return _cr.apply(this,arguments);};}
+{const _oc=obClock;obClock=function(){const r=_oc.apply(this,arguments),m=G&&G.occ&&G.phase==='play'&&!G.over&&document.querySelector('#opsBar .obMid');
+  if(m){const o=G.occ,t=o.ot?tt('延長'):fmtClock(o.left),b=m.firstChild;if(b.textContent!==t)b.textContent=t;m.className='obMid occ491 '+(curSide()==='A'?'a':'d')+(o.left<30000?' low':'');}return r;};}
 {const _po=plantOK;plantOK=function(u){if(G&&G.occ)return false;return _po.apply(this,arguments);};}
 {const _sd=seedDecoys;seedDecoys=function(){if(G&&G.occ)return;return _sd.apply(this,arguments);};}
 {const _ag=aiGoal;aiGoal=function(u){if(G&&G.occ)return occGoal434(u);return _ag.apply(this,arguments);};}
@@ -19031,33 +19047,50 @@ async function occMarch434(u){beginAct(u);let guard=0;const goal=occGoal434(u);
 {const _aa=aiAttacker;aiAttacker=async function(u){if(G&&G.occ&&!occGoal434(u)(u.x,u.y))return occMarch434(u);return _aa.apply(this,arguments);};}
 // no setup phase: both squads are already on their spawns, the match starts right away
 {const _ng=newGame;newGame=function(){if(cfg.mission==='occupy'){cfg.map='consulate';if(WZ&&WZ.coop)cfg.mission='bomb';}const r=_ng.apply(this,arguments);
-  try{if(G&&G.occ&&G.phase==='setup'){G.sel=null;startPlay();setTimeout(()=>{try{if(G&&G.occ)bigNote(tt('佔領'),tt('先拿 5 分的贏'),'r',1800);}catch(e){}},300);}}catch(e){console.warn('occ start',e);}return r;};}
-function occTex434(z){R3.occTex434=R3.occTex434||{};const k=z.n+z.v;if(R3.occTex434[k])return R3.occTex434[k];const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d');
-  g.fillStyle='rgba(10,14,20,.86)';g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(128+54*Math.cos(a),62+54*Math.sin(a));}g.closePath();g.fill();g.lineWidth=6;g.strokeStyle='#ffd166';g.stroke();
-  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='800 64px "Saira Condensed",sans-serif';g.fillText(String(z.v),128,66);
-  g.font='700 30px "Noto Sans TC",sans-serif';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.8)';const n=tt(z.n);g.strokeText(n,128,140);g.fillText(n,128,140);
+  try{if(G&&G.occ&&G.phase==='setup'){G.sel=null;startPlay();setTimeout(()=>{try{if(G&&G.occ)bigNote(tt('佔領'),tt('5 分鐘到，佔最多區域的獲勝'),'r',2200);}catch(e){}},300);}}catch(e){console.warn('occ start',e);}return r;};}
+function occTex434(z){R3.occTex434=R3.occTex434||{};const n=tt(z.n),k=n+(z.own||'n');if(R3.occTex434[k])return R3.occTex434[k];const c=document.createElement('canvas');c.width=256;c.height=160;const g=c.getContext('2d'),col='#'+CTLC427[z.own||'n'].toString(16).padStart(6,'0');
+  g.fillStyle='rgba(10,14,20,.86)';g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g.lineTo(128+54*Math.cos(a),62+54*Math.sin(a));}g.closePath();g.fill();g.lineWidth=6;g.strokeStyle=col;g.stroke();
+  g.fillStyle='#fff';g.fillRect(110,34,6,58);g.fillStyle=z.own?col:'#fff';g.beginPath();g.moveTo(116,36);g.lineTo(154,36);g.lineTo(144,50);g.lineTo(154,64);g.lineTo(116,64);g.closePath();g.fill();
+  g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='700 30px "Noto Sans TC",sans-serif';g.lineWidth=6;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(n,128,140);g.fillText(n,128,140);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return R3.occTex434[k]=t;}
-function occ3D434(dg){const o=G.occ;o.pr=o.pr||o.z.map(()=>({A:0,D:0}));for(const [zi,z] of o.z.entries()){const own=occOwner434(z,true)||'n',col=CTLC427[own];
-  const im=new THREE.InstancedMesh(gm('occP',()=>{const g=new THREE.PlaneGeometry(.94,.94);g.rotateX(-Math.PI/2);return g;}),gm('occM'+own,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:own==='n'?.28:.4,depthWrite:false,toneMapped:false})),z.cells.length);
-  const m=new THREE.Matrix4();z.cells.forEach(([x,y],i)=>{m.makeTranslation(cwx(x,y),.08,cwz(x,y));im.setMatrixAt(i,m);});im.renderOrder=13;im.raycast=()=>{};dg.add(im);
+// v491: one seamless sheet over the whole zone. On a capture the new colour spreads from the operator who took it, with a bright front.
+const OCCFL491=new WeakMap(),OCCC491={A:0xff6a12,D:0x1a8cff};
+function occFloor491(z){let f=OCCFL491.get(z);if(!f){const P=[],I=[];z.cells.forEach(([x,y],i)=>{const X=cwx(x,y),Z=cwz(x,y),k=i*4;P.push(X-.5,0,Z-.5,X+.5,0,Z-.5,X+.5,0,Z+.5,X-.5,0,Z+.5);I.push(k,k+2,k+1,k,k+3,k+2);});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeBoundingSphere();
+    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,uniforms:{c0:{value:new THREE.Color()},c1:{value:new THREE.Color()},a0:{value:0},a1:{value:.62},o:{value:new THREE.Vector2()},r:{value:1},k:{value:1}},
+      vertexShader:'varying vec2 w;void main(){w=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:`uniform vec3 c0,c1;uniform float a0,a1,r,k;uniform vec2 o;varying vec2 w;
+void main(){vec2 q=w-o;float an=atan(q.y,q.x),d=length(q)+.18*sin(an*5.+k*6.)+.1*sin(an*9.-k*9.),e=k*(r+1.2),on=k>=1.?1.:1.-smoothstep(e-.35,e,d);
+float front=k>=1.?0.:exp(-pow((d-e+.2)/.32,2.))*(1.-k*.5);
+vec4 c=mix(vec4(c0,a0),vec4(c1,a1),on);c.rgb=mix(c.rgb,vec3(1.),front*.75);c.a=max(c.a,front*.95);gl_FragColor=c;
+#include <encodings_fragment>
+}`});
+    f=new THREE.Mesh(g,m);f.position.y=.05;f.renderOrder=-1;f.raycast=()=>{};
+    f.onBeforeRender=()=>{const c=z.cap;m.uniforms.k.value=c?Math.min(1,Math.max(0,(performance.now()-c.t)/1500)):1;m.uniformsNeedUpdate=true;};OCCFL491.set(z,f);}
+  const u=f.material.uniforms,c=z.cap;u.c1.value.setHex(OCCC491[z.own]);if(c){u.c0.value.setHex(OCCC491[c.from||z.own]);u.a0.value=c.from?.62:0;const X=cwx(c.x,c.y),Z=cwz(c.x,c.y);u.o.value.set(X,Z);u.r.value=Math.max(...z.cells.map(([x,y])=>Math.hypot(cwx(x,y)-X,cwz(x,y)-Z)))+.7;}
+  return f;}
+function occ3D434(dg){const o=G.occ,m=new THREE.Matrix4();R3.occS491=o.z.filter(z=>z.own).map(occFloor491); // left out of the SSAO normal pass, which would darken the sheet and everything on it
+  for(const [zi,z] of o.z.entries()){const own=z.own||'n';if(z.own)dg.add(occFloor491(z));
   const ed=[];for(const [x,y] of z.cells)for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])if(!z.set.has((y+dy)*G.W+x+dx))ed.push([x,y,dx,dy]);
-  const em=new THREE.InstancedMesh(gm('occE',()=>new THREE.PlaneGeometry(1,.09).rotateX(-Math.PI/2)),gm('occEMn',()=>new THREE.MeshBasicMaterial({color:CTLC427.n,transparent:true,opacity:.95,depthWrite:false,toneMapped:false})),ed.length);
+  const em=new THREE.InstancedMesh(gm('occE',()=>new THREE.PlaneGeometry(1,.09).rotateX(-Math.PI/2)),gm('occEM'+own,()=>new THREE.MeshBasicMaterial({color:CTLC427[own],transparent:true,opacity:.95,depthWrite:false,toneMapped:false})),ed.length);
   const q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),V=new THREE.Vector3(),S=new THREE.Vector3(1,1,1);ed.forEach(([x,y,dx,dy],i)=>{q.setFromAxisAngle(Y,dx?Math.PI/2:0);V.set(cwx(x,y)+dx*.46,.09,cwz(x,y)+dy*.46);m.compose(V,q,S);em.setMatrixAt(i,m);});em.renderOrder=14;em.raycast=()=>{};dg.add(em);
   const cx=z.cells.reduce((a,c)=>a+c[0],0)/z.cells.length,cy=z.cells.reduce((a,c)=>a+c[1],0)/z.cells.length,c0=z.cells.slice().sort((a,b)=>Math.hypot(a[0]-cx,a[1]-cy)-Math.hypot(b[0]-cx,b[1]-cy))[0];
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:occTex434(z),depthTest:false,transparent:true}));sp.scale.set(2.6,1.62,1);sp.position.set(cwx(c0[0],c0[1]),1.6,cwz(c0[0],c0[1]));sp.renderOrder=7;sp.raycast=()=>{};dg.add(sp);
-  for(const u of G.units){if(!u.alive||u.x<0||!z.set.has(u.y*G.W+u.x)||!seenBy(G.player,u))continue;occRing434(dg,u,o.pr[zi][u.side],!!(o.lit&&o.lit.k.has(zi+u.side)&&Date.now()-o.lit.t<1500));}}}
-function occRing434(dg,u,n,lit){const col=CTLC427[u.side],g=new THREE.Group();g.position.set(cwx(u.x,u.y),.16,cwz(u.x,u.y));
+  for(const u of G.units){if(!u.alive||u.x<0||!z.set.has(u.y*G.W+u.x)||!seenBy(G.player,u))continue;const lit=!!(o.lit&&o.lit.k.has(zi+u.side)&&Date.now()-o.lit.t<1500);if(z.own===u.side&&!lit)continue;occRing434(dg,u,o.pr[zi][u.side],lit,occFoeIn491(z,u.side));}}}
+// paused while an enemy is in the zone: the ring dims
+function occFoeIn491(z,s){return G.units.some(e=>e.alive&&e.side!==s&&e.x>=0&&z.set.has(e.y*G.W+e.x)&&(s!==G.player||seenBy(G.player,e)||G.occ.hold[G.occ.z.indexOf(z)]));}
+function occRing434(dg,u,n,lit,hold){const col=CTLC427[u.side],g=new THREE.Group();g.position.set(cwx(u.x,u.y),.16,cwz(u.x,u.y));
   const bg=new THREE.Mesh(gm('occRb',()=>new THREE.RingGeometry(.62,.76,40).rotateX(-Math.PI/2)),gm('occRbM',()=>new THREE.MeshBasicMaterial({color:0x0b1118,transparent:true,opacity:.55,depthWrite:false})));bg.renderOrder=15;g.add(bg);
-  const k=lit?4:n;if(k>0){const arc=new THREE.Mesh(gm('occRa'+k,()=>new THREE.RingGeometry(.62,.76,40,1,Math.PI/2,-k*Math.PI/2).rotateX(-Math.PI/2)),gm('occRaM'+u.side+(lit?'L':''),()=>new THREE.MeshBasicMaterial({color:lit?0xffffff:col,transparent:true,opacity:1,depthWrite:false,toneMapped:false,side:THREE.DoubleSide})));arc.renderOrder=16;g.add(arc);}
+  const k=lit?4:n;if(k>0){const arc=new THREE.Mesh(gm('occRa'+k,()=>new THREE.RingGeometry(.62,.76,40,1,Math.PI/2,-k*Math.PI/2).rotateX(-Math.PI/2)),gm('occRaM'+u.side+(lit?'L':hold?'H':''),()=>new THREE.MeshBasicMaterial({color:lit?0xffffff:col,transparent:true,opacity:!lit&&hold?.4:1,depthWrite:false,toneMapped:false,side:THREE.DoubleSide})));arc.renderOrder=16;g.add(arc);}
   if(lit){const gl=new THREE.Mesh(gm('occRg',()=>new THREE.RingGeometry(.76,.96,40).rotateX(-Math.PI/2)),gm('occRgM'+u.side,()=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false,toneMapped:false})));gl.renderOrder=16;g.add(gl);}
   g.traverse(m=>{m.raycast=()=>{};});dg.add(g);}
 function occHud434(){let h=document.getElementById('occHud434');const on=G&&G.occ&&document.body.dataset.scr==='game'&&G.phase==='play'&&!G.over; // v469: SCREEN stays 'setup' during a match started from the wizard; body[data-scr] is the real screen
   if(!on){if(h)h.remove();return;}if(!h){h=document.createElement('div');h.id='occHud434';h.setAttribute('role','status');document.body.appendChild(h);}
-  const o=G.occ;h.innerHTML='';const a=document.createElement('b');a.className='a';a.textContent=o.sc.A;const m=document.createElement('span');m.textContent=`${tt('佔領')} · ${tt('先拿 5 分')}`;const d=document.createElement('b');d.className='d';d.textContent=o.sc.D;
-  const zs=document.createElement('small');o.z.forEach(z=>{const w=occOwner434(z,true),i=document.createElement('i');i.className=w==='A'?'a':w==='D'?'d':w?'x':'';const P=(o.pr||[])[o.z.indexOf(z)]||{A:0,D:0},q=n=>'◔◑◕'[n-1]||'';i.textContent=`${tt(z.n)} ${z.v}`+(P.A?` ${q(P.A)}`:'')+(P.D?` ${q(P.D)}`:'');zs.appendChild(i);});
-  h.append(a,m,d,zs);const ob=document.getElementById('opsBar');if(ob&&!ob.hidden){const r=ob.getBoundingClientRect();if(r.height)h.style.top=Math.round(r.bottom+6)+'px';}}
+  const o=G.occ;h.innerHTML='';o.z.forEach((z,zi)=>{const i=document.createElement('i'),P=o.pr[zi],q=n=>'◔◑◕'[n-1]||'';i.className=z.own==='A'?'a':z.own==='D'?'d':'';i.append(tt(z.n));
+    for(const s of ['A','D'])if(P[s]){const e=document.createElement('em');e.className=s==='A'?'a':'d';e.textContent=q(P[s])+(o.hold[zi]?'‖':'');i.append(e);}h.append(i);});
+  const ob=document.getElementById('opsBar');if(ob&&!ob.hidden){const r=ob.getBoundingClientRect();if(r.height)h.style.top=Math.round(r.bottom+6)+'px';}}
 {const _r=render;render=function(){const x=_r.apply(this,arguments);try{occHud434();}catch(e){}return x;};}
-{const _cn=cellName;cellName=function(x,y){if(G&&G.occ){const z=G.occ.z.find(z=>z.set.has(y*G.W+x));if(z)return `${_cn.apply(this,arguments)} · ${tt('佔領')} ${tt(z.n)} ${z.v}`;}return _cn.apply(this,arguments);};}
+{const _cn=cellName;cellName=function(x,y){if(G&&G.occ){const z=G.occ.z.find(z=>z.set.has(y*G.W+x));if(z)return `${_cn.apply(this,arguments)} · ${tt('佔領')} ${tt(z.n)}${z.own?' · '+tt(z.own==='A'?'橘隊':'藍隊'):''}`;}return _cn.apply(this,arguments);};}
 /* wizard: Occupy card after Hostage; picking it locks the map to Consulate */
 {const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{occWiz434();}catch(e){console.warn('occWiz',e);}return r;};}
 function occArt434(){return 'img/ui/occupy-v478.webp';}
@@ -19073,14 +19106,15 @@ function occWiz434(){const el=document.getElementById('wiz');if(!el||el.hidden||
   if(WZ.step===1&&!WZ.coop){const h=el.querySelector('[data-wz-mis="hostage"]');if(!h||el.querySelector('[data-wz-mis="occupy"]'))return;
     const c=h.cloneNode(true);c.dataset.wzMis='occupy';c.removeAttribute('onclick');const on=cfg.mission==='occupy';
     c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const em=c.querySelector('em');if(em&&!on)em.remove();
-    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('佔領');if(sm)sm.textContent=tt('在區域裡待滿一輪就得分，先拿 5 分獲勝')+'\n'+tt('大廳 2 分，兩側房間各 1 分');
+    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('佔領');if(sm)sm.textContent=tt('佔住區域一輪，地板變成你的顏色')+'\n'+tt('5 分鐘到，佔最多區域的獲勝');
     c.querySelectorAll('.room311,.misph,img,video,canvas,picture').forEach(m=>m.remove());
     const im=document.createElement('img');im.src=occArt434();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 50%;z-index:0';c.prepend(im);
     if(!c.querySelector('img')){const im=document.createElement('img');im.src=occArt434();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0';c.prepend(im);}
     const badge=c.querySelector('.pvChoiceLabel i,.ic');if(badge)badge.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true"><path d="M12 3H84L93 12V84L84 93H12L3 84V12Z" fill="#0c1926" stroke="#ffcc60" stroke-width="3.5"/><path fill="#ffcc60" fill-rule="evenodd" d="M16 62L32 55V62L24 66L48 76L72 66L55 59V52L80 62V71L48 85L16 71Z"/><path fill="#fff8e9" d="M38 14H44V67H38Z M44 17H76L66 29L76 41H44Z"/></svg>';
     c.onclick=()=>{cfg.mission='occupy';cfg.map='consulate';renderWiz();};h.parentNode.appendChild(c);
     if(on){el.querySelectorAll('[data-wz-mis="bomb"],[data-wz-mis="hostage"]').forEach(bm=>{bm.classList.remove('on');bm.setAttribute('aria-pressed','false');const e=bm.querySelector('em');if(e)e.remove();});}}}
-Object.assign(I18X,{'佔領':['Occupy',''],'先拿 5 分':['First to 5',''],'先拿 5 分的贏':['First to 5 points wins',''],'佔領只開放領事館':['Occupy is played on Consulate',''],'雙方從屋外兩邊出發，搶大廳和兩側小房間，先拿 5 分的贏':['Both squads start outside on opposite sides. Hold the lobby and the two small rooms; first to 5 points wins','']});
+Object.assign(I18X,{'佔領':['Occupy',''],'佔領只開放領事館':['Occupy is played on Consulate','']});
+Object.assign(I18X,{"佔住區域一輪，地板變成你的顏色": ["Hold a zone for a round and its floor turns your colour", "エリアを1ラウンド守ると床が自分の色になる"], "5 分鐘到，佔最多區域的獲勝": ["When 5 minutes are up, the most zones wins", "5分経過時、エリアが多い方の勝利"], "橘隊": ["Orange", "オレンジ隊"], "藍隊": ["Blue", "ブルー隊"], "佔領區域": ["Zones held", "占領エリア"], "任務：佔領最多區域": ["Mission: hold the most zones", "任務：エリアを最も多く占領"], "佔領區域一樣多，進入延長": ["Zones are level: extra time", "エリア数が同じため延長"], "延長": ["Extra time", "延長"], "先多佔一區的獲勝": ["First to hold more zones wins", "先に1エリア多く占領した方の勝利"], "時間到，打完這一輪就結算": ["Time is up. This round is played out, then decided", "時間切れ。このラウンドを終えて判定"], "時間到": ["Time is up", "時間切れ"], "打完這一輪就結算": ["This round decides it", "このラウンド終了で判定"], "固定 5 分鐘": ["Fixed 5 minutes", "5分固定"]});
 </script>
 <script id="occgear437">
 /* v437 (user): in Occupy every gadget and operator skill can be used during the match, but only near the operator, not anywhere on the map.
@@ -19168,16 +19202,17 @@ occAnchor434=function(){if(!G.occ)return;for(const u of G.units){if(!u.alive||u.
 /* v469 (user: Occupy's setup menu had options it never uses, and the match didn't play smoothly).
    1. Offline matches started from the setup wizard left SCREEN at 'setup', so everything gated on SCREEN==='game' stayed off during the match:
       the fast-forward button, the Occupy score bar, wake lock, edge alerts, long-press, damage feedback, ambient sound. newGame now switches SCREEN to 'game'.
-   2. Occupy's wizard skips the map step (Consulate only), drops the match-length choice (no round limit), and describes the two squads instead of bomb / hostage.
+  2. Occupy's wizard skips the map step (Consulate only) and the timer step (v491: fixed 5 minutes), and describes the two squads instead of bomb / hostage.
    3. In Occupy the computer's turns run at 2x unless the player picked a speed on the fast-forward button. */
 {const _ng=newGame;newGame=function(){const r=_ng.apply(this,arguments);try{if(G&&SCREEN==='setup'){SCREEN='game';render();}}catch(e){}
   try{if(G&&G.occ&&!localStorage.getItem('r6ff420')){FF420.lv=2;}}catch(e){}return r;};}
 {const _rw=renderWiz;renderWiz=function(){
-  try{if(typeof WZ!=='undefined'&&cfg.mission==='occupy'&&!WZ.coop&&WZ.step===2){cfg.map='consulate';WZ.step=WZ._occLast===3?1:3;WZ.seen=Math.max(WZ.seen||0,WZ.step);}}catch(e){}
+  try{if(typeof WZ!=='undefined'&&cfg.mission==='occupy'&&!WZ.coop&&(WZ.step===2||WZ.step===5)){cfg.map='consulate';WZ.step=WZ.step===2?(WZ._occLast===3?1:3):(WZ._occLast===6?4:6);WZ.seen=Math.max(WZ.seen||0,WZ.step);}}catch(e){}
   const r=_rw.apply(this,arguments);try{if(typeof WZ!=='undefined')WZ._occLast=WZ.step;occWiz469();}catch(e){console.warn('occWiz469',e);}return r;};}
 function occWiz469(){const el=document.getElementById('wiz');if(!el||el.hidden||WZ.coop||cfg.mission!=='occupy')return;
   el.querySelectorAll('[data-wz-go="2"]').forEach(b=>{b.hidden=true;});
-  if(WZ.step===5)el.querySelectorAll('.len426').forEach(b=>b.remove());
+  el.querySelectorAll('[data-wz-go="5"]').forEach(b=>{b.hidden=true;}); // v491: the match is always 5 minutes
+  el.querySelectorAll('[data-wz-edit="5"]').forEach(e=>{const b=e.querySelector('b'),i=e.querySelector('i');if(b)b.textContent=tt('固定 5 分鐘');if(i)i.innerHTML=WZI.clock(60);e.disabled=true;e.onclick=null;});
   if(WZ.step===0){const T={D:['藍隊','從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域'],A:['橘隊','從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域']};
     for(const s of ['A','D']){const c=el.querySelector(`[data-wz-side="${s}"]`);if(!c)continue;const sp=c.querySelector('.pvChoiceLabel small')||c.querySelector('b + span');if(sp)sp.textContent=tt(T[s][1]);}}}
 Object.assign(I18X,{'從東側簽證門出發，用鐵絲網、盾牌和攝影機守住區域':['Starts at the east visa door; holds zones with barbed wire, shields and cameras',''],'從西側黃門出發，用無人機、手榴彈和破牆裝備搶區域':['Starts at the west yellow door; takes zones with drones, grenades and breaching gear',''],'你的橘隊階段':['Your turn (orange)',''],'你的藍隊階段':['Your turn (blue)',''],'橘隊行動中…':['Orange is moving…',''],'藍隊行動中…':['Blue is moving…','']});
@@ -19405,12 +19440,11 @@ html.laTop body #tlob .trn.m::before{content:'';position:absolute;z-index:3;left
 html.laTop body #tlob .trn.m .libHd{top:calc(9% + var(--lt) + 8px)}
 html.laTop body #tlob .trn.m .trnBody{top:calc(9% + var(--lt) + 66px)}
 }
-@media(max-width:350px){html.laTop body #title[data-s="train"] .pinfo .ptag b{font-size:11px;letter-spacing:0}}</style><style id="misText490">#wiz.pv257 .pvChoices [data-wz-mis] small{white-space:pre-line}html.laTop body:has(#online) #tlob .trn.m .libHd{right:calc(4% + 94px)}</style><script id="news490">(()=>{Object.assign(I18X,{"進攻：在 A 或 B 點裝好拆彈器並守住": ["Attack: plant the defuser at A or B and guard it", "攻撃：AかBに解除装置を設置して守り切る"], "防守：撐到時間結束，裝了就拆掉它": ["Defend: outlast the clock; if planted, disable it", "防衛：時間切れまで守る。設置されたら解除"], "進攻：把人質帶到屋外的撤離點": ["Attack: bring the hostage to the extraction point outside", "攻撃：人質を屋外の脱出地点まで連れ出す"], "防守：別讓人質被帶走，撐到時間結束": ["Defend: keep the hostage inside until time runs out", "防衛：時間切れまで人質を渡さない"], "在區域裡待滿一輪就得分，先拿 5 分獲勝": ["Hold a zone for a full round to score. First to 5 wins", "エリアに1ラウンド留まると得点。先に5点で勝利"], "大廳 2 分，兩側房間各 1 分": ["Lobby 2 points, each side room 1 point", "ロビーは2点、両側の部屋は各1点"]});const u='對戰電腦選任務的說明重寫：直接寫兩邊要做什麼、怎樣算贏';I18X[u]=['Mission descriptions in Versus AI rewritten: what each side does and how to win',''];const t='手機訓練任務頁最上面的頂列改成跟大廳一樣，也看得到段位';NEWS.unshift({d:'2027-01-01',v:'v490',i:[u,t]});I18X[t]=['On phones, the top bar of the training page now matches the lobby and shows your rank',''];})();</script>
+@media(max-width:350px){html.laTop body #title[data-s="train"] .pinfo .ptag b{font-size:11px;letter-spacing:0}}</style><style id="misText490">#wiz.pv257 .pvChoices [data-wz-mis] small{white-space:pre-line}html.laTop body:has(#online) #tlob .trn.m .libHd{right:calc(4% + 94px)}</style><script id="news490">(()=>{Object.assign(I18X,{"進攻：在 A 或 B 點裝好拆彈器並守住": ["Attack: plant the defuser at A or B and guard it", "攻撃：AかBに解除装置を設置して守り切る"], "防守：撐到時間結束，裝了就拆掉它": ["Defend: outlast the clock; if planted, disable it", "防衛：時間切れまで守る。設置されたら解除"], "進攻：把人質帶到屋外的撤離點": ["Attack: bring the hostage to the extraction point outside", "攻撃：人質を屋外の脱出地点まで連れ出す"], "防守：別讓人質被帶走，撐到時間結束": ["Defend: keep the hostage inside until time runs out", "防衛：時間切れまで人質を渡さない"]});const u='對戰電腦選任務的說明重寫：直接寫兩邊要做什麼、怎樣算贏';I18X[u]=['Mission descriptions in Versus AI rewritten: what each side does and how to win',''];const t='手機訓練任務頁最上面的頂列改成跟大廳一樣，也看得到段位';NEWS.unshift({d:'2027-01-01',v:'v490',i:[u,t]});I18X[t]=['On phones, the top bar of the training page now matches the lobby and shows your rank',''];})();</script>
+<script id="news491">(()=>{const t="佔領改成時間制：幹員在區域裡轉滿一圈（一輪），整片地板變成隊伍顏色；有敵人在區域裡就暫停，沒人在也不會變回去。不再計分，固定 5 分鐘，時間到佔最多區域的獲勝";NEWS.unshift({d:'2027-01-01',v:'v491',i:[t]});I18X[t]=['Occupy now runs on time: a full ring (one round) in a zone turns its whole floor your colour. Enemies in the zone pause the ring, and an empty zone keeps its colour. No more points: the match is a fixed 5 minutes and the squad holding the most zones wins',''];})();</script>
 <style id="occcss434">
-#occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
-#occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
-#occHud434 small{flex-basis:100%;display:flex;gap:6px;justify-content:center;font-size:11px;color:#c9d4de}
-#occHud434 small i{font-style:normal;padding:1px 6px;border-radius:3px;border:1px solid #556}#occHud434 small i.a{border-color:#ef7f3e;color:#ffb98c}#occHud434 small i.d{border-color:#4aa8e2;color:#9fd2f5}#occHud434 small i.x{border-color:#ddd}
+#occHud434{width:max-content;box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
+#occHud434 i{font-style:normal;display:flex;gap:4px;align-items:center;padding:3px 9px;border-radius:4px;border:1px solid #667;transition:background-color .6s,color .6s}#occHud434 i.a{background:#ef7f3e;border-color:#ef7f3e;color:#1a0d04}#occHud434 i.d{background:#4aa8e2;border-color:#4aa8e2;color:#04121c}#occHud434 em{font-style:normal;font-size:15px;line-height:1}#occHud434 em.a{color:#ef7f3e}#occHud434 em.d{color:#4aa8e2}#occHud434 i.a em,#occHud434 i.d em{background:#0b1118;border-radius:3px;padding:0 3px}
 body.desktop247 #occHud434{top:76px}
 </style>
 <script id="news434">(function(){const t='新任務「佔領」（對戰電腦，領事館）：雙方從屋外兩邊出發，大廳 2 分，兩邊出生點附近的小房間（西邊上方的後走廊、東邊下方的簽證樓梯）各 1 分，幹員站在區域裡，底座外圍的圈每個階段轉 1/4，轉滿一圈（一輪）就拿分、再繼續轉；兩隊都在就各自轉，先到 5 分的贏，不重生';if(!NEWS[0]||NEWS[0].d!=='2026-12-26')NEWS.unshift({d:'2026-12-26',v:'v434',i:[]});NEWS[0].v=String(NEWS[0].v).replace(/v\d+$/,'v434');NEWS[0].i.unshift(t);I18X[t]=['New mission Occupy (vs computer, Consulate): both squads start outside on opposite sides. The lobby is worth 2, and a small room near each spawn (Back Hallway at the top in the west, Visa Stairs at the bottom in the east) 1 each. An operator standing in a zone grows a ring around its base, a quarter per phase; a full ring (one round) scores and starts over. Both squads in a zone each keep their own ring. First to 5 wins, no respawns',''];})();</script>
@@ -19504,6 +19538,6 @@ var CT468=null;{const b=catchThrow;catchThrow=async function(){const r=await b.a
 Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。會被 Thatcher、IQ、Kali、Twitch 和炸開門窗的技能摧毀。':['Put on 2 doors or windows in any room during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent. Thatcher, IQ, Kali, Twitch and skills that blow open the opening destroy it.','']});
 (()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
 </script>
-<script src="pve257.js?v=490"></script>
+<script src="pve257.js?v=491"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
