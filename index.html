@@ -19199,27 +19199,20 @@ function occFit470(){try{if(!G||!G.occ||G.over||!R3||!R3.camera||R3.camera.aspec
 <style id="pick471">
 /* v471 (user): phone pick screen. Health / move / sprint and the range dice sit in one full-width strip under the operator card, so they no longer cover the skill text;
    the add-to-squad button sits on the 只看已解鎖 row. The originals stay in the card (hidden) so its click handling is unchanged. */
-#wiz.pv257 .pvDossier.pk471 .pvDossierContent>.pvVitals,#wiz.pv257 .pvDossier.pk471 .pvDossierContent>.pvDice,#wiz.pv257 .pvDossier.pk471 #mfAdd{display:none!important}
-#wiz.pv257 .pvDossier.pk471 .pvDossierContent{grid-template-rows:auto minmax(0,1fr)!important}
-#wiz.pv257 .pvDossier.pk471 .pvSkillDesc{overflow:auto;max-height:100%;-webkit-overflow-scrolling:touch}
-#wiz.pv257 .pvSquad:has(.pk471){grid-template-rows:minmax(0,205px) minmax(0,1fr)!important}
-#wiz.pv257 .pvRosterBox:has(.pkStats471){grid-template-rows:auto auto minmax(0,1fr)!important}
-#wiz.pv257 .pkStats471{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:0 0 6px;padding:5px 4px;background:linear-gradient(115deg,#1c2228,#11161a);border:1px solid var(--pv-edge,#2b3a48)}
-#wiz.pv257 .pkStats471>div{min-width:0;padding:1px 4px;border-left:2px solid #6bbf86;display:flex;flex-direction:column;justify-content:center;gap:1px}
-#wiz.pv257 .pkStats471>div:nth-child(2){border-color:#71bde4}#wiz.pv257 .pkStats471>div:nth-child(3){border-color:#e7b85a}#wiz.pv257 .pkStats471>div:nth-child(n+4){border-color:#9b8d6b88}
-#wiz.pv257 .pkStats471 small{font-size:10px;line-height:1.1;color:var(--pv-muted,#8fa0b0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#wiz.pv257 .pkStats471 strong{font:700 15px/1.1 var(--mono,monospace);white-space:nowrap}#wiz.pv257 .pkStats471 strong span{font-size:.6em}
-#wiz.pv257 .pkStats471 .dc{display:flex;flex-wrap:nowrap;gap:0;min-width:0}#wiz.pv257 .pkStats471 .dc svg{width:12px;height:12px;flex:none}
+/* v479 (user): back to the card's own stats layout (health / move / sprint boxes, a line, then the range dice), pushed to the bottom of the card where the add button used to be */
+#wiz.pv257 .pvDossier.pk471 #mfAdd{display:none!important}
+#wiz.pv257 .pvDossier.pk471 .pvDossierContent{grid-template-rows:minmax(0,1fr) auto auto!important}
+#wiz.pv257 .pvSquad:has(.pk471){grid-template-rows:minmax(250px,auto) minmax(0,1fr)!important}
+#wiz.pv257 .pvDossier.pk471 .pvSkill,#wiz.pv257 .pvDossier.pk471 .pvSkillDesc{overflow:visible!important;max-height:none!important}
 #wiz.pv257 .pvFind.pk471{display:flex;align-items:center;gap:8px;height:auto}#wiz.pv257 .pvFind.pk471 .pkAdd471{margin-left:auto;flex:1 1 auto;max-width:62%}
 </style>
 <script id="pick471js">
 function pick471(){const el=document.getElementById('wiz');if(!el||el.hidden||typeof WZ==='undefined'||WZ.step!==3||!matchMedia('(max-width:760px)').matches)return;
   const dos=el.querySelector('.pvDossier'),find=el.querySelector('.pvFind');if(!dos||!find)return;dos.classList.add('pk471');find.classList.add('pk471');
-  let box=el.querySelector('.pkStats471');if(!box){box=document.createElement('div');box.className='pkStats471';find.before(box);}
+  el.querySelectorAll('.pkStats471').forEach(x=>x.remove());
   let add=find.querySelector('.pkAdd471');if(!add){add=document.createElement('button');add.type='button';add.className='pvUtility pkAdd471';find.appendChild(add);
     add.onclick=e=>{e.stopPropagation();const o=dos.querySelector('#mfAdd');if(o&&!o.disabled)o.click();};}
-  const sync=()=>{const v=dos.querySelector('.pvVitals'),d=dos.querySelector('.pvDice'),o=dos.querySelector('#mfAdd');
-    box.innerHTML=(v?[...v.children].map(x=>x.outerHTML).join(''):'')+(d?[...d.children].map(x=>{const b=x.querySelector('b'),sp=x.querySelector('span');return `<div><small>${b?b.textContent.replace('距離',''):''} ${x.querySelector('small')?x.querySelector('small').textContent:''}</small><span class="dc">${sp?sp.innerHTML:''}</span></div>`;}).join(''):'');if(o){add.textContent=o.textContent;add.disabled=o.disabled;add.classList.toggle('on',o.classList.contains('on'));add.hidden=false;}else add.hidden=true;};
+  const sync=()=>{const o=dos.querySelector('#mfAdd');if(o){add.textContent=o.textContent;add.disabled=o.disabled;add.classList.toggle('on',o.classList.contains('on'));add.hidden=false;}else add.hidden=true;};
   sync();if(!dos._pk471){dos._pk471=new MutationObserver(sync);dos._pk471.observe(dos,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['disabled','class']});}}
 {const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{pick471();}catch(e){console.warn('pick471',e);}return r;};}
 </script>
@@ -19395,6 +19388,7 @@ body.desktop247 #occHud434{top:76px}
 <script id="news461">(()=>{const t='四款收藏底座換上立體戰場、冰川、封鎖線和玉龍造景，已擁有的底座直接更新。';NEWS.unshift({d:'2026-12-30',v:'v461',i:[t]});I18X[t]=['All four collector bases have new miniature scenery. Owned bases update automatically.',''];})();</script>
 <script id="news462">(()=>{const t='Buck 的萬能鑰匙改成次數無限。';NEWS.unshift({d:'2026-12-31',v:'v462',i:[t]});I18X[t]=['Buck\'s Skeleton Key now has unlimited uses.',''];})();</script>
 <script id="news463">(()=>{const t='幹員被擊殺後，只要開槍的敵人還沒移動，隊友仍然看得到他的位置。';NEWS.unshift({d:'2026-12-31',v:'v463',i:[t]});I18X[t]=['After an operator is taken down, the team still sees the shooter until that enemy moves.',''];I18T.push(['{0} 開火位置暴露（移動前都看得到）','{0} gave away their firing position (visible until they move)','']);})();</script>
+<script id="news479">(()=>{const t='手機選角：血量、步數、奔跑和骰子回到卡片裡，放在技能說明下方，技能文字完整顯示。';NEWS.unshift({d:'2027-01-01',v:'v479',i:[t]});I18X[t]=['Phone pick screen: health, movement, sprint and dice are back inside the card under the skill text, which now shows in full.',''];})();</script>
 <script id="news464">(()=>{const t='選角畫面的血量、步數旁邊加上奔跑，三格並排。';NEWS.unshift({d:'2026-12-31',v:'v464',i:[t]});I18X[t]=['The operator pick screen now shows Sprint next to Health and Movement.',''];})();</script>
 <script id="glaz465">(()=>{const p='被動：熱成像瞄準鏡讓煙霧擋不住他，看得見也打得到煙霧裡和煙霧後的敵人；遠距離擲紅＋橙骰，中距離擲兩顆橙骰，比其他幹員更適合遠射。';I18X[p]=['Passive: his thermal scope ignores smoke, so he sees and shoots enemies in or behind it; rolls red + orange at long range and two orange at medium range; better at long shots than others.','パッシブ：サーマルスコープで煙に視界を遮られず、煙の中や向こうの敵も見えて撃てる。遠距離で赤＋橙、中距離で橙2個を振る。遠距離射撃が得意。'];const ko='패시브: 열화상 조준경으로 연막에 시야가 막히지 않아 연막 속이나 너머의 적도 보고 쏠 수 있음. 원거리에서 빨강+주황, 중거리에서 주황 2개를 굴림. 원거리 사격에 유리.';const kx=()=>{if(LX415.ko&&LX415.ko.x)LX415.ko.x[p]=ko;};kx();if(LX415._ko&&LX415._ko.then)LX415._ko.then(kx);const b=lxLoad415;lxLoad415=function(l){return b.apply(this,arguments).then(r=>{if(l==='ko')kx();return r;});};const t='Glaz 的熱成像瞄準鏡現在真的有作用：煙霧擋不住他的視線，煙霧裡和煙霧後的敵人他都看得到、打得到（不用發動技能）。';NEWS[0].v='v464–v465';NEWS[0].i.unshift(t);I18X[t]=['Glaz\'s thermal scope now works as the card says: smoke never blocks his sight, so he can see and shoot enemies in or behind it (passive, no action needed).',''];})();</script>
 <script id="aruni467">// v467: Aruni picks two doors/windows during setup (one charge each). An attacker crossing one is stunned and takes an orange die; that gate is then spent.
