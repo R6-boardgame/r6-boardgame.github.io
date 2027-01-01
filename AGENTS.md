@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v476**（2027-01-01）。下一版是 **v477**。
+- **目前版本：v477**（2027-01-01）。下一版是 **v478**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v477（2027-01-01）使用者：每一頁都不要有讀取感（v471 沒修好作戰檔案）。原因：opArt() 每次回傳新的 base64 data: URL，作戰檔案 58 張、商店 90 張，iPhone 每次開頁都重新解碼，預先載入檔案沒用。修法：preload471 腳本裡 blob477() 把 data: 轉成快取的 blob URL，包住 opArt、opFace；opIcon 改成每個 icon 快取一個字串（不可改 blob：SVG blob 會讓 getImageData 的 canvas 被污染，cam-buck-v470 會失敗）。預先載入改在 DOMContentLoaded+300ms 開始（不等 load），加入排名徽章、選單圖、頁面上現有圖片、pvFace257；拿掉 shop 與 pve257.js 的 loading=lazy（pve257.js?v=477）。測試 tests/preload-v477.cjs（開頁第二個畫格時可見圖片全部已完成）。
 - v476（2027-01-01）使用者：任務房間流動光都用紅色（人質房也改紅 #ff1e1e）。
 - v475（2026-12-31）使用者嫌 v474 擋視線又醜：roomMark474 只畫 flowMesh475（房間邊界串成環，沿外牆一條帶子，CanvasTexture 漸層＋白色光頭，rAF 迴圈 flow475 移動 map.offset.x），不再上色、不放標籤。部署時不透明度 1，開打 .45。
 - v474（2026-12-31）使用者：部署時任務房間標示 `roommark474`：update3D 在 zones3D 後呼叫 roomMark474(dg)。房間用 room474()（不穿過門、窗、天窗的 flood，roomOf 會穿過開著的門），炸彈點紅、人質房黃；cellsMesh 地板上色＋edgeMesh474 兩層邊框＋sizeAttenuation:false 的 Sprite 標籤（螢幕高 4%）。部署時強、開打後淡且無標籤；進攻方照 bombHid/hostSeen。群組快取在 R3._rmG474。測試 tests/room-mark-v474.cjs。

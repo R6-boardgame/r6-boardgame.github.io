@@ -15777,7 +15777,7 @@ window.__warm=(()=>{const W={done:false,n:0,tot:1,keep:[]};setTimeout(()=>{try{
     W.done=true;});
   }catch(e){W.done=true;}},0);setTimeout(()=>{W.done=true;},15000);return W;})();
 function shopCard(b){const c=OPC[b],own=owned(b),play=opPlayable(b),st=own?'own':play?'buy':'soon';
-  return `<button class="shC ${st} ${c.side}" data-sb="${b}" aria-label="${esc(c.name)}"><span class="shArtW"><img class="shArt" src="${opArtU(b)||opIcon(b)}" alt="" loading="lazy"></span>
+  return `<button class="shC ${st} ${c.side}" data-sb="${b}" aria-label="${esc(c.name)}"><span class="shArtW"><img class="shArt" src="${opArtU(b)||opIcon(b)}" alt=""></span>
     <span class="shNmRow"><img class="shIc" src="${opIcon(b)}" alt=""><span class="shNm" style="--n:${c.name.length+2}">${esc(c.name)}</span></span>
     <span class="shTag">${own?'<i class="shOk">✓</i>已擁有':play?`${RNI}${fmtN(OPPRICE)}`:'即將開放'}</span></button>`;}
 function renderShop(){const el=$('#shop');if(!el||el.hidden)return;const s=SHOP.side;
@@ -16014,7 +16014,7 @@ window.addEventListener('resize',()=>render());
 const OPC={};OPCARDS.forEach(c=>{OPC[c.id]=c;if(/^recruit_[ad]_/.test(c.base))c.base='recruit_'+c.base[8]+'_rifle';});
 const opPlayable=b=>SCRIPTED.has(b)||copSlot(b)!=null;
 const OPBASE=[...new Set(OPCARDS.map(c=>c.base))].sort((a,b)=>(b.startsWith('recruit_')-a.startsWith('recruit_')));
-const opIcon=id=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(OPICONS[(OPC[id]||{}).icon||id]||'');
+/* v477: one cached URL string per icon */ const OPIC477={};const opIcon=id=>{const k=(OPC[id]||{}).icon||id;if(OPIC477[k])return OPIC477[k];const sv=OPICONS[k]||'';let u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(sv);return OPIC477[k]=u;}; /* stays a data: URL (a blob SVG would taint canvases that read pixels back), but one string per icon */
 // declared as functions so the manual (built earlier during load) can use them too
 function artBase(id){if(OPART[id]&&!/_alt$/.test(id))return id;const c=OPCARDS.find(c=>c.id===id);return c&&OPART[c.base]?c.base:String(id).replace(/_alt$/,'');}
 function opArt(id){const k=artBase(id);return OPART[k]?'data:image/webp;base64,'+OPART[k]:'';}
@@ -19224,16 +19224,31 @@ function pick471(){const el=document.getElementById('wiz');if(!el||el.hidden||ty
 {const _rw=renderWiz;renderWiz=function(){const r=_rw.apply(this,arguments);try{pick471();}catch(e){console.warn('pick471',e);}return r;};}
 </script>
 <script id="preload471">
-/* v471 (user: no loading feel): the defender / attacker gear pages and the Field Files (作戰檔案) roster drew their pictures in as they decoded.
-   Shortly after the game opens, every one of those pictures is fetched and decoded in the background (a few per idle slice) and kept referenced. */
-const PRE471=[];
-function preload471(){const P='img/ui/pve-v257/',U=new Set([P+'room.jpg',P+'timer.jpg',P+'attack.jpg',P+'defend.jpg',P+'bomb.jpg',P+'hostage.jpg','img/ui/cultivation-v252/graphite.jpg','img/ui/cultivation-v252/gold.jpg','img/ach/first.webp']);
+/* v471 + v477 (user: no loading feel on any page). Root cause found in v477: operator pictures (Field Files roster, shop, pick screens) were
+   inline base64 data: URLs rebuilt on every render, so iPhone Safari decoded each one again every time a page opened; preloading files could not help.
+   Now every data: picture the menus use goes through one blob URL per picture (blob477), and right after the page is parsed all of them plus the
+   menu picture files are fetched, decoded once and kept referenced (PRE471), so opening a page reuses pictures that are already decoded. */
+const PRE471=[],BLOB477=new Map();
+function blob477(u){if(typeof u!=='string'||!u.startsWith('data:'))return u;let b=BLOB477.get(u);if(b)return b;
+  try{const c=u.indexOf(','),head=u.slice(5,c),body=u.slice(c+1),type=head.split(';')[0]||'image/png';let blob;
+    if(/;base64/.test(head)){const bin=atob(body),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);blob=new Blob([u8],{type});}
+    else blob=new Blob([decodeURIComponent(body)],{type});b=URL.createObjectURL(blob);}catch(e){b=u;}BLOB477.set(u,b);return b;}
+{const _oa=opArt;opArt=function(){return blob477(_oa.apply(this,arguments));};}
+{const _of=opFace;opFace=function(){return blob477(_of.apply(this,arguments));};}
+function preload471(){if(preload471.done)return;preload471.done=1;const P='img/ui/pve-v257/',U=new Set([P+'room.jpg',P+'timer.jpg',P+'attack.jpg',P+'defend.jpg',P+'bomb.jpg',P+'hostage.jpg','img/ui/cultivation-v252/graphite.jpg','img/ui/cultivation-v252/gold.jpg','img/ach/first.webp','img/ui/menus-v251/archive.jpg','img/ui/event.webp','img/ui/lg_bg.webp']);
   ['case','charges','clay','flash','frag','smk'].forEach(k=>U.add(P+'gear-v265/'+k+'.webp'));['bpcam','shield'].forEach(k=>U.add(P+'gear-v314/'+k+'.webp'));
   ['bg','bpcam','impact','lip-bpcam','lip-impact','lip-nitro','nitro','shield-0','shield-1','shield-2','shield-shadow','wire'].forEach(k=>U.add(P+'gear-v383/'+k+'.webp'));
-  try{const ids=new Set([...(typeof OPBASE!=='undefined'?OPBASE:[]),...Object.keys(OPC||{})]);for(const k of ids){for(const f of [opFace,opIcon,opArt,typeof opArtU==='function'?opArtU:null]){try{const u=f&&f(k);if(u&&typeof u==='string')U.add(u);}catch(e){}}}}catch(e){}
-  const L=[...U];let i=0;const go=dl=>{const t=performance.now();while(i<L.length&&(dl&&dl.timeRemaining?dl.timeRemaining()>4:performance.now()-t<8)){const im=new Image();im.decoding='async';im.src=L[i++];PRE471.push(im);if(im.decode)im.decode().catch(()=>{});}
-    if(i<L.length)(window.requestIdleCallback||(f=>setTimeout(()=>f(null),40)))(go);};go(null);}
-window.addEventListener('load',()=>setTimeout(()=>{try{preload471();}catch(e){console.warn('preload471',e);}},1200));
+  ['bronze2.webp','bronze3.webp','bronze4.webp','bronzes.webp','champ.webp','copper2.webp','copper3.webp','copper4.webp','coppers.webp','gold2.webp','gold3.webp','gold4.webp','golds.webp','plat2.webp','plat3.webp','plats.webp','silver2.webp','silver3.webp','silver4.webp','silvers.webp'].forEach(n=>U.add('img/rank/'+n));
+  try{for(const im of document.images){const s=im.getAttribute('src');if(s&&!s.startsWith('data:'))U.add(s);}}catch(e){}
+  try{const ids=new Set([...(typeof OPBASE!=='undefined'?OPBASE:[]),...Object.keys(OPC||{})]);for(const k of ids){for(const f of [opFace,opIcon,opArt,typeof opArtU==='function'?opArtU:null,typeof pvFace257==='function'?pvFace257:null]){try{const u=f&&f(k);if(u&&typeof u==='string')U.add(u);}catch(e){}}}}catch(e){}
+  try{if(typeof COPART!=='undefined')for(const u of Object.values(COPART))if(typeof u==='string')U.add(u);}catch(e){}
+  // the blob / data pictures first (they are what the Field Files roster and the shop show), then the files
+  const L=[...U].filter(Boolean).sort((a,b)=>(/^blob:|^data:/.test(b)?1:0)-(/^blob:|^data:/.test(a)?1:0));let i=0;
+  const go=dl=>{const t=performance.now();while(i<L.length&&(dl&&dl.timeRemaining?dl.timeRemaining()>3:performance.now()-t<10)){const im=new Image();im.src=L[i++];PRE471.push(im);if(im.decode)im.decode().catch(()=>{});}
+    if(i<L.length)(window.requestIdleCallback||(f=>setTimeout(()=>f(null),30)))(go,{timeout:120});};go(null);}
+/* start as soon as the page is parsed (the load event waits for every picture on the page, which on a phone can be many seconds) */
+(document.readyState==='loading'?document.addEventListener.bind(document,'DOMContentLoaded'):f=>f())(()=>setTimeout(()=>{try{preload471();}catch(e){console.warn('preload471',e);}},300));
+window.addEventListener('load',()=>{try{preload471();}catch(e){}});
 </script>
 <script id="shcam471">
 /* v471 (user): placing a deployable shield (G.mode 'shdir', choose which way it faces) flies the camera in close over the shield so the four direction bars are easy to tap;
@@ -19346,6 +19361,7 @@ function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.p
 <script id="news474">(()=>{const t='部署時任務房間在地圖上更明顯：整間上色（紅色是炸彈點、黃色是人質房），沿牆一圈亮框，上方有大標籤（A、B、人質），縮到最小也看得到；開打後變淡';NEWS.unshift({d:'2026-12-31',v:'v474',i:[t]});I18X[t]=['Mission rooms stand out during deployment: tinted floor (red bomb sites, yellow hostage room), a bright outline and a big label that stays readable fully zoomed out; fainter once play starts',''];})();</script>
 <script id="news475">(()=>{const t='任務房間標示改版：拿掉整間上色和大標籤，改成沿房間外牆一圈流動的光（紅色是炸彈點、黃色是人質房），不擋視線';NEWS.unshift({d:'2026-12-31',v:'v475',i:[t]});I18X[t]=['Mission room marking reworked: no floor tint or big labels, just a band of light flowing along the room walls (red bomb sites, yellow hostage room)',''];})();</script>
 <script id="news476">(()=>{const t='人質房的流動光也改成紅色，和炸彈點一樣';NEWS.unshift({d:'2027-01-01',v:'v476',i:[t]});I18X[t]=['The hostage room light is now red too, same as bomb sites',''];})();</script>
+<script id="news477">(()=>{const t='圖片不再點了才出現：作戰檔案、商店、選幹員的幹員圖原本每次開頁都重新解碼，改成開遊戲時解碼一次、之後共用；排名徽章、選單圖也一起先載好，而且遊戲一打開就開始載';NEWS.unshift({d:'2027-01-01',v:'v477',i:[t]});I18X[t]=['Pictures no longer pop in: operator art in Field Files, the shop and the pick screens was re-decoded every time a page opened; it is now decoded once at startup and shared. Rank badges and menu pictures also preload, starting as soon as the game opens',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
@@ -19416,6 +19432,6 @@ var CT468=null;{const b=catchThrow;catchThrow=async function(){const r=await b.a
 Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。會被 Thatcher、IQ、Kali、Twitch 和炸開門窗的技能摧毀。':['Put on 2 doors or windows in any room during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent. Thatcher, IQ, Kali, Twitch and skills that blow open the opening destroy it.','']});
 (()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
 </script>
-<script src="pve257.js?v=464"></script>
+<script src="pve257.js?v=477"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
