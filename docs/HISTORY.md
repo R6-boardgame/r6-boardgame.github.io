@@ -1,5 +1,6 @@
-- v491（2027-01-01）使用者：佔領改時間制、拿掉計分。`occPhase434` 轉滿一圈（4 個階段）→ `z.own` 換成該隊、地板整片變色（`occFloor491`：一張無縫網格＋擴散著色器，由佔領的幹員往外擴；高畫質的 SSAO normal pass 要跳過它，`R3.occS491`）；敵人同區＝暫停（`o.hold`，圈變淡），離開＝歸零，沒人在顏色保留。固定 5 分鐘 `OCCMS491`／`G.occ.left`（`occTick491`，電腦行動、擲骰時不扣；`G.clock` 一律 null），歸零後打完那一輪由 `occJudge491` 判定，同區數進延長（先多佔一區贏）。精靈跳過計時步驟。電腦 `occZoneFor434`：佔到的區留一人，其餘去最近的未佔區；17 場電腦對電腦 橘 11:6 藍。測試沿用 occupy-mission/flow/ai。
-- v490（2027-01-01）使用者：(1) 手機訓練頁頂列跟大廳一樣：`laSync` 在訓練頁加 `html.laTop`，`<style id="trainTop490">` 是 `#lobbyA` 手機頂列的複本，兩邊要一起改；電腦版不變。(2) 對戰電腦三張任務卡說明重寫成兩行（`misText490`，`\n`＋pre-line，英日韓同步）。測試 tests/train-top-v490.cjs、mission-text-v490.cjs。
+- v492（2027-01-01）使用者：佔領改時間制、拿掉計分。`occPhase434` 轉滿一圈（4 個階段）→ `z.own` 換成該隊、地板整片變色（`occFloor491`：一張無縫網格＋擴散著色器，由佔領的幹員往外擴；高畫質的 SSAO normal pass 要跳過它，`R3.occS491`）；敵人同區＝暫停（`o.hold`，圈變淡），離開＝歸零，沒人在顏色保留。固定 5 分鐘 `OCCMS491`／`G.occ.left`（`occTick491`，電腦行動、擲骰時不扣；`G.clock` 一律 null），歸零後打完那一輪由 `occJudge491` 判定，同區數進延長（先多佔一區贏）。精靈跳過計時步驟。電腦 `occZoneFor434`：佔到的區留一人，其餘去最近的未佔區；17 場電腦對電腦 橘 11:6 藍。測試沿用 occupy-mission/flow/ai。
+- v491（2027-01-01）使用者：(1) 手機訓練頁頂列跟大廳一樣：`laSync` 在訓練頁加 `html.laTop`，`<style id="trainTop490">` 是 `#lobbyA` 手機頂列的複本，兩邊要一起改；電腦版不變。(2) 對戰電腦三張任務卡說明重寫成兩行（`misText490`，`\n`＋pre-line，英日韓同步）。測試 tests/train-top-v490.cjs、mission-text-v490.cjs。
+- v490（2027-01-01）任務房間紅框：room474 flood 把 c.breach（破掉的牆）當牆，破牆不再把隔壁房間併進來；roomMark474 只在部署階段畫，開打後整組不顯示（原本是淡化）。news490。測試 tests/room-mark-v490.cjs。
 - v489（2027-01-01）Twitch 英文次數與效果縮短，電腦版 1400×900 英文技能欄無捲動。
 - v488（2027-01-01）技能說明校稿 12 條（data/skills.csv＋skilltext488），skUse 例外修正。
 - v487（2027-01-01）技能說明兩欄排版擴到作戰檔案、商店、技能商店、培養技能頁、對戰中資訊；只在說明含「次數：」時套用，其他文字照舊。
