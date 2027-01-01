@@ -254,3 +254,11 @@
 #pk330 .pvOpGrid .pvFace.mc374{border-color:#5bb6ff!important;box-shadow:0 0 0 2px #5bb6ff,0 0 14px #5bb6ffaa;z-index:2}
 #pk330 .pkEye374{position:absolute;top:2px;left:2px;z-index:3;background:#5bb6ff;color:#0a1622;font-size:10px;font-weight:700;line-height:14px;padding:0 4px;border-radius:2px;pointer-events:none}
 @media(min-width:1000px){#pk330 .pkEye374{font-size:12px;line-height:17px;padding:0 5px}}
+
+/* v485: skill text as label | text columns */
+:is(#wiz,#pk330).pv257 .skRows485{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.7em;row-gap:.35em;align-items:baseline;line-height:1.45}
+:is(#wiz,#pk330).pv257 .skRows485>b{font-weight:700;color:#9fb3c4;white-space:nowrap}
+:is(#wiz,#pk330).pv257 .skRows485>span{min-width:0}
+:is(#wiz,#pk330).pv257 .skRows485>.skAll485{grid-column:1/-1}
+:is(#wiz,#pk330).pv257 .skRows485>span:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+:is(#wiz,#pk330).pv257 .pvVitals strong{white-space:nowrap}
