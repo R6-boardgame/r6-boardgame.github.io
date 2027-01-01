@@ -33,15 +33,15 @@ try{const ctx=await browser.newContext({...devices['iPhone 13'],viewport:{width:
   const s=G.units.find(u=>u.side==='A'&&u.op==='sledge');await onCell(s.x,s.y);await w(900);const h=document.getElementById('h491');
   return {ck:!!h.querySelector(`.hSl.done .ck`),dead:h.querySelector('.hSl.dead').innerText.includes('陣亡'),act:h.querySelectorAll('.hAct i:not(.o)').length};});
  await tab.screenshot({path:`${shots}/v491-手機對戰-3打勾陣亡.png`});
- // skill used during this activation: 本輪已用 plus the remaining count
+ // skill used during this activation: 本回合已用 plus the remaining count
  const r4=await page.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));const t=G.units.find(u=>u.side==='A'&&u.op==='thermite');await onCell(t.x,t.y);await w(300);if(G.active!==t){commit(t);}
   const before=document.querySelector('#h491Sk').innerText;t.used.add('special');t.ch=Math.max(0,(t.ch|0)-1);render();await w(300);return {before,after:document.querySelector('#h491Sk').innerText.replace(/\s+/g,' ')};});
- await tab.screenshot({path:`${shots}/v491-手機對戰-4本輪已用.png`});
+ await tab.screenshot({path:`${shots}/v491-手機對戰-4本回合已用.png`});
  console.log(JSON.stringify({r,r2,r3,r4,errors}));
  assert(r.has&&r.slots===5,'five slots');assert(r.oldHidden,'old boxes hidden');assert.equal(r.topActs,'none');assert.equal(r.topHp,'none');
  assert(r.colBottom<=r.panelTop,'action column above panel');assert(r.plant,'plant button shown');
  assert(r.sheetB<=r.panelTop+1,'log above panel');assert(!r.turnB||r.turnB<=r.sheetTop,'turn above log');
  assert(r2.sel&&r2.slot==='Ash'&&r2.follow,'tap slot selects and follows');assert(r3.ck&&r3.dead&&r3.act===2,'done/dead/activations');
- assert(!/本輪已用/.test(r4.before)&&/本輪已用/.test(r4.after)&&/剩/.test(r4.after),'used this round');
+ assert(!/本回合已用/.test(r4.before)&&/本回合已用/.test(r4.after)&&/剩/.test(r4.after),'used this round');
  assert.deepEqual(errors,[]);console.log('PASS: phone hud v491');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1});

@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v492（2027-01-01）手機技能格的「本輪」改成「本回合」（跟 v488 技能說明一致）：`本回合已用`／`本回合剩 1 次`，英文 turn、日文ターン、韓文 턴（韓文在 render 時補進 `LX415.ko.x`）。
 - v491（2027-01-01）使用者：手機對戰底部改成五格幹員面板 `#h491`（`<script id="hud491">` 包 `renderPanel`，只在 `PORTP()` 對戰中；`body.h491` 隱藏原本 `#panel>.box`，但 DOM 保留，技能格代點 `.ocGB`、結束鍵代點 `#endphase`）。每格方形頭像＋血條＋行動點（黃菱形），動過打勾、陣亡變暗；上方「本階段還能啟動」用隊伍色菱形（規則書啟動標記橙／藍）。頂端 `#opsBar` 拿掉 `.obActs`、我方血條，整排置中。測試 `tests/phone-hud-v491.cjs`。
 - v490（2027-01-01）使用者：任務房間紅框（v474 `roomMark474`）破牆後會變大、開打後還看得到。`room474` 的 flood 不再穿過破掉的牆（`!c.breach`），`roomMark474` 只在 `G.phase==='setup'` 畫。測試 tests/room-mark-v490.cjs。
 - v489（2027-01-01）Twitch 英文說明縮短（`twitch489`），電腦版英文 58 位都不用捲動。
