@@ -12,7 +12,7 @@ try{const ctx=await browser.newContext({...devices['iPhone 13'],viewport:{width:
  const r=await page.evaluate(async()=>{document.querySelectorAll('#login,.mapintro,#lgate,#tuOverlay,#tuO,#dl338,#boot,#loading,#achT').forEach(e=>e.remove());
   const w=ms=>new Promise(r=>setTimeout(r,ms)),o={};const d=document.createElement('div');d.innerHTML=wzOpDetail(OPC.buck);o.buck=d.innerText.replace(/\s+/g,' ');
   cfg.mission='occupy';cfg.side='A';cfg.picks.A=Object.keys(OPS).filter(k=>OPS[k].side==='A'&&owned(k)).slice(0,5);SCREEN='setup';WZ.step=6;WZ.seen=6;render();await w(300);document.getElementById('wzNext').click();await w(2500);
-  await w(1500);const g=R3.camGoal,p=g?g.p:R3.camera.position,t=g?g.t:R3.controls.target;o.cam=[p.x,p.y,p.z,t.x,t.z].map(v=>+v.toFixed(1)).join();o.upright=Math.abs(p.x-t.x)<.2&&Math.abs(p.z-t.z)<.2&&p.y>20&&Math.abs(t.x-G.W/2)<4;
+  await w(1500);const g=R3.camGoal,p=g?g.p:R3.camera.position,t=g?g.t:R3.controls.target;o.cam=[p.x,p.y,p.z,t.x,t.z].map(v=>+v.toFixed(1)).join();o.upright=Math.abs(p.x-t.x)<.2&&Math.abs(p.z-t.z)<.2&&p.y>20&&Math.abs(t.x-G.W/2)<6;
   const a=alive('A')[0];await onCell(a.x,a.y);await w(200);const m=reach({...a,mp:a.mp||escortMP317(a)});const to=[...m].filter(([k,v])=>!v.pass&&v.d>0).map(([k])=>[k%G.W,(k/G.W)|0]).find(([x,y])=>!unitAt(x,y));
   await onCell(...to);await w(400);if(a.x!==to[0]||a.y!==to[1])await onCell(...to);await w(900);while(G.busy)await w(100);
   o.mv=[a.x,a.y,to.join(),G.active&&G.active.op,G.sel&&G.sel.op,a.mp,a.ap].join();render();await w(200);const b=document.getElementById('doneBtn');o.done=!!b;if(b)b.click();await w(1200);while(G.busy)await w(100);

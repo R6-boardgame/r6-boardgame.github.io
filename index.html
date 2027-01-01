@@ -19463,6 +19463,94 @@ Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；�
 (()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
 </script>
 <script id="news490">(()=>{const t='任務房間的紅色範圍線只在部署時顯示，開打後就不見；部署時破牆也不會讓範圍變大。';NEWS.unshift({d:'2027-01-01',v:'v490',i:[t]});I18X[t]=['The red mission-room outline shows only during deployment and disappears once play starts; breaking a wall no longer makes the area bigger.',''];})();</script>
+<style id="hud491css">
+@media (orientation:portrait) and (max-width:700px){
+ body.h491 #panel>.box{display:none!important}
+ body.h491 #opsBar .obActs{display:none!important}
+ body.h491 #opsBar{justify-content:center!important}
+ body.h491 #opsBar .obActs+.obTeam .obHp{display:none!important}
+ #h491{display:flex;flex-direction:column;gap:6px;background:linear-gradient(#141c2b,#0c121d);border:1px solid #33425c;border-radius:6px;padding:6px 6px 7px;box-shadow:0 -6px 24px #0009}
+ #h491 .hAct{display:flex;align-items:center;justify-content:center;gap:6px;color:#9fb0c8;font:500 12px/1 system-ui}
+ #h491 .hAct i{width:8px;height:8px;transform:rotate(45deg);display:inline-block;background:var(--tk);box-shadow:0 0 4px var(--tk)}
+ #h491 .hAct i.o{background:#283042;box-shadow:none;outline:1px solid #485570}
+ #h491 .hAct.off{opacity:.5}
+ #h491 .hRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+ #h491 .hSl{position:relative;background:#1a2436;border:1px solid #34445e;border-radius:4px;padding:5px 2px;text-align:center;color:#e9eef6;min-width:0;font:inherit}
+ #h491 .hSl.sel{border:2px solid #f0b63c;background:#2b2a22;padding:4px 1px;box-shadow:0 0 10px #f0b63c55}
+ #h491 .hSl img{width:38px;height:38px;display:block;margin:0 auto 3px}
+ #h491 .hSl b{display:block;font:600 11.5px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #h491 .hHp{display:flex;gap:1.5px;justify-content:center;margin:3px 4px 4px}
+ #h491 .hHp i{flex:1;height:3px;background:#2fd26a;border-radius:1px;max-width:9px}
+ #h491 .hHp i.e{background:#3a4458}
+ #h491 .hAp{display:flex;gap:6px;justify-content:center;height:10px;align-items:center}
+ #h491 .hAp i{width:8px;height:8px;transform:rotate(45deg);background:#ffd84a;box-shadow:0 0 4px #ffd84a99}
+ #h491 .hAp i.e{background:#283042;box-shadow:none;outline:1px solid #485570}
+ #h491 .hAp small{font:700 10.5px/1 system-ui;color:#ff5a4a;letter-spacing:1px}
+ #h491 .hAp small.ev{color:#5fd0ff}
+ #h491 .hSl.done img,#h491 .hSl.dead img{filter:grayscale(1)}
+ #h491 .hSl.done img,#h491 .hSl.done b,#h491 .hSl.done .hHp{opacity:.5}
+ #h491 .hSl.dead img,#h491 .hSl.dead b,#h491 .hSl.dead .hHp{opacity:.4}
+ #h491 .hSl .ck{position:absolute;top:-6px;right:-5px;width:20px;height:20px;border-radius:50%;background:#2fbf5d;color:#fff;font:700 13px/20px system-ui;border:2px solid #0c121d}
+ #h491 .hSl .st{position:absolute;top:2px;left:3px;font:700 9.5px/1 system-ui;color:#ffd84a}
+ #h491 .hBt{display:grid;grid-template-columns:minmax(0,1fr) 124px;gap:6px}
+ #h491 .hSk{display:flex;gap:8px;align-items:center;background:#1a2436;border:1px solid #34445e;border-radius:4px;padding:5px 7px;min-width:0;min-height:60px;text-align:left;color:#e9eef6;font:12px/1.35 system-ui}
+ #h491 .hSk .ic{width:46px;height:46px;flex:none;background:#0e1522;border:1px solid #3c4c68;border-radius:4px;display:grid;place-items:center;overflow:hidden}
+ #h491 .hSk .ic img,#h491 .hSk .ic svg{width:36px;height:36px}
+ #h491 .hSk .tx{min-width:0}
+ #h491 .hSk .tx>b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #h491 .hSk .hudText{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline}
+ #h491 .hSk .hudText>b{display:none}
+ #h491 .hSk .hudText strong{color:#f0b63c}
+ #h491 .hSk .hudText strong.spent{color:#ff8a6a}
+ #h491 .hSk .hudText small.h491n{color:#9fb0c8}
+ #h491 .hSk .hudText small{color:#c8d2e0;font-size:12px}
+ #h491 .hSk.can{border-color:#f0b63c;animation:h491g 2.2s ease-in-out infinite}
+ #h491 .hSk.on,#h491 .hSk.arm{border-color:#ffe08a;background:#3a3420;animation:none;box-shadow:0 0 0 2px #ffe08a,0 0 16px #f0b63caa}
+ #h491 .hSk:disabled{opacity:1}
+ @keyframes h491g{0%,100%{box-shadow:0 0 0 0 #f0b63c00;background:#1a2436}50%{box-shadow:0 0 14px 2px #f0b63c88;background:#2b2a22}}
+ #h491 .hEnd{border:0;border-radius:4px;background:linear-gradient(#f3c453,#d99a22);color:#1a1408;font:800 18px/1.15 system-ui;letter-spacing:2px;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);padding:4px 6px}
+ #h491 .hEnd small{display:block;font:600 10.5px/1.3 system-ui;letter-spacing:0;color:#6b3f06}
+ #h491 .hEnd.wait{background:#1a2436;color:#9fb0c8;font-size:13px;letter-spacing:0;border:1px solid #34445e}
+ body.h491 .sheetbar{padding:0 0 2px!important}
+}
+</style>
+<script id="hud491">
+(()=>{const P=window.renderPanel;
+const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;');
+// v491: "used this round" — the skill went off during this operator's activation (each operator activates once per round)
+function usedRound491(u){if(!u||!u.alive||u.side!==G.player||!(u.activated||G.active===u))return false;if(u._r491!==G.round)return false;
+ return !!(u.used&&u.used.has('special'))||(Number.isFinite(u._ch491)&&Number.isFinite(u.ch)&&u.ch<u._ch491);}
+window.usedRound491=usedRound491;
+{const B=window.beginAct;window.beginAct=function(u){const r=B.apply(this,arguments);try{u._ch491=u.ch;u._r491=G.round;}catch(e){}return r;};}
+function apN(u){if(!u.alive)return 0;if(G.active===u)return u.ap;return u.activated?0:2;}
+function slot(u){const st=!u.alive?'dead':u.activated&&G.active!==u?'done':'';
+ const hp=[...Array(u.max)].map((_,i)=>`<i class="${i<u.hp?'':'e'}"></i>`).join('');
+ const ap=!u.alive?`<small class="${u.evacd?'ev':''}">${u.evacd?'已撤離':'陣亡'}</small>`:[0,1].map(i=>`<i class="${i<apN(u)?'':'e'}"></i>`).join('');
+ return `<button class="hSl ${st} ${G.sel===u?'sel':''}" data-h491="${u.id}" aria-label="${e(OPS[u.op].name)}">${st==='done'?'<span class="ck">✓</span>':''}${u.alive&&u.stun?'<span class="st">震暈</span>':''}<img src="${opIcon(u.op)}" alt=""><b>${e(OPS[u.op].name)}</b><div class="hHp">${hp}</div><div class="hAp">${ap}</div></button>`;}
+function build(p){const team=G.units.filter(u=>u.side===G.player),s=curSide(),mine=s===G.player&&(!G.coop||coopMyTurn())&&!G.over;
+ const left=G.coop?Math.min(Math.max(0,3-G.acts),myUnspent().length):Math.max(0,3-(G.acts||0));
+ const tk=G.player==='A'?'#ff7a2e':'#3aa0ff';
+ const u=G.sel,og=p.querySelector('.ocGB');let sk='<div class="tx"><b>點選幹員</b></div>';
+ if(u){const o=OPS[u.op],ic=p.querySelector('.oc .ocG');const icon=ic?(ic.querySelector('.ocGB')||ic).querySelector('img,svg'):null;
+  let rd=hudReadout(u,o,u.side===G.player);if(usedRound491(u)&&!/本輪已用/.test(rd))rd=rd.replace(/<strong class="[^"]*">([\s\S]*?)<\/strong>/,'<strong class="spent">本輪已用</strong><small class="h491n">$1</small>');
+ sk=`<span class="ic">${icon?icon.outerHTML:`<img src="${opIcon(u.op)}" alt="">`}</span><span class="tx"><b>${e(o.name)}${(ic&&ic.querySelector('.hudText>b')||{}).textContent?' · '+e(ic.querySelector('.hudText>b').textContent):''}</b>${rd}</span>`;}
+ const can=!!(og&&!og.disabled),cls=(can&&!og.classList.contains('on')&&!og.classList.contains('arm')?'can ':'')+(og&&og.classList.contains('on')?'on ':'')+(og&&og.classList.contains('arm')?'arm':'');
+ const ep=p.querySelector('#endphase');let end;
+ if(ep){const lab=[...ep.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'結束階段',more=ep.querySelector('.moreAct');end=`<button class="hEnd" id="h491End">${e(lab)}${more?`<small>${e(more.textContent)}</small>`:''}</button>`;}
+ else{const st=p.querySelector('.status span');end=`<button class="hEnd wait" disabled>${e(st?st.textContent:'')}</button>`;}
+ const d=document.createElement('div');d.id='h491';
+ d.innerHTML=`<div class="hAct ${mine?'':'off'}" style="--tk:${tk}">本階段還能啟動 ${[0,1,2].map(i=>`<i class="${i<left?'':'o'}"></i>`).join('')}</div><div class="hRow">${team.map(slot).join('')}</div><div class="hBt"><button class="hSk ${cls}" id="h491Sk" ${can?'':'disabled'}>${sk}</button>${end}</div>`;
+ const sb=p.querySelector('.sheetbar');sb?sb.after(d):p.prepend(d);
+ d.querySelectorAll('[data-h491]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const x=G.units.find(v=>v.id===b.dataset.h491);if(!x)return;
+  if(x.alive&&x.x>=0){onCell(x.x,x.y);setTimeout(()=>{if(R3&&x.alive&&x.x>=0){R3.followId=x.id;R3.followPos=x.x+','+x.y;followCam(x);}},60);}else{G.sel=x;render();}});
+ const k=d.querySelector('#h491Sk');k.onclick=ev=>{ev.stopPropagation();const g=document.querySelector('#panel .ocGB');if(g&&!g.disabled)g.click();setTimeout(()=>{if(document.body.classList.contains('h491'))renderPanel();},0);};
+ const en=d.querySelector('#h491End');if(en)en.onclick=ev=>{ev.stopPropagation();const x=document.querySelector('#panel #endphase');if(x)x.click();};}
+window.renderPanel=function(){const r=P.apply(this,arguments);try{const on=!!(G&&G.phase==='play'&&PORTP()&&!(typeof desktop247==='function'&&desktop247()));document.body.classList.toggle('h491',on);
+ const old=document.getElementById('h491');if(old)old.remove();if(on){const p=document.getElementById('panel');if(p){build(p);try{actsFit();}catch(e){}try{flowBtnUpd();}catch(e){}}}}catch(err){console.error(err);}return r;};
+Object.assign(I18X,{'本階段還能啟動':['Activations left','残り起動数'],'點選幹員':['Select an operator','オペレーターを選択'],'已撤離':['Evacuated','撤退済み'],'本輪已用':['Used this round','このラウンド使用済み'],'震暈':['Stunned','スタン']});
+})();
+</script>
+<script id="news491">(()=>{const t='手機對戰介面改版：底部一排五格同時顯示五位幹員的血量和行動點，動過的打勾、陣亡的變暗，點格子鏡頭會飛過去；下面是目前幹員的技能（整格可按，能用時會發亮）和「結束階段」。';NEWS.unshift({d:'2027-01-01',v:'v491',i:[t]});I18X[t]=["Phone battle screen redesigned: five slots along the bottom show every operator's health and action points, a ✓ once they have acted and dimmed when down; tap a slot and the camera flies there. Below: the selected operator's skill (the whole box is a button and glows when usable) and End phase.",''];})();</script>
 <script src="pve257.js?v=487"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>

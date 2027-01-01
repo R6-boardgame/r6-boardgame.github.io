@@ -1,3 +1,4 @@
+- v491（2027-01-01）手機對戰五格面板：hud491 包 window.renderPanel，PORTP() 且 play 時在 .sheetbar 後插入 #h491（.hAct 啟動菱形 --tk 隊伍色、.hRow 五個 .hSl[data-h491]、.hBt = #h491Sk 技能按鈕＋#h491End）。原 .box 只用 CSS 隱藏，#acts 仍由 portActs 搬到 #actsR，actsFit/flowBtnUpd 依新面板高度重排（轉向、紀錄自動貼在面板上方）。技能格 .can 時 2.2 秒脈衝發亮，.on/.arm 跟 .ocGB 同步；點技能後重畫一次。點格子＝onCell＋followCam（同 opsBar）。頂端：.obActs 隱藏、.obActs+.obTeam .obHp 隱藏、justify-content:center。回歸 tests/phone-hud-v491.cjs。
 - v490（2027-01-01）任務房間紅框：room474 flood 把 c.breach（破掉的牆）當牆，破牆不再把隔壁房間併進來；roomMark474 只在部署階段畫，開打後整組不顯示（原本是淡化）。news490。測試 tests/room-mark-v490.cjs。
 - v489（2027-01-01）Twitch 英文次數與效果縮短，電腦版 1400×900 英文技能欄無捲動。
 - v488（2027-01-01）技能說明校稿 12 條（data/skills.csv＋skilltext488），skUse 例外修正。
