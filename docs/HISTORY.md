@@ -1,3 +1,4 @@
+- v494（2027-01-01）hud491 技能格：移除 .ic 技能圖示，改 <img class="bg" src=portraitURL(u.op)>，absolute 右側 55%、object-position 50% 14%、opacity .55、mask 往左淡出；.tx 加 text-shadow。進攻方沒有道具圖（img/ui/gadget-v395 只有 16 位防守），所以一律用立繪。
 - v493（2027-01-01）六項優化（見 AGENTS）；第 6 項手機版由 v491/v492 做，電腦版技能按鈕 #dsSkill247 加 .dsUse492 小字接 usedRound491，用詞「本回合已用」。
 - v492（2027-01-01）hud491 技能格：hudReadout 輸出的「本輪」一律換成「本回合」，usedRound491 標籤改「本回合已用」。I18X 補 本回合已用／本回合剩 1 次（turn／ターン）；韓文 LX415.ko.x 在 build 時補。測試 tests/phone-hud-v491.cjs 同步。
 - v491（2027-01-01）手機對戰五格面板：hud491 包 window.renderPanel，PORTP() 且 play 時在 .sheetbar 後插入 #h491（.hAct 啟動菱形 --tk 隊伍色、.hRow 五個 .hSl[data-h491]、.hBt = #h491Sk 技能按鈕＋#h491End）。原 .box 只用 CSS 隱藏，#acts 仍由 portActs 搬到 #actsR，actsFit/flowBtnUpd 依新面板高度重排（轉向、紀錄自動貼在面板上方）。技能格 .can 時 2.2 秒脈衝發亮，.on/.arm 跟 .ocGB 同步；點技能後重畫一次。點格子＝onCell＋followCam（同 opsBar）。頂端：.obActs 隱藏、.obActs+.obTeam .obHp 隱藏、justify-content:center。回歸 tests/phone-hud-v491.cjs。
