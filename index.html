@@ -13726,7 +13726,7 @@ const laMode=(id,ic,n,s,go)=>`<button class="laMode${go?' go':''}" id="${id}">${
 const laEvent=()=>`<button class="laEv" disabled aria-label="活動">${lobbyIcon248('gift')}<b>活動</b><span>準備中</span></button>`;
 function laOper(c,i){const rk=copScore(c).rk,n=lobNm(c,i);return `<section class="laOp" aria-label="幹員資訊"><div class="laTag">OPERATOR / 0${i+1}</div><div class="laWho"><b class="${[...n].length>6?'long':''}" title="${esc(n)}">${esc(n)}</b><i style="color:${RKC[rk]}">${rk}</i><small>${lobCls(c)}</small><button class="lobAr prev" data-lob="-1" aria-label="上一位">${lobbyIcon248('chevron')}</button><button class="lobAr" data-lob="1" aria-label="下一位">${lobbyIcon248('chevron')}</button></div><div class="laStats">${lobbyIcon248('target')}<span>擊殺</span><b>${c.k|0}</b><u></u>${lobbyIcon248('pulse')}<span>存活場次</span><b>${c.sv|0}</b></div></section>`;}
 // the lobby look also restyles the shared top bar and bottom tabs, but only while the lobby itself is in front
-function laSync(){const t=$('#title'),on=SCREEN==='title'&&!!t&&!t.hidden&&gnavState()==='home'&&!!$('#tlob .la');document.documentElement.classList.toggle('laOn',on);}
+function laSync(){const t=$('#title'),on=SCREEN==='title'&&!!t&&!t.hidden&&gnavState()==='home'&&!!$('#tlob .la');document.documentElement.classList.toggle('laOn',on);document.documentElement.classList.toggle('laTop',SCREEN==='train'&&!!t&&!t.hidden&&lobMob()&&gnavState()==='train');}
 addEventListener('click',()=>{requestAnimationFrame(laSync);setTimeout(laSync,40);});
 function lobbyDesktop248(c,i,art){const hero=!c.w&&i===0?'img/ui/lobby-operator-v249-hd.webp':art,act=(id,ic,n,t)=>`<button id="${id}" title="${t}">${lobbyIcon248(ic)}<span>${n}</span></button>`;
  return `<div class="lob d cinema248 la"><div class="lcBackdrop248" aria-hidden="true"></div><div class="laShade0"></div><img class="lobHero ${hero!==art?'reference249':''}" id="lobHero" src="${hero}" alt="${esc(lobNm(c,i))}" role="button" tabindex="0" aria-label="培養幹員" title="點角色進入培養"><div class="laShade"></div><div class="laLine"></div>
@@ -19073,7 +19073,7 @@ function occWiz434(){const el=document.getElementById('wiz');if(!el||el.hidden||
   if(WZ.step===1&&!WZ.coop){const h=el.querySelector('[data-wz-mis="hostage"]');if(!h||el.querySelector('[data-wz-mis="occupy"]'))return;
     const c=h.cloneNode(true);c.dataset.wzMis='occupy';c.removeAttribute('onclick');const on=cfg.mission==='occupy';
     c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const em=c.querySelector('em');if(em&&!on)em.remove();
-    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('佔領');if(sm)sm.textContent=tt('雙方從屋外兩邊出發，搶大廳和兩側小房間，先拿 5 分的贏');
+    const b=c.querySelector('b'),sm=c.querySelector('small');if(b)b.textContent=tt('佔領');if(sm)sm.textContent=tt('在區域裡待滿一輪就得分，先拿 5 分獲勝')+'\n'+tt('大廳 2 分，兩側房間各 1 分');
     c.querySelectorAll('.room311,.misph,img,video,canvas,picture').forEach(m=>m.remove());
     const im=document.createElement('img');im.src=occArt434();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 50%;z-index:0';c.prepend(im);
     if(!c.querySelector('img')){const im=document.createElement('img');im.src=occArt434();im.alt='';im.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0';c.prepend(im);}
@@ -19363,6 +19363,49 @@ function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.p
 <script id="news480">(()=>{const t='每一頁檢查過一遍：成就、規則、訓練、個人頁、頭像的圖片也改成開遊戲時先載好';NEWS.unshift({d:'2027-01-01',v:'v480',i:[t]});I18X[t]=['Checked every page: achievement, rules, training, profile and face pictures also preload when the game opens',''];})();</script>
 <script id="news481">(()=>{const t='計時頁的時鐘圖也改成開遊戲時先載好';NEWS.unshift({d:'2027-01-01',v:'v481',i:[t]});I18X[t]=['The timer page clock picture also preloads',''];})();</script>
 <script id="news482">(()=>{const t='修正：計時頁時鐘和佔領任務卡的圖片，手機上也會先載好';NEWS.unshift({d:'2027-01-01',v:'v482',i:[t]});I18X[t]=['Fix: the timer page clock and Occupy card pictures now preload on phones too',''];})();</script>
+<style id="trainTop490">/* v490: phone training page uses the lobby top bar. Copied from #lobbyA (html.laOn -> html.laTop, title -> train): change both together. */
+@media(max-width:760px){
+html.laTop{--lg:#ffcb60;--ll:#ffffff38;--ls:#c2cbd3;--lt:env(safe-area-inset-top);--lb:env(safe-area-inset-bottom);--lf:Arial,'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif;--k:clamp(.84px,min(.069444vw,.111111vh),2.4px)}
+html.laTop body #title .tplayer,html.laTop body #title .tplayer .pcard,html.laTop body #title .tside,html.laTop body #title .tside .tsb,html.laTop body #title #t-rkd{font-family:var(--lf)}
+html.laTop body #title[data-s="train"] .tplayer{display:flex;align-items:center;left:4%;width:auto;max-width:none;z-index:4}
+html.laTop body #title[data-s="train"] .tplayer .pcard{width:auto;min-width:0;min-height:0;padding:0;background:none;border:0;box-shadow:none;clip-path:none;display:flex;align-items:center;overflow:visible}
+html.laTop body #title[data-s="train"] .pcard .pav{flex:none;object-fit:cover;object-position:top;border:1px solid #b1b9be;background:#14202d}
+html.laTop body #title[data-s="train"] .pinfo{min-width:0;display:block}
+html.laTop body #title[data-s="train"] .pinfo>b{display:block;font-weight:700;line-height:1.25;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.laTop body #title[data-s="train"] .pinfo .ptag b{color:var(--lg);font-family:Arial;letter-spacing:1px}
+html.laTop body #title[data-s="train"] #t-rkd{display:grid;justify-items:center;align-content:center;gap:2px;width:auto;min-width:0;min-height:0;padding:0;background:none;border:0;box-shadow:none;clip-path:none;cursor:pointer}
+html.laTop body #title[data-s="train"] #t-rkd .rkTi{position:relative;display:block;flex:none;height:auto;width:auto;min-height:0}
+html.laTop body #title[data-s="train"] #t-rkd .rkTi img{position:static;display:block;width:auto;object-fit:contain;filter:none}
+html.laTop body #title[data-s="train"] #t-rkd .rkTb{display:block;width:90%;height:3px;min-height:0;background:#ffffff44;border:0;border-radius:0;overflow:hidden;text-decoration:none}
+html.laTop body #title[data-s="train"] #t-rkd .rkTb u{display:block;height:100%;background:var(--lg);text-decoration:none}
+html.laTop body #title[data-s="train"] .tside{display:flex;align-items:center;right:4%;width:auto;z-index:4}
+html.laTop body #title[data-s="train"] .tside .tsb{display:flex;align-items:center;justify-content:center;background-color:transparent;border:0;box-shadow:none;clip-path:none;border-radius:0;color:#fff;font-weight:400;letter-spacing:0;position:relative;overflow:visible}
+html.laTop body #title[data-s="train"] .tside .tsb:hover{color:var(--lg);background-color:#fff1}
+html.laTop body #title[data-s="train"] .tside .tsb>svg{display:none}
+html.laTop body #title[data-s="train"] .tside .tsb::before{content:'';flex:none;display:block;position:static;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+html.laTop body #title[data-s="train"] .tside #t-love{color:#ff9993}
+html.laTop #t-task{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 4H19V21H5Z M9 3H15V6H9Z M8 13L11 16L16 10'/%3E%3C/svg%3E")}
+html.laTop #t-fr{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+html.laTop #t-news{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 9L19 4V18L3 13Z M6 15L8 21H12L10 16'/%3E%3C/svg%3E")}
+html.laTop #t-love{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M12 21L3 12C-2 4 8 1 12 7C16 1 26 4 21 12Z'/%3E%3C/svg%3E")}
+html.laTop #t-fb{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 3H21V17H10L4 21V17H3Z M7 10H17'/%3E%3C/svg%3E")}
+html.laTop body #title[data-s="train"] .tplayer{top:var(--lt);height:9%;gap:6px;max-width:calc(92% - 45.5vw - 2px)}
+html.laTop body #title[data-s="train"] .tplayer .pcard{gap:6px;flex:0 1 auto}
+html.laTop body #title[data-s="train"] .pcard .pav{width:29px;height:29px}
+html.laTop body #title[data-s="train"] .pinfo>b{font-size:13px;max-width:none}
+html.laTop body #title[data-s="train"] .pinfo .ptag b{font-size:12px}
+html.laTop body #title[data-s="train"] .pinfo .prank{display:block;min-width:0}html.laTop body #title[data-s="train"] .pinfo .ptag{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;min-width:0;max-width:100%;gap:2px 4px}html.laTop body #title[data-s="train"] .pinfo .ptag b{white-space:nowrap}html.laTop body #title[data-s="train"] .pinfo .ptag em{grid-column:1/3;justify-self:start;min-width:0;max-width:100%;margin:0;padding:1px 5px;font-size:10px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}html.laTop body #title[data-s="train"] .tplayer .pcard{max-width:calc(100% - 32px)}
+html.laTop body #title[data-s="train"] #t-rkd{flex:none;min-height:40px}
+html.laTop body #title[data-s="train"] #t-rkd .rkTi img{height:29px}
+html.laTop body #title[data-s="train"] .tside{top:var(--lt);height:9%;gap:0}
+html.laTop body #title[data-s="train"] .tside .tsb{width:9.1vw;height:42px;padding:0;font-size:0}
+html.laTop body #title[data-s="train"] .tside .tsb::before{width:17px;height:22px}
+html.laTop body #title[data-s="train"] .ttopr{top:calc(9% + var(--lt) + 6px);right:4%}
+html.laTop body #tlob .trn.m::before{content:'';position:absolute;z-index:3;left:4%;right:4%;top:calc(9% + var(--lt));height:1px;background:var(--ll);pointer-events:none}
+html.laTop body #tlob .trn.m .libHd{top:calc(9% + var(--lt) + 8px)}
+html.laTop body #tlob .trn.m .trnBody{top:calc(9% + var(--lt) + 66px)}
+}
+@media(max-width:350px){html.laTop body #title[data-s="train"] .pinfo .ptag b{font-size:11px;letter-spacing:0}}</style><style id="misText490">#wiz.pv257 .pvChoices [data-wz-mis] small{white-space:pre-line}html.laTop body:has(#online) #tlob .trn.m .libHd{right:calc(4% + 94px)}</style><script id="news490">(()=>{Object.assign(I18X,{"進攻：在 A 或 B 點裝好拆彈器並守住": ["Attack: plant the defuser at A or B and guard it", "攻撃：AかBに解除装置を設置して守り切る"], "防守：撐到時間結束，裝了就拆掉它": ["Defend: outlast the clock; if planted, disable it", "防衛：時間切れまで守る。設置されたら解除"], "進攻：把人質帶到屋外的撤離點": ["Attack: bring the hostage to the extraction point outside", "攻撃：人質を屋外の脱出地点まで連れ出す"], "防守：別讓人質被帶走，撐到時間結束": ["Defend: keep the hostage inside until time runs out", "防衛：時間切れまで人質を渡さない"], "在區域裡待滿一輪就得分，先拿 5 分獲勝": ["Hold a zone for a full round to score. First to 5 wins", "エリアに1ラウンド留まると得点。先に5点で勝利"], "大廳 2 分，兩側房間各 1 分": ["Lobby 2 points, each side room 1 point", "ロビーは2点、両側の部屋は各1点"]});const u='對戰電腦選任務的說明重寫：直接寫兩邊要做什麼、怎樣算贏';I18X[u]=['Mission descriptions in Versus AI rewritten: what each side does and how to win',''];const t='手機訓練任務頁最上面的頂列改成跟大廳一樣，也看得到段位';NEWS.unshift({d:'2027-01-01',v:'v490',i:[u,t]});I18X[t]=['On phones, the top bar of the training page now matches the lobby and shows your rank',''];})();</script>
 <style id="occcss434">
 #occHud434{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 96px);z-index:40;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw;padding:5px 12px;border-radius:6px;background:rgba(8,13,20,.86);border:1px solid rgba(255,209,102,.45);color:#e8eef5;font:600 13px/1.2 'Noto Sans TC',sans-serif;pointer-events:none}
 #occHud434 b{font:800 20px/1 'Saira Condensed',sans-serif}#occHud434 b.a{color:#ef7f3e}#occHud434 b.d{color:#4aa8e2}
@@ -19461,6 +19504,6 @@ var CT468=null;{const b=catchThrow;catchThrow=async function(){const r=await b.a
 Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。會被 Thatcher、IQ、Kali、Twitch 和炸開門窗的技能摧毀。':['Put on 2 doors or windows in any room during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent. Thatcher, IQ, Kali, Twitch and skills that blow open the opening destroy it.','']});
 (()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
 </script>
-<script src="pve257.js?v=487"></script>
+<script src="pve257.js?v=490"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>

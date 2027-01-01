@@ -356,7 +356,7 @@ function pvRender257(el){
   if(st===0){
     body=`<div class="pvChoices">${card('defend','data-wz-side="D"',side==='D','防守方',emblem('D'),'佈下陷阱與攝影機，守住炸彈點或人質')}${card('attack','data-wz-side="A"',side==='A','進攻方',emblem('A'),'無人機偵查、破牆、安裝拆彈器或救出人質')}</div>`;
   }else if(st===1){
-    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bombIc,preview311?'進攻方要安裝拆彈器，防守方要阻止拆彈。':'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,preview311?'進攻方要救出人質，防守方要阻止救援。':'救出或守住人質')}</div>`;
+    body=`<div class="pvChoices">${card('bomb','data-wz-mis="bomb"',mis!=='hostage','炸彈',WZI.bombIc,preview311?'進攻：在 A 或 B 點裝好拆彈器並守住\n防守：撐到時間結束，裝了就拆掉它':'安裝或破壞拆彈器')}${card('hostage','data-wz-mis="hostage"',mis==='hostage','人質',WZI.hostageIc,preview311?'進攻：把人質帶到屋外的撤離點\n防守：別讓人質被帶走，撐到時間結束':'救出或守住人質')}</div>`;
   }else if(st===2){
     const maps=['bank','clubhouse','consulate','kafe',...Object.keys(MAPS).filter(k=>!['bank','clubhouse','consulate','kafe'].includes(k))];
     body=`<div class="pvMaps"><div class="pvMapList">${maps.map(k=>`<button ${selected(k===mk,`data-wz-map="${k}"`)}>${mapImg(k)}<b>${MAPS[k].name}</b></button>`).join('')}</div>
