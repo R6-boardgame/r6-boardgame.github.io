@@ -8,7 +8,7 @@
 
 - 《Rainbow Six Siege – The Board Game》的粉絲網頁版：對戰電腦、新手教學、訓練關卡、線上配對／自訂房間／組隊、培養自訂幹員、商店、成就、獎盃段位、排行榜、好友、名片。
 - 線上版：**https://r6-boardgame.github.io/**（GitHub Pages，`main` 分支根目錄直接發佈，**push 到 main 就是上線**）。
-- **目前版本：v489**（2027-01-01）。下一版是 **v490**。
+- **目前版本：v490**（2027-01-01）。下一版是 **v491**。
 - 沒有 build、沒有 npm 專案、沒有框架。**整個遊戲幾乎都在 `index.html` 一個檔案裡**（約 8 MB、1.5 萬行，含超長的單行 base64 / 內嵌函式庫）。
 - 使用者（「吾主」）講**繁體中文**，主要用**手機**看。回覆請用繁中、口語、先講結果。
 
@@ -145,6 +145,7 @@ python3 -m http.server 8000   # 開 http://localhost:8000/
 
 ## 8. 最近版本（新的在上；細節見 docs/HISTORY.md）
 
+- v490（2027-01-01）使用者：任務房間紅框（v474 `roomMark474`）破牆後會變大、開打後還看得到。`room474` 的 flood 不再穿過破掉的牆（`!c.breach`），`roomMark474` 只在 `G.phase==='setup'` 畫。測試 tests/room-mark-v490.cjs。
 - v489（2027-01-01）Twitch 英文說明縮短（`twitch489`），電腦版英文 58 位都不用捲動。
 - v488（2027-01-01）使用者挑出怪句：12 位技能說明再修（Castle「大門也只算一次」刪掉、Melusi、「輪」→「回合」、骰子傷害寫成「受到 1 顆黃骰的傷害」等），翻譯在 `skilltext488`；`skUse` 修正 Montagne/Amaru/Oryx 每回合 1 次、Sledge 不花行動點、被動。
 - v487（2027-01-01）使用者：其他頁面的技能說明也用兩欄。`pvSkRows485(desc,tr)` 套到作戰檔案、商店幹員、技能商店（拿掉重複的「每場 N 次」標籤）、培養技能頁、對戰中幹員資訊（opCard）和電腦版資訊欄（deskInfo247，tr=tt）。全域樣式 `<style id="skrows487">`。

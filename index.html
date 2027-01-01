@@ -19311,7 +19311,8 @@ html body #title[data-s=board] #tmenu .champA footer .rank{margin-left:8px!impor
    and a big floating label (the site name / 人質) keeps the same size on screen however far the camera is. Strong in deployment, faint once play starts.
    Attackers only see a bomb room once it is known (bombHid), and the hostage room once the hostage is seen (hostSeen). */
 // a room bounded by its walls: the flood does not pass doorways, windows or hatches (roomOf walks through open doors)
-function room474(sx,sy){const W=G.W,ok=c=>c&&c.indoor&&!blocks(c)&&!c.kind&&!c.wasBar&&!c.hatch,s0=cell(sx,sy);if(!ok(s0))return roomCells(sx,sy);const seen=new Set([sy*W+sx]),q=[[sx,sy]];
+// v490 (user): a wall broken during setup/play does not grow the room either (c.breach stays a wall for this flood)
+function room474(sx,sy){const W=G.W,ok=c=>c&&c.indoor&&!blocks(c)&&!c.kind&&!c.wasBar&&!c.breach&&!c.hatch,s0=cell(sx,sy);if(!ok(s0))return roomCells(sx,sy);const seen=new Set([sy*W+sx]),q=[[sx,sy]];
   while(q.length){const [x,y]=q.shift();for(const [nx,ny] of adj4(x,y)){const k=ny*W+nx;if(seen.has(k))continue;if(!ok(cell(nx,ny)))continue;seen.add(k);q.push([nx,ny]);}}return seen;}
 function roomSets474(){const out=[];if(!G||!G.grid)return out;
   if(G.mission==='bomb'){const by={};for(const [i,j] of allCells()){const c=cell(i,j);if(c&&c.site&&!bombHid(c.site)){(by[c.site]=by[c.site]||new Set());if(!by[c.site].has(j*G.W+i))room474(i,j).forEach(k=>by[c.site].add(k));}}
@@ -19347,7 +19348,7 @@ function flowMesh475(set,css,op){const W=G.W,seg=new Map();const add=(ax,az,bx,b
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:flowTex475(css),transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false,depthTest:false,fog:false,toneMapped:false}));
   m.renderOrder=6;m.userData.flow475=1;return m;}
-function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.phase!=='setup'&&G.phase!=='play')return;
+function roomMark474(dg){if(!G||G.over||G.tut||G.tut2||!R3||!THREE)return;if(G.phase!=='setup')return; /* v490 (user): the room outline is for deployment only, gone once play starts */
   const R=roomSets474();const dep=G.phase==='setup';const key=(dep?'s':'p')+'|'+(G._wv||0)+'|'+R.map(r=>r.lab+':'+[...r.set].sort((a,b)=>a-b).join(',')).join(';');
   if(R3._rmK474!==key){if(R3._rmG474)R3._rmG474.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
     const grp=new THREE.Group();R3._rmK474=key;R3._rmG474=grp;
@@ -19461,6 +19462,7 @@ var CT468=null;{const b=catchThrow;catchThrow=async function(){const r=await b.a
 Object.assign(I18X,{'佈防時裝在 2 道門或窗上，任何房間都行；進攻方第一次穿過時被震暈並受 1 顆橙骰傷害，那道雷射門隨即失效。會被 Thatcher、IQ、Kali、Twitch 和炸開門窗的技能摧毀。':['Put on 2 doors or windows in any room during setup. The first attacker to pass through one is stunned and takes 1 orange die of damage; that gate is then spent. Thatcher, IQ, Kali, Twitch and skills that blow open the opening destroy it.','']});
 (()=>{const t='Aruni 的雷射門可以被技能摧毀：Thatcher 的 EMP、IQ、Kali 的長矛、Twitch 的電擊無人機，還有 Ash、Hibana、Ace、Buck 等打穿那道門窗的技能。';NEWS.unshift({d:'2026-12-31',v:'v468',i:[t]});I18X[t]=['Aruni\'s Surya gates can now be destroyed by skills: Thatcher\'s EMP, IQ, Kali\'s lance, Twitch\'s shock drone, and skills that breach that opening such as Ash, Hibana, Ace and Buck.',''];})();
 </script>
+<script id="news490">(()=>{const t='任務房間的紅色範圍線只在部署時顯示，開打後就不見；部署時破牆也不會讓範圍變大。';NEWS.unshift({d:'2027-01-01',v:'v490',i:[t]});I18X[t]=['The red mission-room outline shows only during deployment and disappears once play starts; breaking a wall no longer makes the area bigger.',''];})();</script>
 <script src="pve257.js?v=487"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
