@@ -19532,7 +19532,7 @@ function build(p){const team=G.units.filter(u=>u.side===G.player),s=curSide(),mi
  const tk=G.player==='A'?'#ff7a2e':'#3aa0ff';
  const u=G.sel,og=p.querySelector('.ocGB');let sk='<div class="tx"><b>點選幹員</b></div>';
  if(u){const o=OPS[u.op],ic=p.querySelector('.oc .ocG');const icon=ic?(ic.querySelector('.ocGB')||ic).querySelector('img,svg'):null;
-  let rd=hudReadout(u,o,u.side===G.player);if(usedRound491(u)&&!/本輪已用/.test(rd))rd=rd.replace(/<strong class="[^"]*">([\s\S]*?)<\/strong>/,'<strong class="spent">本輪已用</strong><small class="h491n">$1</small>');
+  let rd=hudReadout(u,o,u.side===G.player);rd=rd.replace(/本輪/g,'本回合');if(usedRound491(u)&&!/本回合已用/.test(rd))rd=rd.replace(/<strong class="[^"]*">([\s\S]*?)<\/strong>/,'<strong class="spent">本回合已用</strong><small class="h491n">$1</small>');try{const k=window.LX415&&LX415.ko&&LX415.ko.x;if(k&&!k['本回合已用'])Object.assign(k,{'本回合已用':'이번 턴 사용함','本回合剩 1 次':'이번 턴 1회 남음'});}catch(err){}
  sk=`<span class="ic">${icon?icon.outerHTML:`<img src="${opIcon(u.op)}" alt="">`}</span><span class="tx"><b>${e(o.name)}${(ic&&ic.querySelector('.hudText>b')||{}).textContent?' · '+e(ic.querySelector('.hudText>b').textContent):''}</b>${rd}</span>`;}
  const can=!!(og&&!og.disabled),cls=(can&&!og.classList.contains('on')&&!og.classList.contains('arm')?'can ':'')+(og&&og.classList.contains('on')?'on ':'')+(og&&og.classList.contains('arm')?'arm':'');
  const ep=p.querySelector('#endphase');let end;
@@ -19547,7 +19547,7 @@ function build(p){const team=G.units.filter(u=>u.side===G.player),s=curSide(),mi
  const en=d.querySelector('#h491End');if(en)en.onclick=ev=>{ev.stopPropagation();const x=document.querySelector('#panel #endphase');if(x)x.click();};}
 window.renderPanel=function(){const r=P.apply(this,arguments);try{const on=!!(G&&G.phase==='play'&&PORTP()&&!(typeof desktop247==='function'&&desktop247()));document.body.classList.toggle('h491',on);
  const old=document.getElementById('h491');if(old)old.remove();if(on){const p=document.getElementById('panel');if(p){build(p);try{actsFit();}catch(e){}try{flowBtnUpd();}catch(e){}}}}catch(err){console.error(err);}return r;};
-Object.assign(I18X,{'本階段還能啟動':['Activations left','残り起動数'],'點選幹員':['Select an operator','オペレーターを選択'],'已撤離':['Evacuated','撤退済み'],'本輪已用':['Used this round','このラウンド使用済み'],'震暈':['Stunned','スタン']});
+Object.assign(I18X,{'本階段還能啟動':['Activations left','残り起動数'],'點選幹員':['Select an operator','オペレーターを選択'],'已撤離':['Evacuated','撤退済み'],'本回合已用':['Used this turn','このターン使用済み'],'本回合剩 1 次':['1 use left this turn','このターン残り1回'],'震暈':['Stunned','スタン']});
 })();
 </script>
 <script id="news491">(()=>{const t='手機對戰介面改版：底部一排五格同時顯示五位幹員的血量和行動點，動過的打勾、陣亡的變暗，點格子鏡頭會飛過去；下面是目前幹員的技能（整格可按，能用時會發亮）和「結束階段」。';NEWS.unshift({d:'2027-01-01',v:'v491',i:[t]});I18X[t]=["Phone battle screen redesigned: five slots along the bottom show every operator's health and action points, a ✓ once they have acted and dimmed when down; tap a slot and the camera flies there. Below: the selected operator's skill (the whole box is a button and glows when usable) and End phase.",''];})();</script>
