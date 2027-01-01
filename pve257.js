@@ -102,8 +102,8 @@ function pvDrawMap257(el,mk){
 const pvCanAdd257=(k,picks)=>owned(k)&&picks.length<5&&!picks.some(p=>mfBase(p)===mfBase(k));
 
 // v485 (user): skill text in two columns, label left of the colon and the text right of it, wrapped lines stay on the right
-function pvSkRows485(desc){const L=String(desc).split(/<br\s*\/?>|\n/).map(x=>x.trim()).filter(Boolean);let rows=0;
-  const h=L.map(x=>{const m=x.match(/^(次數|距離|效果)[：:]\s*(.*)$/);if(!m)return `<span class="skAll485">${x}</span>`;rows++;return `<b>${m[1]}</b><span>${m[2]}</span>`;}).join('');
+function pvSkRows485(desc,tr){tr=tr||(x=>x);const L=String(desc).split(/<br\s*\/?>|\n/).map(x=>x.trim()).filter(Boolean);let rows=0;
+  const h=L.map(x=>{const m=x.match(/^(次數|距離|效果)[：:]\s*(.*)$/);if(!m)return `<span class="skAll485">${tr(x)}</span>`;rows++;return `<b>${tr(m[1])}</b><span>${tr(m[2])}</span>`;}).join('');
   return rows?`<div class="skRows485">${h}</div>`:desc;}
 function pvDossier257(k,picks,btn){ // btn {t,on}: the timed screens have their own squad limits
   const c=copCard(OPC[k]),slot=copSlot(k),custom=slot==null?null:copAll()[slot];
