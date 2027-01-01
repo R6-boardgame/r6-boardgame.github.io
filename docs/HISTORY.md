@@ -1,3 +1,4 @@
+- v481（2027-01-01）：計時頁的時鐘圖也改成開遊戲時先載好。
 - v480（2027-01-01）：每一頁檢查過一遍：成就、規則、訓練、個人頁、頭像的圖片也改成開遊戲時先載好。
 - v479（2027-01-01）使用者畫圖指定＋「就是原本樣子往下移動」：pick471 不再把 .pvVitals/.pvDice 複製成卡片下方 6 格條，改成顯示卡片內原本的兩塊（只藏 #mfAdd），內容列 `minmax(0,1fr) auto auto`；`.pvSquad` 第一列 `minmax(250px,auto)`，`.pvSkill/.pvSkillDesc` overflow visible，長說明（Mira、Echo）完整顯示。
 - v478（2027-01-01）：佔領任務卡改用 img/ui/occupy-v478.webp 與金框白旗、菱形地標 SVG。occWiz434 移除人質卡的背景層，沿用原任務說明、領事館及計分。
