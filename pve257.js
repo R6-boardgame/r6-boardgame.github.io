@@ -552,3 +552,74 @@ addEventListener('keydown',pvEsc257,true);
 PV_DESK257.addEventListener('change',()=>{const el=$('#wiz');if(SCREEN==='setup'&&el&&!el.hidden)renderWiz();});
 
 if(phone311)pvSmall311.addEventListener('change',()=>{if(SCREEN==='setup'&&!$('#wiz')?.hidden)renderWiz();});
+
+/* Occupy mission selection: reuse the mission artwork, preserve wizard routing. */
+;(()=>{
+ if(typeof occWiz434!=='function')return;
+ let ctx,buffer,source;
+ function playDrop(){
+   if(!SFX.on)return;
+   ctx??=new (window.AudioContext||window.webkitAudioContext)();
+   ctx.resume().catch(()=>{});
+   if(!buffer){
+     const wave=new Float32Array(44100);let seed=123;
+for(let i=0;i<wave.length;i++){let t=i/44100,n=(seed=seed*16807%2147483647)/1073741824-1;
+function hit(start,f,d,v,noise=0,sweep=0){let u=t-start;if(u>=0)wave[i]+=v*Math.min(1,u*800)*Math.exp(-u/d)*(Math.sin(6.283*(f*u+sweep*(1-Math.exp(-u*65))))+noise*n)}
+hit(0,170,.04,.43,.5,2);hit(.023,2100,.014,.13,.7);hit(.065,108,.05,.17,.1);hit(.09,1760,.06,.05);if(t>.14&&t<.4)wave[i]+=n*.065*Math.sin((t-.14)*12);hit(.4,79,.113,.57,.09,2);hit(.4,327,.075,.21,.45);hit(.406,1800,.035,.14,.55);hit(.43,1175,.11,.09);hit(.462,587,.1,.16)}
+
+     buffer=ctx.createBuffer(1,wave.length,44100);
+     buffer.copyToChannel(wave,0);
+   }
+   source?.stop();
+   source=ctx.createBufferSource();source.buffer=buffer;
+   const gain=ctx.createGain();gain.gain.value=SFX.vol*.8;
+   source.connect(gain).connect(ctx.destination);source.start();
+ }
+ function mount(card,animate){
+   const bg=card.querySelector('img');
+   if(!bg||card.querySelector('.occupyDrop'))return;
+   const fx=document.createElement('canvas'),g=fx.getContext('2d');
+   if(!g)return;
+   fx.width=1500;fx.height=652;fx.className='occupyDrop';
+   fx.style.cssText=bg.style.cssText+';pointer-events:none;';
+   fx.setAttribute('aria-hidden','true');
+   const start=performance.now();
+   let scene=document.createElement('canvas'),pole=new Path2D('M558 208 L560 54 Q555 37 565 38 Q572 38 570 54 Q650 76 690 74 L748 81 L693 118 L744 166 L630 161 L570 154 L569 208 Z')
+scene.width=2000;scene.height=870
+function init(){if(!bg.naturalWidth)return;let d=scene.getContext('2d');d.setTransform(2,0,0,2,0,0);d.drawImage(bg,0,0,1000,435);d.save();d.beginPath();d.rect(555,35,196,141);d.rect(555,170,18,37);d.clip();d.drawImage(bg,274,0,1000,435);d.fillStyle='#08172977';d.fillRect(555,35,196,175);d.restore();bg.after(fx);bg.style.visibility="hidden";frame()}
+function paint(t){
+let on=t>=0,p=x=>Math.min(1,Math.max(0,x)),u=t-.4,a=p(t/.16),r=Math.max(0,u),v=Math.exp(-r*16),j=on&&u>=0?v:0
+g.save();g.setTransform(1.5+0.04*j,0,0,1.5+0.04*j,-22*j+3*j*Math.sin(104*r),-10*j+9*j*Math.cos(95*r))
+g.drawImage(scene,0,0,1000,435)
+g.fillStyle='rgba(2,12,26,'+(.63*(1-a))+')';g.fillRect(0,0,1000,435)
+g.save();g.globalCompositeOperation='lighter';let light=g.createRadialGradient(568,150,0,568,150,310);light.addColorStop(0,'rgba(255,186,83,'+(.26*a*(1-p(t/.7)))+')');light.addColorStop(1,'#ffa20000');g.fillStyle=light;g.fillRect(0,0,1000,435);g.restore()
+if(t>.13){g.save();g.translate(0,-220*(1-p((t-.13)/.27)**2));g.clip(pole);g.drawImage(bg,0,0,1000,435);g.restore()}
+if(j){g.globalCompositeOperation='lighter';g.globalAlpha=j;let l=g.createRadialGradient(564,243,0,564,243,110);l.addColorStop(0,'#fff3ab');l.addColorStop(1,'#ff850000');g.fillStyle=l;g.fillRect(440,130,250,220);g.translate(564,243);g.scale(1,.035);g.fillRect(-230,-90,460,180)}g.restore()}
+
+   function frame(){
+     if(!card.isConnected)return;
+     const t=animate?(performance.now()-start)/1000:-1;
+     paint(t);
+     if(animate&&t<.84)requestAnimationFrame(frame);
+     else if(animate){fx.remove();bg.style.visibility='';}
+   }
+   if(bg.naturalWidth)init();else bg.addEventListener('load',init,{once:true});
+ }
+ const original=occWiz434;
+ let selecting=false;
+ occWiz434=function(...args){
+   const result=original.apply(this,args);
+   const card=document.querySelector('#wiz [data-wz-mis="occupy"]');
+   if(!card||card.dataset.dropReady)return result;
+   card.dataset.dropReady='1';
+   const select=card.onclick;
+   card.onclick=function(e){
+     try{playDrop()}catch(err){console.warn('Occupy audio',err)}
+     selecting=true;
+     try{return select.call(this,e)}finally{selecting=false}
+   };
+   if(!card.classList.contains('on'))mount(card,false);
+   else if(selecting&&!matchMedia('(prefers-reduced-motion: reduce)').matches)mount(card,true);
+   return result;
+ };
+})();
