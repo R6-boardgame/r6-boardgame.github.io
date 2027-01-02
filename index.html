@@ -7750,7 +7750,7 @@ const MAPS={
     '~~~~~~~~~~~~~~#........#~~~~~~~~~~~~~~',
     '~~#==W==#=W=W=#........#==W==#==W==#~~',
     '~~=.....=.....D........=.....=.....=~~',
-    '~~D.....=.....=........D.....D.....=~~',
+    '~~D.....D.....=........D.....D.....=~~',
     '~~=.....#===D=#........#=D===#.....=~~',
     '~~=.....D.....D........=.....=.....W~~',
     '~~=.....=.....D........=.....=.....=~~',
@@ -11302,9 +11302,11 @@ function actSub(t){return matchMedia('(max-width:760px),(max-height:520px) and (
 var GB=null;
 function bindGB(){document.querySelectorAll('.ocGB').forEach(e=>{const g=GB;if(!g||!G||!G.sel||G.sel.side!==G.player){e.disabled=true;return;}
   e.disabled=!!g.dis||G.busy;e.classList.toggle('on',!!g.on);
+  // v498: the first tap of a tap-twice skill is kept here, not only on the button: the phone panel rebuilds the button after every tap
+  const ak=[G.sel.id,G.round,G.phaseIdx,G.sel.ap].join();if(G._arm498&&(G._arm498!==ak||!g.self||g.dis))G._arm498=null;if(G._arm498)e.classList.add('arm');
   e.onclick=ev=>{ev.stopPropagation();if(G.mode==='gadget'){setMode('move');return;}
-    if(g.self&&!e.classList.contains('arm')){e.classList.add('arm');return;}
-    e.classList.remove('arm');g.fn();};});}
+    if(g.self&&!e.classList.contains('arm')){e.classList.add('arm');G._arm498=ak;return;}
+    e.classList.remove('arm');G._arm498=null;g.fn();};});}
 function renderActs(){setTimeout(hudTop,0);GB=null;
   const u=G.sel,el=$('#acts'),L=[];
   if(G.phase==='setup'){
@@ -19619,7 +19621,7 @@ function build(p){const team=G.units.filter(u=>u.side===G.player),s=curSide(),mi
  const u=G.sel,og=p.querySelector('.ocGB');let sk='<div class="tx"><b>點選幹員</b></div>';
  if(u){const o=OPS[u.op],ic=p.querySelector('.oc .ocG');const icon=ic?(ic.querySelector('.ocGB')||ic).querySelector('img,svg'):null;
   let rd=hudReadout(u,o,u.side===G.player);rd=rd.replace(/本輪/g,'本回合');if(usedRound491(u)&&!/本回合已用/.test(rd))rd=rd.replace(/<strong class="[^"]*">([\s\S]*?)<\/strong>/,'<strong class="spent">本回合已用</strong><small class="h491n">$1</small>');try{const k=window.LX415&&LX415.ko&&LX415.ko.x;if(k&&!k['本回合已用'])Object.assign(k,{'本回合已用':'이번 턴 사용함','本回合剩 1 次':'이번 턴 1회 남음'});}catch(err){}
- sk=`<img class="bg" src="${portraitURL(u.op)}" alt=""><span class="tx"><b>${e(o.name)}${(ic&&ic.querySelector('.hudText>b')||{}).textContent?' · '+e(ic.querySelector('.hudText>b').textContent):''}</b>${rd}</span>`;}
+ sk=`<img class="bg" src="${portraitURL(u.op)}" alt=""><span class="tx"><b>${e(o.name)}${(ic&&ic.querySelector('.hudText>b')||{}).textContent?' · '+e(ic.querySelector('.hudText>b').textContent):''}</b>${og&&og.classList.contains('arm')?'<div class="hudText"><strong>再點一下發動</strong></div>':rd}</span>`;}
  const can=!!(og&&!og.disabled),cls=(can&&!og.classList.contains('on')&&!og.classList.contains('arm')?'can ':'')+(og&&og.classList.contains('on')?'on ':'')+(og&&og.classList.contains('arm')?'arm':'');
  const ep=p.querySelector('#endphase');let end;
  if(ep){const lab=[...ep.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim()||'結束階段',more=ep.querySelector('.moreAct');end=`<button class="hEnd" id="h491End">${e(lab)}${more?`<small>${e(more.textContent)}</small>`:''}</button>`;}
@@ -19640,6 +19642,7 @@ Object.assign(I18X,{'本階段還能啟動':['Activations left','残り起動数
 <script id="news494">(()=>{const t='手機對戰的技能格改成用幹員立繪當半透明背景，不再重複放技能圖示。';NEWS.unshift({d:'2027-01-01',v:'v494',i:[t]});I18X[t]=["The phone skill box now shows the operator's portrait as a faded background instead of repeating the skill icon.",''];})();</script>
 <script id="news496">(()=>{Object.assign(I18X,{"進攻：在 A 或 B 點裝好拆彈器並守住": ["Attack: plant the defuser at A or B and guard it", "攻撃：AかBに解除装置を設置して守り切る"], "防守：撐到時間結束，裝了就拆掉它": ["Defend: outlast the clock; if planted, disable it", "防衛：時間切れまで守る。設置されたら解除"], "進攻：把人質帶到屋外的撤離點": ["Attack: bring the hostage to the extraction point outside", "攻撃：人質を屋外の脱出地点まで連れ出す"], "防守：別讓人質被帶走，撐到時間結束": ["Defend: keep the hostage inside until time runs out", "防衛：時間切れまで人質を渡さない"]});const u='對戰電腦選任務的說明重寫：直接寫兩邊要做什麼、怎樣算贏';I18X[u]=['Mission descriptions in Versus AI rewritten: what each side does and how to win',''];const t='手機訓練任務頁最上面的頂列改成跟大廳一樣，也看得到段位';NEWS.unshift({d:'2027-01-02',v:'v496',i:[u,t]});I18X[t]=['On phones, the top bar of the training page now matches the lobby and shows your rank',''];})();</script>
 <script id="news497">(()=>{const t="佔領改成時間制：幹員在區域裡轉滿一圈（一輪），整片地板變成隊伍顏色；有敵人在區域裡就暫停，沒人在也不會變回去。不再計分，固定 5 分鐘，時間到佔最多區域的獲勝";NEWS.unshift({d:'2027-01-02',v:'v497',i:[t]});I18X[t]=['Occupy now runs on time: a full ring (one round) in a zone turns its whole floor your colour. Enemies in the zone pause the ring, and an empty zone keeps its colour. No more points: the match is a fixed 5 minutes and the squad holding the most zones wins',''];})();</script>
+<script id="news498">(()=>{I18X["再點一下發動"]=["Tap again to use","もう一度タップで発動"];const d="領事館的黃色樓梯和後走廊中間多了一扇門";I18X[d]=['Consulate: there is now a door between the yellow stairs and the back hallway',''];const t="修正手機點技能沒反應：Lion、Finka 等「點兩下發動」的技能現在可以正常使用，點第一下會提示「再點一下發動」";NEWS.unshift({d:'2027-01-02',v:'v498',i:[t,d]});I18X[t]=['Fixed skills not responding on phones: tap-twice skills such as Lion and Finka work again, and the first tap now says "Tap again to use"',''];})();</script>
 <script src="pve257.js?v=497"></script>
 <script src="pick330.js?v=383"></script>
 </body></html>
